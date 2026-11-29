@@ -11,7 +11,6 @@ import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import com.mojang.datafixers.util.Pair;
 import it.unimi.dsi.fastutil.booleans.BooleanConsumer;
 import java.util.HashSet;
-import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
@@ -21,29 +20,14 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.Commands.CommandSelection;
 import net.minecraft.commands.arguments.blocks.BlockStateArgument;
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.RandomSource;
-import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.BucketPickup;
-import net.minecraft.world.level.block.LiquidBlock;
-import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase;
 import net.minecraft.world.level.material.FlowingFluid;
-import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.Vec3;
-import com.immersive_nature.fluids.FFFluidUtils;
 import com.immersive_nature.fluids.FlowingFluids;
-import com.immersive_nature.fluids.PlugWaterFeature;
 import com.immersive_nature.fluids.config.auto_perf.FFAutoPerformance;
 import com.immersive_nature.fluids.config.auto_perf.PerformanceMetric;
 
@@ -353,184 +337,6 @@ public class FFCommands {
                      )
                )
          );
-   }
-
-   public static LiteralArgumentBuilder<CommandSourceStack> debug(CommandBuildContext commandBuildContext) {
-      return (LiteralArgumentBuilder<CommandSourceStack>)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal(
-                                          "~debug"
-                                       )
-                                       .executes(cont -> message(cont, "Debug commands you probably don't need these.")))
-                                    .then(
-                                       booleanCommand(
-                                          "random_ticks_printing",
-                                          "Enables or disables printing of random tick events, this will spam your log with every random tick event that happens.",
-                                          "Random ticks printing is now enabled.",
-                                          "Random ticks printing is now disabled.",
-                                          a -> FlowingFluids.config.printRandomTicks = a,
-                                          () -> FlowingFluids.config.printRandomTicks
-                                       )
-                                    ))
-                                 .then(
-                                    booleanCommand(
-                                       "water_level_tinting",
-                                       "Enables or disables water level tinting, this will make water change colour based on its level.",
-                                       "water_level_tinting is now enabled.",
-                                       "water_level_tinting is now disabled.",
-                                       a -> FlowingFluids.config.debugWaterLevelColours = a,
-                                       () -> FlowingFluids.config.debugWaterLevelColours
-                                    )
-                                 ))
-                              .then(
-                                 Commands.literal("kill_all_current_fluid_updates")
-                                    .executes(
-                                       cont -> {
-                                          FlowingFluids.debug_killFluidUpdatesUntilTime = System.currentTimeMillis() + 3000L;
-                                          return message(
-                                             cont,
-                                             "All fluid flowing ticks will be ignored and allowed to freeze in place over the next 3 seconds.\nAll fluids that are loaded and ticking during this time will completely stop updating and freeze in place until the next time they get updated.\n You may use the debug command \"plug_fluids_in_nearby_chunks\" to surround all these frozen fluids with appropriate blocks to prevent further flow."
-                                          );
-                                       }
-                                    )
-                              ))
-                           .then(
-                              Commands.literal("how_many_fluids_plugged_in_world_gen_this_session")
-                                 .executes(
-                                    cont -> message(cont, FlowingFluids.waterPluggedThisSession + " fluids have been plugged during world gen this session.")
-                                 )
-                           ))
-                        .then(
-                           ((LiteralArgumentBuilder)Commands.literal("super_sponge_at_me")
-                                 .executes(
-                                    cont -> {
-                                       int drained = superSponge(
-                                          ((CommandSourceStack)cont.getSource()).getLevel(),
-                                          BlockPos.containing(((CommandSourceStack)cont.getSource()).getPosition()),
-                                          Fluids.WATER
-                                       );
-                                       return message(cont, drained + " blocks of water have been drained.");
-                                    }
-                                 ))
-                              .then(
-                                 Commands.argument("fluid", BlockStateArgument.block(commandBuildContext))
-                                    .executes(
-                                       cont -> {
-                                          FluidState fluidState = BlockStateArgument.getBlock(cont, "fluid").getState().getFluidState();
-                                          if (!fluidState.isEmpty() && fluidState.getType() instanceof FlowingFluid flows) {
-                                             int var4 = superSponge(
-                                                ((CommandSourceStack)cont.getSource()).getLevel(),
-                                                BlockPos.containing(((CommandSourceStack)cont.getSource()).getPosition()),
-                                                flows
-                                             );
-                                             return message(
-                                                cont,
-                                                var4
-                                                   + " blocks of "
-                                                   + flows.getSource().defaultFluidState().createLegacyBlock().getBlock().getName().getString()
-                                                   + " have been drained."
-                                             );
-                                          } else {
-                                             throw notFluidException.create();
-                                          }
-                                       }
-                                    )
-                              )
-                        ))
-                     .then(
-                        booleanCommand(
-                           "announce_world_gen_actions",
-                           "Enables or disables world gen action announcements, this will spam your log with every world gen action that happens because of this mod, including the location of this action (E.G. the plug fluids during world gen feature).",
-                           "World gen action announcements are now enabled.",
-                           "World gen action announcements are now disabled.",
-                           a -> FlowingFluids.config.announceWorldGenActions = a,
-                           () -> FlowingFluids.config.announceWorldGenActions
-                        )
-                     ))
-                  .then(
-                     Commands.literal("surround_all_fluids_in_nearby_chunks_with_blocks")
-                        .executes(
-                           cont -> {
-                              ServerLevel level = ((CommandSourceStack)cont.getSource()).getLevel();
-                              Vec3 pos = ((CommandSourceStack)cont.getSource()).getPosition();
-                              BlockPos bp = new BlockPos((int)pos.x, (int)pos.y, (int)pos.z);
-                              ChunkPos posChunk = new ChunkPos(bp.getX() >> 4, bp.getZ() >> 4);
-                              int dist = level.getServer().getPlayerList().getSimulationDistance();
-                              int count = FlowingFluids.waterPluggedThisSession;
-
-                              for (int x = posChunk.x - dist; x <= posChunk.x + dist; x++) {
-                                 for (int z = posChunk.z - dist; z <= posChunk.z + dist; z++) {
-                                    if (level.hasChunk(x, z)) {
-                                       PlugWaterFeature.processChunk(level, new ChunkPos(x, z), level.getChunk(x, z));
-                                    }
-                                 }
-                              }
-
-                              return message(
-                                 cont,
-                                 "All fluids, within "
-                                    + dist
-                                    + " chunks of you, have had any fluids that are exposed to air plugged up with appropriate blocks.\nThis will not affect any fluids that are not exposed to air, or are already plugged.\nThis has plugged "
-                                    + (FlowingFluids.waterPluggedThisSession - count)
-                                    + " fluids in total."
-                              );
-                           }
-                        )
-                  ))
-               .then(
-                  Commands.literal("force_tick_all_fluids_in_nearby_chunks")
-                     .executes(
-                        cont -> {
-                           ServerLevel level = ((CommandSourceStack)cont.getSource()).getLevel();
-                           Vec3 pos = ((CommandSourceStack)cont.getSource()).getPosition();
-                           BlockPos bp = new BlockPos((int)pos.x, (int)pos.y, (int)pos.z);
-                           ChunkPos posChunk = new ChunkPos(bp.getX() >> 4, bp.getZ() >> 4);
-                           int dist = level.getServer().getPlayerList().getSimulationDistance();
-                           RandomSource rand = level.getRandom();
-                           AtomicInteger count = new AtomicInteger();
-
-                           for (int x = posChunk.x - dist; x <= posChunk.x + dist; x++) {
-                              for (int z = posChunk.z - dist; z <= posChunk.z + dist; z++) {
-                                 if (level.hasChunk(x, z)) {
-                                    level.getChunk(x, z).findBlocks(BlockStateBase::liquid, (blockPos, blockState) -> {
-                                       level.scheduleTick(blockPos, blockState.getFluidState().getType(), 1 + rand.nextInt(200));
-                                       count.incrementAndGet();
-                                    });
-                                 }
-                              }
-                           }
-
-                           return message(
-                              cont,
-                              "All fluids, within "
-                                 + dist
-                                 + " chunks of you, have been forcibly added to the tick queue with random intervals over the next 0-10 seconds, EXPECT SOME LAG! Amount force ticked = "
-                                 + count.get()
-                           );
-                        }
-                     )
-               ))
-            .then(
-               Commands.literal("is_infinite_water_biome")
-                  .executes(
-                     cont -> {
-                        ServerLevel level = ((CommandSourceStack)cont.getSource()).getLevel();
-                        Vec3 pos = ((CommandSourceStack)cont.getSource()).getPosition();
-                        return message(
-                           cont,
-                           (FFFluidUtils.matchInfiniteBiomes(level.getBiome(new BlockPos((int)pos.x, (int)pos.y, (int)pos.z)))
-                              ? "You are IN an Infinite biome. By default these are: Oceans, Rivers, and Swamps.\nMods can add their own via the api but most modded oceans and rivers should be accounted for automatically by this mod."
-                              : "You are NOT IN an Infinite biome. By default these are: Oceans, Rivers, and Swamps.\nMods can add their own via the api but most modded oceans and rivers should be accounted for automatically by this mod.")
-                        );
-                     }
-                  )
-            ))
-         .then(Commands.literal("log_auto_performance_report").executes(cont -> {
-            if (FlowingFluids.config.autoPerformanceMode.enabled()) {
-               FFAutoPerformance.report();
-               return message(cont, "The Flowing Fluids auto performance handler report has been printed to the game log");
-            } else {
-               return message(cont, "Auto performance handling is not currently enabled, there is nothing to report.");
-            }
-         }));
    }
 
    public static LiteralArgumentBuilder<CommandSourceStack> drainAndFill() {
@@ -1073,55 +879,8 @@ public class FFCommands {
                            )
                      ))
                   .then(drainAndFill())
-            ))
-         .then(debug(commandBuildContext));
+            ));
       dispatcher.register(commands);
    }
 
-   private static int superSponge(Level level, BlockPos pos, Fluid fluid) {
-      boolean yes = true;
-      boolean no = false;
-      return BlockPos.breadthFirstTraversal(
-         pos,
-         32,
-         10000,
-         (blockPos, consumer) -> {
-            for (Direction direction : Direction.values()) {
-               consumer.accept(blockPos.relative(direction));
-            }
-         },
-         blockPos2 -> {
-            if (blockPos2.equals(pos)) {
-               return true;
-            } else {
-               BlockState blockState = level.getBlockState(blockPos2);
-               FluidState fluidState = level.getFluidState(blockPos2);
-               if (!fluidState.getType().isSame(fluid)) {
-                  return false;
-               } else {
-                  if (blockState.getBlock() instanceof BucketPickup bucketPickup && !bucketPickup.pickupBlock(level, blockPos2, blockState).isEmpty()) {
-                     return true;
-                  }
-
-                  if (blockState.getBlock() instanceof LiquidBlock) {
-                     level.setBlock(blockPos2, Blocks.AIR.defaultBlockState(), 3);
-                  } else {
-                     if (!blockState.is(Blocks.KELP)
-                        && !blockState.is(Blocks.KELP_PLANT)
-                        && !blockState.is(Blocks.SEAGRASS)
-                        && !blockState.is(Blocks.TALL_SEAGRASS)) {
-                        return false;
-                     }
-
-                     BlockEntity blockEntity = blockState.hasBlockEntity() ? level.getBlockEntity(blockPos2) : null;
-                     Block.dropResources(blockState, level, blockPos2, blockEntity);
-                     level.setBlock(blockPos2, Blocks.AIR.defaultBlockState(), 3);
-                  }
-
-                  return true;
-               }
-            }
-         }
-      );
-   }
 }

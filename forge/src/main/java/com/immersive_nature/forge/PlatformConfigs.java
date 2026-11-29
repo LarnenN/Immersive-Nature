@@ -161,11 +161,6 @@ public final class PlatformConfigs {
         fFloat(b, "auto_performance_mspt_target_multiplier", "Target tick time, as a part of the 50 ms a tick may take", d.autoPerformanceMSPTargetMultiplier, c -> c.autoPerformanceMSPTargetMultiplier, (c, v) -> c.autoPerformanceMSPTargetMultiplier = v);
         fBool(b, "auto_performance_show_messages", "Tell operators when automatic performance changes something", d.autoPerformanceShowMessages, c -> c.autoPerformanceShowMessages, (c, v) -> c.autoPerformanceShowMessages = v);
         b.pop();
-        b.push("debug");
-        fBool(b, "print_random_ticks", "Log fluid random ticks", d.printRandomTicks, c -> c.printRandomTicks, (c, v) -> c.printRandomTicks = v);
-        fBool(b, "debug_water_level_colours", "Colour water by its level", d.debugWaterLevelColours, c -> c.debugWaterLevelColours, (c, v) -> c.debugWaterLevelColours = v);
-        fBool(b, "announce_worldgen_actions", "Log what world generation does to fluids", d.announceWorldGenActions, c -> c.announceWorldGenActions, (c, v) -> c.announceWorldGenActions = v);
-        b.pop();
         b.pop();
     }
 
