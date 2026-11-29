@@ -8,9 +8,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import net.minecraft.ChatFormatting;
 import net.minecraft.core.Direction;
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BiomeTags;
@@ -51,7 +49,6 @@ public class FlowingFluids {
    public static Set<TagKey<Biome>> infiniteBiomeTags = new HashSet<>();
    public static Set<ResourceKey<Biome>> infiniteBiomes = new HashSet<>();
    public static FFConfig config = new FFConfig();
-   private static boolean showFirstMessage = true;
 
    public static void info(String str) {
       LOG.info("[Flowing Fluids] {}", str);
@@ -90,19 +87,6 @@ public class FlowingFluids {
    }
 
    public static void sendConfigToClient(ServerPlayer player) {
-      if (showFirstMessage && !config.hideStartMessage) {
-         boolean auto = config.autoPerformanceMode.enabled();
-         player.sendSystemMessage(
-            Component.translatable(
-               "immersive_nature.fluids.start",
-               Component.translatable(auto ? "immersive_nature.fluids.start.enabled" : "immersive_nature.fluids.start.disabled")
-                  .withStyle(auto ? ChatFormatting.GREEN : ChatFormatting.RED),
-               Component.literal("/flowing_fluids performance_and_presets").withStyle(ChatFormatting.GRAY)
-            ).withStyle(ChatFormatting.WHITE)
-         );
-         showFirstMessage = false;
-      }
-
       ForgePacketHandler.INSTANCE.send(PacketDistributor.PLAYER.with(() -> player), new ForgePacketHandler.FFConfigPacket());
       info("- Sending server config to [" + player.getName().getString() + "]");
    }

@@ -481,8 +481,7 @@
   "immersive_nature.fluids.text.pipes_will_now_not_consume_the": "Rohre verbrauchen den Quellblock jetzt nicht mehr.",
   "immersive_nature.fluids.text.pipes_will_now_consume_the_source": "Rohre verbrauchen den Quellblock jetzt.",
   "immersive_nature.fluids.text.create_mod_pipes_will_draw_fluids": "Rohre von Create ziehen Flüssigkeit nur, wenn der Eingangsblock voll ist (8 Stände). So bleiben die Stände mit Eimern und anderen Nutzungen gleich, und die Flüssigkeiten stören Create möglichst wenig. Wer Rohre ohne Gedanken an den Wasserverbrauch nutzen will, aktiviert die Einstellung für unendliche Rohre. In den Einstellungen von Create kann man außerdem verhindern, dass Rohre Wasserblöcke ausgeben",
-  "immersive_nature.fluids.text.use_any_of_the_commands_without": "Nutze einen Befehl ohne Argumente, z. B. '/flowing_fluids settings', um zu sehen, was er tut und welchen Wert er hat.",
-  "immersive_nature.fluids.text.the_flowing_fluids_start_message_will": "Die Startnachricht der Flüssigkeiten wird dem ersten Spieler nicht mehr angezeigt.",
+  "immersive_nature.fluids.text.use_any_of_the_commands_without": "Nutze einen Befehl ohne Argumente, z. B. '/flowing_fluids advanced_settings', um zu sehen, was er tut und welchen Wert er hat.",
   "immersive_nature.fluids.text.settings_for_flowing_fluids_use_these": "Einstellungen dafür, wie sich Flüssigkeiten verhalten.",
   "immersive_nature.fluids.text.enables_or_disables_plugging_all_fluids": "Aktiviert oder deaktiviert das Verschließen aller generierten Flüssigkeiten, neben oder unter denen Luft ist.\nDas verringert den Lag bei der Weltgenerierung ENORM.",
   "immersive_nature.fluids.text.world_gen_fluid_plugging_is_now": "Verschließen von Flüssigkeiten bei der Weltgenerierung ist jetzt aktiviert.",
@@ -549,8 +548,5 @@
   "immersive_nature.fluids.text.controls_if_liquids_flow_over_nearby": "Legt fest, ob Flüssigkeiten über nahe Kanten fließen oder an der Kante bleiben.",
   "immersive_nature.fluids.text.liquids_at_their_minimum_height_will": "Flüssigkeiten mit minimalem Stand fließen jetzt zu nahen Kanten und darüber, bis zu 4 Blöcke weit.",
   "immersive_nature.fluids.text.liquids_at_their_minimum_height_will_2": "Flüssigkeiten mit minimalem Stand fließen nicht mehr zu nahen Kanten.",
-  "immersive_nature.fluids.start": "§6[Immersive Nature: realistische Flüssigkeiten]§r\n- Die automatische Leistungsanpassung ist %s.\n- Sie ändert die Flüssigkeitseinstellungen für dich, wenn der Server laggt.\n- Mit %s kannst du das ändern oder fertige Spiel- und Leistungsvoreinstellungen wählen.",
-  "immersive_nature.fluids.start.enabled": "aktiviert",
-  "immersive_nature.fluids.start.disabled": "deaktiviert",
   "block.immersive_nature.snow_layer": "Schnee"
 }

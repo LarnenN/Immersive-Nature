@@ -5,7 +5,6 @@ import net.minecraft.core.Holder;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.server.commands.DebugMobSpawningCommand;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.InteractionResult;
@@ -17,7 +16,6 @@ import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.SnowLayerBlock;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.event.RegisterCommandsEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.network.NetworkHooks;
 import snownee.kiwi.loader.Platform;
@@ -32,11 +30,6 @@ public class CommonProxy {
 	public static boolean sereneseasons;
 
 	public CommonProxy() {
-		MinecraftForge.EVENT_BUS.addListener((RegisterCommandsEvent event) -> {
-			if (SnowCommonConfig.debugSpawningCommand) {
-				DebugMobSpawningCommand.register(event.getDispatcher());
-			}
-		});
 		MinecraftForge.EVENT_BUS.addListener((PlayerInteractEvent.RightClickBlock event) -> {
 			InteractionResult result = GameEvents.onItemUse(event.getEntity(), event.getLevel(), event.getHand(), event.getHitVec());
 			if (result.consumesAction()) {

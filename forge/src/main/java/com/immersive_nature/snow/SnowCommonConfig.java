@@ -28,7 +28,6 @@ public final class SnowCommonConfig {
 	public static boolean snowNaturalMelt = true;
 
 	public static boolean accumulationWinterOnly = false;
-	public static boolean debugSpawningCommand = false;
 	public static int weatherTickSlowness = 16;
 	public static boolean preventWorldgenLogSpam = true;
 	public static boolean skipSnowLoggingMushroom = true;

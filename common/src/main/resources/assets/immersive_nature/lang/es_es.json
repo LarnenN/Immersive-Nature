@@ -481,8 +481,7 @@
   "immersive_nature.fluids.text.pipes_will_now_not_consume_the": "Ahora las tuberías no gastan el bloque de fluido de origen.",
   "immersive_nature.fluids.text.pipes_will_now_consume_the_source": "Ahora las tuberías gastan el bloque de fluido de origen.",
   "immersive_nature.fluids.text.create_mod_pipes_will_draw_fluids": "Las tuberías de Create solo sacan fluido cuando el bloque de entrada está lleno (8 niveles). Así los niveles coinciden con los cubos y otros usos, y los fluidos interfieren lo menos posible con el funcionamiento de Create. Si quieres usar tuberías sin preocuparte por el agua, activa el ajuste de tuberías infinitas. En la configuración del propio Create también puedes impedir que las tuberías suelten bloques de agua",
-  "immersive_nature.fluids.text.use_any_of_the_commands_without": "Usa cualquier comando sin argumentos, p. ej. '/flowing_fluids settings', para ver qué hace y su valor actual.",
-  "immersive_nature.fluids.text.the_flowing_fluids_start_message_will": "El mensaje de inicio de los fluidos ya no se mostrará al primer jugador que entre.",
+  "immersive_nature.fluids.text.use_any_of_the_commands_without": "Usa cualquier comando sin argumentos, p. ej. '/flowing_fluids advanced_settings', para ver qué hace y su valor actual.",
   "immersive_nature.fluids.text.settings_for_flowing_fluids_use_these": "Ajustes de los fluidos: cómo se comportan los fluidos.",
   "immersive_nature.fluids.text.enables_or_disables_plugging_all_fluids": "Activa o desactiva tapar todos los fluidos generados con aire al lado o debajo.\nReduce ENORMEMENTE el lag al generar el mundo.",
   "immersive_nature.fluids.text.world_gen_fluid_plugging_is_now": "Tapar fluidos al generar el mundo ahora está activado.",
@@ -549,8 +548,5 @@
   "immersive_nature.fluids.text.controls_if_liquids_flow_over_nearby": "Si los líquidos caen por los bordes cercanos o se quedan en el borde.",
   "immersive_nature.fluids.text.liquids_at_their_minimum_height_will": "Los líquidos en su nivel mínimo ahora fluyen hacia los bordes cercanos y caen por ellos, hasta 4 bloques.",
   "immersive_nature.fluids.text.liquids_at_their_minimum_height_will_2": "Los líquidos en su nivel mínimo ya no fluyen hacia los bordes cercanos.",
-  "immersive_nature.fluids.start": "§6[Immersive Nature: fluidos realistas]§r\n- El ajuste automático de rendimiento está %s.\n- Cambia los ajustes de los fluidos por ti cuando el servidor va lento.\n- Usa %s para cambiarlo o elegir preajustes de juego y rendimiento.",
-  "immersive_nature.fluids.start.enabled": "activado",
-  "immersive_nature.fluids.start.disabled": "desactivado",
   "block.immersive_nature.snow_layer": "Nieve"
 }
