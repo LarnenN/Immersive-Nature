@@ -6,7 +6,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
-import net.minecraft.util.Mth;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Blocks;
@@ -15,7 +14,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.Heightmap;
 import com.immersive_nature.snow.block.SnowVariant;
-import com.immersive_nature.snow.entity.FallingSnowEntity;
 import com.immersive_nature.snow.mixin.IceBlockAccess;
 import com.immersive_nature.snow.util.CommonProxy;
 
@@ -68,12 +66,6 @@ public class WorldTickHandler {
 		if (!level.isRaining()) {
 			return;
 		}
-		int blizzard = SnowCommonConfig.snowGravity ? level.getGameRules().getInt(CoreModule.BLIZZARD_STRENGTH) : 0;
-		if (blizzard > 0) {
-			doBlizzard(level, pos, blizzard);
-			return;
-		}
-
 		BlockState state = level.getBlockState(pos);
 		if (SnowCommonConfig.snowAccumulationMaxLayers <= 0) {
 			return;
@@ -116,27 +108,5 @@ public class WorldTickHandler {
 		}
 	}
 
-
-	private static void doBlizzard(ServerLevel world, BlockPos pos, int blizzard) {
-		if (pos.getY() == world.getHeight()) {
-			return;
-		}
-		int frequency = world.getGameRules().getInt(CoreModule.BLIZZARD_FREQUENCY);
-		frequency = Mth.clamp(frequency, 0, 10000);
-		if (frequency == 0) {
-			return;
-		}
-		int i = world.random.nextInt(10000);
-		if (frequency != 10000 && i >= frequency) {
-			return;
-		}
-		blizzard = Mth.clamp(blizzard, 1, 8);
-		if (blizzard > 1) {
-			blizzard = world.random.nextInt(blizzard) + 1;
-		}
-		pos = pos.above(64);
-		FallingSnowEntity entity = new FallingSnowEntity(world, pos.getX() + 0.5D, pos.getY() - 0.5D, pos.getZ() + 0.5D, blizzard);
-		world.addFreshEntity(entity);
-	}
 
 }
