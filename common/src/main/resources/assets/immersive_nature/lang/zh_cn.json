@@ -481,8 +481,7 @@
   "immersive_nature.fluids.text.pipes_will_now_not_consume_the": "管道现在不会消耗源流体方块。",
   "immersive_nature.fluids.text.pipes_will_now_consume_the_source": "管道现在会消耗源流体方块。",
   "immersive_nature.fluids.text.create_mod_pipes_will_draw_fluids": "Create 的管道只会在输入方块满（8 级流体）时抽取流体。这是为了让流体量与桶等用法保持一致，并尽量不干扰 Create 的内部运作。如果想轻松使用管道而不必担心用水量，请开启无限管道设置。你也可以在 Create 自己的设置中禁止管道输出水方块",
-  "immersive_nature.fluids.text.use_any_of_the_commands_without": "使用任意命令时不加参数，例如 '/flowing_fluids settings'，即可查看该命令的作用和当前值。",
-  "immersive_nature.fluids.text.the_flowing_fluids_start_message_will": "流体启动消息将不再向第一个加入的玩家显示。",
+  "immersive_nature.fluids.text.use_any_of_the_commands_without": "使用任意命令时不加参数，例如 '/flowing_fluids advanced_settings'，即可查看该命令的作用和当前值。",
   "immersive_nature.fluids.text.settings_for_flowing_fluids_use_these": "流体设置，用于更改流体的行为。",
   "immersive_nature.fluids.text.enables_or_disables_plugging_all_fluids": "开启或关闭封堵所有生成时旁边或下方有空气的流体。\n这能极大地减少世界生成时的卡顿。",
   "immersive_nature.fluids.text.world_gen_fluid_plugging_is_now": "世界生成流体封堵现已开启。",
@@ -549,8 +548,5 @@
   "immersive_nature.fluids.text.controls_if_liquids_flow_over_nearby": "控制液体是流过附近的边缘，还是停在边缘处。",
   "immersive_nature.fluids.text.liquids_at_their_minimum_height_will": "处于最低高度的液体现在会流向并越过附近的边缘，最远 4 格。",
   "immersive_nature.fluids.text.liquids_at_their_minimum_height_will_2": "处于最低高度的液体不再流向附近的边缘。",
-  "immersive_nature.fluids.start": "§6[Immersive Nature：真实流体]§r\n- 自动性能调整已%s。\n- 服务器卡顿时，它会自动为你更改流体设置。\n- 使用 %s 来更改此项，或选择现成的玩法和性能预设。",
-  "immersive_nature.fluids.start.enabled": "启用",
-  "immersive_nature.fluids.start.disabled": "禁用",
   "block.immersive_nature.snow_layer": "雪"
 }

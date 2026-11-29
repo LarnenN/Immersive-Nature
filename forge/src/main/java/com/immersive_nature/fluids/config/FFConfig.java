@@ -70,7 +70,6 @@ public class FFConfig {
    public ObjectOpenHashSet<String> fluidBlacklist = new ObjectOpenHashSet();
    public int defaultSeaLevelOverride = Integer.MIN_VALUE;
    public Int2IntOpenHashMap dimensionSeaLevelOverrides = new Int2IntOpenHashMap();
-   public boolean hideStartMessage = false;
    public static int[] waterLevelColours = new int[]{
       ARGB32.color(255, 0, 0, 255),
       ARGB32.color(255, 0, 128, 255),
@@ -192,7 +191,6 @@ public class FFConfig {
          this.dimensionSeaLevelOverrides.put(key, value);
       }
 
-      this.hideStartMessage = buffer.readBoolean();
    }
 
    public void encodeToByteBuffer(FriendlyByteBuf buffer) {
@@ -263,7 +261,6 @@ public class FFConfig {
          buffer.writeInt(entry.getIntValue());
       }
 
-      buffer.writeBoolean(this.hideStartMessage);
    }
 
    public static enum AutoPerformance {

@@ -6,6 +6,8 @@
 - Dynamic Trees: smoldering charred branches, like the smoldering charred log. A branch that just charred keeps smoldering with a chance (new option `charring.dynamic_trees.smoldering_chance`, 0.5). Smoldering branches have an animated glowing texture, give a little light, give off embers and burn mobs that step on them. Rain, a wet biome or water next to them put them out; fire or magma next to them, a flint and steel or a fire charge light them again.
 
 ### Changed
+- Removed the fluids start message shown to the first player joining a world, together with the `/flowing_fluids hide_start_message` command and the `fluids.hide_start_message` option.
+- Removed the `/debugmobspawning` debug command and its `snow.debug.mob_spawning_command` option.
 - Removed the `/disable_enable_rain_water` command and its `rain_water.can_disable` option: rain water can no longer be switched off per player.
 - The Create mod settings (water wheels and pipes) are now only in the config (`fluids` section: `create_water_wheel_mode`, `create_infinite_pipes`, `create_water_wheel_flow_max_tick_interval`); the `/flowing_fluids create_mod_compat` commands are gone.
 - Water evaporation reworked: water evaporates one level at a time, from puddles and full blocks alike, but only where nothing is above its surface (no roof, glass or leaves) and no rain falls on it. Oceans, rivers, swamps and waterlogged blocks don't evaporate. The option is now `fluids.refill_and_evaporation.evaporation_chance_per_level` (0.1 per random tick; the old `evaporation_chance` is no longer used). Rain refill no longer depends on the evaporation chance.

@@ -646,15 +646,11 @@ public class FFCommands {
                            .executes(
                               c -> message(
                                     c,
-                                    "Use any of the commands without adding any of it's arguments, E.G '/flowing_fluids settings', to get a description of what the command does and it's current value."
+                                    "Use any of the commands without adding any of it's arguments, E.G '/flowing_fluids advanced_settings', to get a description of what the command does and it's current value."
                                  )
                            )
                      ))
-                  .then(presets()))
-               .then(Commands.literal("hide_start_message").executes(c -> {
-                  FlowingFluids.config.hideStartMessage = true;
-                  return messageAndSaveConfig(c, "The Flowing Fluids start message will no longer be shown to the first player joining.");
-               })))
+                  .then(presets())))
             .then(
                ((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal(
                                              "advanced_settings"

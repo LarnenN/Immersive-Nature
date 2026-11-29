@@ -79,7 +79,6 @@ public final class PlatformConfigs {
         integer(b, SNOW, "weather_tick_slowness", "How slowly rain and snow tick. 16 = default, higher = slower", 16, 1, 1000, v -> SnowCommonConfig.weatherTickSlowness = v);
         b.pop();
         b.push("debug");
-        bool(b, SNOW, "mob_spawning_command", "Adds the /debugmobspawning command", false, v -> SnowCommonConfig.debugSpawningCommand = v);
         bool(b, SNOW, "prevent_worldgen_log_spam", "Hides harmless log messages from snow-covered blocks during world generation", true, v -> SnowCommonConfig.preventWorldgenLogSpam = v);
         bool(b, SNOW, "skip_mushrooms_in_worldgen", "Don't snow-cover mushrooms during world generation", true, v -> SnowCommonConfig.skipSnowLoggingMushroom = v);
         b.pop();
@@ -166,7 +165,6 @@ public final class PlatformConfigs {
         fBool(b, "print_random_ticks", "Log fluid random ticks", d.printRandomTicks, c -> c.printRandomTicks, (c, v) -> c.printRandomTicks = v);
         fBool(b, "debug_water_level_colours", "Colour water by its level", d.debugWaterLevelColours, c -> c.debugWaterLevelColours, (c, v) -> c.debugWaterLevelColours = v);
         fBool(b, "announce_worldgen_actions", "Log what world generation does to fluids", d.announceWorldGenActions, c -> c.announceWorldGenActions, (c, v) -> c.announceWorldGenActions = v);
-        fBool(b, "hide_start_message", "Hide the fluids message shown when joining a world", d.hideStartMessage, c -> c.hideStartMessage, (c, v) -> c.hideStartMessage = v);
         b.pop();
         b.pop();
     }

@@ -481,8 +481,7 @@
   "immersive_nature.fluids.text.pipes_will_now_not_consume_the": "Les tuyaux ne consomment plus le bloc de fluide source.",
   "immersive_nature.fluids.text.pipes_will_now_consume_the_source": "Les tuyaux consomment maintenant le bloc de fluide source.",
   "immersive_nature.fluids.text.create_mod_pipes_will_draw_fluids": "Les tuyaux de Create ne prélèvent du fluide que si le bloc d'entrée est plein (8 niveaux). C'est nécessaire pour que les niveaux restent cohérents avec les seaux et autres usages, et pour que les fluides gênent le moins possible le fonctionnement interne de Create. Si vous voulez utiliser les tuyaux sans vous soucier de l'eau, activez le réglage des tuyaux infinis. Vous pouvez aussi empêcher les tuyaux de Create de déverser des blocs d'eau dans ses propres réglages",
-  "immersive_nature.fluids.text.use_any_of_the_commands_without": "Utilisez n'importe quelle commande sans arguments, ex. '/flowing_fluids settings', pour voir ce qu'elle fait et sa valeur actuelle.",
-  "immersive_nature.fluids.text.the_flowing_fluids_start_message_will": "Le message de démarrage des fluides ne sera plus affiché au premier joueur qui se connecte.",
+  "immersive_nature.fluids.text.use_any_of_the_commands_without": "Utilisez n'importe quelle commande sans arguments, ex. '/flowing_fluids advanced_settings', pour voir ce qu'elle fait et sa valeur actuelle.",
   "immersive_nature.fluids.text.settings_for_flowing_fluids_use_these": "Réglages des fluides : comment les fluides se comportent.",
   "immersive_nature.fluids.text.enables_or_disables_plugging_all_fluids": "Active ou désactive le bouchage de tous les fluides générés avec de l'air à côté ou en dessous.\nCela réduit ÉNORMÉMENT le lag pendant la génération du monde.",
   "immersive_nature.fluids.text.world_gen_fluid_plugging_is_now": "Le bouchage des fluides pendant la génération du monde est maintenant activé.",
@@ -549,8 +548,5 @@
   "immersive_nature.fluids.text.controls_if_liquids_flow_over_nearby": "Indique si les liquides coulent par-dessus les bords proches ou restent au bord.",
   "immersive_nature.fluids.text.liquids_at_their_minimum_height_will": "Les liquides à leur hauteur minimale coulent maintenant vers les bords proches et par-dessus, jusqu'à 4 blocs.",
   "immersive_nature.fluids.text.liquids_at_their_minimum_height_will_2": "Les liquides à leur hauteur minimale ne coulent plus vers les bords proches.",
-  "immersive_nature.fluids.start": "§6[Immersive Nature : fluides réalistes]§r\n- L'ajustement automatique des performances est %s.\n- Il modifie les réglages des fluides pour vous quand le serveur rame.\n- Utilisez %s pour le changer ou choisir des préréglages de jeu et de performances.",
-  "immersive_nature.fluids.start.enabled": "activé",
-  "immersive_nature.fluids.start.disabled": "désactivé",
   "block.immersive_nature.snow_layer": "Neige"
 }
