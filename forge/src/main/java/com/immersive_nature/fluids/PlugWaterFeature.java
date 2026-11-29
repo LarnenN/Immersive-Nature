@@ -154,11 +154,6 @@ public class PlugWaterFeature {
          blockState = Blocks.SAND.defaultBlockState();
       }
 
-      if (FlowingFluids.config.announceWorldGenActions) {
-         FlowingFluids.info("placed block during world gen: " + blockState + " at /tp @s " + pos.getX() + " " + pos.getY() + " " + pos.getZ());
-      }
-
-      FlowingFluids.waterPluggedThisSession++;
       chunk.setBlockState(pos, blockState, false);
    }
 }

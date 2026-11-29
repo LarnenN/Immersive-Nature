@@ -182,6 +182,8 @@ public class FFCommands {
          );
 
       for (FFConfigPreset configPreset : FFConfigPreset.registered) {
+         // the "~auto_perf_..." presets are the steps automatic performance handling switches between; not for manual use
+         if (configPreset.commandName.startsWith("~")) continue;
          presets.then(((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal(configPreset.commandName.toLowerCase()).executes(cont -> {
             configPreset.apply(FlowingFluids.config);
             return messageAndSaveConfig(cont, configPreset.explanation + "\n---------\nApplied the preset: " + configPreset.commandName.toLowerCase());

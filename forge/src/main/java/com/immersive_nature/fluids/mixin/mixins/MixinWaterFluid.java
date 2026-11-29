@@ -55,41 +55,22 @@ public abstract class MixinWaterFluid extends FlowingFluid {
                if (amount < 8) {
                   boolean hasSkyLight = level.getBrightness(LightLayer.SKY, blockPos) > 0;
                   if (this.ff$tryBiomeFillOrDrain(level, blockPos, amount, level.random.nextFloat(), isInfBiome, isWithinInfBiomeHeights, hasSkyLight)) {
-                     if (FlowingFluids.config.printRandomTicks) {
-                        FlowingFluids.info("--- Water was filled by biome at " + blockPos + ". Chance: " + FlowingFluids.config.oceanRiverSwampRefillChance);
-                     }
-
                      return;
                   }
 
                   if (this.ff$tryRainFill(level, blockPos, level.random.nextFloat(), isInfBiome, isWithinInfBiomeHeights)) {
-                     if (FlowingFluids.config.printRandomTicks) {
-                        FlowingFluids.info("--- Water was filled by rain at " + blockPos + ". Chance: " + FlowingFluids.config.rainRefillChance);
-                     }
-
                      return;
                   }
 
                   if (this.ff$tryEvaporateNether(level, blockPos, amount, level.random.nextFloat())) {
-                     if (FlowingFluids.config.printRandomTicks) {
-                        FlowingFluids.info("--- Water was evaporated via Nether at " + blockPos + ". Chance: " + FlowingFluids.config.evaporationChanceV2);
-                     }
-
                      return;
                   }
 
                } else if (this.ff$tryRainFill(level, blockPos, level.random.nextFloat(), isInfBiome, isWithinInfBiomeHeights)) {
-                  if (FlowingFluids.config.printRandomTicks) {
-                     FlowingFluids.info("--- Water was filled by rain at " + blockPos + ". Chance: " + FlowingFluids.config.rainRefillChance);
-                  }
-
                   return;
                }
 
-               if (this.ff$tryEvaporate(level, blockPos, amount, level.random.nextFloat(), isInfBiome)
-                  && FlowingFluids.config.printRandomTicks) {
-                  FlowingFluids.info("--- Water was evaporated - non Nether at " + blockPos + ". Chance: " + FlowingFluids.config.evaporationChanceV2);
-               }
+               this.ff$tryEvaporate(level, blockPos, amount, level.random.nextFloat(), isInfBiome);
             }
          }
       }

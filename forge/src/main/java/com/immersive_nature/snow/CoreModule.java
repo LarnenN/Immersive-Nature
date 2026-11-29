@@ -9,8 +9,6 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
-import net.minecraft.world.level.GameRules;
-import net.minecraft.world.level.GameRules.IntegerValue;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SoundType;
@@ -123,16 +121,6 @@ public class CoreModule extends AbstractModule {
 
 	@Name("snow_normalize")
 	public static final KiwiGO<LootPoolEntryType> NORMALIZE = go(() -> new LootPoolEntryType(new NormalizeLoot.Serializer()));
-
-	public static final GameRules.Key<IntegerValue> BLIZZARD_STRENGTH = GameRules.register(
-			SnowRealMagic.MODID + ":blizzardStrength",
-			GameRules.Category.MISC,
-			IntegerValue.create(0));
-
-	public static final GameRules.Key<IntegerValue> BLIZZARD_FREQUENCY = GameRules.register(
-			SnowRealMagic.MODID + ":blizzardFrequency",
-			GameRules.Category.MISC,
-			IntegerValue.create(10000));
 
 	public CoreModule() {
 		decorators.remove(ForgeRegistries.BLOCKS);

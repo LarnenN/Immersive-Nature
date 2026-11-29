@@ -9,7 +9,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.FastColor.ARGB32;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.material.Fluid;
@@ -27,11 +26,9 @@ public class FFConfig {
    public float oceanRiverSwampRefillChance = 1.0F;
    public float evaporationChanceV2 = 0.1F;
    public float evaporationNetherChance = 1.0F;
-   public boolean printRandomTicks = false;
    public boolean hideFlowingTexture = true;
    public FFConfig.LiquidHeight fullLiquidHeight = FFConfig.LiquidHeight.REGULAR;
    public float farmlandDrainWaterChance = 0.01F;
-   public boolean debugWaterLevelColours = false;
    public FFConfig.WaterLogFlowMode waterLogFlowMode = FFConfig.WaterLogFlowMode.IN_FROM_TOP_ELSE_OUT;
    public int waterFlowDistance = 4;
    public int lavaFlowDistance = 2;
@@ -42,7 +39,6 @@ public class FFConfig {
    public int randomTickLevelingDistance = 32;
    public float drinkWaterToBreedAnimalChance = 0.1F;
    public boolean encloseAllFluidOnWorldGen = true;
-   public boolean announceWorldGenActions = false;
    public boolean easyPistonPump = true;
    public boolean waterFlowAffectsBoats = false;
    public boolean waterFlowAffectsEntities = true;
@@ -70,16 +66,6 @@ public class FFConfig {
    public ObjectOpenHashSet<String> fluidBlacklist = new ObjectOpenHashSet();
    public int defaultSeaLevelOverride = Integer.MIN_VALUE;
    public Int2IntOpenHashMap dimensionSeaLevelOverrides = new Int2IntOpenHashMap();
-   public static int[] waterLevelColours = new int[]{
-      ARGB32.color(255, 0, 0, 255),
-      ARGB32.color(255, 0, 128, 255),
-      ARGB32.color(255, 0, 255, 192),
-      ARGB32.color(255, 0, 255, 0),
-      ARGB32.color(255, 255, 255, 0),
-      ARGB32.color(255, 255, 128, 0),
-      ARGB32.color(255, 255, 0, 0),
-      ARGB32.color(255, 255, 255, 255)
-   };
    public static final ResourceLocation SERVER_CONFIG_PACKET_ID = FFFluidUtils.res("immersive_nature:fluids_config_packet");
 
    public boolean isFluidAllowed(Fluid fluid) {
@@ -134,11 +120,9 @@ public class FFConfig {
       this.oceanRiverSwampRefillChance = buffer.readFloat();
       this.evaporationChanceV2 = buffer.readFloat();
       this.evaporationNetherChance = buffer.readFloat();
-      this.printRandomTicks = buffer.readBoolean();
       this.hideFlowingTexture = buffer.readBoolean();
       this.fullLiquidHeight = (FFConfig.LiquidHeight)buffer.readEnum(FFConfig.LiquidHeight.class);
       this.farmlandDrainWaterChance = buffer.readFloat();
-      this.debugWaterLevelColours = buffer.readBoolean();
       this.waterLogFlowMode = (FFConfig.WaterLogFlowMode)buffer.readEnum(FFConfig.WaterLogFlowMode.class);
       this.waterFlowDistance = buffer.readVarInt();
       this.lavaFlowDistance = buffer.readVarInt();
@@ -149,7 +133,6 @@ public class FFConfig {
       this.randomTickLevelingDistance = buffer.readVarInt();
       this.drinkWaterToBreedAnimalChance = buffer.readFloat();
       this.encloseAllFluidOnWorldGen = buffer.readBoolean();
-      this.announceWorldGenActions = buffer.readBoolean();
       this.easyPistonPump = buffer.readBoolean();
       this.waterFlowAffectsBoats = buffer.readBoolean();
       this.waterFlowAffectsEntities = buffer.readBoolean();
@@ -203,11 +186,9 @@ public class FFConfig {
       buffer.writeFloat(this.oceanRiverSwampRefillChance);
       buffer.writeFloat(this.evaporationChanceV2);
       buffer.writeFloat(this.evaporationNetherChance);
-      buffer.writeBoolean(this.printRandomTicks);
       buffer.writeBoolean(this.hideFlowingTexture);
       buffer.writeEnum(this.fullLiquidHeight);
       buffer.writeFloat(this.farmlandDrainWaterChance);
-      buffer.writeBoolean(this.debugWaterLevelColours);
       buffer.writeEnum(this.waterLogFlowMode);
       buffer.writeVarInt(this.waterFlowDistance);
       buffer.writeVarInt(this.lavaFlowDistance);
@@ -218,7 +199,6 @@ public class FFConfig {
       buffer.writeVarInt(this.randomTickLevelingDistance);
       buffer.writeFloat(this.drinkWaterToBreedAnimalChance);
       buffer.writeBoolean(this.encloseAllFluidOnWorldGen);
-      buffer.writeBoolean(this.announceWorldGenActions);
       buffer.writeBoolean(this.easyPistonPump);
       buffer.writeBoolean(this.waterFlowAffectsBoats);
       buffer.writeBoolean(this.waterFlowAffectsEntities);
