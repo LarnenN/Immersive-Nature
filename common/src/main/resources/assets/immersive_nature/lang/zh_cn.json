@@ -552,8 +552,5 @@
   "immersive_nature.fluids.start": "§6[Immersive Nature：真实流体]§r\n- 自动性能调整已%s。\n- 服务器卡顿时，它会自动为你更改流体设置。\n- 使用 %s 来更改此项，或选择现成的玩法和性能预设。",
   "immersive_nature.fluids.start.enabled": "启用",
   "immersive_nature.fluids.start.disabled": "禁用",
-  "immersive_nature.rain_water.cannot_disable": "此服务器上无法关闭雨水",
-  "immersive_nature.rain_water.disabled": "雨水已关闭",
-  "immersive_nature.rain_water.enabled": "雨水已开启",
   "block.immersive_nature.snow_layer": "雪"
 }
