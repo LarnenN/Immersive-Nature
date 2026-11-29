@@ -38,7 +38,6 @@ public class IceGrowth extends BuiltinBlockGrowth {
 
         RandomSource random = level.random;
 
-        //move to json??
         if (random.nextFloat() < 0.003f) {
             BlockPos icePos = pos.below();
 

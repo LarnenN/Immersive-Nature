@@ -35,7 +35,7 @@ import java.util.function.Supplier;
 
 public class BlockGrowthHandler extends RegistryAccessJsonReloadListener {
 
-    private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create(); //json object that will write stuff
+    private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
 
     public static final BlockGrowthHandler RELOAD_INSTANCE = new BlockGrowthHandler();
 

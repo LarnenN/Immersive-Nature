@@ -32,7 +32,6 @@ public class LayerBlock extends FallingBlock {
     public static final IntegerProperty LAYERS_8 = BlockStateProperties.LAYERS;
     private static final VoxelShape[] SHAPE_BY_LAYER = new VoxelShape[8 + 1];
 
-    private final int min;
     private final int max;
 
     static {
@@ -43,15 +42,11 @@ public class LayerBlock extends FallingBlock {
     public LayerBlock(Properties properties) {
         super(properties);
         this.registerDefaultState(this.stateDefinition.any().setValue(layerProperty(), 1));
-        this.min = Collections.min(this.layerProperty().getPossibleValues());
         this.max = Collections.max(this.layerProperty().getPossibleValues());
     }
 
     public final int getMaxLayers() {
         return max;
-    }
-    public final int getMinLayers() {
-        return min;
     }
 
     public IntegerProperty layerProperty() {
@@ -101,7 +96,6 @@ public class LayerBlock extends FallingBlock {
         return true;
     }
 
-    //ugly but works
     @Override
     public BlockState updateShape(BlockState state, Direction direction, BlockState facingState, LevelAccessor level, BlockPos currentPos, BlockPos otherPos) {
         if (level instanceof ServerLevel serverLevel) {

@@ -92,17 +92,6 @@ public class ThinIceBlock extends IceBlock implements LiquidBlockContainer {
 
     @Override
     public void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
-        /*
-        if (state.getValue(HAS_ICE)) {
-            if (level.getBlockState(pos.above()).is(Blocks.AIR) && (level.isRaining() || level.isNight())
-                    && level.getBiome(pos).is(ModTags.ICY) && isDimEnoughToForm(state, level, pos)) {
-                for (Direction direction : Direction.values()) {
-                    if (level.getBlockState(pos.relative(direction)).is(Blocks.WATER)) {
-                        level.setBlockAndUpdate(pos.relative(direction), this.getPlacement(level, pos));
-                    }
-                }
-            }
-        }*/
 
         if (level.getBrightness(LightLayer.BLOCK, pos) > 11 - state.getLightBlock(level, pos)) {
             this.melt(state, level, pos);

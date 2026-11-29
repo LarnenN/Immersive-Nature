@@ -71,7 +71,6 @@ public interface Crackable extends Weatherable {
     Supplier<BiMap<Block, Block>> CRACK_LEVEL_DECREASES = Suppliers.memoize(() -> CRACK_LEVEL_INCREASES.get().inverse());
 
 
-    //these can be removed if you want
 
 
     static BlockState getUncrackedCrackBlock(BlockState state) {

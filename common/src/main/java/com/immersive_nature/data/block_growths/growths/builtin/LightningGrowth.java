@@ -47,7 +47,7 @@ public class LightningGrowth extends BuiltinBlockGrowth {
     public void onLightningHit(BlockPos centerPos, Level level, int rec) {
         if (!(growthChance == 1 || level.random.nextFloat() < growthChance)) return;
 
-        if (rec == 0 && !CommonConfigs.VITRIFIED_LIGHTNING.get()) return; //TODO: remove config
+        if (rec == 0 && !CommonConfigs.VITRIFIED_LIGHTNING.get()) return;
 
 
         this.convert(level, centerPos);

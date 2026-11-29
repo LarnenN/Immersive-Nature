@@ -2,7 +2,6 @@
 package com.immersive_nature.fluids;
 
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
-import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -21,9 +20,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraftforge.fml.ModList;
-import net.minecraftforge.fml.loading.FMLPaths;
 import net.minecraftforge.fml.loading.LoadingModList;
-import net.minecraftforge.forgespi.language.IModInfo;
 import net.minecraftforge.network.PacketDistributor;
 import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
@@ -90,10 +87,6 @@ public class FlowingFluids {
       info("- Sending server config to [" + player.getName().getString() + "]");
    }
 
-   public static Path getConfigDirectory() {
-      return FMLPaths.GAMEDIR.get().resolve(FMLPaths.CONFIGDIR.get());
-   }
-
    public static boolean isThisModLoaded(String modId) {
       try {
          ModList list = ModList.get();
@@ -112,26 +105,6 @@ public class FlowingFluids {
       }
 
       return false;
-   }
-
-   public static List<String> modsLoaded() {
-      try {
-         ModList list = ModList.get();
-         if (list != null) {
-            return list.getMods().stream().<String>map(IModInfo::getModId).toList();
-         }
-
-         LoadingModList list2 = LoadingModList.get();
-         if (list2 != null) {
-            return list2.getModFiles().stream().flatMap(it -> it.getMods().stream()).<String>map(IModInfo::getModId).toList();
-         }
-
-         error("Forge ModList checking failed!");
-      } catch (Exception var2) {
-         error("Forge ModList checking failed, via exception!");
-      }
-
-      return List.of();
    }
 
    // the settings live in the "fluids" section of the Immersive Nature config

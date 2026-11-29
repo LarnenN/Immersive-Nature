@@ -89,7 +89,6 @@ public class ConfigurableBlockGrowth implements IBlockGrowth {
         for (var randomBlockList : growthForDirection) {
             //if direction is null it means if is for all directions
             if (randomBlockList.direction.isEmpty()) {//hackery
-                //clearing builders since only 1 exist no
                 dirBuilder = SimpleWeightedRandomList.builder();
                 growthBuilder = new ImmutableMap.Builder<>();
                 blockBuilder = new ImmutableSet.Builder<>();
@@ -237,7 +236,7 @@ public class ConfigurableBlockGrowth implements IBlockGrowth {
             if (targetSelf || targetPredicate.test(target, seed)) {
                 if (targetSelf && targetPredicate instanceof RandomBlockMatchTestAccessor rbm) {
                     //hack to get a probability here for self target
-                    if ((seed.nextFloat() >= rbm.getProbability())) return; //TODO: use AW here
+                    if ((seed.nextFloat() >= rbm.getProbability())) return;
                 }
                 var l = blockGrowths.get(dir);
                 if (l != null) {

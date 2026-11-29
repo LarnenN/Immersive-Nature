@@ -253,10 +253,6 @@ public class FFConfig {
          return this != OFF;
       }
 
-      public String pretty() {
-         return this == OFF ? "" : " with " + this.pretty2();
-      }
-
       public String pretty2() {
          return switch (this) {
             case OFF -> "";

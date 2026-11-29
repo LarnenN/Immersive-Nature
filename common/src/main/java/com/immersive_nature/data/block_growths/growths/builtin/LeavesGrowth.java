@@ -154,7 +154,6 @@ public class LeavesGrowth extends BuiltinBlockGrowth {
         BlockState downState = level.getBlockState(downPos);
         if (!downState.canOcclude() || !downState.isFaceSturdy(level, downPos, Direction.UP)) {
 
-            //packet here
             NetworkHandler.CHANNEL.sendToAllClientPlayersInRange(level, pos, 32,
                     new SendCustomParticlesPacket(SendCustomParticlesPacket.EventType.DECAY_LEAVES,
                             pos, Block.getId(state)));

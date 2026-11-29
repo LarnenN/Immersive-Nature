@@ -303,7 +303,6 @@ public final class Hooks {
 		BlockState newState = level.getBlockState(pos);
 		Block.pushEntitiesUp(state, newState, level, pos);
 		if (fallingEffect) {
-			//todo: check if it's available
 			SSnowLandEffectPacket.send(level, pos, originLayers, layers);
 		} else if (playSound) {
 			SoundType soundtype = Blocks.SNOW.getSoundType(Blocks.SNOW.defaultBlockState());

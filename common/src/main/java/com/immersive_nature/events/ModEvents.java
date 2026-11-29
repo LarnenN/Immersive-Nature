@@ -263,7 +263,6 @@ public class ModEvents {
     }
 
 
-    //maybe put this into crackable blocks. has the advantage here that it can work on modded blocks we dont own
     private static InteractionResult pickaxeCracking(Item item, ItemStack stack, BlockPos pos, BlockState state,
                                                      Player player, Level level, InteractionHand hand, BlockHitResult hitResult) {
         if (item instanceof PickaxeItem && CommonConfigs.PICKAXE_CRACKING.get()) {
@@ -293,7 +292,6 @@ public class ModEvents {
     }
 
 
-    //well this could very well be in each crackable classes...
     private static InteractionResult brickRepair(Item item, ItemStack stack, BlockPos pos, BlockState state, Player
         player, Level level, InteractionHand hand, BlockHitResult hitResult) {
         if (state.getBlock() instanceof Crackable crackable && state.is(ModTags.CRACKED) && (crackable.getRepairItem(state) == item || item.getDefaultInstance().is(ModItems.MORTAR.get()))) {

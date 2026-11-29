@@ -102,7 +102,6 @@ public class WorldTickHandler {
 					break;
 				}
 				Hooks.convert(level, pos.move(Direction.DOWN), state, 1, 3, SnowCommonConfig.placeSnowOnBlockNaturally);
-				//FIXME I should make snow melts somehow
 			}
 		}
 	}

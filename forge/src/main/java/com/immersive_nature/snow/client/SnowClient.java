@@ -50,7 +50,6 @@ public final class SnowClient {
 			boolean cullSides,
 			RenderAPI api) {
 		if (state.getBlock() instanceof WatcherSnowVariant watcher) {
-			//FIXME find out if still necessary
 			watcher.updateOptions(state, world, pos, options);
 		}
 		boolean rendered = false;

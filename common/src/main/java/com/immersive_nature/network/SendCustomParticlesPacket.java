@@ -56,7 +56,6 @@ public class SendCustomParticlesPacket implements Message {
                 var leafParticle = new BlockParticleOption(ParticleTypes.BLOCK, state);
                 int color = Minecraft.getInstance().getBlockColors().getColor(state, level, pos, 0);
 
-                //add more than one?
                 for (int i = 0; i < 20; i++) {
                     double d = pos.getX() + level.random.nextDouble();
                     double e = pos.getY() - 0.05;

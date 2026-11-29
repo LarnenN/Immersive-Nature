@@ -10,7 +10,6 @@ import net.minecraft.world.level.biome.Biome;
 import java.util.List;
 import java.util.function.Supplier;
 
-//just because I can
 record OrTest(List<IPositionRuleTest> predicates) implements IPositionRuleTest {
 
     public static final String NAME = "or";

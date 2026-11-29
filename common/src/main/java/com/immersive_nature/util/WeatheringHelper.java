@@ -320,17 +320,6 @@ public class WeatheringHelper {
     }
 
 
-    //(for fire I think)
-    public boolean ashStuff(BlockState state, Level level, BlockPos pos) {
-        BlockState downState = level.getBlockState(pos.below());
-        if (level.random.nextFloat() > 0.2f) {
-        } else if (downState.is(Blocks.GRASS_BLOCK)) {
-            return level.setBlockAndUpdate(pos.below(), Blocks.DIRT.defaultBlockState());
-        }
-        return false;
-    }
-
-
     public static void growHangingRoots(ServerLevel level, RandomSource random, BlockPos pos) {
         Direction dir = Direction.values()[1 + random.nextInt(5)].getOpposite();
         BlockPos targetPos = pos.relative(dir);

@@ -69,7 +69,7 @@ public class WeedsBlock extends CropBlock {
 
     @Override
     public void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
-        if (level.random.nextFloat() < 0.1 && entity instanceof Player player) { //no more dead villagers
+        if (level.random.nextFloat() < 0.1 && entity instanceof Player player) { // only players are hurt
             if (!level.isClientSide && state.getValue(AGE) > 0 && (entity.xOld != entity.getX() || entity.zOld != entity.getZ())) {
                 if (player.getItemBySlot(EquipmentSlot.FEET).isEmpty() || !CommonConfigs.LEGGINGS_PREVENTS_THORN_DAMAGE.get()) {
                     double d0 = Math.abs(entity.getX() - entity.xOld);
