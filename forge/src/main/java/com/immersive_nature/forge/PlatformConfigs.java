@@ -73,6 +73,7 @@ public final class PlatformConfigs {
         bool(b, SNOW, "during_snowstorm", "Snow piles up during thunderstorms", true, v -> SnowCommonConfig.snowAccumulationDuringSnowstorm = v);
         integer(b, SNOW, "max_layers", "The most layers snow piles up to. 9 = no limit", 8, 0, 9, v -> SnowCommonConfig.snowAccumulationMaxLayers = v);
         bool(b, SNOW, "melt_in_warm_biomes", "Snow and ice melt in warm biomes", false, v -> SnowCommonConfig.snowAndIceMeltInWarmBiomes = v);
+        bool(b, SNOW, "snow_melts_in_warm_biomes", "Snow (not ice) melts in warm biomes under the open sky, e.g. snow piled up by Weather2 snowstorms outside cold biomes. Snowy stones under it thaw afterwards", true, v -> SnowCommonConfig.snowMeltInWarmBiomes = v);
         bool(b, SNOW, "natural_melting", "Snow thicker than one layer slowly melts down", true, v -> SnowCommonConfig.snowNaturalMelt = v);
         bool(b, SNOW, "winter_only", "With a seasons mod, snow piles up only in winter", false, v -> SnowCommonConfig.accumulationWinterOnly = v);
         integer(b, SNOW, "weather_tick_slowness", "How slowly rain and snow tick. 16 = default, higher = slower", 16, 1, 1000, v -> SnowCommonConfig.weatherTickSlowness = v);

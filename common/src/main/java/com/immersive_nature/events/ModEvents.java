@@ -428,6 +428,20 @@ public class ModEvents {
         BlockGrowthHandler.tickBlock(TickSource.LIGHTNING, blockState, (ServerLevel) level, blockPos);
     }
 
+    /**
+     * Fire can also burn a block by putting fire in its place instead of removing it (that way has no fire consume
+     * event). Wood still chars that way, with the same chances; returns the charred state or null if it burns.
+     */
+    @org.jetbrains.annotations.Nullable
+    public static BlockState charInsteadOfFire(ServerLevel level, BlockPos pos, BlockState state) {
+        BlockState branch = com.immersive_nature.integrations.DynamicTreesCompat.tryCharBranch(level, pos, state);
+        if (branch != null) return branch;
+        BlockState charred = WeatheringHelper.getCharredState(state);
+        double charChance = CommonConfigs.FIRE_CHARS_WOOD_CHANCE.get();
+        if (charred == null || charChance <= 0 || level.random.nextFloat() >= charChance) return null;
+        return charred.setValue(CharredBlock.SMOLDERING, level.random.nextBoolean());
+    }
+
     @EventCalled
     public static void onFireConsume(IFireConsumeBlockEvent event) {
         var level = event.getLevel();

@@ -23,6 +23,8 @@ public final class SnowCommonConfig {
 	public static boolean snowAccumulationDuringSnowstorm = true;
 	public static int snowAccumulationMaxLayers = 8;
 	public static boolean snowAndIceMeltInWarmBiomes = false;
+	/** Immersive Nature: snow (not ice) melts in warm biomes, e.g. snow left by Weather2 snowstorms outside cold biomes. */
+	public static boolean snowMeltInWarmBiomes = true;
 	public static boolean snowNaturalMelt = true;
 
 	public static boolean accumulationWinterOnly = false;
