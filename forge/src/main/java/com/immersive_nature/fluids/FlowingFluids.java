@@ -134,14 +134,6 @@ public class FlowingFluids {
       return List.of();
    }
 
-   public static boolean isForge() {
-      return !isFabric();
-   }
-
-   public static boolean isFabric() {
-      return false;
-   }
-
    // the settings live in the "fluids" section of the Immersive Nature config
    public static void loadConfig() {
       com.immersive_nature.forge.PlatformConfigs.loadFluids();

@@ -112,10 +112,6 @@ public class SnowSlabBlock extends Block implements WaterLoggableSnowVariant {
 		return true;
 	}
 
-	//	@Override
-	//	public float getPlayerRelativeBlockHardness(BlockState state, Player player, BlockGetter worldIn, BlockPos pos) {
-	//		return getRaw(state, worldIn, pos).getPlayerRelativeBlockHardness(player, worldIn, pos);
-	//	}
 
 	@Override
 	public BlockState getSnowState(BlockState state, BlockGetter level, BlockPos pos) {

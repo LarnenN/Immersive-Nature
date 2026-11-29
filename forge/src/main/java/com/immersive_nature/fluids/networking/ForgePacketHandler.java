@@ -13,7 +13,6 @@ import com.immersive_nature.fluids.FlowingFluids;
 import com.immersive_nature.fluids.config.FFConfig;
 
 public class ForgePacketHandler {
-   private static final int PROTOCOL_VERSION = 1;
    public static final SimpleChannel INSTANCE = NetworkRegistry.newSimpleChannel(
       FFFluidUtils.res("immersive_nature", "fluids_channel"), () -> String.valueOf(1), String.valueOf(1)::equals, String.valueOf(1)::equals
    );

@@ -70,8 +70,8 @@ public final class AreaTemplates {
     }
 
     /**
-     * Visits the positions around {@code center} in the same order as the old
-     * {@code grabBlocksAroundRandomly}. The position passed to the visitor is reused: don't keep it.
+     * Visits the positions around {@code center} in the same order as
+     * the original Immersive Weathering position list. The position passed to the visitor is reused: don't keep it.
      *
      * @return true if the visitor stopped early
      */

@@ -75,9 +75,6 @@ public class FallingSnowEntity extends Entity {
 
 	@Override
 	public void tick() {
-		//        this.prevPosX = this.posX;
-		//        this.prevPosY = this.posY;
-		//        this.prevPosZ = this.posZ;
 
 		++fallTime;
 

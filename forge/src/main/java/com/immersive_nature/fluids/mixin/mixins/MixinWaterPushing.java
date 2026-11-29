@@ -12,7 +12,6 @@ import com.immersive_nature.fluids.FlowingFluids;
 
 @Mixin({Entity.class})
 public class MixinWaterPushing {
-   private static final String METHOD_NAME = "updateFluidHeightAndDoFluidPushing(Ljava/util/function/Predicate;)V";
 
    @ModifyExpressionValue(
       method = {"updateFluidHeightAndDoFluidPushing(Ljava/util/function/Predicate;)V"},

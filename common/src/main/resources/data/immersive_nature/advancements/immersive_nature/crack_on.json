@@ -32,7 +32,7 @@
           {
             "condition": "minecraft:match_tool",
             "predicate": {
-              "tag": "immersive_nature:pickaxes"
+              "tag": "minecraft:pickaxes"
             }
           }
         ]

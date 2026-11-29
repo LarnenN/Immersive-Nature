@@ -26,7 +26,6 @@ public class DynamicSeedLootModifier extends LootModifier {
    public static final Supplier<Codec<DynamicSeedLootModifier>> CODEC = Suppliers.memoize(
       () -> RecordCodecBuilder.create(inst -> codecStart(inst).apply(inst, DynamicSeedLootModifier::new))
    );
-   private static final float SEED_CHANCE = 0.1F;
 
    public DynamicSeedLootModifier(LootItemCondition[] conditions) {
       super(conditions);

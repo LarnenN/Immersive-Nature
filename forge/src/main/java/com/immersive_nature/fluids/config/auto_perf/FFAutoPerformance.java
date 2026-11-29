@@ -2,7 +2,6 @@
 package com.immersive_nature.fluids.config.auto_perf;
 
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
-import it.unimi.dsi.fastutil.objects.ObjectIterator;
 import java.util.ArrayList;
 import java.util.Map;
 import com.immersive_nature.fluids.FlowingFluids;
@@ -86,32 +85,4 @@ public abstract class FFAutoPerformance {
       config.tickDelaySpread = newConfig.tickDelaySpread;
    }
 
-   public static void report() {
-      String str = "\n-----------------------\n Auto Performance Report: Mode (" + FlowingFluids.config.autoPerformanceMode + ")\n-----------------------";
-      float total = 0.0F;
-      int count = 0;
-      ObjectIterator var3 = PerformanceMetric.metrics.values().iterator();
-
-      while (var3.hasNext()) {
-         PerformanceMetric metric = (PerformanceMetric)var3.next();
-         float average = metric.averageMspt();
-         total += average;
-         if (average > 0.0F) {
-            count++;
-         }
-
-         str = str
-            + "\n Level "
-            + metric.level
-            + (metric.level == currentAutoPerformanceLevel ? " (current)" : "")
-            + "\n - Average mspt: "
-            + average
-            + "\n - Intervals: "
-            + metric.intervalsAtLevel
-            + "\n-----------------------";
-      }
-
-      str = str + "\n Overall average mspt across all levels: " + (count == 0 ? 0.0F : total / (float)count);
-      FlowingFluids.info(str + "\n-----------------------");
-   }
 }

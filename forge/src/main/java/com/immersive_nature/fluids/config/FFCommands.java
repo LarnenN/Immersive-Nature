@@ -26,7 +26,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.material.FlowingFluid;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
-import net.minecraft.world.phys.Vec3;
 import com.immersive_nature.fluids.FlowingFluids;
 import com.immersive_nature.fluids.config.auto_perf.FFAutoPerformance;
 import com.immersive_nature.fluids.config.auto_perf.PerformanceMetric;

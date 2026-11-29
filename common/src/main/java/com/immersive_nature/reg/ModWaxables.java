@@ -64,6 +64,14 @@ public final class ModWaxables {
         return WAXABLES.get();
     }
 
+    // honeycomb waxes and axe scrapes our iron blocks through the vanilla maps
+    public static void register() {
+        var vanilla = HoneycombItem.WAXABLES.get();
+        HoneycombItem.WAXABLES = Suppliers.memoize(() -> ImmutableBiMap.<Block, Block>builder()
+                .putAll(vanilla).putAll(WAXABLES.get()).build());
+        HoneycombItem.WAX_OFF_BY_BLOCK = Suppliers.memoize(() -> HoneycombItem.WAXABLES.get().inverse());
+    }
+
     public static Optional<BlockState> getUnWaxed(BlockState blockState) {
         return Optional.ofNullable(HoneycombItem.WAX_OFF_BY_BLOCK.get().get(blockState.getBlock()))
                 .map(block -> block.withPropertiesOf(blockState));

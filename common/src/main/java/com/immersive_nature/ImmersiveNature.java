@@ -30,7 +30,6 @@ public class ImmersiveNature {
         return new ResourceLocation(MOD_ID, name);
     }
 
-    //called either on mod creation on fabric or mod setup on forge
     public static void commonInit() {
         //"SelfMulchMixin",
         //"SelfNulchMixin",?
@@ -71,19 +70,7 @@ public class ImmersiveNature {
         ModPositionRuleTests.register();
         ModFluidGenerators.register();
         ModCompostable.register();
+        ModWaxables.register();
     }
 
-    // dispenser interactions like de rusting
-    //figure out thin ice situation
-    //thin ice repair and solidify when snow??
-    //CHARRED stuff falling in water
-    //thin ice melts receiding
-    //block sounds
-    //thin ice crack sounds
-
-    {
-        //stuff for temp test:
-        //biome temp, light level, cold blocks around, day
-
-    }
 }

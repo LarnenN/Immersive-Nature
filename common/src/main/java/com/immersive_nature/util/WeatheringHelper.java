@@ -7,17 +7,12 @@ import com.google.common.collect.ImmutableMap;
 import com.mojang.datafixers.util.Pair;
 import com.immersive_nature.blocks.LeafPileBlock;
 import com.immersive_nature.configs.CommonConfigs;
-import com.immersive_nature.mixins.accessors.BiomeAccessor;
 import com.immersive_nature.reg.ModBlocks;
-import com.immersive_nature.reg.ModItems;
-import com.immersive_nature.reg.ModTags;
 import net.mehvahdjukaar.moonlight.api.set.BlockSetAPI;
 import net.mehvahdjukaar.moonlight.api.set.leaves.LeavesTypeRegistry;
 import net.mehvahdjukaar.moonlight.api.set.wood.WoodType;
-import net.mehvahdjukaar.moonlight.api.set.wood.WoodTypeRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -27,7 +22,6 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.RotatedPillarBlock;
@@ -245,51 +239,6 @@ public class WeatheringHelper {
 
     public static final Supplier<BiMap<Block, Block>> STRIPPED_TO_RAW = Suppliers.memoize(() -> RAW_TO_STRIPPED.get().inverse());
 
-    public static final Supplier<BiMap<Block, Item>> WOOD_TO_BARK = Suppliers.memoize(() -> {
-        var builder = ImmutableBiMap.<Block, Item>builder()
-            .put(Blocks.OAK_LOG,       ModItems.BARK.get(WoodTypeRegistry.getValue(new ResourceLocation("oak"))))
-            .put(Blocks.BIRCH_LOG,     ModItems.BARK.get(WoodTypeRegistry.getValue(new ResourceLocation("birch"))))
-            .put(Blocks.JUNGLE_LOG,    ModItems.BARK.get(WoodTypeRegistry.getValue(new ResourceLocation("jungle"))))
-            .put(Blocks.SPRUCE_LOG,    ModItems.BARK.get(WoodTypeRegistry.getValue(new ResourceLocation("spruce"))))
-            .put(Blocks.ACACIA_LOG,    ModItems.BARK.get(WoodTypeRegistry.getValue(new ResourceLocation("acacia"))))
-            .put(Blocks.DARK_OAK_LOG,  ModItems.BARK.get(WoodTypeRegistry.getValue(new ResourceLocation("dark_oak"))))
-            .put(Blocks.MANGROVE_LOG,  ModItems.BARK.get(WoodTypeRegistry.getValue(new ResourceLocation("mangrove"))))
-            .put(Blocks.CHERRY_LOG,    ModItems.BARK.get(WoodTypeRegistry.getValue(new ResourceLocation("cherry"))))
-            .put(Blocks.BAMBOO_BLOCK,  ModItems.BARK.get(WoodTypeRegistry.getValue(new ResourceLocation("bamboo"))))
-            .put(Blocks.CRIMSON_STEM,  ModItems.BARK.get(WoodTypeRegistry.getValue(new ResourceLocation("crimson"))))
-            .put(Blocks.WARPED_STEM,   ModItems.BARK.get(WoodTypeRegistry.getValue(new ResourceLocation("warped"))))
-            .put(Blocks.OAK_WOOD,      ModItems.BARK.get(WoodTypeRegistry.getValue(new ResourceLocation("oak"))))
-            .put(Blocks.BIRCH_WOOD,    ModItems.BARK.get(WoodTypeRegistry.getValue(new ResourceLocation("birch"))))
-            .put(Blocks.JUNGLE_WOOD,   ModItems.BARK.get(WoodTypeRegistry.getValue(new ResourceLocation("jungle"))))
-            .put(Blocks.SPRUCE_WOOD,   ModItems.BARK.get(WoodTypeRegistry.getValue(new ResourceLocation("spruce"))))
-            .put(Blocks.ACACIA_WOOD,   ModItems.BARK.get(WoodTypeRegistry.getValue(new ResourceLocation("acacia"))))
-            .put(Blocks.DARK_OAK_WOOD, ModItems.BARK.get(WoodTypeRegistry.getValue(new ResourceLocation("dark_oak"))))
-            .put(Blocks.MANGROVE_WOOD, ModItems.BARK.get(WoodTypeRegistry.getValue(new ResourceLocation("mangrove"))))
-            .put(Blocks.CHERRY_WOOD,   ModItems.BARK.get(WoodTypeRegistry.getValue(new ResourceLocation("cherry"))))
-            .put(Blocks.CRIMSON_HYPHAE,ModItems.BARK.get(WoodTypeRegistry.getValue(new ResourceLocation("crimson"))))
-            .put(Blocks.WARPED_HYPHAE, ModItems.BARK.get(WoodTypeRegistry.getValue(new ResourceLocation("warped"))));
-        return builder.build();
-    });
-
-    public static Optional<Item> getBark(Block block) {
-        return Optional.ofNullable(WOOD_TO_BARK.get().get(block));
-    }
-
-    /**
-     * Grabs block positions around center pos. Order of these is random and depends on current blockpos
-     *
-     * @param centerPos center pos
-     */
-    /** Original implementation, kept as the reference that AreaTemplates reproduces exactly. */
-    public static List<BlockPos> grabBlocksAroundRandomly(BlockPos centerPos, int radiusX, int radiusY, int radiusZ) {
-        var list = new ArrayList<>(BlockPos.withinManhattanStream(centerPos, radiusX, radiusY, radiusZ)
-                .map(BlockPos::new)
-                .toList());
-        //shuffling. provides way better result that iterating through it conventionally
-        Collections.shuffle(list, new Random(Mth.getSeed(centerPos)));
-        return list;
-    }
-
     /**
      * optimized version of BlockPos.withinManhattanStream / BlockPos.expandOutwards that tries to limit level.getBlockState calls
      * Remember to call  "if (!level.isAreaLoaded(pos, radius)) return" before calling this
@@ -301,7 +250,7 @@ public class WeatheringHelper {
     public static boolean hasEnoughBlocksAround(BlockPos centerPos, int radiusX, int radiusY, int radiusZ, Level level,
                                                 Predicate<BlockState> blockPredicate, int requiredAmount) {
 
-        // Immersive Nature: same order as grabBlocksAroundRandomly, without building a new list
+        // Immersive Nature: same random order as the original Immersive Weathering code, without building a new list
         int[] count = {0};
         return AreaTemplates.forEachRandomly(centerPos, radiusX, radiusY, radiusZ, pos -> {
             if (blockPredicate.test(level.getBlockState(pos))) count[0] += 1;
@@ -315,32 +264,6 @@ public class WeatheringHelper {
         return hasEnoughBlocksAround(centerPos, radius, radius, radius, level, blockPredicate, requiredAmount);
     }
 
-    //same as before but just checks blocks facing this one (6 in total)
-    public static boolean hasEnoughBlocksFacingMe(BlockPos centerPos, Level level,
-                                                  Predicate<BlockState> blockPredicate, int requiredAmount) {
-        int count = 0;
-        //shuffling. provides way better result that iterating through it conventionally
-        // Immersive Nature: same shuffle as Collections.shuffle(list, new Random(seed)), on a reused array
-        Direction[] dirs = FACING_ORDER.get();
-        System.arraycopy(DIRECTIONS, 0, dirs, 0, dirs.length);
-        Random rnd = AreaTemplates.random(Mth.getSeed(centerPos));
-        for (int i = dirs.length; i > 1; i--) {
-            int j = rnd.nextInt(i);
-            Direction t = dirs[i - 1];
-            dirs[i - 1] = dirs[j];
-            dirs[j] = t;
-        }
-        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
-        for (Direction dir : dirs) {
-            pos.setWithOffset(centerPos, dir);
-            if (blockPredicate.test(level.getBlockState(pos))) count += 1;
-            if (count >= requiredAmount) return true;
-        }
-        return false;
-    }
-
-    private static final Direction[] DIRECTIONS = Direction.values();
-    private static final ThreadLocal<Direction[]> FACING_ORDER = ThreadLocal.withInitial(() -> new Direction[DIRECTIONS.length]);
 
     public static boolean isLog(BlockState state) {
         if (isDynamicBranch(state)) return true;
@@ -376,11 +299,6 @@ public class WeatheringHelper {
             .put(BlockTags.LOGS_THAT_BURN, ModBlocks.CHARRED_LOG.get())
             .build());
 
-    public static Optional<Block> getCharredBlock(TagKey<Block> block) {
-        return Optional.ofNullable(WOOD_TO_CHARRED.get().get(block));
-    }
-
-
     @Nullable
     public static BlockState getCharredState(BlockState state) {
         Block charred = null;
@@ -412,19 +330,6 @@ public class WeatheringHelper {
         return false;
     }
 
-
-    public static float getTemp(Level level, BlockPos pos) {
-        Biome biome = level.getBiome(pos).value();
-        return ((BiomeAccessor) (Object) biome).invokeGetTemperature(pos);
-    }
-
-    public static boolean isPosWet(Level level, Holder<Biome> biome, BlockPos pos) {
-        return biome.is(ModTags.WET);
-    }
-
-    public static boolean isPosHot(Level level, Holder<Biome> biome, BlockPos pos) {
-        return biome.is(ModTags.HOT);
-    }
 
     public static void growHangingRoots(ServerLevel level, RandomSource random, BlockPos pos) {
         Direction dir = Direction.values()[1 + random.nextInt(5)].getOpposite();

@@ -2,7 +2,6 @@
   "parent": "minecraft:recipes/root",
   "rewards": {
     "recipes": [
-      "immersive_nature:deepslate_tile_repair",
       "immersive_nature:deepslate_tiles_from_tile"
     ]
   },
@@ -22,7 +21,7 @@
     "has_the_recipe": {
       "trigger": "minecraft:recipe_unlocked",
       "conditions": {
-        "recipe": "immersive_nature:deepslate_tile_repair"
+        "recipe": "immersive_nature:deepslate_tiles_from_tile"
       }
     }
   },

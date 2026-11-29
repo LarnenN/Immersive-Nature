@@ -90,10 +90,6 @@ public final class ModTags {
     public static final TagKey<EntityType<?>> LIGHT_FREEZE_IMMUNE = registerEntityTag("light_freeze_immune");
     public static final TagKey<EntityType<?>> TRAMPLES_PATHS = registerEntityTag("tramples_paths");
 
-    //fabric only.
-    public static final TagKey<Block> RAW_LOGS = registerBlockTag("raw_logs");
-    public static final TagKey<Block> STRIPPED_LOGS = registerBlockTag("stripped_logs");
-
     public static final TagKey<Block> FERTILE_BLOCKS = registerBlockTag("fertile_blocks");
     public static final TagKey<Block> VANILLA_LEAVES = registerBlockTag("vanilla_leaves");
     public static final TagKey<Block> LEAF_PILE_REPLACEABLE = registerBlockTag("leaf_pile_replaceable");

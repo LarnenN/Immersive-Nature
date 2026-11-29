@@ -504,37 +504,6 @@ public class DynamicTreesCompat {
       }
    }
 
-   public static ItemStack toDynamicSeed(ItemStack stack) {
-      if (isLoaded() && !stack.isEmpty() && init()) {
-         try {
-            Block block = Block.byItem(stack.getItem());
-            if (block == Blocks.AIR) {
-               return stack;
-            }
-
-            Object species = saplingReplacers.get(block);
-            if (species == null || species == nullSpecies) {
-               return stack;
-            }
-
-            if (getSeedStack == null) {
-               getSeedStack = species.getClass().getMethod("getSeedStack", int.class);
-            }
-
-            if (getSeedStack.invoke(species, stack.getCount()) instanceof ItemStack s && !s.isEmpty()) {
-               return s;
-            }
-         } catch (Throwable var5) {
-            broken = true;
-            ImmersiveNature.LOGGER.error("Dynamic Trees compat failed, disabling it", var5);
-         }
-
-         return stack;
-      } else {
-         return stack;
-      }
-   }
-
    @Nullable
    public static Item getBranchBark(BlockState state, Level level, BlockPos pos, Player player, ItemStack stack) {
       if (!isLoaded()) {

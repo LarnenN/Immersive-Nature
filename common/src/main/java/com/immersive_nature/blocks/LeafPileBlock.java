@@ -62,7 +62,6 @@ public class LeafPileBlock extends LayerBlock implements BonemealableBlock {
 
     private final boolean canBeBonemealed; //if it can be boneMealed
     private final boolean hasThorns; //if it can hurt
-    //private final List<Supplier<SimpleParticleType>> particles;
 
     private final LeavesType leafType;
 
@@ -91,7 +90,7 @@ public class LeafPileBlock extends LayerBlock implements BonemealableBlock {
         return FIRE_SPREAD;
     }
 
-    @PlatformOnly(PlatformOnly.FABRIC)
+    @PlatformOnly(PlatformOnly.FORGE)
     public int getFlammability(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
         return FLAMMABILITY;
     }
