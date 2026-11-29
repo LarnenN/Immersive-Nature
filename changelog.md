@@ -6,6 +6,7 @@
 - Dynamic Trees: smoldering charred branches, like the smoldering charred log. A branch that just charred keeps smoldering with a chance (new option `charring.dynamic_trees.smoldering_chance`, 0.5). Smoldering branches have an animated glowing texture, give a little light, give off embers and burn mobs that step on them. Rain, a wet biome or water next to them put them out; fire or magma next to them, a flint and steel or a fire charge light them again.
 
 ### Changed
+- Flower crown special looks are now picked by number instead of secret names: rename the crown on an anvil to 2 ... 19 for the other looks, or to 1 (or no name) for the normal crown.
 - Removed the joke game rules `immersive_nature:blizzardStrength` and `immersive_nature:blizzardFrequency` (snow blocks falling from the sky). Normal snow gravity stays.
 - Removed leftover fluids debug code: random tick logging, water level colouring (4 rendering hooks that ran for every water block), world generation logging and the three debug settings.
 - `/flowing_fluids performance_and_presets presets` only lists the 6 normal presets; the 30 `~auto_perf_...` steps used by automatic performance handling are hidden.
