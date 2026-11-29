@@ -1,6 +1,7 @@
 modLoader = "javafml"
-loaderVersion = "[40,)"
+loaderVersion = "[47,)"
 license = "GPL-3.0-or-later"
+issueTrackerURL = "https://github.com/LarnenN/Immersive-Nature/issues"
 
 [[mods]]
 modId = "immersive_nature"
@@ -9,6 +10,7 @@ displayName = "Immersive Nature"
 authors = "Admin; based on Immersive Weathering (Ordana, MehVahdJukaar, Keybounce), Water Erosion (13rac1), Overgrowth (ldtteam), Snow! Real Magic (Snownee), Flowing Fluids (Traben)"
 credits = "Immersive Weathering (LGPL-3.0), Water Erosion (GPL-3.0), Overgrowth (GPL-3.0), Snow! Real Magic (MIT), Flowing Fluids (LGPL-3.0)"
 logoFile = "icon.png"
+displayURL = "https://github.com/LarnenN/Immersive-Nature"
 description = '''
 A living, realistic world: weathering, falling leaves, ash, water erosion and slowly overgrowing nature.
 Combines Immersive Weathering, Water Erosion, Overgrowth, Snow! Real Magic and Flowing Fluids, with compatibility for Dynamic Trees.
@@ -17,7 +19,7 @@ Combines Immersive Weathering, Water Erosion, Overgrowth, Snow! Real Magic and F
 [[dependencies.immersive_nature]]
 modId = "forge"
 mandatory = true
-versionRange = "[40,)"
+versionRange = "[47,)"
 ordering = "NONE"
 side = "BOTH"
 

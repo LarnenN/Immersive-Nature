@@ -1,0 +1,45 @@
+// Immersive Nature: re-pack the finished jar with the strongest zip compression.
+// Nothing inside changes, the jar only gets smaller.
+import java.util.zip.Deflater
+import java.util.zip.ZipEntry
+import java.util.zip.ZipFile
+import java.util.zip.ZipOutputStream
+
+tasks.register("recompressJar") {
+    dependsOn remapJar
+    doLast {
+        File jar = remapJar.archiveFile.get().asFile
+        File tmp = new File(jar.parentFile, jar.name + ".tmp")
+        new ZipFile(jar).withCloseable { zin ->
+            new ZipOutputStream(new FileOutputStream(tmp)).withCloseable { zout ->
+                zout.setLevel(Deflater.BEST_COMPRESSION)
+                zin.entries().each { ZipEntry e ->
+                    ZipEntry n = new ZipEntry(e.name)
+                    n.time = e.time
+                    byte[] data = e.directory ? new byte[0] : zin.getInputStream(e).withCloseable { it.bytes }
+                    // sizes and checksum up front, so no extra data descriptor is written after every file
+                    def crc = new java.util.zip.CRC32()
+                    crc.update(data)
+                    def d = new Deflater(Deflater.BEST_COMPRESSION, true)
+                    d.setInput(data)
+                    d.finish()
+                    byte[] buf = new byte[65536]
+                    long packed = 0
+                    while (!d.finished()) packed += d.deflate(buf)
+                    d.end()
+                    n.size = data.length
+                    n.compressedSize = packed
+                    n.crc = crc.value
+                    zout.putNextEntry(n)
+                    zout.write(data)
+                    zout.closeEntry()
+                }
+            }
+        }
+        jar.delete()
+        tmp.renameTo(jar)
+    }
+}
+
+remapJar.finalizedBy recompressJar
+assemble.dependsOn recompressJar
