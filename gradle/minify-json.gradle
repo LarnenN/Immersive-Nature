@@ -3,7 +3,7 @@
 processResources {
     doLast {
         destinationDir.eachFileRecurse(groovy.io.FileType.FILES) { File f ->
-            if (!f.name.endsWith('.json')) return
+            if (!f.name.endsWith('.json') && !f.name.endsWith('.mcmeta')) return
             String s = f.getText('UTF-8')
             StringBuilder sb = new StringBuilder(s.length())
             boolean inStr = false

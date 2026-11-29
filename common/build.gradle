@@ -12,22 +12,6 @@ dependencies {
     modImplementation "dev.emi:emi-xplat-intermediary:${rootProject.emi_version}:api"
 }
 
-publishing {
-    publications {
-        mavenCommon(MavenPublication) {
-            artifactId = rootProject.mod_id
-            from components.java
-        }
-    }
-
-    repositories {
-        // Add repositories to publish to here.
-        maven {
-            name = "TerraformersMC"
-            url = "https://maven.terraformersmc.com/releases"
-        }
-    }
-}
 
 repositories {
     maven { url "https://maven.terraformersmc.com/releases" }
