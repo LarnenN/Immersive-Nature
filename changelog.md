@@ -11,6 +11,9 @@
 - Dynamic Trees: burning branches always char for now (`thin_char_chance`, `medium_char_chance` and `thick_char_chance` default to 1).
 
 ### Fixed
+- Flowing Fluids rain refill added water to puddles and ponds wherever it was raining in the world, even in snowy biomes (where it snows), so ponds there overflowed and flooded. Water is now refilled only where rain actually falls on it.
+- Fire burns a block either by removing it or by putting fire in its place. Logs and planks charred only the first way; now they char both ways, with the same `fire_chars_wood` chance.
+- Snow never melted in warm biomes, so snow piled up by Weather2 snowstorms outside cold biomes (and the snowy stones under it) stayed forever. New option `snow.accumulation.snow_melts_in_warm_biomes` (on): snow melts in warm biomes under the open sky, and the snowy stones thaw afterwards. Ice is not affected.
 - Dynamic Trees: ash, sand and leaf piles no longer sit on thin branches as floating squares; they fall through branches thinner than a full block down to the free space below (both piles that land there and piles that fall from above).
 - Dynamic Trees: piles no longer stay on top of trunks (or any branch a full block thick); they roll off to a free side and fall.
 - Dynamic Trees: piles no longer hang on the sides of thick trunks (trunks wider than one block); they slide off away from the middle of the trunk and fall down.

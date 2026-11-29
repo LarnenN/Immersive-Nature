@@ -94,8 +94,9 @@ public abstract class MixinWaterFluid extends FlowingFluid {
    @Unique
    private boolean ff$tryRainFill(Level level, BlockPos blockPos, float chance, boolean isInfBiome, boolean isWithinInfBiomeHeights) {
       if (chance < Math.min(FlowingFluids.config.rainRefillChance, FlowingFluids.config.evaporationChanceV2 / 3.0F)
-         // Immersive Nature: Weather2 storms rain too (Level#isRainingAt knows them)
-         && (level.isRaining() ? level.canSeeSky(blockPos.above()) : level.isRainingAt(blockPos.above()))
+         // Immersive Nature: only where rain really falls on the water: open sky and a rainy biome (no refill
+         // from snow in cold biomes); Weather2 storms count too (Level#isRainingAt knows them)
+         && level.isRainingAt(blockPos.above())
          && (!isInfBiome || !isWithinInfBiomeHeights)
          && !level.getBiome(blockPos).is(BiomeTags.HAS_VILLAGE_DESERT)) {
          int amount = level.isThundering() ? 2 : 1;

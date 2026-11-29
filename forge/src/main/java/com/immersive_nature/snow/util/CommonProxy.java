@@ -114,7 +114,7 @@ public class CommonProxy {
 		if (sereneseasons) {
 			return SereneSeasonsCompat.shouldMelt(level, pos, biome);
 		}
-		if (snowAndIceMeltInWarmBiomes(level.dimension(), biome)
+		if ((snowAndIceMeltInWarmBiomes(level.dimension(), biome) || SnowCommonConfig.snowMeltInWarmBiomes)
 				&& biome.value().warmEnoughToRain(pos)
 				&& skyLightEnoughToMelt(level, pos, layers)) {
 			return true;
