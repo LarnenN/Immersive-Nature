@@ -3,7 +3,6 @@ package com.immersive_nature.blocks.mossy;
 import com.google.common.base.Suppliers;
 import com.google.common.collect.BiMap;
 import com.google.common.collect.ImmutableBiMap;
-import com.immersive_nature.NaturePlatform;
 import com.immersive_nature.configs.CommonConfigs;
 import com.immersive_nature.reg.ModBlocks;
 import com.immersive_nature.util.PatchSpreader;
@@ -42,12 +41,9 @@ public interface Mossable extends Weatherable {
                 .put(Blocks.BRICK_STAIRS, ModBlocks.MOSSY_BRICK_STAIRS.get())
                 .put(Blocks.BRICK_SLAB, ModBlocks.MOSSY_BRICK_SLAB.get())
                 .put(Blocks.BRICK_WALL, ModBlocks.MOSSY_BRICK_WALL.get());
-        WeatheringHelper.addOptional(builder, "quark:vertical_brick_slab", "immersive_nature:vertical_mossy_brick_slab");
         WeatheringHelper.addOptional(builder, "quark:vertical_cobblestone_slab", "quark:vertical_mossy_cobblestone_slab");
         WeatheringHelper.addOptional(builder, "quark:vertical_stone_brick_slab", "quark:vertical_mossy_stone_brick_slab");
-        WeatheringHelper.addOptional(builder, "immersive_nature:vertical_stone_slab", "immersive_nature:vertical_mossy_stone_slab");
 
-        NaturePlatform.addExtraMossyBlocks(builder);
         return builder.build();
     });
 

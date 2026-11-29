@@ -1,4 +1,4 @@
-package com.immersive_nature.data.rute_tests;
+package com.immersive_nature.data.rule_tests;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
