@@ -78,13 +78,17 @@ public abstract class MixinWaterFluid extends FlowingFluid {
                      return;
                   }
 
-                  if (this.ff$tryEvaporate(level, blockPos, amount, level.random.nextFloat(), isInfBiome, isWithinInfBiomeHeights, hasSkyLight)
-                     && FlowingFluids.config.printRandomTicks) {
-                     FlowingFluids.info("--- Water was evaporated - non Nether at " + blockPos + ". Chance: " + FlowingFluids.config.evaporationChanceV2);
+               } else if (this.ff$tryRainFill(level, blockPos, level.random.nextFloat(), isInfBiome, isWithinInfBiomeHeights)) {
+                  if (FlowingFluids.config.printRandomTicks) {
+                     FlowingFluids.info("--- Water was filled by rain at " + blockPos + ". Chance: " + FlowingFluids.config.rainRefillChance);
                   }
-               } else if (this.ff$tryRainFill(level, blockPos, level.random.nextFloat(), isInfBiome, isWithinInfBiomeHeights)
+
+                  return;
+               }
+
+               if (this.ff$tryEvaporate(level, blockPos, amount, level.random.nextFloat(), isInfBiome)
                   && FlowingFluids.config.printRandomTicks) {
-                  FlowingFluids.info("--- Water was filled by rain at " + blockPos + ". Chance: " + FlowingFluids.config.rainRefillChance);
+                  FlowingFluids.info("--- Water was evaporated - non Nether at " + blockPos + ". Chance: " + FlowingFluids.config.evaporationChanceV2);
                }
             }
          }
@@ -93,7 +97,7 @@ public abstract class MixinWaterFluid extends FlowingFluid {
 
    @Unique
    private boolean ff$tryRainFill(Level level, BlockPos blockPos, float chance, boolean isInfBiome, boolean isWithinInfBiomeHeights) {
-      if (chance < Math.min(FlowingFluids.config.rainRefillChance, FlowingFluids.config.evaporationChanceV2 / 3.0F)
+      if (chance < FlowingFluids.config.rainRefillChance
          // Immersive Nature: only where rain really falls on the water: open sky and a rainy biome (no refill
          // from snow in cold biomes); Weather2 storms count too (Level#isRainingAt knows them)
          && level.isRainingAt(blockPos.above())
@@ -135,20 +139,22 @@ public abstract class MixinWaterFluid extends FlowingFluid {
    }
 
    @Unique
-   private boolean ff$tryEvaporate(
-      Level level, BlockPos blockPos, int amount, float chance, boolean isInfBiome, boolean isWithinInfBiomeHeights, boolean hasSkyLight
-   ) {
-      if (!(chance < FlowingFluids.config.evaporationChanceV2)
-         || (amount > this.getDropOff(level) || !level.getFluidState(blockPos.below()).isEmpty())
-            && (!hasSkyLight || isInfBiome || FFFluidUtils.seaLevel(level) != blockPos.getY())) {
-         return false;
-      } else {
-         level.setBlockAndUpdate(blockPos, Blocks.AIR.defaultBlockState());
-         return true;
-      }
+   /**
+    * Immersive Nature: water evaporates one level at a time, from puddles and full blocks alike, but only where
+    * nothing is above its surface (no roof, glass or leaves) and no rain falls on it. Water in oceans, rivers and swamps doesn't evaporate, and
+    * neither does water inside waterlogged blocks.
+    */
+   private boolean ff$tryEvaporate(Level level, BlockPos blockPos, int amount, float chance, boolean isInfBiome) {
+      if (chance >= FlowingFluids.config.evaporationChanceV2 || isInfBiome) return false;
+      if (!(level.getBlockState(blockPos).getBlock() instanceof net.minecraft.world.level.block.LiquidBlock)) return false;
+      BlockPos above = blockPos.above();
+      // nothing at all above it (no roof, glass or leaves) and no rain falling on it
+      if (!level.getBlockState(above).isAir()
+         || level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, above.getX(), above.getZ()) > above.getY()
+         || level.isRainingAt(above)) return false;
+      level.setBlockAndUpdate(blockPos, amount <= 1 ? Blocks.AIR.defaultBlockState() : FFFluidUtils.getBlockForFluidByAmount(this, amount - 1));
+      return true;
    }
-
-   @Unique
    private boolean ff$tryEvaporateNether(Level level, BlockPos blockPos, int amount, float chance) {
       if (chance < FlowingFluids.config.evaporationNetherChance && level.getBiome(blockPos).is(BiomeTags.IS_NETHER)) {
          if (amount == 1) {
