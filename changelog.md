@@ -6,6 +6,8 @@
 - Dynamic Trees: smoldering charred branches, like the smoldering charred log. A branch that just charred keeps smoldering with a chance (new option `charring.dynamic_trees.smoldering_chance`, 0.5). Smoldering branches have an animated glowing texture, give a little light, give off embers and burn mobs that step on them. Rain, a wet biome or water next to them put them out; fire or magma next to them, a flint and steel or a fire charge light them again.
 
 ### Changed
+- Removed the developer `/flowing_fluids ~debug` commands and the `fluids.debug` config section.
+- Translations cleaned up: removed 53 entries for things that no longer exist (43 config options, 7 never-added blocks, the old snow layer name, the Trinkets tag, a removed command text).
 - Removed the fluids start message shown to the first player joining a world, together with the `/flowing_fluids hide_start_message` command and the `fluids.hide_start_message` option.
 - Removed the `/debugmobspawning` debug command and its `snow.debug.mob_spawning_command` option.
 - Removed the `/disable_enable_rain_water` command and its `rain_water.can_disable` option: rain water can no longer be switched off per player.
@@ -16,6 +18,8 @@
 - Dynamic Trees: burning branches always char for now (`thin_char_chance`, `medium_char_chance` and `thick_char_chance` default to 1).
 
 ### Fixed
+- Names were missing for the Dynamic Trees rooty soils on Immersive Nature soils (e.g. Rooty Silt), hanging roots on walls and the falling icicle, falling pile and falling propagule entities, so Jade and death messages showed raw keys. Charred branches now have names in German, French, Spanish and Chinese too.
+- The hint shown for `/gamerule snowAccumulationHeight` used a wrong key and showed raw text.
 - Flowing Fluids rain refill added water to puddles and ponds wherever it was raining in the world, even in snowy biomes (where it snows), so ponds there overflowed and flooded. Water is now refilled only where rain actually falls on it.
 - Fire burns a block either by removing it or by putting fire in its place. Logs and planks charred only the first way; now they char both ways, with the same `fire_chars_wood` chance.
 - Snow never melted in warm biomes, so snow piled up by Weather2 snowstorms outside cold biomes (and the snowy stones under it) stayed forever. New option `snow.accumulation.snow_melts_in_warm_biomes` (on): snow melts in warm biomes under the open sky, and the snowy stones thaw afterwards. Ice is not affected.

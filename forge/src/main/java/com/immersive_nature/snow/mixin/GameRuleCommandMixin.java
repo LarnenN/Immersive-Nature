@@ -21,7 +21,7 @@ public class GameRuleCommandMixin {
 			GameRules.Key<T> key,
 			CallbackInfoReturnable<Integer> ci) {
 		if (key == GameRules.RULE_SNOW_ACCUMULATION_HEIGHT) {
-			context.getSource().sendFailure(Component.translatable("commands.gamerule.snowrealmagic.hint"));
+			context.getSource().sendFailure(Component.translatable("commands.gamerule.immersive_nature.hint"));
 		}
 	}
 
@@ -31,7 +31,7 @@ public class GameRuleCommandMixin {
 			GameRules.Key<T> key,
 			CallbackInfoReturnable<Integer> ci) {
 		if (key == GameRules.RULE_SNOW_ACCUMULATION_HEIGHT) {
-			context.sendFailure(Component.translatable("commands.gamerule.snowrealmagic.hint"));
+			context.sendFailure(Component.translatable("commands.gamerule.immersive_nature.hint"));
 		}
 	}
 
