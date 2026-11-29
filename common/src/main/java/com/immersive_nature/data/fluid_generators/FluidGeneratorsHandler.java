@@ -4,9 +4,7 @@ import com.google.common.collect.ImmutableList;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
 import com.mojang.datafixers.util.Pair;
-import com.mojang.serialization.DataResult;
 import com.mojang.serialization.JsonOps;
 import com.immersive_nature.ImmersiveNature;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
@@ -24,9 +22,6 @@ import net.minecraft.world.level.material.FlowingFluid;
 import net.minecraft.world.level.material.Fluid;
 import org.jetbrains.annotations.Nullable;
 
-import java.io.File;
-import java.io.FileWriter;
-import java.io.IOException;
 import java.util.*;
 
 public class FluidGeneratorsHandler extends RegistryAccessJsonReloadListener {
@@ -35,7 +30,7 @@ public class FluidGeneratorsHandler extends RegistryAccessJsonReloadListener {
             Direction.DOWN, Direction.SOUTH, Direction.NORTH, Direction.EAST, Direction.WEST
     );
 
-    private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create(); //json object that will write stuff
+    private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
 
     public static final FluidGeneratorsHandler RELOAD_INSTANCE = new FluidGeneratorsHandler();
 
@@ -116,47 +111,4 @@ public class FluidGeneratorsHandler extends RegistryAccessJsonReloadListener {
         return Optional.empty();
     }
 
-    //debug
-
-
-    public void saveGeneartor(IFluidGenerator song) {
-
-        File folder = PlatHelper.getGamePath().resolve("test").toFile();
-
-        if (!folder.exists()) {
-            folder.mkdir();
-        }
-
-        File exportPath = new File(folder, "template" + ".json");
-
-        try {
-            try (FileWriter writer = new FileWriter(exportPath)) {
-                writeToFile(song, writer);
-            }
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
-
-    }
-
-    private void writeToFile(final IFluidGenerator obj, FileWriter writer) {
-        DataResult<JsonElement> r = IFluidGenerator.CODEC.encodeStart(JsonOps.INSTANCE, obj);
-        r.result().ifPresent(a -> GSON.toJson(sortJson(a.getAsJsonObject()), writer));
-    }
-
-    private JsonObject sortJson(JsonObject jsonObject) {
-        try {
-            Map<String, JsonElement> joToMap = new TreeMap<>();
-            jsonObject.entrySet().forEach(e -> {
-                var j = e.getValue();
-                if (j instanceof JsonObject jo) j = sortJson(jo);
-                joToMap.put(e.getKey(), j);
-            });
-            JsonObject sortedJSON = new JsonObject();
-            joToMap.forEach(sortedJSON::add);
-            return sortedJSON;
-        } catch (Exception ignored) {
-        }
-        return jsonObject;
-    }
 }

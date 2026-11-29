@@ -100,7 +100,6 @@ public class FallingLayerEntity extends FallingBlockEntity {
             this.move(MoverType.SELF, this.getDeltaMovement());
             BlockPos pos = this.blockPosition();
             if (level.getFluidState(pos).is(FluidTags.WATER)) {
-                //shitty case for leaf piles
                 BlockState onState = level.getBlockState(pos);
                 if(block instanceof LeafPileBlock && onState.is(Blocks.WATER) && block.getLayers(blockState)==1){
                     blockState = blockState.setValue(block.layerProperty(),0);
@@ -110,7 +109,6 @@ public class FallingLayerEntity extends FallingBlockEntity {
                 BlockHitResult blockhitresult = level.clip(new ClipContext(new Vec3(this.xo, this.yo, this.zo), this.position(), ClipContext.Block.COLLIDER, ClipContext.Fluid.SOURCE_ONLY, this));
                 if (blockhitresult.getType() != HitResult.Type.MISS && level.getFluidState(blockhitresult.getBlockPos()).is(FluidTags.WATER)) {
                     discardAndDrop(blockState,pos);
-                    //what the hell is this for?
                     return;
                 }
             }

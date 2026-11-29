@@ -14,7 +14,6 @@ public class ModLootInjects {
         if (name.equals(EntityType.BLAZE.getDefaultLootTable())) {
             event.addTableReference(ImmersiveNature.res("injects/blaze_ash"));
         }
-        //same here
         if (name.equals(EntityType.PIG.getDefaultLootTable())) {
             event.addTableReference(ImmersiveNature.res("injects/pig_tallow"));
         }

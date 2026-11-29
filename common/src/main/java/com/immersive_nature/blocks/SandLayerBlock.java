@@ -29,11 +29,6 @@ public class SandLayerBlock extends LayerBlock {
         this.fullBlock = fullBlock;
     }
 
-    @Nullable
-    public Block getFullBlock() {
-        return fullBlock == null ? null : fullBlock.get();
-    }
-
     /** 8 layers of sand are a full sand block: a pile that reaches 8 layers turns back into sand. */
     @Override
     public void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean isMoving) {

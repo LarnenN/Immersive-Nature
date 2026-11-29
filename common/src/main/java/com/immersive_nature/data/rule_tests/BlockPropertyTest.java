@@ -45,7 +45,7 @@ public class BlockPropertyTest extends RuleTest {
     }
 
 
-    private static final class PropPredicate implements Predicate<BlockState> { //
+    private static final class PropPredicate implements Predicate<BlockState> {
 
         public static Codec<PropPredicate> CODEC =
                 BuiltInRegistries.BLOCK.byNameCodec().partialDispatch("from_block", b -> DataResult.success(b.getFromBlock()),

@@ -36,7 +36,6 @@ import org.jetbrains.annotations.Nullable;
 import java.util.*;
 import java.util.stream.Stream;
 
-//not touching this
 
 public class IvyBlock extends MultifaceBlock implements BonemealableBlock {
 	public static final IntegerProperty AGE = ModBlockProperties.AGE;
@@ -84,7 +83,7 @@ public class IvyBlock extends MultifaceBlock implements BonemealableBlock {
 
 	@Override
 	public boolean isBonemealSuccess(Level level, RandomSource random, BlockPos pos, BlockState state) {
-		return true;//this.canGrowPseudoAdjacent(level, pos, state) || this.canGrowAdjacent(level, pos, state) || this.canGrowExternal(level, pos, state);
+		return true;
 	}
 
 	@Override
@@ -229,20 +228,6 @@ public class IvyBlock extends MultifaceBlock implements BonemealableBlock {
 		return false;
 	}
 
-	public boolean canGrowPseudoAdjacent(Level level, BlockPos pos, BlockState state) {
-		BlockState newStateHere = state;
-		for (Direction dir : Direction.values()) {
-			BlockState attemptedStateHere = newStateHere.setValue(MultifaceBlock.getFaceProperty(dir.getOpposite()), true);
-			if (this.canSurvive(attemptedStateHere, level, pos)) {
-				newStateHere = attemptedStateHere;
-			}
-			if (!newStateHere.equals(state)) {
-				return true;
-			}
-		}
-		return false;
-	}
-
 	public boolean growAdjacent(Level level, Random random, BlockPos pos, BlockState state) {
 		List<Direction> facing = getFacingDirections(state);
 		Collections.shuffle(facing, random);
@@ -281,28 +266,6 @@ public class IvyBlock extends MultifaceBlock implements BonemealableBlock {
 		return false;
 	}
 
-	public boolean canGrowAdjacent(Level level, BlockPos pos, BlockState state) {
-		List<Direction> facing = getFacingDirections(state);
-
-		for (Direction idealFacingDir : facing) {
-			for (Direction dir : Direction.values()) {
-				if (dir.getAxis() != idealFacingDir.getAxis()) {
-					BlockPos adjacentPos = pos.relative(dir);
-					BlockState adjacentState = level.getBlockState(adjacentPos);
-					BlockState newState = this.defaultBlockState().setValue(MultifaceBlock.getFaceProperty(idealFacingDir), true);
-					if ((adjacentState.isAir() || adjacentState.is(this)) && this.canSurvive(newState, level, adjacentPos)) {
-						BlockState finalNewState = adjacentState.is(this) ? adjacentState.setValue(MultifaceBlock.getFaceProperty(idealFacingDir), true) : (state.getValue(AGE) < MAX_AGE ? newState.setValue(AGE, state.getValue(AGE) + 1) : newState);
-						if (!finalNewState.equals(adjacentState)) {
-							return true;
-						}
-					}
-				}
-			}
-		}
-
-		return false;
-	}
-
 	public boolean growExternal(Level level, Random random, BlockPos pos, BlockState state) {
 		List<Direction> facing = getFacingDirections(state);
 		Collections.shuffle(facing, random);
@@ -320,29 +283,6 @@ public class IvyBlock extends MultifaceBlock implements BonemealableBlock {
 					if (level.getBlockState(pos.relative(dir)).isAir() && (externalState.isAir() || externalState.is(this)) && this.canSurvive(newStateOpposed, level, externalPos) && isIvyPos(externalPos)) {
 						BlockState finalNewState = externalState.is(this) ? externalState.setValue(MultifaceBlock.getFaceProperty(dir.getOpposite()), true) : (state.getValue(AGE) < MAX_AGE ? newStateOpposed.setValue(AGE, state.getValue(AGE) + 1) : newStateOpposed);
 						level.setBlockAndUpdate(externalPos, finalNewState);
-						if (!finalNewState.equals(externalState)) {
-							return true;
-						}
-					}
-				}
-			}
-		}
-
-		return false;
-	}
-
-	public boolean canGrowExternal(Level level, BlockPos pos, BlockState state) {
-		List<Direction> facing = getFacingDirections(state);
-
-		for (Direction idealFacingDir : facing) {
-			for (Direction dir : Direction.values()) {
-				if (dir.getAxis() != idealFacingDir.getAxis()) {
-					BlockPos externalPos = pos.relative(idealFacingDir).relative(dir);
-					BlockState externalState = level.getBlockState(externalPos);
-					BlockState newStateOpposed = this.defaultBlockState().setValue(MultifaceBlock.getFaceProperty(dir.getOpposite()), true);
-
-					if (level.getBlockState(pos.relative(dir)).isAir() && (externalState.isAir() || externalState.is(this)) && this.canSurvive(newStateOpposed, level, externalPos)) {
-						BlockState finalNewState = externalState.is(this) ? externalState.setValue(MultifaceBlock.getFaceProperty(dir.getOpposite()), true) : (state.getValue(AGE) < MAX_AGE ? newStateOpposed.setValue(AGE, state.getValue(AGE) + 1) : newStateOpposed);
 						if (!finalNewState.equals(externalState)) {
 							return true;
 						}

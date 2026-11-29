@@ -222,7 +222,7 @@ public class ClientDynamicResourcesHandler extends DynClientResourcesGenerator {
                             int darkBorder = image.getPixelRGBA(x, y);
                             if (darkBorder == -1) {
                                 image.setPixelRGBA(x, y, 0);
-                            } else if (FastColor.ABGR32.alpha(darkBorder) == 0) { //TODO: check
+                            } else if (FastColor.ABGR32.alpha(darkBorder) == 0) {
                                 image.setPixelRGBA(x, y, logImage.getPixelRGBA(x, y));
                             } else {
                                 image.setPixelRGBA(x, y, dark.value());

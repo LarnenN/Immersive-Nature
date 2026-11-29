@@ -34,7 +34,6 @@ public class EnchantedGoldenMossClumpItem extends Item {
                 level.playSound(player, pos, SoundEvents.MOSS_PLACE, SoundSource.BLOCKS, 1.0f, 1.0f);
 
                 if (player instanceof ServerPlayer serverPlayer) {
-                    //todo
 
                     player.awardStat(Stats.ITEM_USED.get(stack.getItem()));
                     level.setBlockAndUpdate(pos, mossy);

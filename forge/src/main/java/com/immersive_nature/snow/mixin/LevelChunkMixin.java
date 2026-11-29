@@ -16,7 +16,6 @@ import com.immersive_nature.snow.SnowCommonConfig;
 
 @Mixin(LevelChunk.class)
 public class LevelChunkMixin {
-	//TODO: use MixinExtras
 	@Inject(
 			method = "promotePendingBlockEntity", at = @At(
 			value = "INVOKE",

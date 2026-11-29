@@ -332,7 +332,6 @@ public class EmiIntegration implements EmiPlugin {
             EmiStack stripped_log = EmiStack.of(log.get(key));
             Item barkToStrip = WeatheringHelper.getBarkToStrip(key.defaultBlockState());
             if(barkToStrip == null){
-                //error;
                 int aa = 1;
             }
             EmiStack bark = EmiStack.of(barkToStrip);
@@ -352,7 +351,6 @@ public class EmiIntegration implements EmiPlugin {
             EmiStack stripped_log = EmiStack.of(log.get(key));
             Item barkToStrip = WeatheringHelper.getBarkToStrip(key.defaultBlockState());
             if(barkToStrip == null){
-                //error;
                 int aa = 1;
             }
             EmiStack bark = EmiStack.of(barkToStrip);

@@ -37,7 +37,6 @@ public class FallingIcicleEntity extends FallingBlockEntity {
         this.setStartPos(this.blockPosition());
     }
 
-    //workaround
     public void setBlockState(BlockState state) {
         if (state.hasProperty(BlockStateProperties.WATERLOGGED)) {
             state = state.setValue(BlockStateProperties.WATERLOGGED, false);

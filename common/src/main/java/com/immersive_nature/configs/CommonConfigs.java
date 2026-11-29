@@ -264,7 +264,7 @@ public class CommonConfigs {
         THIN_ICE_MELTING = builder.define("natural_melting", false);
         builder.pop();
 
-        builder.push("lightning_growths"); //TODO:move to data
+        builder.push("lightning_growths");
         VITRIFIED_LIGHTNING = builder.define("vitrified_lightning", true);
         FULGURITE_CHANCE = builder.comment("chance that a lightning strike on sand creates fulgurite")
                 .define("fulgurite_chance", 0.4, 0, 1);

@@ -37,7 +37,6 @@ public class DummyWorldGenerationContext extends WorldGenerationContext {
             super(biomeSource);
         }
 
-        //use these 2
         @Override
         public int getGenDepth() {
             return 10000;

@@ -31,9 +31,6 @@ public class ImmersiveNature {
     }
 
     public static void commonInit() {
-        //"SelfMulchMixin",
-        //"SelfNulchMixin",?
-
         CommonConfigs.init();
         if (PlatHelper.getPhysicalSide().isClient()) {
             ClientConfigs.init();

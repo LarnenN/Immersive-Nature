@@ -30,7 +30,6 @@ public interface IFluidGenerator extends Comparable<IFluidGenerator> {
 
     int getPriority();
 
-    //NYI
     default SoundEvent getSound() {
         return null;
     }

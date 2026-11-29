@@ -64,8 +64,7 @@ public interface PatchSpreader<T extends Enum<?>> {
         if (needsAir && !hasAir){
             return false;
         }
-        //if it has ticked //
-        // !shouldAlwaysWeather (disabled)and weathering isn't caused by high weathering effect & it's unweatherable we dont weather
+        // a block that already weathered once may stop weathering with its unweatherable chance
         if ( hasTicked && posRandom.nextFloat() < this.getUnWeatherableChance(level, pos)) {
             return false;
         }
@@ -101,8 +100,7 @@ public interface PatchSpreader<T extends Enum<?>> {
         Map<Direction, Susceptibility> directions = new HashMap<>();
         double directionChance = this.getInterestForDirection(level, pos);
         double highInterestChance = this.getDisjointGrowthChance(level, pos);
-        int wantedDirs = //(posRandom.nextFloat() < this.getUnWeatherableChance(level, pos)) ? 0 :
-                getDirectionCount(posRandom, (float)directionChance);
+        int wantedDirs = getDirectionCount(posRandom, (float)directionChance);
         List<Direction> dirs = new ArrayList<>(List.of(Direction.values()));
         Collections.shuffle(dirs, posRandom);
 
@@ -189,15 +187,11 @@ public interface PatchSpreader<T extends Enum<?>> {
      *
      * @return effect that this block has
      */
-    //this is horrible
     default WeatheringAgent getLowInfluenceWeatheringEffect(BlockState state, Level level, BlockPos pos, int maxRecursion) {
         Block b = state.getBlock();
         if (maxRecursion > 0 && b instanceof Weatherable w && w.isWeathering(state)) {
             var p = w.getPatchSpreader(this.getType()).orElse(null);
             if (p != null) {
-                //could incur in infinite recursion here
-                //if I find another neighboring weathered state I ask it what kind it is so because I dont know
-                //if it's a crackable or mossable
                 if (p.getWantedWeatheringState(false, pos, level, maxRecursion - 1)) {
                     return WeatheringAgent.WEATHER;
                 }
