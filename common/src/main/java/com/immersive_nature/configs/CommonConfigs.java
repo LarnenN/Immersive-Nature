@@ -27,7 +27,6 @@ public class CommonConfigs {
     public static final Supplier<Integer> RAIN_WATER_AMOUNT;
     public static final Supplier<Boolean> RAIN_WATER_FLOODS;
     public static final Supplier<Boolean> RAIN_WATER_OTHER_DIMENSIONS;
-    public static final Supplier<Boolean> RAIN_WATER_CAN_DISABLE;
     public static final Supplier<Boolean> WATER_SOAKING;
     public static final Supplier<Boolean> WATER_SOAKING_CONSUME;
     public static final Supplier<Boolean> WATER_SOAKING_GRASS_DIES_COARSE;
@@ -311,8 +310,6 @@ public class CommonConfigs {
                 .define("floods", true);
         RAIN_WATER_OTHER_DIMENSIONS = builder.comment("Also gather rain water in dimensions other than the Overworld")
                 .define("other_dimensions", false);
-        RAIN_WATER_CAN_DISABLE = builder.comment("Allow players to switch rain water off for themselves with /disable_enable_rain_water")
-                .define("can_disable", true);
         builder.pop();
 
         builder.push("water_soaking");

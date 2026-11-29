@@ -552,8 +552,5 @@
   "immersive_nature.fluids.start": "§6[Immersive Nature: fluidos realistas]§r\n- El ajuste automático de rendimiento está %s.\n- Cambia los ajustes de los fluidos por ti cuando el servidor va lento.\n- Usa %s para cambiarlo o elegir preajustes de juego y rendimiento.",
   "immersive_nature.fluids.start.enabled": "activado",
   "immersive_nature.fluids.start.disabled": "desactivado",
-  "immersive_nature.rain_water.cannot_disable": "El agua de lluvia no se puede desactivar en este servidor",
-  "immersive_nature.rain_water.disabled": "Agua de lluvia desactivada",
-  "immersive_nature.rain_water.enabled": "Agua de lluvia activada",
   "block.immersive_nature.snow_layer": "Nieve"
 }

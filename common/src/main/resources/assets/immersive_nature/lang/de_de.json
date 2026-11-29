@@ -552,8 +552,5 @@
   "immersive_nature.fluids.start": "§6[Immersive Nature: realistische Flüssigkeiten]§r\n- Die automatische Leistungsanpassung ist %s.\n- Sie ändert die Flüssigkeitseinstellungen für dich, wenn der Server laggt.\n- Mit %s kannst du das ändern oder fertige Spiel- und Leistungsvoreinstellungen wählen.",
   "immersive_nature.fluids.start.enabled": "aktiviert",
   "immersive_nature.fluids.start.disabled": "deaktiviert",
-  "immersive_nature.rain_water.cannot_disable": "Regenwasser kann auf diesem Server nicht ausgeschaltet werden",
-  "immersive_nature.rain_water.disabled": "Regenwasser deaktiviert",
-  "immersive_nature.rain_water.enabled": "Regenwasser aktiviert",
   "block.immersive_nature.snow_layer": "Schnee"
 }

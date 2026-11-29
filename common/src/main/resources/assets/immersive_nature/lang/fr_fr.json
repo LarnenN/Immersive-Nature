@@ -552,8 +552,5 @@
   "immersive_nature.fluids.start": "§6[Immersive Nature : fluides réalistes]§r\n- L'ajustement automatique des performances est %s.\n- Il modifie les réglages des fluides pour vous quand le serveur rame.\n- Utilisez %s pour le changer ou choisir des préréglages de jeu et de performances.",
   "immersive_nature.fluids.start.enabled": "activé",
   "immersive_nature.fluids.start.disabled": "désactivé",
-  "immersive_nature.rain_water.cannot_disable": "L'eau de pluie ne peut pas être désactivée sur ce serveur",
-  "immersive_nature.rain_water.disabled": "Eau de pluie désactivée",
-  "immersive_nature.rain_water.enabled": "Eau de pluie activée",
   "block.immersive_nature.snow_layer": "Neige"
 }
