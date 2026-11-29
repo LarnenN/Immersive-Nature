@@ -1,7 +1,6 @@
 package com.immersive_nature.forge.rainwater;
 
 import com.immersive_nature.configs.CommonConfigs;
-import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;

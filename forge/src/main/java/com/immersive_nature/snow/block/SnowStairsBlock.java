@@ -63,10 +63,6 @@ public class SnowStairsBlock extends StairBlock implements WaterLoggableSnowVari
 		return super.getStateForPlacement(context).setValue(HALF, Half.BOTTOM);
 	}
 
-	//	@Override
-	//	public float getPlayerRelativeBlockHardness(BlockState state, Player player, BlockGetter worldIn, BlockPos pos) {
-	//		return getRaw(state, worldIn, pos).getPlayerRelativeBlockHardness(player, worldIn, pos);
-	//	}
 
 	@Override
 	public double getYOffset() {

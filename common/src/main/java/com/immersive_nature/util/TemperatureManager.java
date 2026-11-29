@@ -1,6 +1,5 @@
 package com.immersive_nature.util;
 
-import com.immersive_nature.reg.ModTags;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.server.level.ServerLevel;

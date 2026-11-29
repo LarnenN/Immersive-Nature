@@ -2,7 +2,6 @@
   "parent": "minecraft:recipes/root",
   "rewards": {
     "recipes": [
-      "immersive_nature:deepslate_tiles_from_stonecutting",
       "immersive_nature:deepslate_tiles_from_tile",
       "immersive_nature:cracked_deepslate_tile_slab",
       "immersive_nature:cracked_deepslate_tile_slab_from_smelting",
@@ -28,7 +27,7 @@
     "has_the_recipe": {
       "trigger": "minecraft:recipe_unlocked",
       "conditions": {
-        "recipe": "immersive_nature:deepslate_tiles_from_stonecutting"
+        "recipe": "immersive_nature:deepslate_tiles_from_tile"
       }
     }
   },

@@ -82,16 +82,11 @@ public class WeedsBlock extends CropBlock {
         }
     }
 
-    //not needed on forge
-    //commented out the PlatformOnlys because it wasnt working on forge?? ~o
-
-    //@PlatformOnly(PlatformOnly.FABRIC)
     public boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
         BlockPos below = pos.below();
         return this.mayPlaceOn(level.getBlockState(below), level, below);
     }
 
-    //@PlatformOnly(PlatformOnly.FABRIC)
     protected boolean mayPlaceOn(BlockState floor, BlockGetter level, BlockPos pos) {
         return floor.is(ModTags.FERTILE_BLOCKS) || floor.is(BlockTags.DIRT) || floor.is(ModTags.CRACKED) || floor.is(ModTags.MOSSY);
     }

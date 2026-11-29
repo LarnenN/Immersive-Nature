@@ -44,7 +44,6 @@ public abstract class MixinHosePulley {
       remap = false
    )
    private FluidFillingBehaviour filler;
-   private static final String INSERT_METHOD_FF = "fill";
 
    @WrapOperation(
       method = {"drainInternal"},

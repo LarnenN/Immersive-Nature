@@ -9,8 +9,6 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
 
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
@@ -29,7 +27,6 @@ import net.minecraft.tags.BlockTags;
 // Can they be added to world gen? Could large flows find/place stones?
 
 public class Tasks {
-  private static final Logger LOGGER = LogManager.getFormatterLogger(Tasks.class);
 
   // Copied from net.minecraft.util(.math).Direction
   private static final Vec3i VECTOR_DOWN = new Vec3i(0, -1, 0);
@@ -43,14 +40,10 @@ public class Tasks {
   private static final Vec3i VECTOR_WEST = new Vec3i(-1, 0, 0);
   private static final Vec3i VECTOR_NORTH_WEST = new Vec3i(-1, 0, -1);
 
-  private static final List<Vec3i> posFourEdges = Arrays.asList(VECTOR_NORTH, VECTOR_EAST, VECTOR_SOUTH, VECTOR_WEST);
 
   private static final List<Vec3i> posEightAround = Arrays.asList(VECTOR_NORTH, VECTOR_NORTH_EAST, VECTOR_EAST,
       VECTOR_SOUTH_EAST, VECTOR_SOUTH, VECTOR_SOUTH_WEST, VECTOR_WEST, VECTOR_NORTH_WEST);
 
-  private static final List<Vec3i> posEightAroundUp = Arrays.asList(new Vec3i(1, 1, 1), new Vec3i(1, 1, 0),
-      new Vec3i(1, 1, -1), new Vec3i(0, 1, -1), new Vec3i(-1, 1, -1), new Vec3i(-1, 1, 0), new Vec3i(-1, 1, 1),
-      new Vec3i(0, 1, 1));
 
   // Primary run function
   public static final Tasks INSTANCE = new Tasks();

@@ -1,13 +1,9 @@
 package com.immersive_nature.forge;
 
-import com.google.common.base.Suppliers;
-import com.google.common.collect.ImmutableBiMap;
 import com.immersive_nature.ImmersiveNature;
 import com.immersive_nature.reg.ModBlocks;
-import com.immersive_nature.reg.ModWaxables;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.item.HoneycombItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -98,21 +94,6 @@ public class ImmersiveNatureForge {
         }
     }
 
-
-    private static void registerWaxables() {
-        try {
-            var oldWaxables = HoneycombItem.WAXABLES.get();
-            HoneycombItem.WAXABLES = Suppliers.memoize(() -> ImmutableBiMap.<Block, Block>builder()
-                    .putAll(oldWaxables)
-                    .putAll(ModWaxables.getValues()).build());
-
-            HoneycombItem.WAX_OFF_BY_BLOCK = Suppliers.memoize(() -> (HoneycombItem.WAXABLES.get()).inverse());
-
-        } catch (Exception e) {
-            ImmersiveNature.LOGGER.error("Failed to register Waxables: ", e);
-        }
-
-    }
 
 
 

@@ -2,7 +2,6 @@ package com.immersive_nature.configs;
 
 import com.immersive_nature.ImmersiveNature;
 import com.immersive_nature.NaturePlatform;
-import net.mehvahdjukaar.moonlight.api.platform.PlatHelper;
 import net.mehvahdjukaar.moonlight.api.platform.configs.ConfigBuilder;
 import net.mehvahdjukaar.moonlight.api.platform.configs.ConfigSpec;
 import net.mehvahdjukaar.moonlight.api.platform.configs.ConfigType;
@@ -278,13 +277,6 @@ public class CommonConfigs {
         RUST_STREAKING = builder.define("rust_streaking", true);
         builder.pop();
 
-        //fabric specific
-        PlatHelper.getPlatform().ifFabric(() -> {
-
-
-        });
-
-
         // ported from Water Erosion by 13rac1 (GPL-3.0)
         builder.push("water_erosion");
         WATER_EROSION = builder.comment("Flowing water slowly erodes dirt, sand, gravel and similar blocks, carving streams and waterfalls")
@@ -397,57 +389,4 @@ public class CommonConfigs {
         SERVER_SPEC.loadFromFile();
         NaturePlatform.applyCommonConfigs();
     }
-
-
-    //stuff belows represents the configs that need to be added
-
-
-    //moss
-
-
-    // todo: LEAF_PILES_BLACKLIST tag
-
-
-    //leaf piles
-
-
-    public static LeafPileMode fallenLeafPiles() {
-        throw new AssertionError();
-    }
-
-    public enum LeafPileMode {
-        LEAF_LAYER, SIMPLE, OFF
-    }
-
-
-    //fire stuff
-
-
-    public static boolean vitrifiedSand() {
-        throw new AssertionError();
-    }
-
-
-    public static boolean fulgurite() {
-        throw new AssertionError();
-    }
-
-    //frost
-
-
-    public static boolean naturalIceMelt() { //?
-        throw new AssertionError();
-    }
-
-    public static boolean iciclePlacement() { //?
-        throw new AssertionError();
-    }
-
-    //food
-
-    public static boolean VITRIFIED_LAVA;
-
-    //here are forge old config values. only here for their old descriptionKey
-
-
 }

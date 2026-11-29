@@ -140,12 +140,6 @@ public class SnowBlockEntity extends ModBlockEntity {
 	public ModelData getModelData() {
 		if (modelData == null) {
 			modelData = ModelData.builder().with(BLOCKSTATE, state).with(OPTIONS, options).build();
-			//			if (hasLevel()) {
-			//				Block block = getBlockState().getBlock();
-			//				if (block instanceof WatcherSnowVariant) {
-			//					((WatcherSnowVariant) block).onUpdateOptions(getBlockState(), level, worldPosition, options);
-			//				}
-			//			}
 		}
 		return modelData;
 	}

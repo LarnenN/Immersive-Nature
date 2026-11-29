@@ -30,7 +30,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.Heightmap;
 
-import java.io.FileWriter;
 import java.util.*;
 import java.util.function.Supplier;
 
@@ -183,26 +182,4 @@ public class BlockGrowthHandler extends RegistryAccessJsonReloadListener {
         }
     }
 
-    //debug
-
-    private void writeToFile(final ConfigurableBlockGrowth obj, FileWriter writer) {
-        DataResult<JsonElement> r = ConfigurableBlockGrowth.CODEC.encodeStart(JsonOps.INSTANCE, obj);
-        r.result().ifPresent(a -> GSON.toJson(sortJson(a.getAsJsonObject()), writer));
-    }
-
-    private JsonObject sortJson(JsonObject jsonObject) {
-        try {
-            Map<String, JsonElement> joToMap = new TreeMap<>();
-            jsonObject.entrySet().forEach(e -> {
-                var j = e.getValue();
-                if (j instanceof JsonObject jo) j = sortJson(jo);
-                joToMap.put(e.getKey(), j);
-            });
-            JsonObject sortedJSON = new JsonObject();
-            joToMap.forEach(sortedJSON::add);
-            return sortedJSON;
-        } catch (Exception ignored) {
-        }
-        return jsonObject;
-    }
 }
