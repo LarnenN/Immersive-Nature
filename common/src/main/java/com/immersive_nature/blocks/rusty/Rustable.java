@@ -162,35 +162,41 @@ public interface Rustable extends ChangeOverTimeBlock<Rustable.RustLevel> {
     }
 
     default void tryWeather(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
-        if (!state.is(ModTags.RUSTED_IRON)) {
-            var canWeather = false;
-            for (Direction direction : Direction.values()) {
-                var targetPos = pos.relative(direction);
-                BlockState neighborState = level.getBlockState(targetPos);
-                if (neighborState.is(Blocks.BUBBLE_COLUMN) && random.nextFloat() < CommonConfigs.RUSTING_RATE.get()) {
+        if (state.is(ModTags.RUSTED_IRON)) return;
+        double rate = CommonConfigs.RUSTING_RATE.get();
+        boolean canWeather = false;
+        // iron standing in water (waterlogged bars, doors and trapdoors) rusts the fastest
+        if (state.getFluidState().is(FluidTags.WATER) && random.nextFloat() < rate) {
+            canWeather = true;
+        }
+        for (Direction direction : Direction.values()) {
+            if (canWeather) break;
+            var targetPos = pos.relative(direction);
+            BlockState neighborState = level.getBlockState(targetPos);
+            if (neighborState.is(Blocks.BUBBLE_COLUMN) && random.nextFloat() < rate) {
+                canWeather = true;
+            } else if (neighborState.getFluidState().is(FluidTags.WATER)) {
+                // water lying on top (a puddle, rain water) wets the whole surface: as fast as standing in water;
+                // water at a side or below only touches one face
+                if (random.nextFloat() < (direction == Direction.UP ? rate : rate / 1.25)) canWeather = true;
+            } else if (direction == Direction.UP && level.isRainingAt(targetPos) && random.nextFloat() < rate / 2) {
+                // rain falling on the block rusts clean, exposed and weathered iron alike
+                canWeather = true;
+            } else if (state.is(ModTags.CLEAN_IRON) && neighborState.is(Blocks.AIR) && random.nextFloat() < rate / 5) {
+                canWeather = true;
+            } else if (direction.getAxis().isHorizontal() && CommonConfigs.RUST_STREAKING.get() && level.isRainingAt(targetPos)
+                    && level.getBlockState(pos.above()).is(ModTags.WEATHERED_IRON) && random.nextFloat() < rate / 3) {
+                // rain running down from weathered iron above leaves rust streaks
+                if (BlockPos.withinManhattanStream(pos, 2, 2, 2)
+                        .map(level::getBlockState)
+                        .filter(b -> b.is(ModTags.WEATHERED_IRON))
+                        .count() <= 9) {
                     canWeather = true;
-                } else if (neighborState.getFluidState().is(FluidTags.WATER) && random.nextFloat() < CommonConfigs.RUSTING_RATE.get() / 1.25) {
-                    canWeather = true;
-                } else if (state.is(ModTags.CLEAN_IRON)) {
-                    if (neighborState.is(Blocks.AIR) && random.nextFloat() < CommonConfigs.RUSTING_RATE.get() / 5) {
-                        canWeather = true;
-                    }
-                } else if (state.is(ModTags.EXPOSED_IRON) || state.is(ModTags.CLEAN_IRON) && level.isRaining() && random.nextFloat() < CommonConfigs.RUSTING_RATE.get() / 2) {
-                    if (level.isRainingAt(pos.above())) {
-                        canWeather = true;
-                    } else if (CommonConfigs.RUST_STREAKING.get() && level.isRainingAt(targetPos) && level.getBlockState(pos.above()).is(ModTags.WEATHERED_IRON) && random.nextFloat() < CommonConfigs.RUSTING_RATE.get() / 3) {
-                        if (BlockPos.withinManhattanStream(pos, 2, 2, 2)
-                                .map(level::getBlockState)
-                                .filter(b -> b.is(ModTags.WEATHERED_IRON))
-                                .toList().size() <= 9) {
-                            canWeather = true;
-                        }
-                    }
                 }
             }
-            if (canWeather) {
-                applyChangeOverTime(state, level, pos, random);
-            }
+        }
+        if (canWeather) {
+            applyChangeOverTime(state, level, pos, random);
         }
     }
 

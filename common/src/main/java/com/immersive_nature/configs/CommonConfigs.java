@@ -134,6 +134,7 @@ public class CommonConfigs {
     public static final Supplier<Boolean> RUSTING;
     public static final Supplier<Integer> RUSTING_INFLUENCE_RADIUS;
     public static final Supplier<Double> RUSTING_RATE;
+    public static final Supplier<Boolean> WATER_EXTINGUISHES;
     public static final Supplier<Boolean> RUST_STREAKING;
 
 
@@ -209,6 +210,8 @@ public class CommonConfigs {
                 .define("soot_height", 10, 1, 32);
         SOOT_MULTIPLIER = builder.comment("How much soot campfires, furnaces and fire leave: 1 = the base amount, 4 = four times as much. (Soot on the walls next to fire is the data-driven growth soot_fire.json; its chance already includes the default 4)")
                 .define("soot_multiplier", 4.0, 0, 64);
+        WATER_EXTINGUISHES = builder.comment("Water that flows onto or next to smoldering charred blocks, smoldering Dynamic Trees branches or fire puts them out right away (flowing water, puddles, rain water, buckets). Without it they only go out slowly on random ticks")
+                .define("water_extinguishes", true);
         builder.comment("Dynamic Trees branches. Branch radius 1-8 is a branch inside one block (thickness = radius x 2 pixels, 8 = full block, oak tops out at 8); radius 9-24 is a thick trunk wider than one block (up to 3x3, e.g. dark oak)")
                 .push("dynamic_trees");
         DT_BRANCH_CHARRING = builder.comment("Burning branches can turn into charred branches of the same thickness")

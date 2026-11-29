@@ -1,15 +1,12 @@
 {
-  "type": "minecraft:crafting_shaped",
-  "pattern": [
-    "###"
-  ],
-  "key": {
-    "#": {
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
       "item": "minecraft:red_sand"
     }
-  },
+  ],
   "result": {
     "item": "immersive_nature:red_sand_layer_block",
-    "count": 6
+    "count": 8
   }
 }

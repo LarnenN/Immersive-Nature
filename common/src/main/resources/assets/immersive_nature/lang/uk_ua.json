@@ -17,6 +17,7 @@
   "config.immersive_nature.icicle.react_to_vibrations": "Реагування на вібрації",
   "config.immersive_nature.icicle.spawn_rarity": "Частота появи бурульок",
   "config.immersive_nature.charring.fire_chars_wood": "Частота обвуглення деревини",
+  "config.immersive_nature.charring.water_extinguishes": "Вода гасить тління",
   "config.immersive_nature.item_interaction.pickaxe_cracking": "Зношення кайлом",
   "config.immersive_nature.item_interaction.pickaxe_cracking_shift": "Зношення кайлом присівши",
   "config.immersive_nature.item_interaction.azalea_shearing": "Обрізання азалії",

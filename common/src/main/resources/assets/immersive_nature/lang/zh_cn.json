@@ -17,6 +17,7 @@
   "config.immersive_nature.icicle.react_to_vibrations": "对振动作出反应",
   "config.immersive_nature.icicle.spawn_rarity": "冰凌生成率",
   "config.immersive_nature.charring.fire_chars_wood": "木头烧焦率",
+  "config.immersive_nature.charring.water_extinguishes": "水会熄灭阴燃",
   "config.immersive_nature.item_interaction.pickaxe_cracking": "允许使用镐凿裂砖块",
   "config.immersive_nature.item_interaction.pickaxe_cracking_shift": "蹲下时镐才可凿裂砖块",
   "config.immersive_nature.item_interaction.azalea_shearing": "杜鹃花可被修剪",
