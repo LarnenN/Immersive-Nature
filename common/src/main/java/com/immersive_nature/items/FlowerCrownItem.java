@@ -96,80 +96,28 @@ public class FlowerCrownItem extends ArmorItem {
         return null;
     }
 
-    //pair of item name, entity model texture location and item model index
-    //KEEP THESE LOWERCASE
+    // Special looks: rename the crown on an anvil to a number. 1 (or no name) is the normal crown, 2 to 19 are the
+    // other looks; rename it to 1 to get the normal crown back.
     private static final Map<String, SpecialType> SUPPORTERS_LIST = Util.make(() -> {
         Map<String, SpecialType> map = new HashMap<>();
-        //dev and gift crowns
-        map.put("ordana", new SpecialType("textures/models/armor/bee.png",
-                0.10f, ModParticles.FLOWER_BEE));
-        map.put("bee", new SpecialType("textures/models/armor/bee.png",
-                0.10f, ModParticles.FLOWER_BEE));
-        map.put("mehvahdjukaar", new SpecialType("textures/models/armor/jar.png",
-                0.11f, ModParticles.FLOWER_JAR));
-        map.put("jar", new SpecialType("textures/models/armor/jar.png",
-                0.11f, ModParticles.FLOWER_JAR));
-        map.put("bob", new SpecialType("textures/models/armor/bob.png",
-                0.12f, ModParticles.FLOWER_BOB));
-        map.put("bobisnotaperson", new SpecialType("textures/models/armor/bob.png",
-                0.12f, ModParticles.FLOWER_BOB));
-        map.put("asexual", new SpecialType("textures/models/armor/ace.png",
-                0.200f, ModParticles.FLOWER_ACE));
-        map.put("ace", new SpecialType("textures/models/armor/ace.png",
-                0.200f, ModParticles.FLOWER_ACE));
-        map.put("aromantic", new SpecialType("textures/models/armor/aro.png",
-                0.201f, ModParticles.FLOWER_ARO));
-        map.put("aro", new SpecialType("textures/models/armor/aro.png",
-                0.201f, ModParticles.FLOWER_ARO));
-        map.put("bisexual", new SpecialType("textures/models/armor/bi.png",
-                0.202f, ModParticles.FLOWER_BI));
-        map.put("bi", new SpecialType("textures/models/armor/bi.png",
-                0.202f, ModParticles.FLOWER_BI));
-        map.put("non-binary", new SpecialType("textures/models/armor/enby.png",
-                0.203f, ModParticles.FLOWER_ENBY));
-        map.put("nb", new SpecialType("textures/models/armor/enby.png",
-                0.203f, ModParticles.FLOWER_ENBY));
-        map.put("enby", new SpecialType("textures/models/armor/enby.png",
-                0.203f, ModParticles.FLOWER_ENBY));
-        map.put("gay", new SpecialType("textures/models/armor/gay.png",
-                0.204f, ModParticles.FLOWER_GAY));
-        map.put("mlm", new SpecialType("textures/models/armor/gay.png",
-                0.204f, ModParticles.FLOWER_GAY));
-        map.put("lesbian", new SpecialType("textures/models/armor/lesbian.png",
-                0.205f, ModParticles.FLOWER_LESBIAN));
-        map.put("wlw", new SpecialType("textures/models/armor/lesbian.png",
-                0.205f, ModParticles.FLOWER_LESBIAN));
-        map.put("rainbow", new SpecialType("textures/models/armor/rainbow.png",
-                0.206f, ModParticles.FLOWER_RAINBOW));
-        map.put("pride", new SpecialType("textures/models/armor/rainbow.png",
-                0.206f, ModParticles.FLOWER_RAINBOW));
-        map.put("trans", new SpecialType("textures/models/armor/trans.png",
-                0.207f, ModParticles.FLOWER_TRANS));
-        map.put("transgender", new SpecialType("textures/models/armor/trans.png",
-                0.207f, ModParticles.FLOWER_TRANS));
-        map.put("pan", new SpecialType("textures/models/armor/pan.png",
-                0.208f, ModParticles.FLOWER_PAN));
-        map.put("pansexual", new SpecialType("textures/models/armor/pan.png",
-                0.208f, ModParticles.FLOWER_PAN));
-        map.put("intersex", new SpecialType("textures/models/armor/intersex.png",
-                0.209f, ModParticles.FLOWER_INTERSEX));
-        map.put("genderqueer", new SpecialType("textures/models/armor/genderqueer.png",
-                0.210f, ModParticles.FLOWER_GENDERQUEER));
-        map.put("genderfluid", new SpecialType("textures/models/armor/fluid.png",
-                0.211f, ModParticles.FLOWER_FLUID));
-        map.put("fluid", new SpecialType("textures/models/armor/fluid.png",
-                0.211f, ModParticles.FLOWER_FLUID));
-
-        //supporter crowns
-        map.put("flax", new SpecialType("textures/models/armor/flax.png",
-                0.30f, ModParticles.FLOWER_FLAX));
-        map.put("neko", new SpecialType("textures/models/armor/nekomaster.png",
-                0.31f, ModParticles.FLOWER_NEKOMASTER));
-        map.put("nekomaster", new SpecialType("textures/models/armor/nekomaster.png",
-                0.31f, ModParticles.FLOWER_NEKOMASTER));
-        map.put("akashii", new SpecialType("textures/models/armor/akashii.png",
-                0.32f, ModParticles.FLOWER_AKASHII));
-
+        map.put("2", new SpecialType("textures/models/armor/bee.png", 0.10f, ModParticles.FLOWER_BEE));
+        map.put("3", new SpecialType("textures/models/armor/jar.png", 0.11f, ModParticles.FLOWER_JAR));
+        map.put("4", new SpecialType("textures/models/armor/bob.png", 0.12f, ModParticles.FLOWER_BOB));
+        map.put("5", new SpecialType("textures/models/armor/ace.png", 0.200f, ModParticles.FLOWER_ACE));
+        map.put("6", new SpecialType("textures/models/armor/aro.png", 0.201f, ModParticles.FLOWER_ARO));
+        map.put("7", new SpecialType("textures/models/armor/bi.png", 0.202f, ModParticles.FLOWER_BI));
+        map.put("8", new SpecialType("textures/models/armor/enby.png", 0.203f, ModParticles.FLOWER_ENBY));
+        map.put("9", new SpecialType("textures/models/armor/gay.png", 0.204f, ModParticles.FLOWER_GAY));
+        map.put("10", new SpecialType("textures/models/armor/lesbian.png", 0.205f, ModParticles.FLOWER_LESBIAN));
+        map.put("11", new SpecialType("textures/models/armor/rainbow.png", 0.206f, ModParticles.FLOWER_RAINBOW));
+        map.put("12", new SpecialType("textures/models/armor/trans.png", 0.207f, ModParticles.FLOWER_TRANS));
+        map.put("13", new SpecialType("textures/models/armor/pan.png", 0.208f, ModParticles.FLOWER_PAN));
+        map.put("14", new SpecialType("textures/models/armor/intersex.png", 0.209f, ModParticles.FLOWER_INTERSEX));
+        map.put("15", new SpecialType("textures/models/armor/genderqueer.png", 0.210f, ModParticles.FLOWER_GENDERQUEER));
+        map.put("16", new SpecialType("textures/models/armor/fluid.png", 0.211f, ModParticles.FLOWER_FLUID));
+        map.put("17", new SpecialType("textures/models/armor/flax.png", 0.30f, ModParticles.FLOWER_FLAX));
+        map.put("18", new SpecialType("textures/models/armor/nekomaster.png", 0.31f, ModParticles.FLOWER_NEKOMASTER));
+        map.put("19", new SpecialType("textures/models/armor/akashii.png", 0.32f, ModParticles.FLOWER_AKASHII));
         return map;
     });
 
