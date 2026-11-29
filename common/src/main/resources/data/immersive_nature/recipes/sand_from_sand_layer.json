@@ -1,14 +1,31 @@
 {
-  "type": "minecraft:crafting_shaped",
-  "pattern": [
-    "##",
-    "##"
-  ],
-  "key": {
-    "#": {
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "immersive_nature:sand_layer_block"
+    },
+    {
+      "item": "immersive_nature:sand_layer_block"
+    },
+    {
+      "item": "immersive_nature:sand_layer_block"
+    },
+    {
+      "item": "immersive_nature:sand_layer_block"
+    },
+    {
+      "item": "immersive_nature:sand_layer_block"
+    },
+    {
+      "item": "immersive_nature:sand_layer_block"
+    },
+    {
+      "item": "immersive_nature:sand_layer_block"
+    },
+    {
       "item": "immersive_nature:sand_layer_block"
     }
-  },
+  ],
   "result": {
     "item": "minecraft:sand",
     "count": 1

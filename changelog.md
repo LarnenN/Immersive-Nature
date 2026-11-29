@@ -5,7 +5,11 @@
 - Desire paths: loam wears down into dirt and then coarse dirt. New option `desire_paths.loam_wear_to_change` (100).
 - Dynamic Trees: smoldering charred branches, like the smoldering charred log. A branch that just charred keeps smoldering with a chance (new option `charring.dynamic_trees.smoldering_chance`, 0.5). Smoldering branches have an animated glowing texture, give a little light, give off embers and burn mobs that step on them. Rain, a wet biome or water next to them put them out; fire or magma next to them, a flint and steel or a fire charge light them again.
 
+- Water puts out what it touches right away: when water flows onto or next to a smoldering charred block, a smoldering Dynamic Trees branch or fire (flowing water, puddles, rain water, a bucket), it goes out with a hiss and a puff of smoke. Before, smoldering wood next to water only went out slowly on random ticks. New option `charring.water_extinguishes` (on).
+
 ### Changed
+- Sand recipes match the sand piles: 1 sand (or red sand) gives 8 piles, and 8 piles craft back into 1 block (before: 3 sand gave 6 piles and 4 piles gave 1 sand).
+- Rusting reworked around water: iron standing in water (waterlogged bars, doors, trapdoors) or with a puddle or rain water lying on top rusts as fast as iron in a bubble column; water at a side still rusts it a bit slower. Rain falling on the block now rusts weathered iron too (before only clean and exposed iron, and exposed iron rusted in rain with no chance check at all).
 - Flower crown special looks are now picked by number instead of secret names: rename the crown on an anvil to 2 ... 19 for the other looks, or to 1 (or no name) for the normal crown.
 - Removed the joke game rules `immersive_nature:blizzardStrength` and `immersive_nature:blizzardFrequency` (snow blocks falling from the sky). Normal snow gravity stays.
 - Removed leftover fluids debug code: random tick logging, water level colouring (4 rendering hooks that ran for every water block), world generation logging and the three debug settings.

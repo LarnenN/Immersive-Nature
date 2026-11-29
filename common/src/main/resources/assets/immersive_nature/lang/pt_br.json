@@ -17,6 +17,7 @@
   "config.immersive_nature.icicle.react_to_vibrations": "Reagir a Vibrações",
   "config.immersive_nature.icicle.spawn_rarity": "Taxa de Geração de estalactites de Gelo",
   "config.immersive_nature.charring.fire_chars_wood": "Taxa de Carbonização da Madeira",
+  "config.immersive_nature.charring.water_extinguishes": "A água apaga brasas",
   "config.immersive_nature.item_interaction.pickaxe_cracking": "Rachadura com Picareta",
   "config.immersive_nature.item_interaction.pickaxe_cracking_shift": "Rachadura com Picareta Agachado",
   "config.immersive_nature.item_interaction.azalea_shearing": "Poda de Azaleia",

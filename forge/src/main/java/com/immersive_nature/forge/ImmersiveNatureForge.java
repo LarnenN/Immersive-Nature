@@ -51,6 +51,10 @@ public class ImmersiveNatureForge {
         // old worlds: blocks and items of Immersive Weathering keep existing under the new id
         MinecraftForge.EVENT_BUS.addListener(LegacyIdRemapper::onMissingMappings);
 
+        // water puts out smoldering wood and fire it touches (every block update with water in it)
+        MinecraftForge.EVENT_BUS.addListener((net.minecraftforge.event.level.BlockEvent.NeighborNotifyEvent e) ->
+                com.immersive_nature.events.ModEvents.waterTouches(e.getLevel(), e.getPos(), e.getState()));
+
         FMLJavaModLoadingContext.get().getModEventBus().addListener(this::registerOverrides);
         MinecraftForge.EVENT_BUS.register(this);
 

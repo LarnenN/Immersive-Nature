@@ -22,6 +22,7 @@ import net.mehvahdjukaar.moonlight.api.events.ILightningStruckBlockEvent;
 import net.mehvahdjukaar.moonlight.api.misc.EventCalled;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -430,6 +431,35 @@ public class ModEvents {
      * Fire can also burn a block by putting fire in its place instead of removing it (that way has no fire consume
      * event). Wood still chars that way, with the same chances; returns the charred state or null if it burns.
      */
+    /**
+     * Water that just appeared or changed at pos (flowing water, a puddle, rain water, a bucket) puts out
+     * what it touches right away: smoldering charred blocks and branches go out with a hiss, fire goes out.
+     */
+    public static void waterTouches(net.minecraft.world.level.LevelAccessor levelAccessor, BlockPos pos, BlockState state) {
+        if (!(levelAccessor instanceof ServerLevel level) || !CommonConfigs.WATER_EXTINGUISHES.get()) return;
+        if (!state.getFluidState().is(net.minecraft.tags.FluidTags.WATER)) return;
+        boolean hissed = false;
+        for (Direction dir : Direction.values()) {
+            BlockPos p = pos.relative(dir);
+            BlockState n = level.getBlockState(p);
+            BlockState out = null;
+            if (n.getBlock() instanceof com.immersive_nature.blocks.charred.Charred charred && charred.isLitUp(n)) {
+                out = charred.toggleLitState(n, false);
+            } else if (com.immersive_nature.integrations.DynamicTreesCompat.isSmolderingBranch(n.getBlock())) {
+                out = com.immersive_nature.integrations.DynamicTreesCompat.withSmoldering(n, false);
+            } else if (n.is(net.minecraft.tags.BlockTags.FIRE)) {
+                out = Blocks.AIR.defaultBlockState();
+            }
+            if (out == null || out == n) continue;
+            level.setBlock(p, out, 3);
+            if (!hissed) {
+                // the vanilla "lava meets water" hiss and smoke
+                level.levelEvent(1501, p, 0);
+                hissed = true;
+            }
+        }
+    }
+
     @org.jetbrains.annotations.Nullable
     public static BlockState charInsteadOfFire(ServerLevel level, BlockPos pos, BlockState state) {
         BlockState branch = com.immersive_nature.integrations.DynamicTreesCompat.tryCharBranch(level, pos, state);
