@@ -3,6 +3,7 @@
 ## 1.7.0
 ### Added
 - Fire spreads from burning leaf piles: when fire burns a leaf pile, 2 fires start on free spots right around it. New option `charring.leaf_pile_fires` (2, 0 = off).
+- Biomes O' Plenty: its own maple leaf piles no longer generate in the world. New option `leaf_piles.no_bop_leaf_piles` (on). Chunks generated before keep their piles.
 - Fire spreads from smoldering wood: when a log or a Dynamic Trees branch chars into a smoldering one, fire starts next to it on 3 different sides. New option `charring.smoldering_log_fires` (3, 0 = off).
 
 ### Changed
@@ -12,7 +13,6 @@
 - Ash no longer hangs in the air: when the block under an ash pile burns away or is broken, the ash falls. Ash already left hanging falls on its next random tick.
 - Dynamic Trees: a tree stops growing once it starts to burn. When one of its branches chars, the tree loses its soil fertility, so it no longer grows new branches over the fire.
 - Flowing Fluids: pouring a water bucket straight into a block that can hold water (a Dynamic Trees branch, a charred branch, a slab, a fence...) no longer destroys it. A full bucket waterlogs it if it can; otherwise the water goes in front of it, like in vanilla.
-- Biomes O' Plenty: its maple leaf piles are now replaced with Immersive Nature's leaf piles in world generation, whatever feature places them (the old replacement did not work). Chunks generated before keep their piles.
 
 ## 1.6.0
 ### Added

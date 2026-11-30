@@ -38,6 +38,7 @@
   "config.immersive_nature.leaf_piles.reach": "Діапазон виявлення землі",
   "config.immersive_nature.leaf_piles.max_pile_height": "Макс. висота природних куп листя",
   "config.immersive_nature.leaf_piles.leaf_piles_blacklist": "Чорний список куп листя",
+  "config.immersive_nature.leaf_piles.no_bop_leaf_piles": "Без куп листя Biomes O' Plenty",
   "config.immersive_nature.thin_ice.natural_melting": "Природне танення",
   "config.immersive_nature.lightning_growths.vitrified_lightning": "Формування фульгуриту",
   "config.immersive_nature.lightning_growths.fulgurite_chance": "Шанс формування фульгуриту",

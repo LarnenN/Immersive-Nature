@@ -38,6 +38,7 @@
   "config.immersive_nature.leaf_piles.reach": "地面探测范围",
   "config.immersive_nature.leaf_piles.max_pile_height": "最高自然堆积高度",
   "config.immersive_nature.leaf_piles.leaf_piles_blacklist": "树叶堆黑名单",
+  "config.immersive_nature.leaf_piles.no_bop_leaf_piles": "不生成超多生物群系的树叶堆",
   "config.immersive_nature.thin_ice.natural_melting": "自然熔化",
   "config.immersive_nature.lightning_growths.vitrified_lightning": "雷击石形成",
   "config.immersive_nature.lightning_growths.fulgurite_chance": "雷击石形成概率",
