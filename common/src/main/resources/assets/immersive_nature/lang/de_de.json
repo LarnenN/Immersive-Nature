@@ -18,6 +18,8 @@
   "config.immersive_nature.icicle.spawn_rarity": "Eiszapfen-Häufigkeit",
   "config.immersive_nature.charring.fire_chars_wood": "Verkohlungsrate von Holz",
   "config.immersive_nature.charring.water_extinguishes": "Wasser löscht Glut",
+  "config.immersive_nature.charring.leaf_pile_fires": "Feuer von brennenden Laubhaufen",
+  "config.immersive_nature.charring.smoldering_log_fires": "Feuer von glimmenden Stämmen",
   "config.immersive_nature.item_interaction.pickaxe_cracking": "Aufbrechen mit der Spitzhacke",
   "config.immersive_nature.item_interaction.pickaxe_cracking_shift": "Aufbrechen mit der Spitzhacke beim Schleichen",
   "config.immersive_nature.item_interaction.azalea_shearing": "Azaleen scheren",
