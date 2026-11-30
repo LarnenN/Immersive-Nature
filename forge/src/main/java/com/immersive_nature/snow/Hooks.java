@@ -118,7 +118,7 @@ public final class Hooks {
 						belowPos.move(Direction.DOWN);
 					}
 					BlockState blockstate = worldgenlevel.getBlockState(pos);
-					if (SnowCommonConfig.skipSnowLoggingMushroom && blockstate.getBlock().getClass() == MushroomBlock.class) {
+					if (blockstate.getBlock().getClass() == MushroomBlock.class) {
 						continue; // related to MC-228895? mushroom can be generated at any light level, and it will be removed instantly if we place snow on it
 					}
 					if (!Hooks.canContainState(blockstate)) {

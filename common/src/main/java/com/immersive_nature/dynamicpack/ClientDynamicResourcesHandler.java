@@ -1,7 +1,6 @@
 package com.immersive_nature.dynamicpack;
 
 import com.immersive_nature.ImmersiveNature;
-import com.immersive_nature.configs.CommonConfigs;
 import com.immersive_nature.reg.ModBlocks;
 import com.immersive_nature.reg.ModItems;
 import net.mehvahdjukaar.moonlight.api.events.AfterLanguageLoadEvent;
@@ -33,7 +32,7 @@ public class ClientDynamicResourcesHandler extends DynClientResourcesGenerator {
 
     public ClientDynamicResourcesHandler() {
         super(new DynamicTexturePack(ImmersiveNature.res("generated_pack")));
-        this.dynamicPack.setGenerateDebugResources(PlatHelper.isDev() || CommonConfigs.DEBUG_RESOURCES.get());
+        this.dynamicPack.setGenerateDebugResources(PlatHelper.isDev());
     }
 
     @Override

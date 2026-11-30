@@ -54,7 +54,6 @@ public class CommonConfigs {
     public static final Supplier<Integer> WET_CLAY_WATER_LEVELS;
     public static final Supplier<Boolean> CREATIVE_TAB;
     public static final Supplier<Boolean> CREATIVE_DROP;
-    public static final Supplier<Boolean> DEBUG_RESOURCES;
 
     public static final Supplier<Double> MOSS_INTERESTS_FOR_FACE;
     public static final Supplier<Double> MOSS_PATCHINESS;
@@ -162,8 +161,6 @@ public class CommonConfigs {
                 .define("wet_earthen_clay_water_levels", 4, 0, 8);
         CREATIVE_TAB = builder.define("creative_tab", false);
         CREATIVE_DROP = builder.comment("Drop stuff when in creative").define("drop_in_creative", false);
-        DEBUG_RESOURCES = builder.comment("Save generated resources to disk in a 'debug' folder in your game directory. Mainly for debug purposes but can be used to generate assets in all wood types for your mods :0")
-                .define("debug_save_dynamic_pack", false);
 
         builder.pop();
 
