@@ -199,7 +199,7 @@ public class CommonConfigs {
         builder.setSynced();
 
         builder.push("charring");
-        FIRE_CHARS_WOOD_CHANCE = builder.define("fire_chars_wood", 0.3, 0, 1);
+        FIRE_CHARS_WOOD_CHANCE = builder.define("fire_chars_wood", 0.6, 0, 1);
         ASH_SPAWN_CHANCE = builder.comment("Chance for a pile of ash to be left when fire burns a block that has no charred variant")
                 .define("ash_spawn", 0.3, 0, 1);
         FURNACE_SOOT_CHANCE = builder.comment("Chance per random tick that a lit furnace, smoker or blast furnace leaves soot in the smoke above its opening. 0 = off")
