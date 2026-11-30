@@ -99,8 +99,9 @@ public class LayerBlock extends FallingBlock {
     @Override
     public BlockState updateShape(BlockState state, Direction direction, BlockState facingState, LevelAccessor level, BlockPos currentPos, BlockPos otherPos) {
         if (level instanceof ServerLevel serverLevel) {
-            BlockPos pos = currentPos.above();
-            BlockState state1 = level.getBlockState(pos);
+            // the layer itself too: when the block under it goes (burns away, is broken), it must fall
+            BlockPos pos = currentPos;
+            BlockState state1 = state;
 
             while (state1.is(this)) {
                 serverLevel.scheduleTick(pos, this, this.getDelayAfterPlace());

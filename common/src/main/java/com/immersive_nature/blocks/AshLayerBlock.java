@@ -55,6 +55,12 @@ public class AshLayerBlock extends SandLayerBlock {
    }
 
    public void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+      // safety net: ash left hanging without support (no update reached it) falls on its next random tick
+      if (pos.getY() > level.getMinBuildHeight() && (this.shouldFall(state, level.getBlockState(pos.below()))
+            || com.immersive_nature.integrations.DynamicTreesCompat.pileTarget(level, pos) != null)) {
+         level.scheduleTick(pos, this, this.getDelayAfterPlace());
+         return;
+      }
       boolean wet = isWet(level, pos);
       if ((Boolean)state.getValue(SMOLDERING)) {
          if (wet || random.nextInt(3) == 0) {

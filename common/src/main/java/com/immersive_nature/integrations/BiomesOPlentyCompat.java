@@ -17,6 +17,7 @@ import java.util.Map;
  */
 public final class BiomesOPlentyCompat {
 
+    private static final boolean LOADED = net.mehvahdjukaar.moonlight.api.platform.PlatHelper.isModLoaded("biomesoplenty");
     private static Map<Block, Block> pileToOurs = null;
 
     private BiomesOPlentyCompat() {
@@ -39,6 +40,7 @@ public final class BiomesOPlentyCompat {
 
     /** Returns our leaf pile (1-3 layers) for a Biomes O' Plenty leaf pile, or the state unchanged. */
     public static BlockState replaceLeafPile(BlockState state, RandomSource random) {
+        if (!LOADED) return state;
         Block ours = map().get(state.getBlock());
         if (ours == null) return state;
         return ours.defaultBlockState().setValue(LeafPileBlock.LAYERS, 1 + random.nextInt(3));
