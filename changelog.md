@@ -1,14 +1,10 @@
 # Immersive Nature changelog
 
-## 1.5.0
+## 1.6.0
 ### Added
-- Desire paths: loam wears down into dirt and then coarse dirt. New option `desire_paths.loam_wear_to_change` (100).
-- Dynamic Trees: smoldering charred branches, like the smoldering charred log. A branch that just charred keeps smoldering with a chance (new option `charring.dynamic_trees.smoldering_chance`, 0.5). Smoldering branches have an animated glowing texture, give a little light, give off embers and burn mobs that step on them. Rain, a wet biome or water next to them put them out; fire or magma next to them, a flint and steel or a fire charge light them again.
-
 - Water puts out what it touches right away: when water flows onto or next to a smoldering charred block, a smoldering Dynamic Trees branch or fire (flowing water, puddles, rain water, a bucket), it goes out with a hiss and a puff of smoke. Before, smoldering wood next to water only went out slowly on random ticks. New option `charring.water_extinguishes` (on).
-
 ### Changed
-- Config: the two warm-biome melting options (`snow.accumulation.melt_in_warm_biomes` for snow and ice, `snow_melts_in_warm_biomes` for snow only) are now one option, `melt_in_warm_biomes`, with OFF, SNOW (default, same as before) and SNOW_AND_ICE. Removed developer options: `general.debug_save_dynamic_pack` and the `snow.debug` section (those two fixes for world generation are always on now).
+- Config: `snow.accumulation.melt_in_warm_biomes` is now a choice instead of on/off: OFF, SNOW (default) or SNOW_AND_ICE. Removed developer options: `general.debug_save_dynamic_pack` and the `snow.debug` section (those two fixes for world generation are always on now).
 - Overgrowth: farm animals appear on grass less often by default (`entity_spawning` 23 → 10). Existing config files keep their value.
 - Sand recipes match the sand piles: 1 sand (or red sand) gives 8 piles, and 8 piles craft back into 1 block (before: 3 sand gave 6 piles and 4 piles gave 1 sand).
 - Rusting reworked around water: iron standing in water (waterlogged bars, doors, trapdoors) or with a puddle or rain water lying on top rusts as fast as iron in a bubble column; water at a side still rusts it a bit slower. Rain falling on the block now rusts weathered iron too (before only clean and exposed iron, and exposed iron rusted in rain with no chance check at all).
@@ -23,16 +19,12 @@
 - Removed the `/disable_enable_rain_water` command and its `rain_water.can_disable` option: rain water can no longer be switched off per player.
 - The Create mod settings (water wheels and pipes) are now only in the config (`fluids` section: `create_water_wheel_mode`, `create_infinite_pipes`, `create_water_wheel_flow_max_tick_interval`); the `/flowing_fluids create_mod_compat` commands are gone.
 - Water evaporation reworked: water evaporates one level at a time, from puddles and full blocks alike, but only where nothing is above its surface (no roof, glass or leaves) and no rain falls on it. Oceans, rivers, swamps and waterlogged blocks don't evaporate. The option is now `fluids.refill_and_evaporation.evaporation_chance_per_level` (0.1 per random tick; the old `evaporation_chance` is no longer used). Rain refill no longer depends on the evaporation chance.
-- Soot appears 4 times as often from all sources: campfires, furnaces, smokers, blast furnaces and fire. New option `charring.soot_multiplier` (4); the wall soot next to fire (`soot_fire.json`) has its chance raised from 0.05 to 0.2.
-- Soot from campfires, furnaces, smokers and blast furnaces lands on walls and ceilings anywhere in a circle of radius 2 around the smoke and up to 10 blocks above the campfire or the furnace opening, instead of only right above them. The smoke stops at the first ceiling, so no soot appears above a roof. Signal campfires still reach up to 23 blocks. New options `charring.soot_radius` (2) and `charring.soot_height` (10).
-- Dynamic Trees: burning branches always char for now (`thin_char_chance`, `medium_char_chance` and `thick_char_chance` default to 1).
 - Removed all Immersive Nature advancements (the 24 in the Immersive Nature tab) and the changes to the vanilla "Wax On" and "Wax Off" advancements, which are back to vanilla. Hidden recipe-book unlocks are kept.
 - Translations: Ukrainian and Portuguese now have every text (131 and 117 entries were missing and fell back to English): block names, tooltips and all `/flowing_fluids` command texts. Removed 40 command texts for commands that no longer exist from all languages.
 - Smaller jar (about 50 KB): JSON-like `.mcmeta` files are minified like the other JSON files and the finished jar is re-packed with the strongest compression. Nothing inside changes.
 - Metadata cleanup: the mod resource pack no longer calls itself "Example Mod" and uses the 1.20.1 pack format (15); the built-in "Visual Waxed Iron Items" resource pack is marked for 1.20.1 too, so Minecraft no longer shows it as made for an older version. `mods.toml` requires Forge 47 (the 1.20.1 Forge) instead of 40 and links to the GitHub page and issue tracker. Removed the encoder tag from the icicle sounds and unused build settings (Maven publishing, source jars, old Fabric/Quilt/Mod Menu/Cloth versions).
 - More cleanup: removed developer notes left in the code (TODO/FIXME notes, jokes, commented-out code, a debug method that wrote JSON files into a "test" folder, unused ivy growth checks and other unused methods) and 17 dead entries from every language: 12 old config descriptions Moonlight never reads, death messages and a subtitle for icicle damage that does not exist, and a name for an item tag that does not exist.
 - Code cleanup: removed unused code left over from the original mods (Fabric-only methods that never ran on Forge, empty config stubs, unused helpers, commented-out code), unused models and textures (for never-added blocks such as snow bricks and rooted silt/loam, and duplicate waxed iron models), 4 recipe-book unlocks for recipes that don't exist, and translations for blocks that don't exist (vertical slabs, rotten wood, snow bricks...) in Ukrainian and Portuguese.
-
 ### Fixed
 - Names were missing for the Dynamic Trees rooty soils on Immersive Nature soils (e.g. Rooty Silt), hanging roots on walls and the falling icicle, falling pile and falling propagule entities, so Jade and death messages showed raw keys. Charred branches now have names in German, French, Spanish and Chinese too.
 - Honeycomb could not wax the Immersive Nature iron blocks (plate iron, cut iron, iron doors, trapdoors and bars), and scraping already waxed ones with an axe could crash the game: the wax list was never registered. Fixed.
@@ -40,7 +32,19 @@
 - The hint shown for `/gamerule snowAccumulationHeight` used a wrong key and showed raw text.
 - Flowing Fluids rain refill added water to puddles and ponds wherever it was raining in the world, even in snowy biomes (where it snows), so ponds there overflowed and flooded. Water is now refilled only where rain actually falls on it.
 - Fire burns a block either by removing it or by putting fire in its place. Logs and planks charred only the first way; now they char both ways, with the same `fire_chars_wood` chance.
-- Snow never melted in warm biomes, so snow piled up by Weather2 snowstorms outside cold biomes (and the snowy stones under it) stayed forever. New option `snow.accumulation.snow_melts_in_warm_biomes` (on): snow melts in warm biomes under the open sky, and the snowy stones thaw afterwards. Ice is not affected.
+- Snow never melted in warm biomes, so snow piled up by Weather2 snowstorms outside cold biomes (and the snowy stones under it) stayed forever. Now snow melts in warm biomes under the open sky (`melt_in_warm_biomes` = SNOW, the default), and the snowy stones thaw afterwards. Ice melts there only with SNOW_AND_ICE.
+
+## 1.5.0
+### Added
+- Desire paths: loam wears down into dirt and then coarse dirt. New option `desire_paths.loam_wear_to_change` (100).
+- Dynamic Trees: smoldering charred branches, like the smoldering charred log. A branch that just charred keeps smoldering with a chance (new option `charring.dynamic_trees.smoldering_chance`, 0.5). Smoldering branches have an animated glowing texture, give a little light, give off embers and burn mobs that step on them. Rain, a wet biome or water next to them put them out; fire or magma next to them, a flint and steel or a fire charge light them again.
+
+### Changed
+- Soot appears 4 times as often from all sources: campfires, furnaces, smokers, blast furnaces and fire. New option `charring.soot_multiplier` (4); the wall soot next to fire (`soot_fire.json`) has its chance raised from 0.05 to 0.2.
+- Soot from campfires, furnaces, smokers and blast furnaces lands on walls and ceilings anywhere in a circle of radius 2 around the smoke and up to 10 blocks above the campfire or the furnace opening, instead of only right above them. The smoke stops at the first ceiling, so no soot appears above a roof. Signal campfires still reach up to 23 blocks. New options `charring.soot_radius` (2) and `charring.soot_height` (10).
+- Dynamic Trees: burning branches always char for now (`thin_char_chance`, `medium_char_chance` and `thick_char_chance` default to 1).
+
+### Fixed
 - Dynamic Trees: ash, sand and leaf piles no longer sit on thin branches as floating squares; they fall through branches thinner than a full block down to the free space below (both piles that land there and piles that fall from above).
 - Dynamic Trees: piles no longer stay on top of trunks (or any branch a full block thick); they roll off to a free side and fall.
 - Dynamic Trees: piles no longer hang on the sides of thick trunks (trunks wider than one block); they slide off away from the middle of the trunk and fall down.
