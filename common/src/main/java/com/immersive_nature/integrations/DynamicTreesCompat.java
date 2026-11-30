@@ -258,6 +258,7 @@ public class DynamicTreesCompat {
             : com.immersive_nature.configs.CommonConfigs.DT_THICK_CHAR_CHANCE.get();
       if (chance <= 0 || level.random.nextFloat() >= chance) return null;
       rememberTreeUnder(level, pos);
+      stopTreeGrowth(level, pos);
       if (level.random.nextFloat() < com.immersive_nature.configs.CommonConfigs.DT_SMOLDERING_CHANCE.get()) {
          BlockState lit = withSmoldering(charred, true);
          if (lit != null) return lit;
@@ -305,6 +306,31 @@ public class DynamicTreesCompat {
          level.sendBlockUpdated(pos, rooty, rooty, 2);
       } catch (Throwable t) {
          // leave the roots as they are
+      }
+   }
+
+   private static Method findRootNode;
+
+   /**
+    * A tree that has started to char must not keep growing: the rooty block of the tree that owns branchPos gets
+    * fertility 0, and Dynamic Trees skips growth for a tree without fertility.
+    */
+   public static void stopTreeGrowth(ServerLevel level, BlockPos branchPos) {
+      if (!LOADED || broken) return;
+      try {
+         if (findRootNode == null) {
+            findRootNode = Class.forName("com.ferreusveritas.dynamictrees.api.TreeHelper").getMethod("findRootNode", Level.class, BlockPos.class);
+         }
+         Object found = findRootNode.invoke(null, level, branchPos);
+         if (!(found instanceof BlockPos root) || root.equals(BlockPos.ZERO)) return;
+         BlockState rooty = level.getBlockState(root);
+         if (!ROOTY.get(rooty.getBlock().getClass())) return;
+         var fertility = rooty.getBlock().getStateDefinition().getProperty("fertility");
+         if (fertility instanceof net.minecraft.world.level.block.state.properties.IntegerProperty f && rooty.getValue(f) != 0) {
+            level.setBlock(root, rooty.setValue(f, 0), 2 | 16);
+         }
+      } catch (Throwable t) {
+         // growth stays as it is
       }
    }
 

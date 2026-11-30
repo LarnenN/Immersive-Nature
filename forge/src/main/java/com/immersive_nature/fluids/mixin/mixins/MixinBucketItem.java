@@ -137,14 +137,15 @@ public abstract class MixinBucketItem extends Item implements FFBucketItem {
          FluidState fluidState = level.getFluidState(blockPos);
          boolean fluidIsSameAsContent = this.content.isSame(fluidState.getType());
          boolean canPlaceLiquidInPos = state.canBeReplaced(this.content) || state.isAir() || fluidIsSameAsContent;
-         if (!canPlaceLiquidInPos && state.getBlock() instanceof LiquidBlockContainer container && container.canPlaceLiquid(level, blockPos, state, this.content)) {
-            if (amount != 8) {
-               return amount;
+         // A block that can hold liquid (a Dynamic Trees branch, a slab, a fence...) is never replaced by the water:
+         // a full bucket waterlogs it if it can, otherwise the water goes in front of it, as in vanilla
+         if (!state.isAir() && state.getBlock() instanceof LiquidBlockContainer container) {
+            if (amount == 8 && !fluidIsSameAsContent && container.canPlaceLiquid(level, blockPos, state, this.content)) {
+               container.placeLiquid(level, blockPos, state, flowingFluid.getSource(false));
+               this.playEmptySound(player, level, blockPos);
+               return 0;
             }
-
-            container.placeLiquid(level, blockPos, level.getBlockState(blockPos), flowingFluid.getSource(false));
-            this.playEmptySound(player, level, blockPos);
-            return 0;
+            canPlaceLiquidInPos = false;
          }
 
          if (!canPlaceLiquidInPos) {

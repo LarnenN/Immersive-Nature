@@ -8,7 +8,6 @@
     "AccessorItemColor"
   ],
   "mixins": [
-    "BOPLeafPileFeatureMixin",
     "LevelRainMixin",
     "Weather2SandMixin",
     "BlockEntityLegacyIdMixin",

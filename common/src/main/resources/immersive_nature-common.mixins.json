@@ -28,6 +28,7 @@
     "SnowLayerBlockMixin",
     "StemBlockMixin",
     "SugarCaneBlockMixin",
+    "WorldGenRegionMixin",
     "SweetBerryBushMixin",
     "accessors.BiomeAccessor",
     "accessors.IceInvoker",
