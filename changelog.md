@@ -6,6 +6,7 @@
 - Biomes O' Plenty: its own maple leaf piles no longer generate in the world. New option `leaf_piles.no_bop_leaf_piles` (on). Chunks generated before keep their piles.
 - Fire spreads from smoldering wood: when a log or a Dynamic Trees branch chars into a smoldering one, fire starts next to it on 3 different sides. New option `charring.smoldering_log_fires` (3, 0 = off).
 
+- Dynamic Trees: right-click a smoldering charred branch to put it out (with an empty hand or any item that is not a block to place).
 - Dynamic Trees: smoldering charred branches burn out by themselves. With no fire or magma next to them, they go out after about 3.5 minutes on average, so a burnt tree stops smoldering on its own.
 
 ### Changed
