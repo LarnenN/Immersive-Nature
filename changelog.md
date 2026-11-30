@@ -8,6 +8,8 @@
 - Water puts out what it touches right away: when water flows onto or next to a smoldering charred block, a smoldering Dynamic Trees branch or fire (flowing water, puddles, rain water, a bucket), it goes out with a hiss and a puff of smoke. Before, smoldering wood next to water only went out slowly on random ticks. New option `charring.water_extinguishes` (on).
 
 ### Changed
+- Config: the two warm-biome melting options (`snow.accumulation.melt_in_warm_biomes` for snow and ice, `snow_melts_in_warm_biomes` for snow only) are now one option, `melt_in_warm_biomes`, with OFF, SNOW (default, same as before) and SNOW_AND_ICE. Removed developer options: `general.debug_save_dynamic_pack` and the `snow.debug` section (those two fixes for world generation are always on now).
+- Overgrowth: farm animals appear on grass less often by default (`entity_spawning` 23 → 10). Existing config files keep their value.
 - Sand recipes match the sand piles: 1 sand (or red sand) gives 8 piles, and 8 piles craft back into 1 block (before: 3 sand gave 6 piles and 4 piles gave 1 sand).
 - Rusting reworked around water: iron standing in water (waterlogged bars, doors, trapdoors) or with a puddle or rain water lying on top rusts as fast as iron in a bubble column; water at a side still rusts it a bit slower. Rain falling on the block now rusts weathered iron too (before only clean and exposed iron, and exposed iron rusted in rain with no chance check at all).
 - Flower crown special looks are now picked by number instead of secret names: rename the crown on an anvil to 2 ... 19 for the other looks, or to 1 (or no name) for the normal crown.

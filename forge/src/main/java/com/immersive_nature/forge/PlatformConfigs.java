@@ -72,15 +72,15 @@ public final class PlatformConfigs {
         bool(b, SNOW, "during_snowfall", "Snow piles up during normal snowfall", false, v -> SnowCommonConfig.snowAccumulationDuringSnowfall = v);
         bool(b, SNOW, "during_snowstorm", "Snow piles up during thunderstorms", true, v -> SnowCommonConfig.snowAccumulationDuringSnowstorm = v);
         integer(b, SNOW, "max_layers", "The most layers snow piles up to. 9 = no limit", 8, 0, 9, v -> SnowCommonConfig.snowAccumulationMaxLayers = v);
-        bool(b, SNOW, "melt_in_warm_biomes", "Snow and ice melt in warm biomes", false, v -> SnowCommonConfig.snowAndIceMeltInWarmBiomes = v);
-        bool(b, SNOW, "snow_melts_in_warm_biomes", "Snow (not ice) melts in warm biomes under the open sky, e.g. snow piled up by Weather2 snowstorms outside cold biomes. Snowy stones under it thaw afterwards", true, v -> SnowCommonConfig.snowMeltInWarmBiomes = v);
+        Supplier<WarmBiomeMelt> melt = b.comment("What melts in warm biomes under the open sky (e.g. snow piled up by Weather2 snowstorms outside cold biomes). OFF = nothing, SNOW = snow layers (snowy stones under them thaw afterwards), SNOW_AND_ICE = snow and ice")
+                .define("melt_in_warm_biomes", WarmBiomeMelt.SNOW);
+        SNOW.add(() -> {
+            SnowCommonConfig.snowMeltInWarmBiomes = melt.get() != WarmBiomeMelt.OFF;
+            SnowCommonConfig.snowAndIceMeltInWarmBiomes = melt.get() == WarmBiomeMelt.SNOW_AND_ICE;
+        });
         bool(b, SNOW, "natural_melting", "Snow thicker than one layer slowly melts down", true, v -> SnowCommonConfig.snowNaturalMelt = v);
         bool(b, SNOW, "winter_only", "With a seasons mod, snow piles up only in winter", false, v -> SnowCommonConfig.accumulationWinterOnly = v);
         integer(b, SNOW, "weather_tick_slowness", "How slowly rain and snow tick. 16 = default, higher = slower", 16, 1, 1000, v -> SnowCommonConfig.weatherTickSlowness = v);
-        b.pop();
-        b.push("debug");
-        bool(b, SNOW, "prevent_worldgen_log_spam", "Hides harmless log messages from snow-covered blocks during world generation", true, v -> SnowCommonConfig.preventWorldgenLogSpam = v);
-        bool(b, SNOW, "skip_mushrooms_in_worldgen", "Don't snow-cover mushrooms during world generation", true, v -> SnowCommonConfig.skipSnowLoggingMushroom = v);
         b.pop();
         b.pop();
 
@@ -233,6 +233,8 @@ public final class PlatformConfigs {
     public static void applyClient() {
         SNOW_CLIENT.forEach(Runnable::run);
     }
+
+    public enum WarmBiomeMelt { OFF, SNOW, SNOW_AND_ICE }
 
     // ---------------------------------------------------------------- helpers
 

@@ -29,8 +29,6 @@ public final class SnowCommonConfig {
 
 	public static boolean accumulationWinterOnly = false;
 	public static int weatherTickSlowness = 16;
-	public static boolean preventWorldgenLogSpam = true;
-	public static boolean skipSnowLoggingMushroom = true;
 
 	public static boolean canPlaceSnowInBlock() {
 		return placeSnowOnBlock && !retainOriginalBlocks;

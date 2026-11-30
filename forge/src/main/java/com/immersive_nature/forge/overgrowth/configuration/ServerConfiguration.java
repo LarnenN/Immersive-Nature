@@ -41,7 +41,7 @@ public class ServerConfiguration
         anvilsand = rate(builder, "anvil_sand_to_sandstone", "An anvil presses the sand under it into sandstone", 13);
         spiderwebs = rate(builder, "spider_webs", "Cobwebs appear around planks and stone bricks", 15);
         byepath = rate(builder, "path_decay", "Dirt paths turn back into dirt", 29);
-        entityspawn = rate(builder, "entity_spawning", "Farm animals (cows, sheep, chickens, pigs) appear on grass over time", 23);
+        entityspawn = rate(builder, "entity_spawning", "Farm animals (cows, sheep, chickens, pigs) appear on grass over time", 10);
         spreadnylium = rate(builder, "nylium_spread", "Nylium spreads over netherrack", 24);
         caveentities = (ForgeConfigSpec.BooleanValue) builder.comment("Neutral animals can spawn in caves").define("cave_animals", false);
     }

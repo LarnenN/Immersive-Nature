@@ -12,7 +12,6 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
-import com.immersive_nature.snow.SnowCommonConfig;
 
 @Mixin(LevelChunk.class)
 public class LevelChunkMixin {
@@ -24,7 +23,7 @@ public class LevelChunkMixin {
 			ordinal = 0), locals = LocalCapture.CAPTURE_FAILHARD, cancellable = true)
 	private void snow$cancelPendingBlockEntityLogSpam(
 			BlockPos pos, CompoundTag tag, CallbackInfoReturnable<BlockEntity> cir, BlockState blockstate, BlockEntity blockentity) {
-		if (SnowCommonConfig.preventWorldgenLogSpam && blockstate.is(Blocks.SNOW)) {
+		if (blockstate.is(Blocks.SNOW)) {
 			cir.setReturnValue(null);
 		}
 	}
