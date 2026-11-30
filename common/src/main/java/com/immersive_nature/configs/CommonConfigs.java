@@ -122,6 +122,7 @@ public class CommonConfigs {
     public static final Supplier<Integer> LEAF_PILE_MAX_HEIGHT;
     public static final Supplier<Integer> LEAF_PILES_REACH;
     public static final Supplier<List<String>> LEAF_PILES_BLACKLIST;
+    public static final Supplier<Boolean> NO_BOP_LEAF_PILES;
 
 
     public static final Supplier<Boolean> THIN_ICE_MELTING;
@@ -264,6 +265,8 @@ public class CommonConfigs {
         LEAF_PILES_REACH = builder.define("reach", 12, 1, 256);
         LEAF_PILE_MAX_HEIGHT = builder.define("max_pile_height", 3, 1, 8);
         LEAF_PILES_BLACKLIST = builder.comment("leaves that wont spawn leaf piles").define("leaf_piles_blacklist", List.of());
+        NO_BOP_LEAF_PILES = builder.comment("Biomes O' Plenty: its own maple leaf piles are not placed in world generation")
+                .define("no_bop_leaf_piles", true);
         builder.pop();
 
         builder.push("thin_ice");

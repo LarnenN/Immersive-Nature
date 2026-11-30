@@ -38,6 +38,7 @@
   "config.immersive_nature.leaf_piles.reach": "Alcance de Detecção no Solo",
   "config.immersive_nature.leaf_piles.max_pile_height": "Altura Máxima Natural da Pilha",
   "config.immersive_nature.leaf_piles.leaf_piles_blacklist": "Lista Negra de Pilhas de Folhas",
+  "config.immersive_nature.leaf_piles.no_bop_leaf_piles": "Sem Pilhas de Folhas do Biomes O' Plenty",
   "config.immersive_nature.thin_ice.natural_melting": "Derretimento Natural",
   "config.immersive_nature.lightning_growths.vitrified_lightning": "Formação de Fulgurito",
   "config.immersive_nature.lightning_growths.fulgurite_chance": "Chance de Formação de Fulgurito",

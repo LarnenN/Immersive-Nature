@@ -38,6 +38,7 @@
   "config.immersive_nature.leaf_piles.reach": "Alcance de detección del suelo",
   "config.immersive_nature.leaf_piles.max_pile_height": "Altura máxima natural del montón",
   "config.immersive_nature.leaf_piles.leaf_piles_blacklist": "Lista negra de montones de hojas",
+  "config.immersive_nature.leaf_piles.no_bop_leaf_piles": "Sin montones de hojas de Biomes O' Plenty",
   "config.immersive_nature.thin_ice.natural_melting": "Derretimiento natural",
   "config.immersive_nature.lightning_growths.vitrified_lightning": "Formación de fulgurita",
   "config.immersive_nature.lightning_growths.fulgurite_chance": "Probabilidad de formación de fulgurita",

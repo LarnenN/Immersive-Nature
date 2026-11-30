@@ -38,6 +38,7 @@
   "config.immersive_nature.leaf_piles.reach": "Portée de Détection au Sol",
   "config.immersive_nature.leaf_piles.max_pile_height": "Hauteur Max de Tas Naturels",
   "config.immersive_nature.leaf_piles.leaf_piles_blacklist": "Liste Noire de Tas de Feuilles",
+  "config.immersive_nature.leaf_piles.no_bop_leaf_piles": "Pas de Tas de Feuilles de Biomes O' Plenty",
   "config.immersive_nature.thin_ice.natural_melting": "Fonte Naturelle",
   "config.immersive_nature.lightning_growths.vitrified_lightning": "Formation de Fulgurite",
   "config.immersive_nature.lightning_growths.fulgurite_chance": "Chance de Formation de Fulgurite",
