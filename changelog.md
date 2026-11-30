@@ -6,7 +6,11 @@
 - Biomes O' Plenty: its own maple leaf piles no longer generate in the world. New option `leaf_piles.no_bop_leaf_piles` (on). Chunks generated before keep their piles.
 - Fire spreads from smoldering wood: when a log or a Dynamic Trees branch chars into a smoldering one, fire starts next to it on 3 different sides. New option `charring.smoldering_log_fires` (3, 0 = off).
 
+- Dynamic Trees: smoldering charred branches burn out by themselves. With no fire or magma next to them, they go out after about 3.5 minutes on average, so a burnt tree stops smoldering on its own.
+
 ### Changed
+- Fire chars wood twice as often: `charring.fire_chars_wood` 0.3 → 0.6 (logs, planks and other wood become charred instead of burning away). Existing config files keep their value.
+- Smoldering charred wood and smoldering Dynamic Trees branches give light level 2 (before: 5 for charred wood, 3 for branches).
 - Grass grows back slower where plants already are and faster on bare grass: the plain grass growth in every biome (`grass_block_base`) went from 0.003 to 0.00011 per random tick (about once every 40 minutes somewhere on a chunk of open grass instead of every 1.5 minutes), and grass sprouting on grass blocks with no plants around (`general.grass_seeding_chance`) from 0.00002 to 0.00022 (about once every 20 minutes per chunk instead of every 3.7 hours). Existing config files keep their old `grass_seeding_chance`.
 
 ### Fixed

@@ -400,7 +400,7 @@ public class ModBlocks {
     public static final Supplier<Block> CHARRED_LOG = regWithBurnableItem("charred_log", () ->
         new CharredPillarBlock(Properties.copy(Blocks.BASALT)
             .strength(1.5f, 0.5f).sound(SoundType.BASALT)
-            .lightLevel(litLightLevel(5)).randomTicks()), () -> 1600);
+            .lightLevel(litLightLevel(2)).randomTicks()), () -> 1600);
     public static final Supplier<Block> CHARRED_PLANKS = regWithBurnableItem("charred_planks", () ->
         new CharredBlock(Properties.copy(CHARRED_LOG.get())), () -> 400);
     public static final Supplier<Block> CHARRED_SLAB = regWithBurnableItem("charred_slab", () ->

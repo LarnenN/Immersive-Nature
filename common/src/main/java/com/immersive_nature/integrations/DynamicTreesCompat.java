@@ -403,11 +403,12 @@ public class DynamicTreesCompat {
    };
 
    /** Light level of a smoldering charred branch (the same as a smoldering charred log). */
-   public static final int SMOLDERING_LIGHT = 3;
+   public static final int SMOLDERING_LIGHT = 2;
 
    /**
     * Random tick of a charred branch, like the charred log: rain, a wet biome or water next to it put a smoldering
-    * branch out; fire or magma next to it (and nothing wet) lights it again.
+    * branch out; fire or magma next to it (and nothing wet) lights it again. Without either, a smoldering branch
+    * burns out by itself on one random tick in three.
     */
    public static void charredBranchRandomTick(BlockState state, ServerLevel level, BlockPos pos) {
       int temperature = 0;
@@ -424,6 +425,8 @@ public class DynamicTreesCompat {
       boolean lit = isSmolderingBranch(state.getBlock());
       BlockState next = null;
       if ((temperature < 0 || wet) && lit) next = withSmoldering(state, false);
+      // with no fire or magma next to it, a smoldering branch burns out by itself (about 3.5 minutes on average)
+      else if (lit && temperature == 0 && level.random.nextInt(3) == 0) next = withSmoldering(state, false);
       else if (temperature > 0 && !lit) next = withSmoldering(state, true);
       if (next != null && next != state) level.setBlock(pos, next, 3);
    }
