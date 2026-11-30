@@ -1,5 +1,9 @@
 # Immersive Nature changelog
 
+## 1.7.0
+### Changed
+- Grass grows back slower where plants already are and faster on bare grass: the plain grass growth in every biome (`grass_block_base`) went from 0.003 to 0.00011 per random tick (about once every 40 minutes somewhere on a chunk of open grass instead of every 1.5 minutes), and grass sprouting on grass blocks with no plants around (`general.grass_seeding_chance`) from 0.00002 to 0.00022 (about once every 20 minutes per chunk instead of every 3.7 hours). Existing config files keep their old `grass_seeding_chance`.
+
 ## 1.6.0
 ### Added
 - Water puts out what it touches right away: when water flows onto or next to a smoldering charred block, a smoldering Dynamic Trees branch or fire (flowing water, puddles, rain water, a bucket), it goes out with a hiss and a puff of smoke. Before, smoldering wood next to water only went out slowly on random ticks. New option `charring.water_extinguishes` (on).
