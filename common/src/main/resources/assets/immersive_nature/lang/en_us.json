@@ -18,6 +18,8 @@
   "config.immersive_nature.icicle.spawn_rarity": "Icicle spawn rate",
   "config.immersive_nature.charring.fire_chars_wood": "Wood charring rate",
   "config.immersive_nature.charring.water_extinguishes": "Water Puts Out Smoldering",
+  "config.immersive_nature.charring.leaf_pile_fires": "Fires From Burning Leaf Piles",
+  "config.immersive_nature.charring.smoldering_log_fires": "Fires From Smoldering Logs",
   "config.immersive_nature.item_interaction.pickaxe_cracking": "Pickaxe Cracking",
   "config.immersive_nature.item_interaction.pickaxe_cracking_shift": "Crouched Pickaxe Cracking",
   "config.immersive_nature.item_interaction.azalea_shearing": "Azalea Shearing",

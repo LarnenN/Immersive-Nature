@@ -1,6 +1,10 @@
 # Immersive Nature changelog
 
 ## 1.7.0
+### Added
+- Fire spreads from burning leaf piles: when fire burns a leaf pile, 2 fires start on free spots right around it. New option `charring.leaf_pile_fires` (2, 0 = off).
+- Fire spreads from smoldering wood: when a log or a Dynamic Trees branch chars into a smoldering one, fire starts next to it on 3 different sides. New option `charring.smoldering_log_fires` (3, 0 = off).
+
 ### Changed
 - Grass grows back slower where plants already are and faster on bare grass: the plain grass growth in every biome (`grass_block_base`) went from 0.003 to 0.00011 per random tick (about once every 40 minutes somewhere on a chunk of open grass instead of every 1.5 minutes), and grass sprouting on grass blocks with no plants around (`general.grass_seeding_chance`) from 0.00002 to 0.00022 (about once every 20 minutes per chunk instead of every 3.7 hours). Existing config files keep their old `grass_seeding_chance`.
 

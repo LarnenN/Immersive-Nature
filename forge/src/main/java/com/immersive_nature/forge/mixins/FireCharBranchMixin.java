@@ -24,8 +24,11 @@ public abstract class FireCharBranchMixin {
                     target = "Lnet/minecraft/world/level/Level;setBlock(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;I)Z"))
     private boolean immersiveNature$charBranchInsteadOfFire(Level level, BlockPos pos, BlockState fire, int flags, Operation<Boolean> original) {
         if (level instanceof ServerLevel serverLevel) {
-            BlockState charred = com.immersive_nature.events.ModEvents.charInsteadOfFire(serverLevel, pos, level.getBlockState(pos));
-            if (charred != null) return original.call(level, pos, charred, flags);
+            BlockState old = level.getBlockState(pos);
+            BlockState charred = com.immersive_nature.events.ModEvents.charInsteadOfFire(serverLevel, pos, old);
+            boolean done = original.call(level, pos, charred != null ? charred : fire, flags);
+            if (done) com.immersive_nature.events.ModEvents.afterBurn(serverLevel, pos, old, charred != null ? charred : fire);
+            return done;
         }
         return original.call(level, pos, fire, flags);
     }

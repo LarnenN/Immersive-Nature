@@ -460,6 +460,62 @@ public class ModEvents {
         }
     }
 
+    /**
+     * Called after fire burned the block at pos into newState (removed it, replaced it with fire, charred it or
+     * left ash). A burning leaf pile throws fire around itself, and wood that charred into a smoldering log or
+     * Dynamic Trees branch sets fire to blocks on several of its sides.
+     */
+    public static void afterBurn(ServerLevel level, BlockPos pos, BlockState oldState, BlockState newState) {
+        if (oldState.getBlock() instanceof com.immersive_nature.blocks.LeafPileBlock) {
+            int fires = CommonConfigs.LEAF_PILE_FIRES.get();
+            if (fires > 0) spawnFiresNear(level, pos, fires);
+        } else if (isSmolderingWood(newState)) {
+            int fires = CommonConfigs.SMOLDERING_LOG_FIRES.get();
+            if (fires > 0) spawnFiresOnSides(level, pos, fires);
+        }
+    }
+
+    private static boolean isSmolderingWood(BlockState state) {
+        if (state.getBlock() instanceof com.immersive_nature.blocks.charred.CharredPillarBlock pillar) return pillar.isLitUp(state);
+        return com.immersive_nature.integrations.DynamicTreesCompat.isSmolderingBranch(state.getBlock());
+    }
+
+    private static <T> void shuffle(java.util.List<T> list, net.minecraft.util.RandomSource random) {
+        for (int i = list.size() - 1; i > 0; i--) java.util.Collections.swap(list, i, random.nextInt(i + 1));
+    }
+
+    private static boolean tryPlaceFire(ServerLevel level, BlockPos p) {
+        if (!level.getBlockState(p).isAir()) return false;
+        BlockState fire = net.minecraft.world.level.block.BaseFireBlock.getState(level, p);
+        if (!fire.canSurvive(level, p)) return false;
+        return level.setBlock(p, fire, 11);
+    }
+
+    // fire on up to count random free spots right around pos (the 3x3x3 around it)
+    private static void spawnFiresNear(ServerLevel level, BlockPos pos, int count) {
+        java.util.List<BlockPos> spots = new java.util.ArrayList<>();
+        for (BlockPos p : BlockPos.betweenClosed(pos.offset(-1, -1, -1), pos.offset(1, 1, 1))) {
+            if (!p.equals(pos)) spots.add(p.immutable());
+        }
+        shuffle(spots, level.random);
+        int placed = 0;
+        for (BlockPos p : spots) {
+            if (placed >= count) break;
+            if (tryPlaceFire(level, p)) placed++;
+        }
+    }
+
+    // fire next to pos on up to count different sides
+    private static void spawnFiresOnSides(ServerLevel level, BlockPos pos, int count) {
+        java.util.List<Direction> dirs = new java.util.ArrayList<>(java.util.List.of(Direction.values()));
+        shuffle(dirs, level.random);
+        int placed = 0;
+        for (Direction d : dirs) {
+            if (placed >= count) break;
+            if (tryPlaceFire(level, pos.relative(d))) placed++;
+        }
+    }
+
     @org.jetbrains.annotations.Nullable
     public static BlockState charInsteadOfFire(ServerLevel level, BlockPos pos, BlockState state) {
         BlockState branch = com.immersive_nature.integrations.DynamicTreesCompat.tryCharBranch(level, pos, state);
@@ -481,7 +537,10 @@ public class ModEvents {
             BlockState charredBranch = com.immersive_nature.integrations.DynamicTreesCompat.getCharredBranch(state);
             if (charredBranch != null) {
                 BlockState charredNow = com.immersive_nature.integrations.DynamicTreesCompat.tryCharBranch(serverLevel, event.getPos(), state);
-                if (charredNow != null) event.setFinalState(charredNow);
+                if (charredNow != null) {
+                    event.setFinalState(charredNow);
+                    afterBurn(serverLevel, event.getPos(), state, charredNow);
+                }
                 return;
             }
             BlockState charred = WeatheringHelper.getCharredState(state);
@@ -492,12 +551,15 @@ public class ModEvents {
                             .setValue(AshLayerBlock.SMOLDERING, true)
                             .setValue(LayerBlock.LAYERS_8, 1 + serverLevel.random.nextInt(2)));
                 }
+                afterBurn(serverLevel, event.getPos(), state, Blocks.AIR.defaultBlockState());
                 return;
             }
             if (charChance == 0) return;
 
             if (serverLevel.random.nextFloat() < charChance) {
-                event.setFinalState(charred.setValue(CharredBlock.SMOLDERING, serverLevel.random.nextBoolean()));
+                BlockState result = charred.setValue(CharredBlock.SMOLDERING, serverLevel.random.nextBoolean());
+                event.setFinalState(result);
+                afterBurn(serverLevel, event.getPos(), state, result);
             }
 
         }

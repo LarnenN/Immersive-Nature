@@ -18,6 +18,8 @@
   "config.immersive_nature.icicle.spawn_rarity": "Frecuencia de carámbanos",
   "config.immersive_nature.charring.fire_chars_wood": "Tasa de carbonización de la madera",
   "config.immersive_nature.charring.water_extinguishes": "El agua apaga las brasas",
+  "config.immersive_nature.charring.leaf_pile_fires": "Fuego de montones de hojas ardiendo",
+  "config.immersive_nature.charring.smoldering_log_fires": "Fuego de troncos en brasas",
   "config.immersive_nature.item_interaction.pickaxe_cracking": "Agrietar con pico",
   "config.immersive_nature.item_interaction.pickaxe_cracking_shift": "Agrietar con pico agachado",
   "config.immersive_nature.item_interaction.azalea_shearing": "Esquilar azaleas",
