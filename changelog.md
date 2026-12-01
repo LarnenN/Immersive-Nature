@@ -6,6 +6,7 @@
 - Biomes O' Plenty: its own maple leaf piles no longer generate in the world. New option `leaf_piles.no_bop_leaf_piles` (on). Chunks generated before keep their piles.
 - Fire spreads from smoldering wood: when a log or a Dynamic Trees branch chars into a smoldering one, fire starts next to it on 3 different sides. New option `charring.smoldering_log_fires` (3, 0 = off).
 
+- Dynamic Trees: a branch that touches charred branches on 3 of its sides chars too (smoldering if the charred one next to it smolders), so no living trunk piece is left inside a charred tree.
 - Dynamic Trees: right-click a smoldering charred branch to put it out (with an empty hand or any item that is not a block to place).
 - Dynamic Trees: smoldering charred branches burn out by themselves. With no fire or magma next to them, they go out after about 3.5 minutes on average, so a burnt tree stops smoldering on its own.
 
@@ -16,6 +17,7 @@
 - Grass grows back slower where plants already are and faster on bare grass: the plain grass growth in every biome (`grass_block_base`) went from 0.003 to 0.00011 per random tick (about once every 40 minutes somewhere on a chunk of open grass instead of every 1.5 minutes), and grass sprouting on grass blocks with no plants around (`general.grass_seeding_chance`) from 0.00002 to 0.00022 (about once every 20 minutes per chunk instead of every 3.7 hours). Existing config files keep their old `grass_seeding_chance`.
 
 ### Fixed
+- Ash no longer stays on the tip of a thin Dynamic Trees trunk: it rolls off to the side and falls.
 - Ash no longer hangs in the air: when the block under an ash pile burns away or is broken, the ash falls. Ash already left hanging falls on its next random tick.
 - Dynamic Trees: a tree stops growing once it starts to burn. When one of its branches chars, the tree loses its soil fertility, so it no longer grows new branches over the fire.
 - Flowing Fluids: pouring a water bucket straight into a block that can hold water (a Dynamic Trees branch, a charred branch, a slab, a fence...) no longer destroys it. A full bucket waterlogs it if it can; otherwise the water goes in front of it, like in vanilla.

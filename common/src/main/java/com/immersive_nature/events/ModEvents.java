@@ -466,6 +466,10 @@ public class ModEvents {
      * Dynamic Trees branch sets fire to blocks on several of its sides.
      */
     public static void afterBurn(ServerLevel level, BlockPos pos, BlockState oldState, BlockState newState) {
+        if (com.immersive_nature.integrations.DynamicTreesCompat.isCharredBranch(newState.getBlock())) {
+            com.immersive_nature.integrations.DynamicTreesCompat.charSurroundedBranches(level, pos,
+                    com.immersive_nature.integrations.DynamicTreesCompat.isSmolderingBranch(newState.getBlock()));
+        }
         if (oldState.getBlock() instanceof com.immersive_nature.blocks.LeafPileBlock) {
             int fires = CommonConfigs.LEAF_PILE_FIRES.get();
             if (fires > 0) spawnFiresNear(level, pos, fires);
