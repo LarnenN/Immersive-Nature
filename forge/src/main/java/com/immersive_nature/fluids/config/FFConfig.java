@@ -24,7 +24,7 @@ public class FFConfig {
    public boolean enablePistonPushing = true;
    public float rainRefillChance = 0.3F;
    public float oceanRiverSwampRefillChance = 1.0F;
-   public float evaporationChanceV2 = 0.1F;
+   public float evaporationChanceV2 = 0.02F;
    public float evaporationNetherChance = 1.0F;
    public boolean hideFlowingTexture = true;
    public FFConfig.LiquidHeight fullLiquidHeight = FFConfig.LiquidHeight.REGULAR;
