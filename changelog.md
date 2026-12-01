@@ -11,6 +11,7 @@
 
 ### Changed
 - Fire chars wood twice as often: `charring.fire_chars_wood` 0.3 → 0.6 (logs, planks and other wood become charred instead of burning away). Existing config files keep their value.
+- Lakes and ponds dry out 5 times slower: `fluids.refill_and_evaporation.evaporation_chance_per_level` 0.1 → 0.02 (a lake surface now loses one block of depth in about 7.5 hours of clear weather instead of 1.5). Existing config files keep their value.
 - Smoldering charred wood and smoldering Dynamic Trees branches give light level 2 (before: 5 for charred wood, 3 for branches).
 - Grass grows back slower where plants already are and faster on bare grass: the plain grass growth in every biome (`grass_block_base`) went from 0.003 to 0.00011 per random tick (about once every 40 minutes somewhere on a chunk of open grass instead of every 1.5 minutes), and grass sprouting on grass blocks with no plants around (`general.grass_seeding_chance`) from 0.00002 to 0.00022 (about once every 20 minutes per chunk instead of every 3.7 hours). Existing config files keep their old `grass_seeding_chance`.
 
