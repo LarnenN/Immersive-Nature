@@ -46,7 +46,8 @@ public class MixinBottleItem {
       CallbackInfoReturnable<InteractionResultHolder<ItemStack>> cir, @Local ItemStack itemStack, @Local(argsOnly = true) Level level, @Local BlockPos blockPos
    ) {
       if (FlowingFluids.config.enableMod && FlowingFluids.config.isWaterAllowed()) {
-         int foundAmount = FFFluidUtils.collectConnectedFluidAmountAndRemove(level, blockPos, 2, 3, Fluids.WATER);
+         // Immersive Nature: a bottle takes 1 level of water (Flowing Fluids took 2-3)
+         int foundAmount = FFFluidUtils.collectConnectedFluidAmountAndRemove(level, blockPos, 1, 1, Fluids.WATER);
          if (foundAmount == 0) {
             cir.setReturnValue(InteractionResultHolder.pass(itemStack));
          }
