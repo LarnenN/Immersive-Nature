@@ -108,7 +108,8 @@ public class DynamicTreesCompat {
    /**
     * Where a pile (ash, sand) resting at pos should move, or null if it stays.
     * - On a thin Dynamic Trees branch it falls through the branch (and any thin branches under it) to the free
-    *   space below, instead of sitting on the branch as a floating square.
+    *   space below, instead of sitting on the branch as a floating square. On the tip of a thin trunk, where
+    *   nothing is free below the branch, it rolls off to a free side.
     * - On top of a trunk (or any branch a full block thick) it rolls off to a free side.
     * - On the trunk shell of a thick trunk (the blocks around a trunk wider than one block) it slides off sideways,
     *   away from the middle of the trunk, instead of hanging on the side of the trunk.
@@ -118,7 +119,12 @@ public class DynamicTreesCompat {
       if (!LOADED) return null;
       BlockPos belowPos = pos.below();
       BlockState below = level.getBlockState(belowPos);
-      if (isThinBranch(level, belowPos, below)) return throughBranches(level, belowPos);
+      if (isThinBranch(level, belowPos, below)) {
+         // through the thin branch to the free space below it; on the tip of a thin trunk (nothing free below
+         // the branch) it rolls off to a free side instead
+         BlockPos through = throughBranches(level, belowPos);
+         return through != null ? through : freeSide(level, pos);
+      }
       if (TRUNK_SHELL.get(below.getBlock().getClass())) return offShell(level, below, pos);
       // on top of a trunk or a full-block branch: roll off to a free side
       if (BRANCH.get(below.getBlock().getClass())) return freeSide(level, pos);
@@ -143,7 +149,10 @@ public class DynamicTreesCompat {
    public static BlockPos fallingPileTarget(Level level, BlockPos pos) {
       if (!LOADED) return null;
       BlockState state = level.getBlockState(pos);
-      if (isThinBranch(level, pos, state)) return throughBranches(level, pos);
+      if (isThinBranch(level, pos, state)) {
+         BlockPos through = throughBranches(level, pos);
+         return through != null ? through : freeSide(level, pos.above());
+      }
       if (TRUNK_SHELL.get(state.getBlock().getClass())) return offShell(level, state, pos);
       return null;
    }
@@ -264,6 +273,48 @@ public class DynamicTreesCompat {
          if (lit != null) return lit;
       }
       return charred;
+   }
+
+   /** How many charred branches a branch must touch (of its 6 sides) to char too. */
+   private static final int CHARRED_SIDES_TO_CHAR = 3;
+
+   /**
+    * Called after the branch at pos charred: a living branch next to it that now touches charred branches on at
+    * least 3 sides chars too (a trunk piece surrounded by charred branches does not stay alive), and so on along
+    * the tree. Smoldering spreads with it.
+    */
+   public static void charSurroundedBranches(ServerLevel level, BlockPos pos, boolean smoldering) {
+      if (!LOADED || !com.immersive_nature.configs.CommonConfigs.DT_BRANCH_CHARRING.get()) return;
+      java.util.ArrayDeque<BlockPos> todo = new java.util.ArrayDeque<>();
+      todo.add(pos);
+      int budget = 64;
+      while (!todo.isEmpty() && budget > 0) {
+         BlockPos from = todo.poll();
+         for (net.minecraft.core.Direction dir : net.minecraft.core.Direction.values()) {
+            BlockPos n = from.relative(dir);
+            BlockState ns = level.getBlockState(n);
+            BlockState charred = getCharredBranch(ns);
+            if (charred == null || countCharredSides(level, n) < CHARRED_SIDES_TO_CHAR) continue;
+            rememberTreeUnder(level, n);
+            stopTreeGrowth(level, n);
+            if (smoldering) {
+               BlockState lit = withSmoldering(charred, true);
+               if (lit != null) charred = lit;
+            }
+            if (level.setBlock(n, charred, 3)) {
+               todo.add(n.immutable());
+               if (--budget <= 0) break;
+            }
+         }
+      }
+   }
+
+   private static int countCharredSides(Level level, BlockPos pos) {
+      int count = 0;
+      for (net.minecraft.core.Direction dir : net.minecraft.core.Direction.values()) {
+         if (isCharredBranch(level.getBlockState(pos.relative(dir)).getBlock())) count++;
+      }
+      return count;
    }
 
    private static final ClassValue<Boolean> ROOTY = new ClassValue<>() {
