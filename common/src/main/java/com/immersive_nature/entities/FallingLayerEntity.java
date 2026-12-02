@@ -89,6 +89,9 @@ public class FallingLayerEntity extends FallingBlockEntity {
             super.tick();
             return;
         }
+        // the server side does not run the vanilla falling block tick, so count the fall time here: without it
+        // a pile falling out of the world or stuck in the air was never removed
+        this.time++;
         BlockState blockState = this.getBlockState();
         if (blockState.isAir() || !(blockState.getBlock() instanceof LayerBlock block)) {
             this.discard();

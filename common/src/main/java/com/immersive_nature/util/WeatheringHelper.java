@@ -286,9 +286,6 @@ public class WeatheringHelper {
         return AreaTemplates.random(Mth.getSeed(pos)).nextInt(6) == 0;
     }
 
-    public static void onFireExpired(ServerLevel serverLevel, BlockPos pos, BlockState state) {
-    }
-
     public static final Supplier<Map<TagKey<Block>, Block>> WOOD_TO_CHARRED = Suppliers.memoize(() ->
         ImmutableMap.<TagKey<Block>, Block>builder()
             .put(BlockTags.WOODEN_FENCES, ModBlocks.CHARRED_FENCE.get())

@@ -5,7 +5,6 @@
 - Fire spreads from burning leaf piles: when fire burns a leaf pile, 2 fires start on free spots right around it. New option `charring.leaf_pile_fires` (2, 0 = off).
 - Biomes O' Plenty: its own maple leaf piles no longer generate in the world. New option `leaf_piles.no_bop_leaf_piles` (on). Chunks generated before keep their piles.
 - Fire spreads from smoldering wood: when a log or a Dynamic Trees branch chars into a smoldering one, fire starts next to it on 3 different sides. New option `charring.smoldering_log_fires` (3, 0 = off).
-
 - Dynamic Trees: a branch that touches charred branches on 3 of its sides chars too (smoldering if the charred one next to it smolders), so no living trunk piece is left inside a charred tree.
 - Dynamic Trees: right-click a smoldering charred branch to put it out (with an empty hand or any item that is not a block to place).
 - Dynamic Trees: smoldering charred branches burn out by themselves. With no fire or magma next to them, they go out after about 3.5 minutes on average, so a burnt tree stops smoldering on its own.
@@ -16,12 +15,23 @@
 - Lakes and ponds dry out 5 times slower: `fluids.refill_and_evaporation.evaporation_chance_per_level` 0.1 → 0.02 (a lake surface now loses one block of depth in about 7.5 hours of clear weather instead of 1.5). Existing config files keep their value.
 - Smoldering charred wood and smoldering Dynamic Trees branches give light level 2 (before: 5 for charred wood, 3 for branches).
 - Grass grows back slower where plants already are and faster on bare grass: the plain grass growth in every biome (`grass_block_base`) went from 0.003 to 0.00011 per random tick (about once every 40 minutes somewhere on a chunk of open grass instead of every 1.5 minutes), and grass sprouting on grass blocks with no plants around (`general.grass_seeding_chance`) from 0.00002 to 0.00022 (about once every 20 minutes per chunk instead of every 3.7 hours). Existing config files keep their old `grass_seeding_chance`.
+- Smaller jar: 2.57 MB → 2.38 MB. The compiled code no longer carries local variable names (crash reports still point to the exact lines), and the icicle cracking sounds are mono (see Fixed).
+- Water random ticks with Flowing Fluids are about a quarter cheaper: a full water block with water above it (most of a lake, river or ocean) skips the rain and evaporation checks it can never pass.
+- Small speed-ups: the Dynamic Trees compat remembers its reflection lookups (also the ones that find nothing) and recognises charred branches without a registry lookup, and snow on leaf piles checks a block's name only once.
 
 ### Fixed
 - Ash no longer stays on the tip of a thin Dynamic Trees trunk: it rolls off to the side and falls.
 - Ash no longer hangs in the air: when the block under an ash pile burns away or is broken, the ash falls. Ash already left hanging falls on its next random tick.
 - Dynamic Trees: a tree stops growing once it starts to burn. When one of its branches chars, the tree loses its soil fertility, so it no longer grows new branches over the fire.
 - Flowing Fluids: pouring a water bucket straight into a block that can hold water (a Dynamic Trees branch, a charred branch, a slab, a fence...) no longer destroys it. A full bucket waterlogs it if it can; otherwise the water goes in front of it, like in vanilla.
+- Bark dropped from a log even when the axe stripped nothing: in claimed areas, in adventure mode, when another mod stopped the stripping, or on a Dynamic Trees branch that can't be stripped. Bark now drops only when the log or branch really gets stripped, and the strip sound no longer plays twice.
+- Bone meal on leaves touching azalea leaves (for example on azalea leaves themselves) was used up for nothing. Only flowering azalea leaves take bone meal now.
+- Falling piles (sand, ash and leaf piles) that fell out of the world or got stuck in the air were never removed and stayed in the world forever. Now they break (dropping their item, like a falling block) once they are below the world after 5 seconds of falling, or after 30 seconds of falling anywhere.
+- Icicle cracking sounds were stereo, and Minecraft plays stereo sounds at full volume with no direction, so the crack sounded the same from everywhere nearby. They are mono now (and almost 3 times smaller).
+- Overgrowth: `overgrowth.global_speed = 0` crashed the server. 0 now turns Overgrowth off.
+- Flowing Fluids: using a bucket on a cauldron wrote a debug line into the log every time.
+- Block growths: a growth switched off by a data pack (a `no_op` entry) was still checked on random ticks.
+- Dynamic Trees seed drops look up the seed method on the base tree type, so a tree type from an add-on that overrides it can no longer break the drop.
 
 ## 1.6.0
 ### Added

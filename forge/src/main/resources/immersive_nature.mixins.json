@@ -13,6 +13,7 @@
     "BlockEntityLegacyIdMixin",
     "DTRootyLightMixin",
     "DTCharredBranchMixin",
+    "DTBranchBarkMixin",
     "DTCharredRootsMixin",
     "FireCharBranchMixin",
     "DTCharredRotMixin",

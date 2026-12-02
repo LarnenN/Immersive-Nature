@@ -150,7 +150,6 @@ public class BlockGrowthHandler extends RegistryAccessJsonReloadListener {
                     growths.add(g);
                 }
             }
-            o.ifPresent(growths::add);
         }
         ImmersiveNature.LOGGER.info("Loaded {} block growths configurations", map.size());
 

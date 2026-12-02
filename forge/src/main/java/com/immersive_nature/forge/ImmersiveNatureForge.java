@@ -5,7 +5,6 @@ import com.immersive_nature.reg.ModBlocks;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
@@ -39,7 +38,9 @@ public class ImmersiveNatureForge {
                 net.minecraftforge.registries.DeferredRegister.create(ForgeRegistries.Keys.GLOBAL_LOOT_MODIFIER_SERIALIZERS, MOD_ID);
         lootModifiers.register("dynamic_tree_seeds", DynamicSeedLootModifier.CODEC);
         lootModifiers.register(FMLJavaModLoadingContext.get().getModEventBus());
-        MinecraftForge.EVENT_BUS.addListener(EventPriority.HIGHEST, true, ImmersiveNatureForge::onRightClickBranch);
+        // bark drops when an axe really strips a log: lowest priority and never for a canceled event, so a click that
+        // strips nothing (claim protection, adventure mode) gives no bark (Dynamic Trees branches: DTBranchBarkMixin)
+        MinecraftForge.EVENT_BUS.addListener(EventPriority.LOWEST, ImmersiveNatureForge::onToolModification);
         if (net.minecraftforge.fml.ModList.get().isLoaded("dynamictrees")) {
             try {
                 Class.forName("com.ferreusveritas.dynamictrees.api.registry.RegistryHandler").getMethod("setup", String.class).invoke(null, MOD_ID);
@@ -57,15 +58,6 @@ public class ImmersiveNatureForge {
 
         FMLJavaModLoadingContext.get().getModEventBus().addListener(this::registerOverrides);
         MinecraftForge.EVENT_BUS.register(this);
-
-
-        /**
-         * Update stuff:
-         * Configs
-         * sand later
-         * ash layer
-         * leaf layer
-         */
 
     }
 
@@ -116,21 +108,12 @@ public class ImmersiveNatureForge {
         }
     }
 
-
-
-
-    private static void onRightClickBranch(PlayerInteractEvent.RightClickBlock event) {
-        var level = event.getLevel();
-        var player = event.getEntity();
-        var stack = event.getItemStack();
-        if (level.isClientSide || !(stack.getItem() instanceof net.minecraft.world.item.AxeItem)) return;
-        if (!com.immersive_nature.configs.CommonConfigs.AXE_STRIPPING.get()) return;
-        if (player.isCreative() && !com.immersive_nature.configs.CommonConfigs.CREATIVE_DROP.get()) return;
-        var pos = event.getPos();
-        var state = level.getBlockState(pos);
-        Item bark = com.immersive_nature.integrations.DynamicTreesCompat.getBranchBark(state, level, pos, player, stack);
-        if (bark != null) {
-            Block.popResourceFromFace(level, pos, event.getFace() == null ? net.minecraft.core.Direction.UP : event.getFace(), bark.getDefaultInstance());
-        }
+    private static void onToolModification(net.minecraftforge.event.level.BlockEvent.BlockToolModificationEvent event) {
+        if (event.isSimulated() || event.getToolAction() != net.minecraftforge.common.ToolActions.AXE_STRIP) return;
+        // the final state stays the log itself when no mod changes it (the axe strips it right after the event);
+        // null means a mod stopped the stripping
+        if (event.getFinalState() == null || !(event.getLevel() instanceof net.minecraft.world.level.Level level)) return;
+        var face = event.getContext() != null ? event.getContext().getClickedFace() : net.minecraft.core.Direction.UP;
+        com.immersive_nature.events.ModEvents.onLogStripped(level, event.getPos(), event.getState(), event.getPlayer(), face);
     }
 }

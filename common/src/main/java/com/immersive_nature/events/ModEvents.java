@@ -254,7 +254,7 @@ public class ModEvents {
                 } else {
                     CriteriaTriggers.ITEM_USED_ON_BLOCK.trigger((ServerPlayer) player, pos, stack);
                     stack.hurtAndBreak(1, player, (l) -> l.broadcastBreakEvent(hand));
-                    player.awardStat(Stats.ITEM_USED.get(stack.getItem()));
+                    player.awardStat(Stats.ITEM_USED.get(item));
                     level.setBlockAndUpdate(pos, newBlock);
                 }
                 return InteractionResult.sidedSuccess(level.isClientSide);
@@ -279,7 +279,7 @@ public class ModEvents {
                     CriteriaTriggers.ITEM_USED_ON_BLOCK.trigger((ServerPlayer) player, pos, stack);
                     if (state.getBlock() instanceof Crackable crackable) {
                         stack.hurtAndBreak(1, player, (l) -> l.broadcastBreakEvent(hand));
-                        player.awardStat(Stats.ITEM_USED.get(stack.getItem()));
+                        player.awardStat(Stats.ITEM_USED.get(item));
                         level.setBlockAndUpdate(pos, newBlock);
                         if (!player.isCreative() || CommonConfigs.CREATIVE_DROP.get()) {
                             if (CommonConfigs.CRACKING_DROPS_BRICK.get()) Block.popResourceFromFace(level, pos, hitResult.getDirection(), crackable.getRepairItem(state).getDefaultInstance());
@@ -303,7 +303,7 @@ public class ModEvents {
                     level.playSound(player, pos, newBlock.getSoundType().getPlaceSound(), SoundSource.BLOCKS, 1.0f, 1.0f);
                 } else {
                     CriteriaTriggers.ITEM_USED_ON_BLOCK.trigger((ServerPlayer) player, pos, stack);
-                    player.awardStat(Stats.ITEM_USED.get(stack.getItem()));
+                    player.awardStat(Stats.ITEM_USED.get(item));
                     level.setBlockAndUpdate(pos, newBlock);
                     if (!player.getAbilities().instabuild) {
                         stack.shrink(1);
@@ -318,24 +318,23 @@ public class ModEvents {
 
     private static InteractionResult axeStripping(Item item, ItemStack stack, BlockPos pos, BlockState state,
                                                   Player player, Level level, InteractionHand hand, BlockHitResult hitResult) {
-        if (item instanceof AxeItem && CommonConfigs.AXE_STRIPPING.get()) {
-            Item bark = WeatheringHelper.getBarkToStrip(state);
-            if (bark != null) {
-                if (level.isClientSide) {
-                    level.playSound(player, pos, SoundEvents.AXE_STRIP, SoundSource.BLOCKS, 1.0f, 1.0f);
-                    var barkParticle = new BlockParticleOption(ParticleTypes.BLOCK, state);
-                    ParticleUtils.spawnParticlesOnBlockFaces(level, pos, barkParticle, UniformInt.of(3, 5));
-                } else {
-                    CriteriaTriggers.ITEM_USED_ON_BLOCK.trigger((ServerPlayer) player, pos, stack);
-                    stack.hurtAndBreak(1, player, (l) -> l.broadcastBreakEvent(hand));
-                    player.awardStat(Stats.ITEM_USED.get(stack.getItem()));
-                    if (!player.isCreative() || CommonConfigs.CREATIVE_DROP.get()) {
-                        Block.popResourceFromFace(level, pos, hitResult.getDirection(), bark.getDefaultInstance());
-                    }
-                }
-            }
+        // bits of bark flying off a log being stripped (client). The bark item itself drops when the log is really
+        // stripped (see the axe strip tool event of the platform), never on a click that strips nothing.
+        if (item instanceof AxeItem && level.isClientSide && CommonConfigs.AXE_STRIPPING.get() && WeatheringHelper.getBarkToStrip(state) != null) {
+            ParticleUtils.spawnParticlesOnBlockFaces(level, pos, new BlockParticleOption(ParticleTypes.BLOCK, state), UniformInt.of(3, 5));
         }
         return InteractionResult.PASS;
+    }
+
+    /**
+     * An axe really stripped a log (server): its bark drops on the clicked side.
+     * Called from the platform's tool modification event, after other mods could cancel it.
+     */
+    public static void onLogStripped(Level level, BlockPos pos, BlockState log, @org.jetbrains.annotations.Nullable Player player, Direction face) {
+        if (level.isClientSide || !CommonConfigs.AXE_STRIPPING.get()) return;
+        if (player != null && player.isCreative() && !CommonConfigs.CREATIVE_DROP.get()) return;
+        Item bark = WeatheringHelper.getBarkToStrip(log);
+        if (bark != null) Block.popResourceFromFace(level, pos, face, bark.getDefaultInstance());
     }
 
 
@@ -352,20 +351,20 @@ public class ModEvents {
                 } else {
                     if (!player.getAbilities().instabuild) stack.shrink(1);
                     CriteriaTriggers.ITEM_USED_ON_BLOCK.trigger((ServerPlayer) player, pos, stack);
-                    player.awardStat(Stats.ITEM_USED.get(stack.getItem()));
+                    player.awardStat(Stats.ITEM_USED.get(item));
                     level.setBlockAndUpdate(pos, newBlock);
                 }
                 return InteractionResult.sidedSuccess(level.isClientSide);
             }
             else if (woodFromLog != null && stack.getItem() == woodFromLog.getFirst()) {
-                if (hitResult.getDirection().getAxis() == state.getValue(BlockStateProperties.AXIS)) {
+                if (state.hasProperty(BlockStateProperties.AXIS) && hitResult.getDirection().getAxis() == state.getValue(BlockStateProperties.AXIS)) {
                     BlockState newBlock = woodFromLog.getSecond().withPropertiesOf(state);
                     if (level.isClientSide) {
                         level.playSound(player, pos, newBlock.getSoundType().getPlaceSound(), SoundSource.BLOCKS, 1.0f, 1.0f);
                     } else {
                         if (!player.getAbilities().instabuild) stack.shrink(1);
                         CriteriaTriggers.ITEM_USED_ON_BLOCK.trigger((ServerPlayer) player, pos, stack);
-                        player.awardStat(Stats.ITEM_USED.get(stack.getItem()));
+                        player.awardStat(Stats.ITEM_USED.get(item));
                         level.setBlockAndUpdate(pos, newBlock);
                     }
                     return InteractionResult.sidedSuccess(level.isClientSide);
@@ -393,7 +392,7 @@ public class ModEvents {
                 } else {
                     level.setBlockAndUpdate(pos, state.setValue(ModBlockProperties.SANDINESS, 1));
                 }
-                player.awardStat(Stats.ITEM_USED.get(stack.getItem()));
+                player.awardStat(Stats.ITEM_USED.get(item));
             }
             return InteractionResult.sidedSuccess(level.isClientSide);
         }
@@ -412,7 +411,7 @@ public class ModEvents {
                 CriteriaTriggers.ITEM_USED_ON_BLOCK.trigger(serverPlayer, pos, stack);
                 if (!player.getAbilities().instabuild) stack.shrink(1);
                 level.setBlockAndUpdate(pos, snowy.get());
-                player.awardStat(Stats.ITEM_USED.get(stack.getItem()));
+                player.awardStat(Stats.ITEM_USED.get(item));
             }
             return InteractionResult.sidedSuccess(level.isClientSide);
         }
