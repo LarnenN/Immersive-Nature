@@ -55,7 +55,7 @@ public class FulguriteBlock extends AmethystClusterBlock {
     public void setPowered(BlockState state, Level level, BlockPos pos) {
         level.setBlock(pos, state.setValue(POWERED, true), 3);
         this.updateNeighbors(state, level, pos);
-        level.scheduleTick(pos, this, 8);
+        level.scheduleTick(pos, this, 1200); // one minute
         level.levelEvent(3002, pos, state.getValue(FACING).getAxis().ordinal());
     }
 

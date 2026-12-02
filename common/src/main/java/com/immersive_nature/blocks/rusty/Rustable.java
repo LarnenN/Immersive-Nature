@@ -162,7 +162,8 @@ public interface Rustable extends ChangeOverTimeBlock<Rustable.RustLevel> {
     }
 
     default void tryWeather(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
-        if (state.is(ModTags.RUSTED_IRON)) return;
+        // the rusting.rusting switch turns rusting off
+        if (!CommonConfigs.RUSTING.get() || state.is(ModTags.RUSTED_IRON)) return;
         double rate = CommonConfigs.RUSTING_RATE.get();
         boolean canWeather = false;
         // iron standing in water (waterlogged bars, doors and trapdoors) rusts the fastest

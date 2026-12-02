@@ -54,7 +54,8 @@ public class IcicleBlockEntity extends BlockEntity implements GameEventListener 
     @Override
     public boolean handleGameEvent(ServerLevel level, GameEvent gameEvent, GameEvent.Context context, Vec3 pos) {
         if (!new BlockPos((int)pos.x, (int)pos.y, (int)pos.z).equals(this.worldPosition)) {
-            int volume = VOLUME_FOR_EVENT.getInt(context.affectedState());
+            // the loudness of the event itself (it was looked up by the block state, which always gave 0: icicles never fell)
+            int volume = VOLUME_FOR_EVENT.getInt(gameEvent);
             double distanceSqr = this.worldPosition.distToCenterSqr(pos.x(), pos.y(), pos.z());
             if (volume * volume > distanceSqr * 0.5 + level.random.nextFloat() * distanceSqr) {
                 float distScaling = 2f;

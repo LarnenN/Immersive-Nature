@@ -94,7 +94,6 @@ public final class ModTags {
     public static final TagKey<Block> VANILLA_LEAVES = registerBlockTag("vanilla_leaves");
     public static final TagKey<Block> LEAF_PILE_REPLACEABLE = registerBlockTag("leaf_pile_replaceable");
     public static final TagKey<Block> WEEDS_REPLACEABLE = registerBlockTag("weeds_replaceable");
-    public static final TagKey<Block> WART_GROW_BLOCKS = registerBlockTag("wart_grow_blocks");
     public static final TagKey<Block> BUBBLES_ASCENDING = registerBlockTag("bubbles_ascending");
     public static final TagKey<Block> BUBBLES_DESCENDING = registerBlockTag("bubbles_descending");
 
