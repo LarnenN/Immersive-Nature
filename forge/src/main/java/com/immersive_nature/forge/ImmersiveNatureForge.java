@@ -89,9 +89,13 @@ public class ImmersiveNatureForge {
                 event.setCancellationResult(lit);
                 return;
             }
-            // a plain right click (anything but a block to place) puts a smoldering branch out
+            // a plain right click (anything but a block to place or something that lights fire) puts a smoldering
+            // branch out
+            var held = event.getItemStack().getItem();
             if (com.immersive_nature.integrations.DynamicTreesCompat.isSmolderingBranch(clicked.getBlock())
-                    && !(event.getItemStack().getItem() instanceof net.minecraft.world.item.BlockItem)) {
+                    && !(held instanceof net.minecraft.world.item.BlockItem)
+                    && !(held instanceof net.minecraft.world.item.FlintAndSteelItem)
+                    && !(held instanceof net.minecraft.world.item.FireChargeItem)) {
                 var out = com.immersive_nature.integrations.DynamicTreesCompat.withSmoldering(clicked, false);
                 if (out != null) {
                     if (!event.getLevel().isClientSide()) {

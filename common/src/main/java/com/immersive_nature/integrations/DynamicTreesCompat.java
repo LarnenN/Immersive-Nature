@@ -281,7 +281,8 @@ public class DynamicTreesCompat {
    /**
     * Called after the branch at pos charred: a living branch next to it that now touches charred branches on at
     * least 3 sides chars too (a trunk piece surrounded by charred branches does not stay alive), and so on along
-    * the tree. Smoldering spreads with it.
+    * the tree. Smoldering spreads with it. The branch at pos counts as charred even if the fire has not put the
+    * charred branch there yet (the fire consume event sets it after its listeners).
     */
    public static void charSurroundedBranches(ServerLevel level, BlockPos pos, boolean smoldering) {
       if (!LOADED || !com.immersive_nature.configs.CommonConfigs.DT_BRANCH_CHARRING.get()) return;
@@ -294,9 +295,9 @@ public class DynamicTreesCompat {
             BlockPos n = from.relative(dir);
             BlockState ns = level.getBlockState(n);
             BlockState charred = getCharredBranch(ns);
-            if (charred == null || countCharredSides(level, n) < CHARRED_SIDES_TO_CHAR) continue;
+            if (charred == null || countCharredSides(level, n, pos) < CHARRED_SIDES_TO_CHAR) continue;
+            // same tree as pos, whose growth tryCharBranch already stopped
             rememberTreeUnder(level, n);
-            stopTreeGrowth(level, n);
             if (smoldering) {
                BlockState lit = withSmoldering(charred, true);
                if (lit != null) charred = lit;
@@ -309,10 +310,11 @@ public class DynamicTreesCompat {
       }
    }
 
-   private static int countCharredSides(Level level, BlockPos pos) {
+   private static int countCharredSides(Level level, BlockPos pos, BlockPos charredOrigin) {
       int count = 0;
       for (net.minecraft.core.Direction dir : net.minecraft.core.Direction.values()) {
-         if (isCharredBranch(level.getBlockState(pos.relative(dir)).getBlock())) count++;
+         BlockPos side = pos.relative(dir);
+         if (side.equals(charredOrigin) || isCharredBranch(level.getBlockState(side).getBlock())) count++;
       }
       return count;
    }
