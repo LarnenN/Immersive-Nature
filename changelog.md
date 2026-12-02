@@ -15,7 +15,7 @@
 - Lakes and ponds dry out 5 times slower: `fluids.refill_and_evaporation.evaporation_chance_per_level` 0.1 → 0.02 (a lake surface now loses one block of depth in about 7.5 hours of clear weather instead of 1.5). Existing config files keep their value.
 - Smoldering charred wood and smoldering Dynamic Trees branches give light level 2 (before: 5 for charred wood, 3 for branches).
 - Grass grows back slower where plants already are and faster on bare grass: the plain grass growth in every biome (`grass_block_base`) went from 0.003 to 0.00011 per random tick (about once every 40 minutes somewhere on a chunk of open grass instead of every 1.5 minutes), and grass sprouting on grass blocks with no plants around (`general.grass_seeding_chance`) from 0.00002 to 0.00022 (about once every 20 minutes per chunk instead of every 3.7 hours). Existing config files keep their old `grass_seeding_chance`.
-- Smaller jar: 2.57 MB → 2.38 MB. The compiled code no longer carries local variable names (crash reports still point to the exact lines), and the icicle cracking sounds are mono (see Fixed).
+- Smaller jar: 2.57 MB → 2.16 MB. The compiled code no longer carries local variable names (crash reports still point to the exact lines), the mod icon uses 256 colours (267 KB → 55 KB, looks the same) and the icicle cracking sounds are mono (see Fixed).
 - Water random ticks with Flowing Fluids are about a quarter cheaper: a full water block with water above it (most of a lake, river or ocean) skips the rain and evaporation checks it can never pass.
 - Small speed-ups: the Dynamic Trees compat remembers its reflection lookups (also the ones that find nothing) and recognises charred branches without a registry lookup, and snow on leaf piles checks a block's name only once.
 
