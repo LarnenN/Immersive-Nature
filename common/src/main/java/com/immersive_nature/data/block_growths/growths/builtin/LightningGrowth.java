@@ -63,7 +63,7 @@ public class LightningGrowth extends BuiltinBlockGrowth {
             }
         }
         for (BlockPos target : BlockPos.withinManhattan(centerPos, 1, 0, 1)) {
-            if (level.random.nextFloat() < 0.3 * p && target != centerPos) {
+            if (level.random.nextFloat() < 0.3 * p && !target.equals(centerPos)) {
                 if (isValidTarget(level, target)) {
                     onLightningHit(target, level, rec);
                 }
@@ -84,7 +84,8 @@ public class LightningGrowth extends BuiltinBlockGrowth {
     private void convert(Level level, BlockPos pos) {
 
         var state = level.getBlockState(pos);
-        if (state instanceof Crackable) {
+        // bricks near the strike crack (this checked the block state instead of its block, so it never ran)
+        if (Crackable.getIncreasedCrackBlock(state.getBlock()).isPresent()) {
             level.setBlock(pos, Crackable.getCrackedBlock(state), 3);
         } else if (state.is(BlockTags.SAND)) {
             level.setBlock(pos, ModBlocks.VITRIFIED_SAND.get().defaultBlockState(), 3);

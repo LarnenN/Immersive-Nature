@@ -16,7 +16,7 @@
       "biomes": [
         "minecraft:dark_forest"
       ],
-     "type": "biome_match"
+      "type": "biome_match"
     }
   ],
   "growth_chance": 0.001,
@@ -64,118 +64,6 @@
             }
           },
           "weight": 600
-        },
-        {
-          "data": {
-            "block": {
-              "Name": "minecraft:dark_oak_fence"
-            },
-            "above_block":{
-              "Name": "minecraft:carved_pumpkin",
-              "Properties": {
-                "facing": "north"
-              }
-            }
-          },
-          "weight": 1
-        },
-        {
-          "data": {
-            "block": {
-              "Name": "minecraft:dark_oak_fence"
-            },
-            "above_block": {
-              "Name": "minecraft:carved_pumpkin",
-              "Properties": {
-                "facing": "north"
-              }
-            }
-          },
-          "weight": 1
-        },
-        {
-          "data": {
-            "block": {
-              "Name": "minecraft:dark_oak_fence"
-            },
-            "above_block": {
-              "Name": "minecraft:carved_pumpkin",
-              "Properties": {
-                "facing": "north"
-              }
-            }
-          },
-          "weight": 1
-        },
-        {
-          "data": {
-            "block": {
-              "Name": "minecraft:dark_oak_fence"
-            },
-            "above_block":{
-              "Name": "minecraft:carved_pumpkin",
-              "Properties": {
-                "facing": "west"
-              }
-            }
-          },
-          "weight": 1
-        },
-        {
-          "data": {
-            "block": {
-              "Name": "minecraft:dark_oak_fence"
-            },
-            "above_block":{
-              "Name": "minecraft:jack_o_lantern",
-              "Properties": {
-                "facing": "north"
-              }
-            }
-          },
-          "weight": 1
-        },
-        {
-          "data": {
-            "block": {
-              "Name": "minecraft:dark_oak_fence"
-            },
-            "above_block":{
-              "Name": "minecraft:jack_o_lantern",
-              "Properties": {
-                "facing": "south"
-              }
-            }
-          },
-          "weight": 1
-        },
-        {
-          "data": {
-            "block": {
-              "Name": "minecraft:dark_oak_fence"
-            },
-            "above_block":{
-              "Name": "minecraft:jack_o_lantern",
-              "Properties": {
-                "facing": "east"
-              }
-            }
-          },
-          "weight": 1
-        },
-        {
-          "data": {
-            "block": {
-              "Name": "minecraft:dark_oak_fence"
-            },
-            "above_block":{
-              "Name": "minecraft:jack_o_lantern",
-              "Properties": {
-                "facing": "west"
-              }
-            }
-          },
-          "weight": 1
         },
         {
           "data": {
