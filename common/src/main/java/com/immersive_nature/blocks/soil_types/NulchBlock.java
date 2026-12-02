@@ -116,6 +116,7 @@ public class NulchBlock extends Block {
         if (!player.isSecondaryUseActive()) {
             // empty bucket into mulch
             ItemStack stack = player.getItemInHand(hand);
+            net.minecraft.world.item.Item usedItem = stack.getItem(); // the stack may be used up below
             if (stack.is(Items.LAVA_BUCKET) && !state.getValue(MOLTEN)) {
                 level.playSound(player, pos, SoundEvents.BUCKET_EMPTY_LAVA, SoundSource.BLOCKS, 1.0f, 1.0f);
                 ParticleUtils.spawnParticlesOnBlockFaces(level, pos, ParticleTypes.LAVA, UniformInt.of(3, 5));
@@ -123,7 +124,7 @@ public class NulchBlock extends Block {
                     ItemStack itemStack2 = ItemUtils.createFilledResult(stack, player, Items.BUCKET.getDefaultInstance());
                     player.setItemInHand(hand, itemStack2);
                     level.setBlockAndUpdate(pos, state.setValue(MOLTEN, true));
-                    player.awardStat(Stats.ITEM_USED.get(stack.getItem()));
+                    player.awardStat(Stats.ITEM_USED.get(usedItem));
                 }
                 return InteractionResult.sidedSuccess(level.isClientSide);
             }
@@ -135,7 +136,7 @@ public class NulchBlock extends Block {
                     ItemStack itemStack2 = ItemUtils.createFilledResult(stack, player, Items.LAVA_BUCKET.getDefaultInstance());
                     player.setItemInHand(hand, itemStack2);
                     level.setBlockAndUpdate(pos, state.setValue(MOLTEN, false));
-                    player.awardStat(Stats.ITEM_USED.get(stack.getItem()));
+                    player.awardStat(Stats.ITEM_USED.get(usedItem));
                 }
                 return InteractionResult.SUCCESS;
             }

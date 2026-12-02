@@ -58,7 +58,11 @@ public class SandGrowth extends BuiltinBlockGrowth {
                     if (sandyBlock2.isPresent()) {
                         level.setBlockAndUpdate(pos, sandyBlock.get().setValue(ModBlockProperties.SANDINESS, 1));
                         level.setBlockAndUpdate(pos.below(), sandyBlock2.get().setValue(ModBlockProperties.SANDINESS, 0));
-                        level.setBlockAndUpdate(pos.above(), ModBlocks.SAND_LAYER_BLOCK.get().defaultBlockState());
+                        // Immersive Nature: the sand pile only goes into free air; it used to replace whatever stood on
+                        // the block (torches, rails, redstone, flowers...) without dropping it
+                        if (level.getBlockState(pos.above()).isAir()) {
+                            level.setBlockAndUpdate(pos.above(), ModBlocks.SAND_LAYER_BLOCK.get().defaultBlockState());
+                        }
                     }
                 }
                 else level.setBlockAndUpdate(pos, sandyBlock.get());

@@ -45,14 +45,15 @@ public interface Charred extends ILightable, Fallable {
     default void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         int temperature = 0;
         boolean isTouchingWater = false;
+        boolean wetBiome = level.getBiome(pos).is(ModTags.WET);
         for (Direction direction : Direction.values()) {
             var targetPos = pos.relative(direction);
-            var biome = level.getBiome(pos);
             BlockState neighborState = level.getBlockState(targetPos);
-            if (level.isRainingAt(pos.relative(direction)) || neighborState.getFluidState().getType() == Fluids.FLOWING_WATER || neighborState.getFluidState().getType() == Fluids.WATER) {
+            boolean wet = level.isRainingAt(targetPos) || neighborState.getFluidState().getType() == Fluids.FLOWING_WATER || neighborState.getFluidState().getType() == Fluids.WATER;
+            if (wet) {
                 isTouchingWater = true;
             }
-            if (level.isRainingAt(pos.relative(direction)) || biome.is(ModTags.WET) || neighborState.getFluidState().getType() == Fluids.FLOWING_WATER || neighborState.getFluidState().getType() == Fluids.WATER) {
+            if (wet || wetBiome) {
                 temperature--;
             } else if (neighborState.is(ModTags.MAGMA_SOURCE) || neighborState.is(BlockTags.FIRE)) {
                 temperature++;
@@ -165,7 +166,7 @@ public interface Charred extends ILightable, Fallable {
             }
             if (player instanceof ServerPlayer) {
                 level.setBlockAndUpdate(pos, state.setValue(SMOLDERING, Boolean.TRUE));
-                player.awardStat(Stats.ITEM_USED.get(stack.getItem()));
+                player.awardStat(Stats.ITEM_USED.get(item));
             }
             return InteractionResult.SUCCESS;
         }

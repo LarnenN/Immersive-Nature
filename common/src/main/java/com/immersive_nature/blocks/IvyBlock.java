@@ -297,12 +297,13 @@ public class IvyBlock extends MultifaceBlock implements BonemealableBlock {
 	@Override
 	public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
 		ItemStack stack = player.getItemInHand(hand);
+		net.minecraft.world.item.Item usedItem = stack.getItem(); // the stack may be used up below
 		if (stack.getItem() instanceof ShearsItem && state.getValue(AGE) < MAX_AGE) {
 			level.playSound(player, pos, SoundEvents.GROWING_PLANT_CROP, SoundSource.BLOCKS, 1.0f, 1.0f);
 			ParticleUtils.spawnParticlesOnBlockFaces(level, pos, new BlockParticleOption(ParticleTypes.BLOCK, state), UniformInt.of(3, 5));
 			if (player instanceof ServerPlayer) {
 				if (!player.getAbilities().instabuild) stack.hurtAndBreak(1, player, (l) -> l.broadcastBreakEvent(hand));
-				player.awardStat(Stats.ITEM_USED.get(stack.getItem()));
+				player.awardStat(Stats.ITEM_USED.get(usedItem));
 				level.gameEvent(player, GameEvent.SHEAR, pos);
 				level.setBlockAndUpdate(pos, state.setValue(AGE, MAX_AGE));
 			}

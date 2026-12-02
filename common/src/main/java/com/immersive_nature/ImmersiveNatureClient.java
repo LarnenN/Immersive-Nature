@@ -90,13 +90,9 @@ public class ImmersiveNatureClient {
 
         ClientHelper.registerRenderType(ModBlocks.MOSS.get(), RenderType.cutoutMipped());
         ClientHelper.registerRenderType(ModBlocks.DUNE_GRASS.get(), RenderType.cutoutMipped());
-        ClientHelper.registerRenderType(ModBlocks.SOOT.get(), RenderType.cutoutMipped());
         ClientHelper.registerRenderType(ModBlocks.SOOT.get(), RenderType.translucent());
-        ClientHelper.registerRenderType(ModBlocks.FROST.get(), RenderType.cutout());
         ClientHelper.registerRenderType(ModBlocks.FROST.get(), RenderType.translucent());
-        ClientHelper.registerRenderType(ModBlocks.FROSTY_GLASS.get(), RenderType.cutout());
         ClientHelper.registerRenderType(ModBlocks.FROSTY_GLASS.get(), RenderType.translucent());
-        ClientHelper.registerRenderType(ModBlocks.FROSTY_GLASS_PANE.get(), RenderType.cutout());
         ClientHelper.registerRenderType(ModBlocks.FROSTY_GLASS_PANE.get(), RenderType.translucent());
         ClientHelper.registerRenderType(ModBlocks.FROSTY_GRASS.get(), RenderType.cutoutMipped());
         ClientHelper.registerRenderType(ModBlocks.FROSTY_FERN.get(), RenderType.cutoutMipped());
@@ -187,9 +183,12 @@ public class ImmersiveNatureClient {
 
     private static int getLeafTypeColor(ClientHelper.BlockColorEvent event, LeavesType type, BlockState state, BlockAndTintGetter level, BlockPos pos, int i) {
         int original = event.getColor(type.leaves.defaultBlockState(), level, pos, i);
+        int age = state.getValue(LeafPileBlock.AGE);
+        // fresh piles have the colour of their leaves: no colour space mixing for them
+        if (age == 0) return original;
 
         //interpolate between color and brown
-        float percentage = state.getValue(LeafPileBlock.AGE) / 10f;
+        float percentage = age / 10f;
         int brown = 0x7D5212;
         return new RGBColor(original).asLAB().mixWith(new RGBColor(brown).asLAB(), percentage).asRGB().toInt();
     }

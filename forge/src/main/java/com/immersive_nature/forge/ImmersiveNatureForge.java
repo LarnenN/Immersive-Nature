@@ -72,6 +72,9 @@ public class ImmersiveNatureForge {
 
     @SubscribeEvent(priority = EventPriority.LOW)
     public void onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
+        // like vanilla tools (axe stripping, hoe tilling...), these block changes need a player who may build:
+        // not in adventure mode
+        if (!event.getEntity().getAbilities().mayBuild) return;
         // flint and steel / fire charge light a charred Dynamic Trees branch, extinguishing items put it out
         var clicked = event.getLevel().getBlockState(event.getPos());
         if (com.immersive_nature.integrations.DynamicTreesCompat.isCharredBranch(clicked.getBlock())) {

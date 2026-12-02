@@ -20,8 +20,6 @@ import net.minecraftforge.event.TickEvent;
  * With Flowing Fluids the water is finite, so it spreads into puddles and drains away.
  */
 public final class RainWater {
-    /** Per-player switch, stored in the player's persistent data. */
-
     private RainWater() {
     }
 

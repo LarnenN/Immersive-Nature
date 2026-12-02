@@ -30,7 +30,7 @@ public class SiltBlock extends Block {
             stack.hurtAndBreak(1, player, (l) -> l.broadcastBreakEvent(hand));
             if (player instanceof ServerPlayer) {
                 level.setBlockAndUpdate(pos, ModBlocks.SILTY_FARMLAND.get().withPropertiesOf(state));
-                player.awardStat(Stats.ITEM_USED.get(stack.getItem()));
+                player.awardStat(Stats.ITEM_USED.get(item));
             }
             return InteractionResult.sidedSuccess(level.isClientSide);
         }

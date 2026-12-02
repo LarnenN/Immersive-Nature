@@ -43,7 +43,7 @@ public class RootedGrassBlock extends GrassBlock implements BonemealableBlock {
             stack.hurtAndBreak(1, player, (l) -> l.broadcastBreakEvent(hand));
             if (player instanceof ServerPlayer) {
                 level.setBlockAndUpdate(pos, Blocks.DIRT_PATH.defaultBlockState());
-                player.awardStat(Stats.ITEM_USED.get(stack.getItem()));
+                player.awardStat(Stats.ITEM_USED.get(item));
             }
             return InteractionResult.sidedSuccess(level.isClientSide);
         }
@@ -52,7 +52,7 @@ public class RootedGrassBlock extends GrassBlock implements BonemealableBlock {
             stack.hurtAndBreak(1, player, (l) -> l.broadcastBreakEvent(hand));
             if (player instanceof ServerPlayer) {
                 level.setBlockAndUpdate(pos, Blocks.GRASS_BLOCK.withPropertiesOf(state));
-                player.awardStat(Stats.ITEM_USED.get(stack.getItem()));
+                player.awardStat(Stats.ITEM_USED.get(item));
                 Block.popResourceFromFace(level, pos, hitResult.getDirection(), Items.HANGING_ROOTS.getDefaultInstance());
             }
             return InteractionResult.sidedSuccess(level.isClientSide);

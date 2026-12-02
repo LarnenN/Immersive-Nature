@@ -20,7 +20,6 @@ public class StrOpt {
     }
 
 
-    @Deprecated(forRemoval = true, since = "1.20.4")
     static final class StrictOptionalFieldCodec<A> extends MapCodec<Optional<A>> {
         private final String name;
         private final Codec<A> elementCodec;

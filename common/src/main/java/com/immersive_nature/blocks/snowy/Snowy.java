@@ -91,7 +91,7 @@ public interface Snowy {
                 if (!player.isCreative() || CommonConfigs.CREATIVE_DROP.get())
                     Block.popResourceFromFace(level, pos, hitResult.getDirection(), new ItemStack(Items.SNOWBALL));
                 CriteriaTriggers.ITEM_USED_ON_BLOCK.trigger(serverPlayer, pos, stack);
-                player.awardStat(Stats.ITEM_USED.get(stack.getItem()));
+                player.awardStat(Stats.ITEM_USED.get(item));
             }
             return true;
         }
@@ -120,7 +120,7 @@ public interface Snowy {
     default void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, BlockPos neighborPos, boolean isMoving) {
         Optional<BlockState> unSnowy = getUnSnowy(state);
         BlockState neighborState = level.getBlockState(neighborPos);
-        if (neighborState.getFluidState().is(FluidTags.WATER) || neighborState.getFluidState().is(FluidTags.LAVA) && unSnowy.isPresent()) {
+        if ((neighborState.getFluidState().is(FluidTags.WATER) || neighborState.getFluidState().is(FluidTags.LAVA)) && unSnowy.isPresent()) {
             level.setBlockAndUpdate(pos, unSnowy.get());
             level.playSound(null, pos, SoundEvents.SNOW_BREAK, SoundSource.BLOCKS, 1.0f, 1.0f);
             if (neighborState.getFluidState().is(FluidTags.LAVA)) level.playSound(null, pos, SoundEvents.GENERIC_EXTINGUISH_FIRE, SoundSource.BLOCKS, 1f, 1f);

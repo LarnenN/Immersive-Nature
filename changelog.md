@@ -2,6 +2,18 @@
 
 ## 1.7.1
 ### Fixed
+- Tall plants never grew from block growth: short grass, ferns and seagrass that were meant to grow into tall grass, large ferns and tall seagrass vanished instead (seagrass left a pocket of air under water), and tall flowers (lilac, rose bush, peony, sunflower) never grew on grass. Both halves are placed now, so these plants grow as intended.
+- Sandstorms no longer delete what stands on stone, cobblestone and stone brick blocks (torches, rails, redstone, flowers...): the sand pile they leave on top only goes into free air.
+- Adventure mode: using tools and items on blocks (cracking or repairing bricks, scraping or sponging rust, shearing moss and azalea, burning moss, putting bark back on logs, sanding and snowing blocks, lighting or putting out Dynamic Trees branches) no longer works in adventure mode, like vanilla tools.
+- Thin ice: landing on it cracked random neighbouring ice on the screen too, different from the cracks in the world, and those fake cracks stayed visible. Only the server cracks the ice now.
+- A shovel on a sandy block changed the block twice (clean, then sandy again); it now takes one sand level off in one step.
+- Statistics: an item that got used up by Immersive Nature blocks (the last bucket, a tool that breaks, the last moss clump) was counted as "air"; the real item is counted now.
+- Snowy blocks: the check for water or lava next to them could skip its safety check for water (it could not go wrong with the built-in blocks).
+
+### Changed
+- Less work per tick: desire paths leave standing mobs alone before any other check (every mob ran several lookups every tick), the leaf pile blacklist is only checked when it has entries, and charred blocks look up their biome once per random tick instead of six times.
+- Client: fresh leaf piles skip the colour mixing, and soot, frost and frosty glass register their render type once instead of twice.
+- Code cleanup: a duplicate tag registration, a leftover comment and a wrong "deprecated" mark.
 
 ## 1.7.0
 ### Added

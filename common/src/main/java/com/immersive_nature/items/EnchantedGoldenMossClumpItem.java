@@ -30,12 +30,13 @@ public class EnchantedGoldenMossClumpItem extends Item {
             BlockState mossy = Mossable.getMossyBlock(state);
             if (mossy != state) {
                 ItemStack stack = context.getItemInHand();
+                net.minecraft.world.item.Item usedItem = stack.getItem(); // the stack may be used up below
                 Player player = context.getPlayer();
                 level.playSound(player, pos, SoundEvents.MOSS_PLACE, SoundSource.BLOCKS, 1.0f, 1.0f);
 
                 if (player instanceof ServerPlayer serverPlayer) {
 
-                    player.awardStat(Stats.ITEM_USED.get(stack.getItem()));
+                    player.awardStat(Stats.ITEM_USED.get(usedItem));
                     level.setBlockAndUpdate(pos, mossy);
                     CriteriaTriggers.ITEM_USED_ON_BLOCK.trigger(serverPlayer, pos, stack);
                 }

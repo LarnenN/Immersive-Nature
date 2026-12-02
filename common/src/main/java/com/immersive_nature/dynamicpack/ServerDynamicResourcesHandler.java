@@ -40,7 +40,6 @@ public class ServerDynamicResourcesHandler extends DynServerResourcesGenerator {
         SimpleTagBuilder tag = SimpleTagBuilder.of(ImmersiveNature.res("leaf_piles"));
         tag.addEntries(ModBlocks.LEAF_PILES.values());
         dynamicPack.addTag(tag, Registries.BLOCK);
-        dynamicPack.addTag(tag, Registries.BLOCK);
 
         dynamicPack.addTag(SimpleTagBuilder.of(ImmersiveNature.res("bark"))
                 .addEntries(ModItems.BARK.values()), Registries.ITEM);
