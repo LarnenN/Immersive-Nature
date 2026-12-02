@@ -428,10 +428,6 @@ public class ModEvents {
     }
 
     /**
-     * Fire can also burn a block by putting fire in its place instead of removing it (that way has no fire consume
-     * event). Wood still chars that way, with the same chances; returns the charred state or null if it burns.
-     */
-    /**
      * Water that just appeared or changed at pos (flowing water, a puddle, rain water, a bucket) puts out
      * what it touches right away: smoldering charred blocks and branches go out with a hiss, fire goes out.
      */
@@ -520,6 +516,10 @@ public class ModEvents {
         }
     }
 
+    /**
+     * Fire can also burn a block by putting fire in its place instead of removing it (that way has no fire consume
+     * event). Wood still chars that way, with the same chances; returns the charred state or null if it burns.
+     */
     @org.jetbrains.annotations.Nullable
     public static BlockState charInsteadOfFire(ServerLevel level, BlockPos pos, BlockState state) {
         BlockState branch = com.immersive_nature.integrations.DynamicTreesCompat.tryCharBranch(level, pos, state);
