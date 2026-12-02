@@ -1,6 +1,6 @@
 # Immersive Nature changelog
 
-## 1.7.1
+## 1.8.0
 ### Fixed
 - Tall plants never grew from block growth: short grass, ferns and seagrass that were meant to grow into tall grass, large ferns and tall seagrass vanished instead (seagrass left a pocket of air under water), and tall flowers (lilac, rose bush, peony, sunflower) never grew on grass. Both halves are placed now, so these plants grow as intended.
 - Sandstorms no longer delete what stands on stone, cobblestone and stone brick blocks (torches, rails, redstone, flowers...): the sand pile they leave on top only goes into free air.
