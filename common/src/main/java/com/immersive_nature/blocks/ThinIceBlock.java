@@ -127,9 +127,10 @@ public class ThinIceBlock extends IceBlock implements LiquidBlockContainer {
                 level.playSound(null, pos, SoundEvents.GLASS_BREAK, SoundSource.BLOCKS, 1.0f, 1.0f);
             }
         }
-        for (Direction direction : Direction.values()) {
+        // the server decides which neighbours crack (done on the client too, its random cracks stayed on screen)
+        if (!level.isClientSide) for (Direction direction : Direction.values()) {
             BlockState targetState = level.getBlockState(pos.relative(direction));
-            if (level.getBlockState(pos.relative(direction)).is(this)) {
+            if (targetState.is(this)) {
                 int j = targetState.getValue(CRACKED);
                 if (level.random.nextBoolean() && j < 3) {
                     level.setBlockAndUpdate(pos.relative(direction), this.withPropertiesOf(targetState).setValue(CRACKED, j + 1));

@@ -122,7 +122,7 @@ public class ConfigurableBlockGrowth implements IBlockGrowth {
         v.randomList.unwrap().stream().map(WeightedEntry.Wrapper::getData).forEach(o -> {
             BlockState f = o.getFirst();
             if (f != null) blockBuilder.add(f.getBlock());
-            BlockState s = o.getFirst();
+            BlockState s = o.getSecond();
             if (s != null) blockBuilder.add(s.getBlock());
         });
     }
@@ -264,7 +264,7 @@ public class ConfigurableBlockGrowth implements IBlockGrowth {
                             com.immersive_nature.integrations.DynamicTreesCompat.onBlockGrown(level, targetPos, placedState);
                             if (db) {
                                 if (destroyTarget) level.destroyBlock(targetPos2, true);
-                                level.setBlockAndUpdate(targetPos2, getStateToPlace(toPlace.getSecond(), target2, level, pos));
+                                level.setBlockAndUpdate(targetPos2, getStateToPlace(toPlace.getSecond(), target2, level, targetPos2));
                             }
                         }
                     }
@@ -278,7 +278,12 @@ public class ConfigurableBlockGrowth implements IBlockGrowth {
         if (toPlace.hasProperty(BlockStateProperties.WATERLOGGED) && target.getFluidState().is(FluidTags.WATER)) {
             return toPlace.setValue(BlockStateProperties.WATERLOGGED, true);
         }
-        return Block.updateFromNeighbourShapes(toPlace, level, pos);
+        BlockState shaped = Block.updateFromNeighbourShapes(toPlace, level, pos);
+        // Immersive Nature: one half of a tall plant (tall grass, large fern, sunflower, tall seagrass...) looks
+        // invalid until its other half is there, and the shape update turned it into air: the plant it grew from
+        // vanished instead of growing tall. Such a half is placed as it is; the other half follows right after.
+        if (shaped.isAir() && !toPlace.isAir()) return toPlace;
+        return shaped;
     }
 
 

@@ -69,6 +69,8 @@ public final class DesirePaths {
     private static void onLivingTick(LivingEvent.LivingTickEvent event) {
         LivingEntity entity = event.getEntity();
         if (entity instanceof Player || entity.level().isClientSide || !entity.onGround()) return;
+        // runs for every mob every tick: leave standing mobs and a switched off feature before the tag lookups
+        if (entity.walkDist <= entity.walkDistO || !CommonConfigs.DESIRE_PATHS.get()) return;
         if (CommonConfigs.DESIRE_PATHS_MOBS.get()) {
             if (entity.getType().is(NO_PATH_MOBS)) return;
         } else if (!entity.getType().is(PATH_MOBS)) return;
@@ -174,14 +176,7 @@ public final class DesirePaths {
         float moved = entity.walkDist - entity.walkDistO;
         if (moved <= 0) return;
         List<BlockRules.Rule> rules = RULES.get();
-
-        float add = CommonConfigs.DESIRE_PATHS_SPEED_BASED.get() ? moved / WALK_SPEED : 1F;
-        int featherFalling = EnchantmentHelper.getEnchantmentLevel(Enchantments.FALL_PROTECTION, entity);
-        if (featherFalling > 0) {
-            add *= Math.max(0F, 1F - CommonConfigs.DESIRE_PATHS_FEATHER_FALLING.get().floatValue() * featherFalling);
-        }
-        if (add <= 0) return;
-
+        float add = -1; // worked out on the first block that can wear (most ground can't)
         Level level = entity.level();
         int extraNeeded = CommonConfigs.DESIRE_PATHS_WEAR.get();
         Wear wear = null;
@@ -210,6 +205,14 @@ public final class DesirePaths {
                     if (result == null) continue;
                     needed = extraNeeded;
                 }
+                if (add < 0) {
+                    add = CommonConfigs.DESIRE_PATHS_SPEED_BASED.get() ? moved / WALK_SPEED : 1F;
+                    int featherFalling = EnchantmentHelper.getEnchantmentLevel(Enchantments.FALL_PROTECTION, entity);
+                    if (featherFalling > 0) {
+                        add *= Math.max(0F, 1F - CommonConfigs.DESIRE_PATHS_FEATHER_FALLING.get().floatValue() * featherFalling);
+                    }
+                }
+                if (add <= 0) return;
                 if (wear == null) wear = wear(level);
                 long key = pos.asLong();
                 wear.lastTouched.put(key, level.getGameTime());

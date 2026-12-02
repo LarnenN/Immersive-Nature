@@ -114,7 +114,7 @@ public class EarthenClayBlock extends Block implements SimpleWaterloggedBlock {
             if (player instanceof ServerPlayer) {
                 if (state.getValue(WATERLOGGED)) level.setBlockAndUpdate(pos, ModBlocks.EARTHEN_CLAY_FARMLAND.get().defaultBlockState().setValue(BlockStateProperties.MOISTURE, 7));
                 else level.setBlockAndUpdate(pos, ModBlocks.EARTHEN_CLAY_FARMLAND.get().defaultBlockState());
-                player.awardStat(Stats.ITEM_USED.get(stack.getItem()));
+                player.awardStat(Stats.ITEM_USED.get(item));
             }
             return InteractionResult.sidedSuccess(level.isClientSide);
         }

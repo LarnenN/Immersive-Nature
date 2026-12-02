@@ -34,6 +34,7 @@ public class MossClumpItem extends BlockItem {
 
             if (newBlock != state) {
                 ItemStack stack = context.getItemInHand();
+                net.minecraft.world.item.Item usedItem = stack.getItem(); // the stack may be used up below
                 Player player = context.getPlayer();
                 level.playSound(player, pos, SoundEvents.MOSS_PLACE, SoundSource.BLOCKS, 1.0f, 1.0f);
 
@@ -41,7 +42,7 @@ public class MossClumpItem extends BlockItem {
                     level.playSound(player, pos, newBlock.getSoundType().getPlaceSound(), SoundSource.BLOCKS, 1.0f, 1.0f);
                 } else {
                     CriteriaTriggers.ITEM_USED_ON_BLOCK.trigger((ServerPlayer) player, pos, stack);
-                    player.awardStat(Stats.ITEM_USED.get(stack.getItem()));
+                    player.awardStat(Stats.ITEM_USED.get(usedItem));
                     level.setBlockAndUpdate(pos, newBlock);
                     if (!player.getAbilities().instabuild) {
                         stack.shrink(1);

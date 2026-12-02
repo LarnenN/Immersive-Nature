@@ -74,6 +74,7 @@ public interface Frosty {
 
     default InteractionResult interactWithPlayer(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
+        net.minecraft.world.item.Item usedItem = stack.getItem(); // the stack may be used up below
 
         if (stack.getItem() instanceof FlintAndSteelItem) {
             level.playSound(player, pos, SoundEvents.FLINTANDSTEEL_USE, SoundSource.BLOCKS, 1.0f, 1.0f);
@@ -82,7 +83,7 @@ public interface Frosty {
                 if (!player.getAbilities().instabuild) stack.hurtAndBreak(1, player, (l) -> l.broadcastBreakEvent(hand));
                 level.setBlockAndUpdate(pos, this.getUnfrosty(state).get());
                 level.gameEvent(player, GameEvent.SHEAR, pos);
-                player.awardStat(Stats.ITEM_USED.get(stack.getItem()));
+                player.awardStat(Stats.ITEM_USED.get(usedItem));
             }
             return InteractionResult.sidedSuccess(level.isClientSide);
         }

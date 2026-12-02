@@ -80,7 +80,9 @@ public class WeatheringHelper {
 
     public static Optional<Block> getFallenLeafPile(BlockState state) {
         Block b = state.getBlock();
-        if (CommonConfigs.LEAF_PILES_BLACKLIST.get().contains(BuiltInRegistries.BLOCK.getKey(b).toString()))
+        // asked on every leaves random tick: only build the id string when the blacklist has entries
+        var blacklist = CommonConfigs.LEAF_PILES_BLACKLIST.get();
+        if (!blacklist.isEmpty() && blacklist.contains(BuiltInRegistries.BLOCK.getKey(b).toString()))
             return Optional.empty();
         LeafPileBlock pile = LEAVES_TO_PILES.get().get(b);
         if (pile != null) return Optional.of(pile);
