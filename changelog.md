@@ -1,5 +1,8 @@
 # Immersive Nature changelog
 
+## 1.7.1
+### Fixed
+
 ## 1.7.0
 ### Added
 - Fire spreads from burning leaf piles: when fire burns a leaf pile, 2 fires start on free spots right around it. New option `charring.leaf_pile_fires` (2, 0 = off).
