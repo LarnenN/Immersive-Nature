@@ -93,9 +93,11 @@ public class LightningGrowth extends BuiltinBlockGrowth {
                 var dir = list.getRandom(level.random).get().getData();
                 var offset = pos.relative(dir);
                 if(level.getBlockState(offset).isAir()){
-                    level.setBlock(offset, ModBlocks.FULGURITE.get().defaultBlockState()
-                            .setValue(FulguriteBlock.FACING, dir).setValue(FulguriteBlock.POWERED, true),3);
-                };
+                    // fresh fulgurite glows and gives a redstone signal for a while (it used to stay on forever)
+                    BlockState fulgurite = ModBlocks.FULGURITE.get().defaultBlockState().setValue(FulguriteBlock.FACING, dir);
+                    level.setBlock(offset, fulgurite, 3);
+                    ((FulguriteBlock) fulgurite.getBlock()).setPowered(fulgurite, level, offset);
+                }
             }
         }
     }
