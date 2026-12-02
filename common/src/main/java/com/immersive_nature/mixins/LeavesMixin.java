@@ -34,6 +34,8 @@ public abstract class LeavesMixin extends Block implements BonemealableBlock {
 
     @Override
     public boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state, boolean isClient) {
+        // only flowering azalea leaves spread their flowers: other leaves must not use up the bone meal
+        if (!state.is(Blocks.FLOWERING_AZALEA_LEAVES)) return false;
         int i = 0;
         for (var direction : Direction.values()) {
                 var targetPos = pos.relative(direction);

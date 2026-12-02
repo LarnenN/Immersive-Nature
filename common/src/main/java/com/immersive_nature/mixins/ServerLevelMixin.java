@@ -3,18 +3,12 @@ package com.immersive_nature.mixins;
 import com.immersive_nature.data.block_growths.BlockGrowthHandler;
 import com.immersive_nature.data.block_growths.TickSource;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Holder;
-import net.minecraft.core.RegistryAccess;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.LevelChunkSection;
-import net.minecraft.world.level.dimension.DimensionType;
-import net.minecraft.world.level.storage.WritableLevelData;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -22,14 +16,10 @@ import org.spongepowered.asm.mixin.injection.Slice;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.LocalCapture;
 
-import java.util.function.Supplier;
-
 @Mixin(ServerLevel.class)
-public abstract class ServerLevelMixin extends Level {
-    protected ServerLevelMixin(WritableLevelData levelData, ResourceKey<Level> dimension, RegistryAccess registryAccess, Holder<DimensionType> dimensionTypeRegistration, Supplier<ProfilerFiller> profiler, boolean isClientSide, boolean isDebug, long biomeZoomSeed, int maxChainedNeighborUpdates) {
-        super(levelData, dimension, registryAccess, dimensionTypeRegistration, profiler, isClientSide, isDebug, biomeZoomSeed, maxChainedNeighborUpdates);
-    }
-
+// does not extend Level: javac would add a synthetic getChunk bridge to this class, and Mixin compares such a bridge
+// with the one in ServerLevel instruction by instruction, which fails in production when the debug info differs
+public abstract class ServerLevelMixin {
 
     @Inject(method = "tickChunk",
             at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/state/BlockState;getFluidState()Lnet/minecraft/world/level/material/FluidState;"),
@@ -56,7 +46,7 @@ public abstract class ServerLevelMixin extends Level {
             require = 0,
             at = @At(value = "TAIL"))
     private void precipitationTick(LevelChunk levelChunk, int randomTickSpeed, CallbackInfo ci) {
-        var p = this.getProfiler();
+        var p = ((ServerLevel) (Object) this).getProfiler();
         p.push("ImmersiveNatureExtraRandomTicks");
         BlockGrowthHandler.performSkyAccessTick((ServerLevel) (Object) this, levelChunk, randomTickSpeed);
         p.pop();

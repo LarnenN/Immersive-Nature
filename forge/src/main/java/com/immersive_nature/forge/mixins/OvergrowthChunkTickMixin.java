@@ -27,6 +27,8 @@ public abstract class OvergrowthChunkTickMixin
     public void overgrowthTickChunk(final LevelChunk chunk, final int k, final CallbackInfo ci)
     {
         int configValue = Overgrowth.config.globalspeed.get();
+        // 0 turns Overgrowth off (Random.nextInt(0) would throw and crash the server tick)
+        if (configValue <= 0) return;
         if (k <= 0 || chunk.getLevel().getGameTime() != 0 && chunk.getLevel().getRandom().nextInt(configValue) != 1)
         {
             return;

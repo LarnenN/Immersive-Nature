@@ -56,6 +56,8 @@ allprojects {
     tasks.withType(JavaCompile) {
         options.encoding = "UTF-8"
         options.release = 17
+        // smaller jar: no local variable tables in the classes (line numbers stay, so crash reports still point to the code)
+        options.debugOptions.debugLevel = "source,lines"
     }
 
 }

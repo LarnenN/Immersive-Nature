@@ -42,6 +42,13 @@ public final class LeafSnow {
 		if (state.is(tag())) {
 			return true;
 		}
+		// asked on every snow tick: the name check is worked out once per block
+		return NAMED_PILE.computeIfAbsent(block, LeafSnow::isNamedLeafPile);
+	}
+
+	private static final java.util.Map<Block, Boolean> NAMED_PILE = new java.util.concurrent.ConcurrentHashMap<>();
+
+	private static boolean isNamedLeafPile(Block block) {
 		ResourceLocation id = ForgeRegistries.BLOCKS.getKey(block);
 		if (id == null) {
 			return false;

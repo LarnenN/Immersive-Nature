@@ -208,18 +208,19 @@ public class DynamicTreesCompat {
    }
 
    private static Method call(Object target, String name, Class<?>... types) throws ReflectiveOperationException {
-      String key = name + types.length;
-      Method m = METHODS_BY_NAME.computeIfAbsent(target.getClass().getName() + "#" + key, k -> {
+      StringBuilder key = new StringBuilder(target.getClass().getName()).append('#').append(name);
+      for (Class<?> t : types) key.append(',').append(t.getName());
+      // a missing method is remembered too (as an empty Optional), so it is not looked up again on every call
+      return METHODS_BY_NAME.computeIfAbsent(key.toString(), k -> {
          try {
-            return target.getClass().getMethod(name, types);
+            return Optional.of(target.getClass().getMethod(name, types));
          } catch (NoSuchMethodException e) {
-            return null;
+            return Optional.empty();
          }
-      });
-      return m;
+      }).orElse(null);
    }
 
-   private static final Map<String, Method> METHODS_BY_NAME = new ConcurrentHashMap<>();
+   private static final Map<String, Optional<Method>> METHODS_BY_NAME = new ConcurrentHashMap<>();
 
    /**
     * Root overlay color of a Dynamic Trees rooty block whose trunk above was charred. DT takes the root color
@@ -392,17 +393,31 @@ public class DynamicTreesCompat {
       return m == null ? null : m.invoke(entry);
    }
 
+   /** The charred branch blocks (charred, stripped, smoldering, stripped smoldering), looked up once. */
+   private static volatile Block[] charredBranches;
+
+   private static Block[] charredBranches() {
+      Block[] b = charredBranches;
+      if (b == null) {
+         b = new Block[]{BuiltInRegistries.BLOCK.get(CHARRED_BRANCH), BuiltInRegistries.BLOCK.get(STRIPPED_CHARRED_BRANCH),
+               BuiltInRegistries.BLOCK.get(SMOLDERING_BRANCH), BuiltInRegistries.BLOCK.get(STRIPPED_SMOLDERING_BRANCH)};
+         // kept only once all of them are registered (asked earlier, it looks again next time)
+         if (b[0] != Blocks.AIR && b[1] != Blocks.AIR && b[2] != Blocks.AIR && b[3] != Blocks.AIR) charredBranches = b;
+      }
+      return b;
+   }
+
    public static boolean isCharredBranch(Block block) {
-      if (!LOADED) return false;
-      ResourceLocation id = BuiltInRegistries.BLOCK.getKey(block);
-      return id.equals(CHARRED_BRANCH) || id.equals(STRIPPED_CHARRED_BRANCH) || id.equals(SMOLDERING_BRANCH) || id.equals(STRIPPED_SMOLDERING_BRANCH);
+      if (!LOADED || block == Blocks.AIR) return false;
+      Block[] b = charredBranches();
+      return block == b[0] || block == b[1] || block == b[2] || block == b[3];
    }
 
    /** True for the glowing (smoldering) charred branches. */
    public static boolean isSmolderingBranch(Block block) {
-      if (!LOADED) return false;
-      ResourceLocation id = BuiltInRegistries.BLOCK.getKey(block);
-      return id.equals(SMOLDERING_BRANCH) || id.equals(STRIPPED_SMOLDERING_BRANCH);
+      if (!LOADED || block == Blocks.AIR) return false;
+      Block[] b = charredBranches();
+      return block == b[2] || block == b[3];
    }
 
    /**
@@ -471,8 +486,9 @@ public class DynamicTreesCompat {
          BlockPos p = pos.relative(dir);
          BlockState n = level.getBlockState(p);
          boolean water = n.getFluidState().is(net.minecraft.tags.FluidTags.WATER);
-         if (level.isRainingAt(p) || water) wet = true;
-         if (level.isRainingAt(p) || wetBiome || water) temperature--;
+         boolean rain = level.isRainingAt(p);
+         if (rain || water) wet = true;
+         if (rain || wetBiome || water) temperature--;
          else if (n.is(com.immersive_nature.reg.ModTags.MAGMA_SOURCE) || n.is(BlockTags.FIRE)) temperature++;
       }
       boolean lit = isSmolderingBranch(state.getBlock());
@@ -667,7 +683,7 @@ public class DynamicTreesCompat {
             }
 
             if (getSeedStack == null) {
-               getSeedStack = species.getClass().getMethod("getSeedStack", int.class);
+               getSeedStack = Class.forName("com.ferreusveritas.dynamictrees.tree.species.Species").getMethod("getSeedStack", int.class);
             }
 
             Object seed = getSeedStack.invoke(species, 1);

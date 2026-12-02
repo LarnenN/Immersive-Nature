@@ -45,6 +45,9 @@ public abstract class MixinWaterFluid extends FlowingFluid {
       if (!level.isClientSide() && !fluidState.isEmpty() && FlowingFluids.config.enableMod && FlowingFluids.config.isFluidAllowed(fluidState)) {
          if (!FlowingFluids.config.dontTickAtLocation(blockPos, level)) {
             int amount = fluidState.getAmount();
+            // Immersive Nature: a full water block with water above it (inside a lake, river or ocean) can neither
+            // get rain nor evaporate, so skip the biome and weather lookups for it (most water random ticks)
+            if (amount == 8 && !level.getFluidState(blockPos.above()).isEmpty()) return;
             if (!FlowingFluids.TWILIGHT_FOREST
                || amount != 1
                || !"twilightforest:twilight_portal".equals(BuiltInRegistries.BLOCK.getKey(level.getBlockState(blockPos).getBlock()).toString())) {
