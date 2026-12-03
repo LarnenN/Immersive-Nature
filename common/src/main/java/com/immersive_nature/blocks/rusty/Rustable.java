@@ -87,10 +87,6 @@ public interface Rustable extends ChangeOverTimeBlock<Rustable.RustLevel> {
         return Optional.ofNullable(RUST_LEVEL_INCREASES.get().get(block));
     }
 
-    static BlockState getUnaffectedRustState(BlockState state) {
-        return Rustable.getUnaffectedRustBlock(state.getBlock()).withPropertiesOf(state);
-    }
-
     @Override
     default Optional<BlockState> getNext(BlockState state) {
         return Rustable.getIncreasedRustBlock(state.getBlock()).map(block -> block.withPropertiesOf(state));
