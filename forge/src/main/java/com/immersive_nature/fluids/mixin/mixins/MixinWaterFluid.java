@@ -160,7 +160,7 @@ public abstract class MixinWaterFluid extends FlowingFluid {
    )
    private void ff$modifySlopeDistance(LevelReader level, CallbackInfoReturnable<Integer> cir) {
       if (FlowingFluids.config.enableMod && FlowingFluids.config.isFluidAllowed(this)) {
-         cir.setReturnValue(Mth.clamp(FlowingFluids.config.waterFlowDistance, 1, 8));
+         cir.setReturnValue(Mth.clamp(FlowingFluids.config.waterFlowDistance, 1, 64));
       }
    }
 

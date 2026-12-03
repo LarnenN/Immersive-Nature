@@ -23,7 +23,7 @@
 - Performance: flowing fluids no longer hash the whole dimension type on every water tick when no sea level override is set, the Weather2 storm lookup no longer locks on every rain check, and Overgrowth reads each picked block once.
 - Client: fresh leaf piles skip the colour mixing, and soot, frost and frosty glass register their render type once instead of twice.
 - Config: removed `general.creative_tab` (items stay in the vanilla creative tabs) and `general.drop_in_creative` (tools now always drop their items in creative too: bricks, bark, rust, moss, sand, snow).
-- Biomes O' Plenty: the maple leaf piles its world generation places are now Immersive Nature leaf piles of the same maple leaves, so they behave like all other leaf piles (layers, slowing, burning, decay). Removed the `leaf_piles.no_bop_leaf_piles` option.
+- Biomes O' Plenty: its own leaf piles are never placed in world generation any more, with no option for it (removed `leaf_piles.no_bop_leaf_piles`); leaf piles under BOP trees come from their leaves, like everywhere else.
 - Config: `general.block_growths` is gone; `general.block_growth_blacklist` alone turns growths off (empty = all of them work). Its comment lists every growth name, ready to copy in.
 - Putting out fire, smoldering charred blocks or smoldering Dynamic Trees branches with water uses up one level of that water each time (the last level is gone after it). Falling water and waterlogged blocks are not used up.
 - Config: icicles always react to vibrations (removed `icicle.react_to_vibrations`); `icicle.spawn_rarity` = 0 now stops icicles from growing (removed `icicle.disable_icicles`). Icicles from world generation are not affected.
@@ -41,6 +41,7 @@
 - Removed Overgrowth changes that copied Immersive Nature mechanics or made no sense: coast decline (made water out of nothing), lava degradation (cracks near lava already do this), underwater plants (seagrass and coral growths already do this) and anvils pressing sand into sandstone.
 - More natural defaults: snow piles up during any snowfall, not only in thunderstorms; thin ice always melts on warm days without rain, in the Nether and where it is too bright (removed `natural_melting`), and stays in freezing biomes; flowing water pushes players and boats; falling snow that lands in water melts instead of turning into ice (removed `snow.making_ice`).
 - Desire paths: one `wear_to_change` for all ground (grass, podzol, dirt, grassy silt, grassy sandy dirt, loam and the extra transformations) replaces the six separate options; sand keeps `sand_wear_to_change`.
+- Flowing water looks for a slope to flow down up to 16 blocks away by default (`fluids.general.water_flow_distance`, was 4); it can now be set up to 64 (was 8), also with `/flowing_fluids`. Higher values cost more server time.
 - Code cleanup: removed 24 unused waxed iron block models (waxed blocks use the normal models), a few unused methods, the unused `wart_grow_blocks` tag (nether wart still grows only on soul sand), a duplicate tag registration, a leftover comment and a wrong "deprecated" mark.
 
 ## 1.7.0
