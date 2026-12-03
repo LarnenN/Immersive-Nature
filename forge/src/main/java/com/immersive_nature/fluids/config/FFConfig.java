@@ -30,7 +30,7 @@ public class FFConfig {
    public FFConfig.LiquidHeight fullLiquidHeight = FFConfig.LiquidHeight.REGULAR;
    public float farmlandDrainWaterChance = 0.01F;
    public FFConfig.WaterLogFlowMode waterLogFlowMode = FFConfig.WaterLogFlowMode.IN_FROM_TOP_ELSE_OUT;
-   public int waterFlowDistance = 4;
+   public int waterFlowDistance = 16;
    public int lavaFlowDistance = 2;
    public int lavaNetherFlowDistance = 4;
    public int waterTickDelay = 2;

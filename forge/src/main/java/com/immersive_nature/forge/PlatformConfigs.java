@@ -88,7 +88,7 @@ public final class PlatformConfigs {
         b.push("general");
         fBool(b, "enabled", "Turns the finite fluids on or off", d.enableMod, c -> c.enableMod, (c, v) -> c.enableMod = v);
         fBool(b, "flow_to_edges", "Fluids flow towards nearby edges and holes", d.flowToEdges, c -> c.flowToEdges, (c, v) -> c.flowToEdges = v);
-        fInt(b, "water_flow_distance", "How far water looks for an edge to flow to", d.waterFlowDistance, 1, 8, c -> c.waterFlowDistance, (c, v) -> c.waterFlowDistance = v);
+        fInt(b, "water_flow_distance", "How far water looks for an edge to flow to (higher = water finds slopes further away, but costs more server time)", d.waterFlowDistance, 1, 64, c -> c.waterFlowDistance, (c, v) -> c.waterFlowDistance = v);
         fInt(b, "lava_flow_distance", "How far lava looks for an edge to flow to", d.lavaFlowDistance, 1, 8, c -> c.lavaFlowDistance, (c, v) -> c.lavaFlowDistance = v);
         fInt(b, "lava_nether_flow_distance", "How far lava looks for an edge in the Nether", d.lavaNetherFlowDistance, 1, 8, c -> c.lavaNetherFlowDistance, (c, v) -> c.lavaNetherFlowDistance = v);
         fInt(b, "water_tick_delay", "Ticks between water flow steps", d.waterTickDelay, 1, 255, c -> c.waterTickDelay, (c, v) -> c.waterTickDelay = v);

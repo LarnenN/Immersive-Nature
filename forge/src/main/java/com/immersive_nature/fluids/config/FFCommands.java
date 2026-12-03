@@ -695,7 +695,7 @@ public class FFCommands {
                                                                         + FlowingFluids.config.waterFlowDistance
                                                                   )
                                                             ))
-                                                         .then(Commands.argument("distance", IntegerArgumentType.integer(0, 8)).executes(cont -> {
+                                                         .then(Commands.argument("distance", IntegerArgumentType.integer(0, 64)).executes(cont -> {
                                                             FlowingFluids.config.waterFlowDistance = (Integer)cont.getArgument("distance", Integer.class);
                                                             return messageAndSaveConfig(
                                                                cont, "Water flow distance set to " + FlowingFluids.config.waterFlowDistance
