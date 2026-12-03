@@ -188,7 +188,7 @@ public class CommonConfigs {
         CRACK_NEEDS_AIR = builder.define("needs_air", false);
         PICKAXE_CRACKING = builder.define("pickaxe_cracking", true);
         PICKAXE_CRACKING_SHIFT = builder.define("pickaxe_cracking_shift", false);
-        CRACKING_DROPS_BRICK = builder.define("cracking_drops_brick", false);
+        CRACKING_DROPS_BRICK = builder.define("cracking_drops_brick", true);
         builder.pop();
 
         builder.push("rusting");
@@ -197,13 +197,14 @@ public class CommonConfigs {
         RUSTING_RATE = builder.define("rusting_rate", 0.06, 0, 1);
         RUST_STREAKING = builder.define("rust_streaking", true);
         SPONGE_RUSTING = builder.define("sponge_rusting", true);
-        SPONGE_RUST_DRYING = builder.define("sponge_rust_drying", false);
+        SPONGE_RUST_DRYING = builder.define("sponge_rust_drying", true);
         AXE_SCRAPING = builder.define("axe_rusting", true);
         builder.pop();
 
         builder.push("bark");
         AXE_STRIPPING = builder.define("axe_stripping", true);
-        GENERIC_BARK = builder.define("generic_bark", "");
+        GENERIC_BARK = builder.comment("Bark item that logs from other mods without their own bark drop when stripped. Empty = no bark from them")
+                .define("generic_bark", "immersive_nature:oak_bark");
         builder.pop();
 
         builder.push("charring");
