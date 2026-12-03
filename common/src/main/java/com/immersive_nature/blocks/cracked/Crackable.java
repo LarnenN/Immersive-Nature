@@ -103,6 +103,27 @@ public interface Crackable extends Weatherable {
     }
 
 
+    /**
+     * A random tick of an uncracked crackable block: next to air it cracks on average once in
+     * cracked_blocks.crack_next_to_air_minutes of game time (at the default random tick speed of 3).
+     */
+    static void crackNextToAir(BlockState state, net.minecraft.server.level.ServerLevel level, net.minecraft.core.BlockPos pos, net.minecraft.util.RandomSource random) {
+        int minutes = CommonConfigs.CRACK_NEXT_TO_AIR_MINUTES.get();
+        if (minutes <= 0 || !CommonConfigs.CRACK_SPREADING_ENABLED.get()) return;
+        // a block gets a random tick every 4096 / 3 game ticks on average; one minute is 1200 game ticks
+        if (random.nextFloat() >= 4096f / (3f * 1200f * minutes)) return;
+        if (!(state.getBlock() instanceof Crackable crackable)) return;
+        var cracked = crackable.getNextCracked(state);
+        if (cracked.isEmpty()) return;
+        net.minecraft.core.BlockPos.MutableBlockPos m = new net.minecraft.core.BlockPos.MutableBlockPos();
+        for (net.minecraft.core.Direction d : net.minecraft.core.Direction.values()) {
+            if (level.getBlockState(m.setWithOffset(pos, d)).isAir()) {
+                level.setBlock(pos, cracked.get(), 3);
+                return;
+            }
+        }
+    }
+
     default Optional<BlockState> getNextCracked(BlockState state) {
         return getIncreasedCrackBlock(state.getBlock()).map(block -> block.withPropertiesOf(state));
     }
