@@ -33,16 +33,20 @@ public interface CrackableMossable extends Mossable, Crackable {
     default void tryWeather(BlockState state, ServerLevel serverLevel, BlockPos pos, RandomSource random) {
         float base = this.getWeatherChanceSpeed();
         float roll = random.nextFloat();
-        if (roll < Mossable.mossChance(base, serverLevel, pos)) {
-            // the extra chance from rain only helps moss, not cracks
-            boolean rainOnly = roll >= base;
-            boolean isMoss = this.getMossSpreader().getWantedWeatheringState(true, pos, serverLevel);
-            if (rainOnly && !isMoss) return;
+        float moss = Mossable.mossChance(base, serverLevel, pos);
+        float crack = Crackable.crackChance(base);
+        if (roll < Math.max(moss, crack)) {
+            boolean isMoss = roll < moss && this.getMossSpreader().getWantedWeatheringState(true, pos, serverLevel);
             Optional<BlockState> opt = Optional.empty();
             if (isMoss) {
                 opt = this.getNextMossy(state);
-            } else if (this.getCrackSpreader().getWantedWeatheringState(true, pos, serverLevel)) {
-                opt = this.getNextCracked(state);
+            } else if (roll < crack) {
+                if (this.getCrackSpreader().getWantedWeatheringState(true, pos, serverLevel)) {
+                    opt = this.getNextCracked(state);
+                }
+            } else {
+                // only the moss chance (raised by rain) was hit and no moss came: nothing changes
+                return;
             }
             BlockState newState = opt.orElse(state.setValue(Weatherable.WEATHERABLE, WeatheringState.FALSE));
             if(newState != state) {

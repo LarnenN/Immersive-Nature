@@ -12,6 +12,7 @@
   "config.immersive_nature.cracked_blocks.immune_chance": "Шанс імунітету",
   "config.immersive_nature.cracked_blocks.needs_air": "Наявність повітря",
   "config.immersive_nature.cracked_blocks.crack_next_to_air_minutes": "Тріщини від повітря (хвилини)",
+  "config.immersive_nature.cracked_blocks.spread_speed": "Швидкість поширення тріщин",
   "config.immersive_nature.ice.spawn_rarity": "Частота появи бурульок",
   "config.immersive_nature.charring.fire_chars_wood": "Частота обвуглення деревини",
   "config.immersive_nature.charring.water_extinguishes": "Вода гасить тління",

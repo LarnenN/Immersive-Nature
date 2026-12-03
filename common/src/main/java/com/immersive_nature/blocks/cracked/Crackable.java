@@ -107,6 +107,11 @@ public interface Crackable extends Weatherable {
      * A random tick of an uncracked crackable block: next to air it cracks on average once in
      * cracked_blocks.crack_next_to_air_minutes of game time (at the default random tick speed of 3).
      */
+    /** Chance per random tick that a weathering block cracks a step, scaled by cracked_blocks.spread_speed. */
+    static float crackChance(float base) {
+        return (float) Math.min(1.0, base * CommonConfigs.CRACK_SPREAD_SPEED.get());
+    }
+
     static void crackNextToAir(BlockState state, net.minecraft.server.level.ServerLevel level, net.minecraft.core.BlockPos pos, net.minecraft.util.RandomSource random) {
         int minutes = CommonConfigs.CRACK_NEXT_TO_AIR_MINUTES.get();
         if (minutes <= 0 || !CommonConfigs.CRACK_SPREADING_ENABLED.get()) return;
@@ -159,7 +164,7 @@ public interface Crackable extends Weatherable {
 
     @Override
     default void tryWeather(BlockState state, ServerLevel serverLevel, BlockPos pos, RandomSource random) {
-        if (random.nextFloat() < this.getWeatherChanceSpeed()) {
+        if (random.nextFloat() < crackChance(this.getWeatherChanceSpeed())) {
             Optional<BlockState> opt = Optional.empty();
             if (this.getCrackSpreader().getWantedWeatheringState(true, pos, serverLevel)) {
                 opt = this.getNextCracked(state);

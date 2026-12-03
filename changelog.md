@@ -30,6 +30,7 @@
 - Config: options are grouped by mechanic, so related ones sit together: `plants` (growth blacklist, plant growth, grass over mycelium, azalea shearing, weed thorns), `leaf_piles` (now with leaf pile fires), `mossy_blocks` (with moss near water, moss shearing and burning), `cracked_blocks` (with pickaxe cracking), `rusting` (with sponge and axe), `bark`, `charring`, `soot`, `ice` (icicles and thin ice), `lightning_growths`, `water_erosion`, `water_soaking` (with wet earthen clay), `rain_water`, `desire_paths`, `storms`, `weather2`. Moved options go back to their default value in existing config files.
 - New defaults: cracking bricks with a pickaxe drops a brick (`cracked_blocks.cracking_drops_brick = true`), a wet sponge dries when it rusts iron (`rusting.sponge_rust_drying = true`), and logs from other mods without their own bark give oak bark when stripped (`bark.generic_bark = "immersive_nature:oak_bark"`).
 - Bricks, stone bricks, tiles and their stairs, slabs and walls now crack on their own where they touch air, on average about once an hour of game time per block (`cracked_blocks.crack_next_to_air_minutes`, 0 = off). Before, they only cracked near lava, fire or other cracks.
+- Config: `cracked_blocks.spread_speed` sets how fast cracks spread from lava, fire and other cracks (1 = normal, 0 = no spreading).
 - Code cleanup: removed the unused `wart_grow_blocks` tag (nether wart still grows only on soul sand), a duplicate tag registration, a leftover comment and a wrong "deprecated" mark.
 
 ## 1.7.0
