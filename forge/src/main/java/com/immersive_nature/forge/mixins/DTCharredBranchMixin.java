@@ -11,7 +11,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
  * Dynamic Trees compat: a charred branch (left by fire) stays part of the tree it burnt on,
- * so it still connects to the living branches around it and falls with the tree.
+ * so it still connects to the living branches around it and falls with the tree. A charred trunk also keeps
+ * standing on the ground: once the tree is dead its rooty soil turns back into dirt, and without this the
+ * bottom branch would stop connecting down and float above the ground.
  * Skipped when Dynamic Trees is not installed.
  */
 @Pseudo
@@ -27,4 +29,15 @@ public abstract class DTCharredBranchMixin {
         }
     }
 
+
+    @Inject(method = "getSideConnectionRadius", at = @At("RETURN"), cancellable = true, remap = false, require = 0)
+    private void immersiveNature$charredStandsOnGround(net.minecraft.world.level.BlockGetter level, net.minecraft.core.BlockPos pos,
+                                                        int radius, net.minecraft.core.Direction side, CallbackInfoReturnable<Integer> cir) {
+        if (side != net.minecraft.core.Direction.DOWN || cir.getReturnValueI() != 0) return;
+        if (!DynamicTreesCompat.isCharredBranch((Block) (Object) this)) return;
+        net.minecraft.core.BlockPos below = pos.below();
+        if (level.getBlockState(below).isFaceSturdy(level, below, net.minecraft.core.Direction.UP)) {
+            cir.setReturnValue(radius);
+        }
+    }
 }

@@ -42,6 +42,7 @@
 - More natural defaults: snow piles up during any snowfall, not only in thunderstorms; thin ice always melts on warm days without rain, in the Nether and where it is too bright (removed `natural_melting`), and stays in freezing biomes; flowing water pushes players and boats; falling snow that lands in water melts instead of turning into ice (removed `snow.making_ice`).
 - Desire paths: one `wear_to_change` for all ground (grass, podzol, dirt, grassy silt, grassy sandy dirt, loam and the extra transformations) replaces the six separate options; sand keeps `sand_wear_to_change`.
 - Flowing water looks for a slope to flow down up to 16 blocks away by default (`fluids.general.water_flow_distance`, was 4); it can now be set up to 64 (was 8), also with `/flowing_fluids`. Higher values cost more server time.
+- Dynamic Trees: a charred trunk keeps standing on the ground after its tree died (the bottom branch connects down to the dirt instead of floating above it), and the top of a thick smoldering trunk shows its texture instead of a broken one.
 - Code cleanup: removed 24 unused waxed iron block models (waxed blocks use the normal models), a few unused methods, the unused `wart_grow_blocks` tag (nether wart still grows only on soul sand), a duplicate tag registration, a leftover comment and a wrong "deprecated" mark.
 
 ## 1.7.0
