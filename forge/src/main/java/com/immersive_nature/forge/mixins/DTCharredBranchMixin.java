@@ -20,6 +20,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(targets = "com.ferreusveritas.dynamictrees.block.branch.BranchBlock", remap = false)
 public abstract class DTCharredBranchMixin {
 
+    @org.spongepowered.asm.mixin.Shadow(remap = false)
+    public abstract int getRadius(net.minecraft.world.level.block.state.BlockState state);
+
+    private static java.lang.reflect.Method immersiveNature$allRadii;
+
     @Inject(method = "isSameTree(Lcom/ferreusveritas/dynamictrees/block/branch/BranchBlock;)Z",
             at = @At("HEAD"), cancellable = true, remap = false, require = 0)
     private void immersiveNature$charredIsSameTree(@Coerce Block other, CallbackInfoReturnable<Boolean> cir) {
@@ -38,6 +43,30 @@ public abstract class DTCharredBranchMixin {
         net.minecraft.core.BlockPos below = pos.below();
         if (level.getBlockState(below).isFaceSturdy(level, below, net.minecraft.core.Direction.UP)) {
             cir.setReturnValue(radius);
+        }
+    }
+
+    /**
+     * The branch model (and DT's own node mapping) reads the connections from getConnectionData, which asks the
+     * neighbour directly and never goes through getSideConnectionRadius, so the charred trunk is also connected
+     * down here; otherwise it is drawn hanging above the dirt.
+     */
+    @Inject(method = "getConnectionData", at = @At("RETURN"), remap = false, require = 0)
+    private void immersiveNature$charredModelStandsOnGround(net.minecraft.world.level.BlockAndTintGetter level, net.minecraft.core.BlockPos pos,
+                                                             net.minecraft.world.level.block.state.BlockState state, CallbackInfoReturnable<Object> cir) {
+        if (state.getBlock() != (Object) this || !DynamicTreesCompat.isCharredBranch((Block) (Object) this)) return;
+        Object connections = cir.getReturnValue();
+        if (connections == null) return;
+        try {
+            if (immersiveNature$allRadii == null) immersiveNature$allRadii = connections.getClass().getMethod("getAllRadii");
+            int[] radii = (int[]) immersiveNature$allRadii.invoke(connections);
+            int down = net.minecraft.core.Direction.DOWN.get3DDataValue();
+            if (radii == null || radii.length <= down || radii[down] != 0) return;
+            net.minecraft.core.BlockPos below = pos.below();
+            if (level.getBlockState(below).isFaceSturdy(level, below, net.minecraft.core.Direction.UP)) {
+                radii[down] = getRadius(state);
+            }
+        } catch (ReflectiveOperationException | ClassCastException ignored) {
         }
     }
 }
