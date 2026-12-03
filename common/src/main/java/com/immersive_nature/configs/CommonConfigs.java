@@ -77,8 +77,6 @@ public class CommonConfigs {
     public static final Supplier<Integer> SOOT_HEIGHT;
     public static final Supplier<Double> SOOT_MULTIPLIER;
     public static final Supplier<Double> DT_SMOLDERING_CHANCE;
-    public static final Supplier<Boolean> WEATHER2_RAIN;
-    public static final Supplier<Boolean> WEATHER2_SAND;
     public static final Supplier<Double> WEATHER2_WATER_RAIN;
     public static final Supplier<Double> WEATHER2_WATER_LIGHTNING;
     public static final Supplier<Double> WEATHER2_WATER_HIGHWIND;
@@ -315,8 +313,8 @@ public class CommonConfigs {
                 .define("sand_layers", true);
         DESIRE_PATHS_SAND_BLOCKS = builder.comment("Walking over full sand and red sand blocks presses them into a pile of 7 layers, which then keeps losing layers (needs sand_layers). A pile of 8 layers is always a full sand block again")
                 .define("sand_blocks", true);
-        DESIRE_PATHS_SAND_WEAR = builder.comment("How much walking takes one layer off sand and sand piles (about 5 = one walk across a block, so 500 = about 100 walks). 0 = off")
-                .define("sand_wear_to_change", 500, 0, 100000);
+        DESIRE_PATHS_SAND_WEAR = builder.comment("How much walking takes one layer off sand and sand piles (about 5 = one walk across a block, so 1000 = about 200 walks). 0 = off")
+                .define("sand_wear_to_change", 1000, 0, 100000);
         DESIRE_PATHS_SAND_MIN = builder.comment("Sand piles are never walked down below this many layers. 0 = the last layer can be walked away completely")
                 .define("sand_min_layers", 0, 0, 7);
         builder.pop();
@@ -327,22 +325,18 @@ public class CommonConfigs {
         builder.pop();
 
         builder.push("weather2");
-        WEATHER2_RAIN = builder.comment("Weather2 storms (rain, lightning, high wind and hail) count as rain where they rain: rain water, rain refill, moss and other rain effects work under them")
-                .define("storms_are_rain", true);
-        WEATHER2_SAND = builder.comment("Weather2 sandstorms pile up Immersive Nature sand piles (8 layers = a sand block) instead of Weather2's own sand layer")
-                .define("sandstorms_make_sand_piles", true);
-        builder.comment("How much rain water each kind of Weather2 storm makes, compared with normal rain (rain_water.chance): 1 = the same as normal rain, 2 = twice as much, 0.5 = half, 0 = no rain water under this storm. Works with storms_are_rain = true")
+        builder.comment("How much rain water each kind of Weather2 storm makes, compared with normal rain (rain_water.chance): 1 = the same as normal rain, 2 = twice as much, 0.5 = half, 0 = no rain water under this storm. ")
                 .push("rain_water");
         WEATHER2_WATER_RAIN = builder.comment("Rain storm (/weather2 summon storm_rain)")
-                .define("storm_rain", 1.0, 0, 20);
+                .define("storm_rain", 3.0, 0, 20);
         WEATHER2_WATER_LIGHTNING = builder.comment("Thunderstorm (/weather2 summon storm_lightning)")
-                .define("storm_lightning", 1.0, 0, 20);
+                .define("storm_lightning", 2.0, 0, 20);
         WEATHER2_WATER_HIGHWIND = builder.comment("High wind storm (/weather2 summon storm_highwind)")
-                .define("storm_highwind", 1.0, 0, 20);
+                .define("storm_highwind", 0.5, 0, 20);
         WEATHER2_WATER_HAIL = builder.comment("Hail storm (/weather2 summon storm_hail)")
-                .define("storm_hail", 1.0, 0, 20);
+                .define("storm_hail", 0.8, 0, 20);
         WEATHER2_WATER_TORNADO = builder.comment("Tornadoes and hurricanes, and storms that are forming into one (/weather2 summon tornado_f0 ... tornado_f5)")
-                .define("tornado", 1.0, 0, 20);
+                .define("tornado", 1.5, 0, 20);
         builder.pop();
         builder.pop();
 

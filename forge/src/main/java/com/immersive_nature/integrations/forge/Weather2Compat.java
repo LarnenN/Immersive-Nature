@@ -87,7 +87,7 @@ public final class Weather2Compat {
             NatureWeather.extraRain = level -> level instanceof ServerLevel sl && (stormData(sl).length > 0 || storms(sl).sand.length > 0 || storms(sl).snow.length > 0);
             NatureWeather.extraPrecipitationAt = (level, p) -> level instanceof ServerLevel sl && stormRainsAt(sl, p);
             NatureWeather.extraRainWaterAt = (level, p) -> level instanceof ServerLevel sl ? rainWaterAt(sl, p) : -1;
-            NatureWeather.maxExtraRainWater = () -> !CommonConfigs.WEATHER2_RAIN.get() ? 0 : Math.max(Math.max(CommonConfigs.WEATHER2_WATER_RAIN.get(), CommonConfigs.WEATHER2_WATER_LIGHTNING.get()),
+            NatureWeather.maxExtraRainWater = () -> Math.max(Math.max(CommonConfigs.WEATHER2_WATER_RAIN.get(), CommonConfigs.WEATHER2_WATER_LIGHTNING.get()),
                     Math.max(Math.max(CommonConfigs.WEATHER2_WATER_HIGHWIND.get(), CommonConfigs.WEATHER2_WATER_HAIL.get()), CommonConfigs.WEATHER2_WATER_TORNADO.get()));
             NatureWeather.extraSandstormAt = (level, p) -> level instanceof ServerLevel sl && inside(storms(sl).sand, p);
             NatureWeather.extraSnowstormAt = (level, p) -> level instanceof ServerLevel sl && inside(storms(sl).snow, p);
@@ -104,7 +104,7 @@ public final class Weather2Compat {
     private static final Storms NO_STORMS = new Storms();
 
     private static Storms storms(ServerLevel level) {
-        if (!loaded || broken || !CommonConfigs.WEATHER2_RAIN.get()) return NO_STORMS;
+        if (!loaded || broken) return NO_STORMS;
         Storms s;
         Last l = last;
         if (l.level().get() == level) {
@@ -204,7 +204,7 @@ public final class Weather2Compat {
 
     /** Weather2's sand layer block -> Immersive Nature's sand pile (when enabled). */
     public static Block mapSandLayer(Block block) {
-        if (block != null && CommonConfigs.WEATHER2_SAND.get() && W2_SAND_LAYER.equals(BuiltInRegistries.BLOCK.getKey(block))) {
+        if (block != null && W2_SAND_LAYER.equals(BuiltInRegistries.BLOCK.getKey(block))) {
             return ModBlocks.SAND_LAYER_BLOCK.get();
         }
         return block;

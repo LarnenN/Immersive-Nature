@@ -35,6 +35,8 @@
 - Lightning on sand now always has a 60% chance to make fulgurite (removed `lightning_growths.fulgurite_chance`).
 - Dynamic Trees: every burning branch chars, thin or thick (removed `charring.dynamic_trees.branch_charring` and the thin/medium/thick radius and chance options; `smoldering_chance` stays).
 - Rain water is always on (removed `rain_water.enabled`); it now appears up to 48 blocks from a player by default (`rain_water.radius`, was 20), and also in other dimensions where it rains (`rain_water.other_dimensions = true`).
+- Weather2: its storms always count as rain and its sandstorms always make Immersive Nature sand piles (removed `weather2.storms_are_rain` and `weather2.sandstorms_make_sand_piles`). New rain water amounts per storm: rain 3, thunderstorm 2, high wind 0.5, hail 0.8, tornado 1.5 (all were 1).
+- Desire paths: sand needs twice as much walking to lose a layer (`sand_wear_to_change` 1000, was 500).
 - Code cleanup: removed the unused `wart_grow_blocks` tag (nether wart still grows only on soul sand), a duplicate tag registration, a leftover comment and a wrong "deprecated" mark.
 
 ## 1.7.0
