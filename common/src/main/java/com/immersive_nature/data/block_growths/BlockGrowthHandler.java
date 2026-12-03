@@ -115,7 +115,6 @@ public class BlockGrowthHandler extends RegistryAccessJsonReloadListener {
     }
 
     private static void grow(BlockCache cache, IBlockGrowth[] growths, BlockState state, ServerLevel level, BlockPos pos) {
-        if (!CommonConfigs.BLOCK_GROWTHS.get()) return;
         if (cache.conditional && !((IConditionalGrowingBlock) state.getBlock()).canGrow(state)) return;
 
         Supplier<Holder<Biome>> biome = Suppliers.memoize(() -> level.getBiome(pos));

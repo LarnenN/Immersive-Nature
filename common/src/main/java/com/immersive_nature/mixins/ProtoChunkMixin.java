@@ -16,7 +16,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class ProtoChunkMixin {
 
     @Inject(method = "setBlockState", at = @At("HEAD"), cancellable = true)
-    private void immersiveNature$noBopLeafPiles(BlockPos pos, BlockState state, boolean isMoving, CallbackInfoReturnable<BlockState> cir) {
-        if (com.immersive_nature.integrations.BopLeafPiles.isBlocked(state)) cir.setReturnValue(((ProtoChunk) (Object) this).getBlockState(pos));
+    private void immersiveNature$bopLeafPiles(BlockPos pos, BlockState state, boolean isMoving, CallbackInfoReturnable<BlockState> cir) {
+        BlockState pile = com.immersive_nature.integrations.BopLeafPiles.replacement(state);
+        if (pile == null) return;
+        ProtoChunk chunk = (ProtoChunk) (Object) this;
+        cir.setReturnValue(pile.isAir() ? chunk.getBlockState(pos) : chunk.setBlockState(pos, pile, isMoving));
     }
 }

@@ -1,29 +1,43 @@
 package com.immersive_nature.integrations;
 
-import com.immersive_nature.configs.CommonConfigs;
+import com.immersive_nature.util.WeatheringHelper;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 
-/** Biomes O' Plenty's own leaf piles (biomesoplenty:*_leaf_pile), kept out of world generation by config. */
+/**
+ * Biomes O' Plenty's own leaf piles (biomesoplenty:*_leaf_pile) in world generation are replaced by the Immersive
+ * Nature leaf pile of the same leaves (red, orange, yellow maple), so they behave like every other leaf pile.
+ */
 public final class BopLeafPiles {
 
-    private static volatile java.util.Set<Block> piles;
+    private static volatile java.util.Map<Block, BlockState> piles;
 
     private BopLeafPiles() {
     }
 
-    /** A Biomes O' Plenty leaf pile while the option leaf_piles.no_bop_leaf_piles is on. */
-    public static boolean isBlocked(BlockState state) {
-        var set = piles;
-        if (set == null) {
-            var found = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<Block, Boolean>());
+    /**
+     * What world generation places instead of this block: the matching Immersive Nature leaf pile, air if the
+     * leaves have none (blacklisted), or null if the block is not a Biomes O' Plenty leaf pile.
+     */
+    public static BlockState replacement(BlockState state) {
+        var map = piles;
+        if (map == null) {
+            var found = new java.util.IdentityHashMap<Block, BlockState>();
             BuiltInRegistries.BLOCK.entrySet().forEach(e -> {
                 var id = e.getKey().location();
-                if (id.getNamespace().equals("biomesoplenty") && id.getPath().endsWith("_leaf_pile")) found.add(e.getValue());
+                if (!id.getNamespace().equals("biomesoplenty") || !id.getPath().endsWith("_leaf_pile")) return;
+                String leaves = id.getPath().substring(0, id.getPath().length() - "_leaf_pile".length()) + "_leaves";
+                BlockState pile = BuiltInRegistries.BLOCK.getOptional(new ResourceLocation("biomesoplenty", leaves))
+                        .flatMap(b -> WeatheringHelper.getFallenLeafPile(b.defaultBlockState()))
+                        .map(Block::defaultBlockState)
+                        .orElse(Blocks.AIR.defaultBlockState());
+                found.put(e.getValue(), pile);
             });
-            piles = set = found;
+            piles = map = found;
         }
-        return !set.isEmpty() && set.contains(state.getBlock()) && CommonConfigs.NO_BOP_LEAF_PILES.get();
+        return map.isEmpty() ? null : map.get(state.getBlock());
     }
 }
