@@ -16,7 +16,7 @@ public final class BopLeafPiles {
     }
 
     /** True for a Biomes O' Plenty leaf pile block. */
-    public static boolean isBlocked(BlockState state) {
+    public static boolean isBopLeafPile(BlockState state) {
         var set = piles;
         if (set == null) {
             var found = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<Block, Boolean>());

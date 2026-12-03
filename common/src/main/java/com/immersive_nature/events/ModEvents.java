@@ -490,7 +490,9 @@ public class ModEvents {
             com.immersive_nature.integrations.DynamicTreesCompat.charSurroundedBranches(level, pos,
                     com.immersive_nature.integrations.DynamicTreesCompat.isSmolderingBranch(newState.getBlock()));
         }
-        if (oldState.getBlock() instanceof com.immersive_nature.blocks.LeafPileBlock) {
+        // Biomes O' Plenty's leaf piles burn like ours
+        if (oldState.getBlock() instanceof com.immersive_nature.blocks.LeafPileBlock
+                || com.immersive_nature.integrations.BopLeafPiles.isBopLeafPile(oldState)) {
             int fires = CommonConfigs.LEAF_PILE_FIRES.get();
             if (fires > 0) spawnFiresNear(level, pos, fires);
         } else if (isSmolderingWood(newState)) {

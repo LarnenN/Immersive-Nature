@@ -18,6 +18,6 @@ public abstract class WorldGenRegionMixin {
 
     @Inject(method = "setBlock", at = @At("HEAD"), cancellable = true)
     private void immersiveNature$bopLeafPiles(BlockPos pos, BlockState state, int flags, int recursionLeft, CallbackInfoReturnable<Boolean> cir) {
-        if (com.immersive_nature.integrations.BopLeafPiles.isBlocked(state)) cir.setReturnValue(false);
+        if (com.immersive_nature.integrations.BopLeafPiles.isBopLeafPile(state)) cir.setReturnValue(false);
     }
 }
