@@ -142,7 +142,7 @@ public class CommonConfigs {
 
         builder.setSynced();
 
-        builder.push("general");
+        builder.push("plants");
         DISABLED_GROWTHS = builder.comment("Block growths that are turned off, by the name of their json file (data/immersive_nature/block_growths). Empty = all of them work. "
                         + "Needs /reload or a restart. To turn all of them off, copy this whole list in: "
                         + "[\"coral_brain_growth\", \"coral_bubble_growth\", \"coral_fire_growth\", \"coral_horn_growth\", \"coral_tube_growth\", \"crimson_nylium_vegetation\", \"earthen_clay_sugarcane\", \"fire_burns_grass_block\", \"frost_fern\", \"frost_fern_snow\", \"frost_glass\", \"frost_glass_pane\", \"frost_glass_pane_snow\", \"frost_glass_snow\", \"frost_grass\", \"frost_grass_snow\", \"frost_growth\", \"frost_spreading\", \"grass_block_badlands\", \"grass_block_bamboo_jungle\", \"grass_block_base\", \"grass_block_birch_forest\", \"grass_block_cherry_grove\", \"grass_block_dark_forest\", \"grass_block_flower_forest\", \"grass_block_forest\", \"grass_block_jungle\", \"grass_block_lush_caves\", \"grass_block_old_growth_spruce\", \"grass_block_plains\", \"grass_block_seeding\", \"grass_block_sparse_jungle\", \"grass_block_sunflower_plains\", \"grass_block_swamp\", \"grass_block_taiga\", \"grass_block_wooded_badlands\", \"ice_icicle_and_melt\", \"icicle_from_snow\", \"leaf_piles_from_leaves\", \"lightning_crying_obsidian\", \"lightning_lava\", \"lightning_magma_block\", \"lightning_vitrified_sand\", \"magma_block_from_lava\", \"mycelium\", \"podzol\", \"rooted_dirt\", \"rooted_grass\", \"rooted_grass_block_birch_forest\", \"rooted_grass_block_cherry_grove\", \"rooted_grass_block_forest\", \"rooted_grass_block_jungle\", \"rooted_grass_block_mangrove_swamp\", \"rooted_grass_block_taiga\", \"rooted_grass_block_wooded_badlands\", \"roots\", \"sand_layer_seeping\", \"sandstone_erosion\", \"sandstone_erosion_red\", \"sapling\", \"sapling_nether\", \"soot_campfire\", \"soot_fire\", \"soot_fire_above\", \"soot_furnace\", \"tall_fern\", \"tall_grass\", \"tall_seagrass\", \"thin_ice_from_ice\", \"thin_ice_from_ice_snow\", \"thin_ice_from_thin_ice\", \"thin_ice_from_thin_ice_snow\", \"thin_ice_to_ice\", \"warped_nylium\", \"wart_vines_twisting\", \"wart_vines_weeping\", \"weather_sandstorm\", \"weather_snowstorm\", \"weeds\", \"weeds_spread\"]")
@@ -151,61 +151,69 @@ public class CommonConfigs {
                 .define("plant_growth_multiplier", 1.0, 0, 100);
         GRASS_SEEDING_CHANCE = builder.comment("Chance per random tick that a grass plant sprouts on a grass block with no plants within 2 blocks (the grass_block_seeding growth). 0 = off. Needs /reload or a restart to apply")
                 .define("grass_seeding_chance", 0.00022, 0, 1);
-        STORM_WEATHERING_MULTIPLIER = builder.comment("Blocks turn sandy this many times faster during a sandstorm (a thunderstorm in a desert or a Weather2 sandstorm), and snowy during a blizzard (a thunderstorm while it snows or a Weather2 snowstorm). 1 = no change")
-                .define("storm_sandy_snowy_multiplier", 3.0, 1, 100);
-        WET_CLAY_WATER_LEVELS = builder.comment("How many water levels wet earthen clay leaves behind when broken (0 = none, 8 = a full water block). Uses Flowing Fluids levels")
-                .define("wet_earthen_clay_water_levels", 4, 0, 8);
+        GRASS_OVER_MYCELIUM = builder.define("grass_over_mycelium", true);
+        AZALEA_SHEARING = builder.define("azalea_shearing", true);
+        LEGGINGS_PREVENTS_THORN_DAMAGE = builder.define("leggings_prevents_thorn_damage", true);
+        builder.pop();
 
+        builder.push("leaf_piles");
+        LEAF_PILES_SLOW = builder.define("leaf_piles_slow", true);
+        LEAF_PILES_FROM_DECAY_CHANCE = builder.define("spawn_entity_from_decay", 0.3, 0, 1);
+        LEAF_PILES_REACH = builder.define("reach", 12, 1, 256);
+        LEAF_PILE_MAX_HEIGHT = builder.define("max_pile_height", 3, 1, 8);
+        LEAF_PILES_BLACKLIST = builder.comment("leaves that wont spawn leaf piles").define("leaf_piles_blacklist", List.of());
+        LEAF_PILE_FIRES = builder.comment("A burning leaf pile sets this many fires on free spots right around it (0 = off)")
+                .define("leaf_pile_fires", 2, 0, 26);
         builder.pop();
 
         builder.push("mossy_blocks");
+        MOSS_SPREADING_ENABLED = builder.define("enabled", true);
         MOSS_INTERESTS_FOR_FACE = builder.define("interest_for_face", 0.3, 0, 1d);
         MOSS_PATCHINESS = builder.define("patchiness", 0.5, 0, 1);
         MOSS_IMMUNE_CHANCE = builder.define("immune_chance", 0.4, 0, 1);
         MOSS_NEEDS_AIR = builder.define("needs_air", true);
-        MOSS_SPREADING_ENABLED = builder.define("enabled", true);
         MOSS_RAIN_MULTIPLIER = builder.comment("Moss spreads this many times faster while it rains on the block or right next to it (1 = no change)")
                 .define("rain_multiplier", 3.0, 1, 100);
+        WATER_EROSION_MOSS = builder.comment("Cobblestone and stone bricks next to flowing water slowly turn mossy")
+                .define("moss_near_water", true);
+        MOSS_SHEARING = builder.define("moss_shearing", true);
+        MOSS_BURNING = builder.define("moss_burning", true);
         builder.pop();
 
         builder.push("cracked_blocks");
-        CRACKING_DROPS_BRICK = builder.define("cracking_drops_brick", false);
+        CRACK_SPREADING_ENABLED = builder.define("enabled", true);
         CRACK_INTERESTS_FOR_FACE = builder.define("interest_for_face", 0.6, 0, 1d);
         CRACK_PATCHINESS = builder.define("patchiness", 0.4, 0, 1);
         CRACK_IMMUNE_CHANCE = builder.define("immune_chance", 0.4, 0, 1);
         CRACK_NEEDS_AIR = builder.define("needs_air", false);
-        CRACK_SPREADING_ENABLED = builder.define("enabled", true);
-
+        PICKAXE_CRACKING = builder.define("pickaxe_cracking", true);
+        PICKAXE_CRACKING_SHIFT = builder.define("pickaxe_cracking_shift", false);
+        CRACKING_DROPS_BRICK = builder.define("cracking_drops_brick", false);
         builder.pop();
 
-        builder.push("icicle");
-        ICICLE_RARITY = builder.comment("Icicles grow under leaves and roofs in the cold at 1 in this many spots (higher = fewer icicles). 0 = icicles never grow. Icicles in caves from world generation are not affected")
-                .define("spawn_rarity", 12, 0, 100);
+        builder.push("rusting");
+        RUSTING = builder.define("rusting", true);
+        RUSTING_INFLUENCE_RADIUS = builder.define("rusting_influence_radius", 4, 1, 8);
+        RUSTING_RATE = builder.define("rusting_rate", 0.06, 0, 1);
+        RUST_STREAKING = builder.define("rust_streaking", true);
+        SPONGE_RUSTING = builder.define("sponge_rusting", true);
+        SPONGE_RUST_DRYING = builder.define("sponge_rust_drying", false);
+        AXE_SCRAPING = builder.define("axe_rusting", true);
         builder.pop();
 
-        builder.push("freezing");
-        //all these are disabled when at 0 of course
+        builder.push("bark");
+        AXE_STRIPPING = builder.define("axe_stripping", true);
+        GENERIC_BARK = builder.define("generic_bark", "");
         builder.pop();
-        builder.setSynced();
 
         builder.push("charring");
         FIRE_CHARS_WOOD_CHANCE = builder.define("fire_chars_wood", 0.6, 0, 1);
         ASH_SPAWN_CHANCE = builder.comment("Chance for a pile of ash to be left when fire burns a block that has no charred variant")
                 .define("ash_spawn", 0.3, 0, 1);
-        FURNACE_SOOT_CHANCE = builder.comment("Chance per random tick that a lit furnace, smoker or blast furnace leaves soot in the smoke above its opening. 0 = off")
-                .define("furnace_soot", 0.3, 0, 1);
-        SOOT_RADIUS = builder.comment("Campfires and furnaces leave soot on walls and ceilings inside a circle of this radius around the smoke")
-                .define("soot_radius", 2, 0, 8);
-        SOOT_HEIGHT = builder.comment("...and up to this many blocks above the campfire or the furnace opening (the smoke stops at the first ceiling). Signal campfires reach up to 23 blocks")
-                .define("soot_height", 10, 1, 32);
-        SOOT_MULTIPLIER = builder.comment("How much soot campfires, furnaces and fire leave: 1 = the base amount, 4 = four times as much. (Soot on the walls next to fire is the data-driven growth soot_fire.json; its chance already includes the default 4)")
-                .define("soot_multiplier", 4.0, 0, 64);
-        WATER_EXTINGUISHES = builder.comment("Water that flows onto or next to smoldering charred blocks, smoldering Dynamic Trees branches or fire puts them out right away (flowing water, puddles, rain water, buckets). Without it they only go out slowly on random ticks")
-                .define("water_extinguishes", true);
-        LEAF_PILE_FIRES = builder.comment("A burning leaf pile sets this many fires on free spots right around it (0 = off)")
-                .define("leaf_pile_fires", 2, 0, 26);
         SMOLDERING_LOG_FIRES = builder.comment("A log or Dynamic Trees branch that chars into a smoldering one sets fire next to itself on this many different sides (0 = off)")
                 .define("smoldering_log_fires", 3, 0, 6);
+        WATER_EXTINGUISHES = builder.comment("Water that flows onto or next to smoldering charred blocks, smoldering Dynamic Trees branches or fire puts them out right away (flowing water, puddles, rain water, buckets). Without it they only go out slowly on random ticks")
+                .define("water_extinguishes", true);
         builder.comment("Dynamic Trees branches. Branch radius 1-8 is a branch inside one block (thickness = radius x 2 pixels, 8 = full block, oak tops out at 8); radius 9-24 is a thick trunk wider than one block (up to 3x3, e.g. dark oak)")
                 .push("dynamic_trees");
         DT_BRANCH_CHARRING = builder.comment("Burning branches can turn into charred branches of the same thickness")
@@ -225,39 +233,21 @@ public class CommonConfigs {
         builder.pop();
         builder.pop();
 
-
-        builder.push("item_interaction");
-        PICKAXE_CRACKING = builder.define("pickaxe_cracking", true);
-        PICKAXE_CRACKING_SHIFT = builder.define("pickaxe_cracking_shift", false);
-        AZALEA_SHEARING = builder.define("azalea_shearing", true);
-        MOSS_SHEARING = builder.define("moss_shearing", true);
-        MOSS_BURNING = builder.define("moss_burning", true);
-        SPONGE_RUSTING = builder.define("sponge_rusting", true);
-        SPONGE_RUST_DRYING = builder.define("sponge_rust_drying", false);
-        AXE_STRIPPING = builder.define("axe_stripping", true);
-        AXE_SCRAPING = builder.define("axe_rusting", true);
+        builder.push("soot");
+        FURNACE_SOOT_CHANCE = builder.comment("Chance per random tick that a lit furnace, smoker or blast furnace leaves soot in the smoke above its opening. 0 = off")
+                .define("furnace_soot", 0.3, 0, 1);
+        SOOT_RADIUS = builder.comment("Campfires and furnaces leave soot on walls and ceilings inside a circle of this radius around the smoke")
+                .define("soot_radius", 2, 0, 8);
+        SOOT_HEIGHT = builder.comment("...and up to this many blocks above the campfire or the furnace opening (the smoke stops at the first ceiling). Signal campfires reach up to 23 blocks")
+                .define("soot_height", 10, 1, 32);
+        SOOT_MULTIPLIER = builder.comment("How much soot campfires, furnaces and fire leave: 1 = the base amount, 4 = four times as much. (Soot on the walls next to fire is the data-driven growth soot_fire.json; its chance already includes the default 4)")
+                .define("soot_multiplier", 4.0, 0, 64);
         builder.pop();
 
-        builder.push("food");
+        builder.push("ice");
+        ICICLE_RARITY = builder.comment("Icicles grow under leaves and roofs in the cold at 1 in this many spots (higher = fewer icicles). 0 = icicles never grow. Icicles in caves from world generation are not affected")
+                .define("spawn_rarity", 12, 0, 100);
         ICICLE_FOOD = builder.define("icicle_food", true);
-        builder.pop();
-
-        builder.push("misc");
-        GRASS_OVER_MYCELIUM = builder.define("grass_over_mycelium", true);
-        GENERIC_BARK = builder.define("generic_bark", "");
-        LEGGINGS_PREVENTS_THORN_DAMAGE = builder.define("leggings_prevents_thorn_damage", true);
-        builder.pop();
-
-        builder.push("leaf_piles");
-        LEAF_PILES_SLOW = builder.define("leaf_piles_slow", true);
-        LEAF_PILES_FROM_DECAY_CHANCE = builder.define("spawn_entity_from_decay", 0.3, 0, 1);
-
-        LEAF_PILES_REACH = builder.define("reach", 12, 1, 256);
-        LEAF_PILE_MAX_HEIGHT = builder.define("max_pile_height", 3, 1, 8);
-        LEAF_PILES_BLACKLIST = builder.comment("leaves that wont spawn leaf piles").define("leaf_piles_blacklist", List.of());
-        builder.pop();
-
-        builder.push("thin_ice");
         THIN_ICE_MELTING = builder.define("natural_melting", false);
         builder.pop();
 
@@ -267,38 +257,13 @@ public class CommonConfigs {
                 .define("fulgurite_chance", 0.4, 0, 1);
         builder.pop();
 
-        builder.push("rusting");
-        RUSTING = builder.define("rusting", true);
-        RUSTING_INFLUENCE_RADIUS = builder.define("rusting_influence_radius", 4, 1, 8);
-        RUSTING_RATE = builder.define("rusting_rate", 0.06, 0, 1);
-        RUST_STREAKING = builder.define("rust_streaking", true);
-        builder.pop();
-
-        // ported from Water Erosion by 13rac1 (GPL-3.0)
         builder.push("water_erosion");
         WATER_EROSION = builder.comment("Flowing water slowly erodes dirt, sand, gravel and similar blocks, carving streams and waterfalls")
                 .define("enabled", true);
         WATER_EROSION_FARMLAND = builder.comment("Allow water to erode and decay farmland")
                 .define("erode_farmland", true);
-        WATER_EROSION_MOSS = builder.comment("Cobblestone and stone bricks next to flowing water slowly turn mossy")
-                .define("moss_near_water", true);
         WATER_EROSION_SOURCE_BREAK = builder.comment("Still water can break through weak walls next to it")
                 .define("source_break", true);
-        builder.pop();
-
-        builder.push("rain_water");
-        RAIN_WATER = builder.comment("While it rains, water slowly gathers on the ground around players (best with Flowing Fluids)")
-                .define("enabled", true);
-        RAIN_WATER_CHANCE = builder.comment("Every tick, each player has a 1 in this number chance to make a spot of rain water nearby")
-                .define("chance", 200, 1, 100000);
-        RAIN_WATER_RADIUS = builder.comment("How far from the player (in blocks) rain water can appear")
-                .define("radius", 20, 1, 128);
-        RAIN_WATER_AMOUNT = builder.comment("How many water levels each raindrop spot adds (1-8, Flowing Fluids levels): 8 = a full water block, 1 = a thin puddle. The water then flows by Flowing Fluids physics")
-                .define("amount", 4, 1, 8);
-        RAIN_WATER_FLOODS = builder.comment("Rain also adds water to full water blocks (lakes, rivers, oceans), so long rain makes them rise and flood their shores. If false, rain only fills puddles up to a full block")
-                .define("floods", true);
-        RAIN_WATER_OTHER_DIMENSIONS = builder.comment("Also gather rain water in dimensions other than the Overworld")
-                .define("other_dimensions", false);
         builder.pop();
 
         builder.push("water_soaking");
@@ -315,6 +280,23 @@ public class CommonConfigs {
                         "minecraft:grass_block,minecraft:mud,0.02",
                         "minecraft:dirt,minecraft:mud,0.05",
                         "minecraft:coarse_dirt,minecraft:mud,0.02"));
+        WET_CLAY_WATER_LEVELS = builder.comment("How many water levels wet earthen clay leaves behind when broken (0 = none, 8 = a full water block). Uses Flowing Fluids levels")
+                .define("wet_earthen_clay_water_levels", 4, 0, 8);
+        builder.pop();
+
+        builder.push("rain_water");
+        RAIN_WATER = builder.comment("While it rains, water slowly gathers on the ground around players (best with Flowing Fluids)")
+                .define("enabled", true);
+        RAIN_WATER_CHANCE = builder.comment("Every tick, each player has a 1 in this number chance to make a spot of rain water nearby")
+                .define("chance", 200, 1, 100000);
+        RAIN_WATER_RADIUS = builder.comment("How far from the player (in blocks) rain water can appear")
+                .define("radius", 20, 1, 128);
+        RAIN_WATER_AMOUNT = builder.comment("How many water levels each raindrop spot adds (1-8, Flowing Fluids levels): 8 = a full water block, 1 = a thin puddle. The water then flows by Flowing Fluids physics")
+                .define("amount", 4, 1, 8);
+        RAIN_WATER_FLOODS = builder.comment("Rain also adds water to full water blocks (lakes, rivers, oceans), so long rain makes them rise and flood their shores. If false, rain only fills puddles up to a full block")
+                .define("floods", true);
+        RAIN_WATER_OTHER_DIMENSIONS = builder.comment("Also gather rain water in dimensions other than the Overworld")
+                .define("other_dimensions", false);
         builder.pop();
 
         builder.push("desire_paths");
@@ -356,6 +338,11 @@ public class CommonConfigs {
                 .define("sand_wear_to_change", 500, 0, 100000);
         DESIRE_PATHS_SAND_MIN = builder.comment("Sand piles are never walked down below this many layers. 0 = the last layer can be walked away completely")
                 .define("sand_min_layers", 0, 0, 7);
+        builder.pop();
+
+        builder.push("storms");
+        STORM_WEATHERING_MULTIPLIER = builder.comment("Blocks turn sandy this many times faster during a sandstorm (a thunderstorm in a desert or a Weather2 sandstorm), and snowy during a blizzard (a thunderstorm while it snows or a Weather2 snowstorm). 1 = no change")
+                .define("storm_sandy_snowy_multiplier", 3.0, 1, 100);
         builder.pop();
 
         builder.push("weather2");
