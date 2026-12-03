@@ -21,11 +21,6 @@ public class ModFoods {
             .effect(new MobEffectInstance(MobEffects.WATER_BREATHING, 1600, 2), 1F).build();
 
 
-    public static final FoodProperties ICICLE = (new FoodProperties.Builder())
-            .nutrition(0).saturationMod(0F).alwaysEat().fast()
-            .effect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 80, 1, false, false), 1F)
-            .build();
-
     public static final FoodProperties AZALEA_FLOWER = (new FoodProperties.Builder()).nutrition(0).saturationMod(0F).alwaysEat().fast().build();
 
 

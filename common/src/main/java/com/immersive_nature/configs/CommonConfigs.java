@@ -19,7 +19,6 @@ public class CommonConfigs {
     public static final Supplier<Boolean> WATER_EROSION_FARMLAND;
     public static final Supplier<Boolean> WATER_EROSION_MOSS;
     public static final Supplier<Boolean> WATER_EROSION_SOURCE_BREAK;
-    public static final Supplier<Boolean> RAIN_WATER;
     public static final Supplier<Integer> RAIN_WATER_CHANCE;
     public static final Supplier<Integer> RAIN_WATER_RADIUS;
     public static final Supplier<Integer> RAIN_WATER_AMOUNT;
@@ -77,12 +76,6 @@ public class CommonConfigs {
     public static final Supplier<Integer> SOOT_RADIUS;
     public static final Supplier<Integer> SOOT_HEIGHT;
     public static final Supplier<Double> SOOT_MULTIPLIER;
-    public static final Supplier<Boolean> DT_BRANCH_CHARRING;
-    public static final Supplier<Integer> DT_THIN_MAX_RADIUS;
-    public static final Supplier<Integer> DT_MEDIUM_MAX_RADIUS;
-    public static final Supplier<Double> DT_THIN_CHAR_CHANCE;
-    public static final Supplier<Double> DT_MEDIUM_CHAR_CHANCE;
-    public static final Supplier<Double> DT_THICK_CHAR_CHANCE;
     public static final Supplier<Double> DT_SMOLDERING_CHANCE;
     public static final Supplier<Boolean> WEATHER2_RAIN;
     public static final Supplier<Boolean> WEATHER2_SAND;
@@ -108,7 +101,6 @@ public class CommonConfigs {
     public static final Supplier<Boolean> AXE_SCRAPING;
 
 
-    public static final Supplier<Boolean> ICICLE_FOOD;
 
     public static final Supplier<Boolean> LEGGINGS_PREVENTS_THORN_DAMAGE;
     public static final Supplier<String> GENERIC_BARK;
@@ -124,7 +116,6 @@ public class CommonConfigs {
     public static final Supplier<Boolean> THIN_ICE_MELTING;
 
     public static final Supplier<Boolean> VITRIFIED_LIGHTNING;
-    public static final Supplier<Double> FULGURITE_CHANCE;
 
 
     public static final Supplier<Boolean> RUSTING;
@@ -221,20 +212,8 @@ public class CommonConfigs {
                 .define("smoldering_log_fires", 3, 0, 6);
         WATER_EXTINGUISHES = builder.comment("Water that flows onto or next to smoldering charred blocks, smoldering Dynamic Trees branches or fire puts them out right away (flowing water, puddles, rain water, buckets). Without it they only go out slowly on random ticks")
                 .define("water_extinguishes", true);
-        builder.comment("Dynamic Trees branches. Branch radius 1-8 is a branch inside one block (thickness = radius x 2 pixels, 8 = full block, oak tops out at 8); radius 9-24 is a thick trunk wider than one block (up to 3x3, e.g. dark oak)")
+        builder.comment("Dynamic Trees branches: every burning branch chars, thin or thick")
                 .push("dynamic_trees");
-        DT_BRANCH_CHARRING = builder.comment("Burning branches can turn into charred branches of the same thickness")
-                .define("branch_charring", true);
-        DT_THIN_MAX_RADIUS = builder.comment("Branches with a radius up to this value are thin")
-                .define("thin_max_radius", 3, 1, 24);
-        DT_MEDIUM_MAX_RADIUS = builder.comment("Branches with a radius above thin_max_radius and up to this value are medium; anything thicker is thick")
-                .define("medium_max_radius", 8, 1, 24);
-        DT_THIN_CHAR_CHANCE = builder.comment("Chance that a burning thin branch turns charred instead of burning away")
-                .define("thin_char_chance", 1.0, 0, 1);
-        DT_MEDIUM_CHAR_CHANCE = builder.comment("Chance that a burning medium branch turns charred instead of burning away")
-                .define("medium_char_chance", 1.0, 0, 1);
-        DT_THICK_CHAR_CHANCE = builder.comment("Chance that a burning thick branch turns charred instead of burning away")
-                .define("thick_char_chance", 1.0, 0, 1);
         DT_SMOLDERING_CHANCE = builder.comment("Chance that a branch that just charred keeps smoldering (glows and gives off embers, like a smoldering charred log). Rain and water put it out, fire next to it or a flint and steel light it again")
                 .define("smoldering_chance", 0.5, 0, 1);
         builder.pop();
@@ -254,14 +233,11 @@ public class CommonConfigs {
         builder.push("ice");
         ICICLE_RARITY = builder.comment("Icicles grow under leaves and roofs in the cold at 1 in this many spots (higher = fewer icicles). 0 = icicles never grow. Icicles in caves from world generation are not affected")
                 .define("spawn_rarity", 12, 0, 100);
-        ICICLE_FOOD = builder.define("icicle_food", true);
         THIN_ICE_MELTING = builder.define("natural_melting", false);
         builder.pop();
 
         builder.push("lightning_growths");
         VITRIFIED_LIGHTNING = builder.define("vitrified_lightning", true);
-        FULGURITE_CHANCE = builder.comment("chance that a lightning strike on sand creates fulgurite")
-                .define("fulgurite_chance", 0.4, 0, 1);
         builder.pop();
 
         builder.push("water_erosion");
@@ -292,12 +268,10 @@ public class CommonConfigs {
         builder.pop();
 
         builder.push("rain_water");
-        RAIN_WATER = builder.comment("While it rains, water slowly gathers on the ground around players (best with Flowing Fluids)")
-                .define("enabled", true);
         RAIN_WATER_CHANCE = builder.comment("Every tick, each player has a 1 in this number chance to make a spot of rain water nearby")
                 .define("chance", 200, 1, 100000);
         RAIN_WATER_RADIUS = builder.comment("How far from the player (in blocks) rain water can appear")
-                .define("radius", 20, 1, 128);
+                .define("radius", 48, 1, 128);
         RAIN_WATER_AMOUNT = builder.comment("How many water levels each raindrop spot adds (1-8, Flowing Fluids levels): 8 = a full water block, 1 = a thin puddle. The water then flows by Flowing Fluids physics")
                 .define("amount", 4, 1, 8);
         RAIN_WATER_FLOODS = builder.comment("Rain also adds water to full water blocks (lakes, rivers, oceans), so long rain makes them rise and flood their shores. If false, rain only fills puddles up to a full block")

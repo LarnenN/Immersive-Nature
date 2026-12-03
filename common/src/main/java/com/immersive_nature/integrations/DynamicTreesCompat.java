@@ -266,12 +266,8 @@ public class DynamicTreesCompat {
    @Nullable
    public static BlockState tryCharBranch(ServerLevel level, BlockPos pos, BlockState state) {
       BlockState charred = getCharredBranch(state);
-      if (charred == null || !com.immersive_nature.configs.CommonConfigs.DT_BRANCH_CHARRING.get()) return null;
-      int radius = getRadius(state);
-      double chance = radius <= com.immersive_nature.configs.CommonConfigs.DT_THIN_MAX_RADIUS.get() ? com.immersive_nature.configs.CommonConfigs.DT_THIN_CHAR_CHANCE.get()
-            : radius <= com.immersive_nature.configs.CommonConfigs.DT_MEDIUM_MAX_RADIUS.get() ? com.immersive_nature.configs.CommonConfigs.DT_MEDIUM_CHAR_CHANCE.get()
-            : com.immersive_nature.configs.CommonConfigs.DT_THICK_CHAR_CHANCE.get();
-      if (chance <= 0 || level.random.nextFloat() >= chance) return null;
+      // every burning branch, thin or thick, chars (it does not burn away)
+      if (charred == null) return null;
       rememberTreeUnder(level, pos);
       stopTreeGrowth(level, pos);
       if (level.random.nextFloat() < com.immersive_nature.configs.CommonConfigs.DT_SMOLDERING_CHANCE.get()) {
@@ -291,7 +287,7 @@ public class DynamicTreesCompat {
     * charred branch there yet (the fire consume event sets it after its listeners).
     */
    public static void charSurroundedBranches(ServerLevel level, BlockPos pos, boolean smoldering) {
-      if (!LOADED || !com.immersive_nature.configs.CommonConfigs.DT_BRANCH_CHARRING.get()) return;
+      if (!LOADED) return;
       java.util.ArrayDeque<BlockPos> todo = new java.util.ArrayDeque<>();
       todo.add(pos);
       int budget = 64;
