@@ -202,7 +202,7 @@ public class ModEvents {
                         ParticleUtils.spawnParticlesOnBlockFaces(level, pos, ModParticles.GRAVITY_AZALEA_FLOWER.get(), UniformInt.of(4, 6));
                     } else {
                         CriteriaTriggers.ITEM_USED_ON_BLOCK.trigger((ServerPlayer) player, pos, stack);
-                        if (!player.isCreative() || CommonConfigs.CREATIVE_DROP.get()) {
+                        {
                             Block.popResourceFromFace(level, pos, hitResult.getDirection(), new ItemStack(ModItems.AZALEA_FLOWERS.get()));
                         }
                     }
@@ -216,7 +216,7 @@ public class ModEvents {
                         ParticleUtils.spawnParticlesOnBlockFaces(level, pos, ModParticles.MOSS.get(), UniformInt.of(3, 5));
                     } else {
                         CriteriaTriggers.ITEM_USED_ON_BLOCK.trigger((ServerPlayer) player, pos, stack);
-                        if (!player.isCreative() || CommonConfigs.CREATIVE_DROP.get()) {
+                        {
                             Block.popResourceFromFace(level, pos, hitResult.getDirection(), new ItemStack(ModItems.MOSS_CLUMP.get()));
                         }
                     }
@@ -281,7 +281,7 @@ public class ModEvents {
                         stack.hurtAndBreak(1, player, (l) -> l.broadcastBreakEvent(hand));
                         player.awardStat(Stats.ITEM_USED.get(item));
                         level.setBlockAndUpdate(pos, newBlock);
-                        if (!player.isCreative() || CommonConfigs.CREATIVE_DROP.get()) {
+                        {
                             if (CommonConfigs.CRACKING_DROPS_BRICK.get()) Block.popResourceFromFace(level, pos, hitResult.getDirection(), crackable.getRepairItem(state).getDefaultInstance());
                         }
                     }
@@ -332,7 +332,6 @@ public class ModEvents {
      */
     public static void onLogStripped(Level level, BlockPos pos, BlockState log, @org.jetbrains.annotations.Nullable Player player, Direction face) {
         if (level.isClientSide || !CommonConfigs.AXE_STRIPPING.get()) return;
-        if (player != null && player.isCreative() && !CommonConfigs.CREATIVE_DROP.get()) return;
         Item bark = WeatheringHelper.getBarkToStrip(log);
         if (bark != null) Block.popResourceFromFace(level, pos, face, bark.getDefaultInstance());
     }

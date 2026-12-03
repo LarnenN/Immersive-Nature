@@ -22,6 +22,7 @@
 - Performance: moss and crack spreading works out its state without maps, lists and shuffles (same random numbers, same result), and stops at once when lava blocks it. Water putting out fire skips air at once.
 - Performance: flowing fluids no longer hash the whole dimension type on every water tick when no sea level override is set, the Weather2 storm lookup no longer locks on every rain check, and Overgrowth reads each picked block once.
 - Client: fresh leaf piles skip the colour mixing, and soot, frost and frosty glass register their render type once instead of twice.
+- Config: removed `general.creative_tab` (items stay in the vanilla creative tabs) and `general.drop_in_creative` (tools now always drop their items in creative too: bricks, bark, rust, moss, sand, snow).
 - Code cleanup: removed the unused `wart_grow_blocks` tag (nether wart still grows only on soul sand), a duplicate tag registration, a leftover comment and a wrong "deprecated" mark.
 
 ## 1.7.0

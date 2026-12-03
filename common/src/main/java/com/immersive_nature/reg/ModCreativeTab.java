@@ -1,10 +1,6 @@
 package com.immersive_nature.reg;
 
-import com.immersive_nature.ImmersiveNature;
-import com.immersive_nature.configs.CommonConfigs;
-import net.mehvahdjukaar.moonlight.api.misc.RegSupplier;
 import net.mehvahdjukaar.moonlight.api.platform.RegHelper;
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.*;
 import net.minecraft.world.level.ItemLike;
@@ -14,11 +10,6 @@ import java.util.function.Predicate;
 import java.util.function.Supplier;
 
 public class ModCreativeTab {
-
-    public static final RegSupplier<CreativeModeTab> MOD_TAB = !CommonConfigs.CREATIVE_TAB.get() ? null :
-        RegHelper.registerCreativeModeTab(ImmersiveNature.res("immersive_nature"),
-            (c) -> c.title(Component.translatable("itemGroup.immersive_nature.immersive_nature"))
-                .icon(() -> ModBlocks.IVY.get().asItem().getDefaultInstance()));
 
     public static void init(){
         RegHelper.addItemsToTabsRegistration(ModCreativeTab::addItems);
@@ -264,9 +255,6 @@ public class ModCreativeTab {
     private static void after(RegHelper.ItemToTabEvent event, Predicate<ItemStack> targetPred,
                               ResourceKey<CreativeModeTab> tab, Supplier<?>... items) {
         ItemLike[] entries = Arrays.stream(items).map((s -> (ItemLike) (s.get()))).toArray(ItemLike[]::new);
-        if(MOD_TAB != null){
-            tab = MOD_TAB.getKey();
-        }
         event.addAfter(tab, targetPred, entries);
     }
 
@@ -278,9 +266,6 @@ public class ModCreativeTab {
     private static void before(RegHelper.ItemToTabEvent event, Predicate<ItemStack> targetPred,
                                ResourceKey<CreativeModeTab> tab, Supplier<?>... items) {
         ItemLike[] entries = Arrays.stream(items).map(s -> (ItemLike) s.get()).toArray(ItemLike[]::new);
-        if(MOD_TAB != null){
-            tab = MOD_TAB.getKey();
-        }
         event.addBefore(tab, targetPred, entries);
     }
 }

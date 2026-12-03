@@ -1,10 +1,8 @@
 {
-  "itemGroup.immersive_nature.immersive_nature": "Immersive Nature",
   "config.immersive_nature.general.leaves_decay_particles": "Частинки гниття листя",
   "config.immersive_nature.general.falling_leaf_particles": "Частинки падучого листя",
   "config.immersive_nature.general.decay_sound": "Звук гниття листя",
   "config.immersive_nature.general.block_growths": "Заростання блоків",
-  "config.immersive_nature.general.creative_tab": "Творча вкладка IW",
   "config.immersive_nature.mossy_blocks.interest_for_face": "Вплив сусідніх блоків",
   "config.immersive_nature.mossy_blocks.patchiness": "Неоднорідність поширення",
   "config.immersive_nature.mossy_blocks.immune_chance": "Імовірність імунітету",

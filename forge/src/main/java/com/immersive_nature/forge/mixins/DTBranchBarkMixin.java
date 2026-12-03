@@ -29,7 +29,6 @@ public abstract class DTBranchBarkMixin {
             at = @At("HEAD"), remap = false, require = 0)
     private void immersiveNature$dropBark(BlockState state, Level level, BlockPos pos, Player player, ItemStack stack, CallbackInfo ci) {
         if (level.isClientSide || !CommonConfigs.AXE_STRIPPING.get()) return;
-        if (player != null && player.isCreative() && !CommonConfigs.CREATIVE_DROP.get()) return;
         Item bark = DynamicTreesCompat.getBranchBark(state, level, pos, player, stack);
         if (bark == null) return;
         // the side of the branch facing the player

@@ -88,8 +88,7 @@ public interface Snowy {
             stack.hurtAndBreak(1, player, (l) -> l.broadcastBreakEvent(hand));
             if (player instanceof ServerPlayer serverPlayer) {
                 level.setBlockAndUpdate(pos, unSnowy.get());
-                if (!player.isCreative() || CommonConfigs.CREATIVE_DROP.get())
-                    Block.popResourceFromFace(level, pos, hitResult.getDirection(), new ItemStack(Items.SNOWBALL));
+                                    Block.popResourceFromFace(level, pos, hitResult.getDirection(), new ItemStack(Items.SNOWBALL));
                 CriteriaTriggers.ITEM_USED_ON_BLOCK.trigger(serverPlayer, pos, stack);
                 player.awardStat(Stats.ITEM_USED.get(item));
             }

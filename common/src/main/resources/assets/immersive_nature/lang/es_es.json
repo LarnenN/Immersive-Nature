@@ -1,10 +1,8 @@
 {
-  "itemGroup.immersive_nature.immersive_nature": "Immersive Nature",
   "config.immersive_nature.general.leaves_decay_particles": "Partículas al descomponerse las hojas",
   "config.immersive_nature.general.falling_leaf_particles": "Partículas de hojas cayendo",
   "config.immersive_nature.general.decay_sound": "Sonido al descomponerse las hojas",
   "config.immersive_nature.general.block_growths": "Crecimiento de bloques",
-  "config.immersive_nature.general.creative_tab": "Pestaña creativa de Immersive Nature",
   "config.immersive_nature.mossy_blocks.interest_for_face": "Influencia de las caras",
   "config.immersive_nature.mossy_blocks.patchiness": "Irregularidad",
   "config.immersive_nature.mossy_blocks.immune_chance": "Probabilidad de inmunidad",

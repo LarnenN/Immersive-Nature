@@ -1,10 +1,8 @@
 {
-  "itemGroup.immersive_nature.immersive_nature": "Immersive Nature",
   "config.immersive_nature.general.leaves_decay_particles": "树叶枯萎粒子",
   "config.immersive_nature.general.falling_leaf_particles": "落叶粒子",
   "config.immersive_nature.general.decay_sound": "树叶枯萎音效",
   "config.immersive_nature.general.block_growths": "方块生长",
-  "config.immersive_nature.general.creative_tab": "Immersive Nature 创造模式标签页",
   "config.immersive_nature.mossy_blocks.interest_for_face": "相邻传播",
   "config.immersive_nature.mossy_blocks.patchiness": "斑块性",
   "config.immersive_nature.mossy_blocks.immune_chance": "不受影响的概率",
