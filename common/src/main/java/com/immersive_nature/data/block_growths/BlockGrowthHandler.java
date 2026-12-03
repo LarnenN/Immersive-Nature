@@ -55,35 +55,72 @@ public class BlockGrowthHandler extends RegistryAccessJsonReloadListener {
         return Optional.ofNullable(GROWTH_FOR_BLOCK.get(source)).map(m -> m.get(block));
     }
 
-    public static void tickBlock(TickSource source, BlockState state, ServerLevel level, BlockPos pos) {
-        if (!CommonConfigs.BLOCK_GROWTHS.get()) return;
+    private static final TickSource[] SOURCES = TickSource.values();
+    private static final IBlockGrowth[] NO_GROWTHS = new IBlockGrowth[0];
+    // bumped on every reload, so the growths cached on blocks are rebuilt
+    private static int cacheVersion = 0;
 
-        if (state.getBlock() instanceof IConditionalGrowingBlock cb && !cb.canGrow(state)) return;
+    /** The growths of one block for each tick source, cached on the block itself (see GrowthCacheHolder). */
+    private static final class BlockCache {
+        final int version;
+        final IBlockGrowth[][] bySource;
+        final boolean conditional;
+        final boolean aerialRoot;
 
-        var universalGroup = UNIVERSAL_GROWTHS.get(source);
-        // Immersive Nature: most blocks (stone, logs, sand...) have no growths at all, so stop
-        // before creating the biome lookup and other per-tick objects
-        Map<Block, Set<IBlockGrowth>> forSource = GROWTH_FOR_BLOCK.get(source);
-        boolean hasOwn = forSource != null && forSource.containsKey(state.getBlock());
-        if (!hasOwn && (universalGroup == null || universalGroup.isEmpty())
-                && !(source == TickSource.BLOCK_TICK && LEAF_GROWTH != null && state.getBlock() instanceof LeavesBlock)) {
-            return;
+        BlockCache(int version, IBlockGrowth[][] bySource, boolean conditional, boolean aerialRoot) {
+            this.version = version;
+            this.bySource = bySource;
+            this.conditional = conditional;
+            this.aerialRoot = aerialRoot;
         }
+    }
+
+    private static BlockCache cacheFor(Block block) {
+        GrowthCacheHolder holder = (GrowthCacheHolder) block;
+        if (holder.immersiveNature$getGrowthCache() instanceof BlockCache c && c.version == cacheVersion) return c;
+        IBlockGrowth[][] bySource = new IBlockGrowth[SOURCES.length][];
+        for (TickSource source : SOURCES) {
+            // same order as before: growths for every block first, then the block's own (or the leaves fallback)
+            List<IBlockGrowth> list = new ArrayList<>();
+            var universal = UNIVERSAL_GROWTHS.get(source);
+            if (universal != null) list.addAll(universal);
+            var forSource = GROWTH_FOR_BLOCK.get(source);
+            var own = forSource == null ? null : forSource.get(block);
+            if (own != null) {
+                list.addAll(own);
+            } else if (source == TickSource.BLOCK_TICK && LEAF_GROWTH != null && block instanceof LeavesBlock) {
+                list.add(LEAF_GROWTH);
+            }
+            bySource[source.ordinal()] = list.isEmpty() ? NO_GROWTHS : list.toArray(NO_GROWTHS);
+        }
+        BlockCache c = new BlockCache(cacheVersion, bySource, block instanceof IConditionalGrowingBlock,
+                com.immersive_nature.integrations.DynamicTreesCompat.isAerialRootyBlock(block));
+        holder.immersiveNature$setGrowthCache(c);
+        return c;
+    }
+
+    /** Called by ServerLevelMixin for every position a chunk random tick picks (after the block's own random tick). */
+    public static void onRandomTick(ServerLevel level, BlockPos pos, BlockState state) {
+        BlockCache cache = cacheFor(state.getBlock());
+        IBlockGrowth[] growths = cache.bySource[TickSource.BLOCK_TICK.ordinal()];
+        if (growths.length != 0) grow(cache, growths, state, level, pos);
+        if (cache.aerialRoot) com.immersive_nature.integrations.DynamicTreesCompat.onRandomTick(level, pos, state);
+    }
+
+    public static void tickBlock(TickSource source, BlockState state, ServerLevel level, BlockPos pos) {
+        // most blocks (stone, logs, sand...) have no growths at all: one field read and they are done
+        BlockCache cache = cacheFor(state.getBlock());
+        IBlockGrowth[] growths = cache.bySource[source.ordinal()];
+        if (growths.length != 0) grow(cache, growths, state, level, pos);
+    }
+
+    private static void grow(BlockCache cache, IBlockGrowth[] growths, BlockState state, ServerLevel level, BlockPos pos) {
+        if (!CommonConfigs.BLOCK_GROWTHS.get()) return;
+        if (cache.conditional && !((IConditionalGrowingBlock) state.getBlock()).canGrow(state)) return;
 
         Supplier<Holder<Biome>> biome = Suppliers.memoize(() -> level.getBiome(pos));
-
-        if (universalGroup != null) {
-            for (var config : universalGroup) {
-                config.tryGrowing(pos, state, level, biome);
-            }
-        }
-        var growth = getBlockGrowths(source, state.getBlock());
-        if (growth.isEmpty() && source == TickSource.BLOCK_TICK && LEAF_GROWTH != null && state.getBlock() instanceof LeavesBlock) {
-            LEAF_GROWTH.tryGrowing(pos, state, level, biome);
-        } else if (growth.isPresent()) {
-            for (var config : growth.get()) {
-                config.tryGrowing(pos, state, level, biome);
-            }
+        for (IBlockGrowth config : growths) {
+            config.tryGrowing(pos, state, level, biome);
         }
     }
 
@@ -179,6 +216,7 @@ public class BlockGrowthHandler extends RegistryAccessJsonReloadListener {
 
             }
         }
+        cacheVersion++;
     }
 
 }

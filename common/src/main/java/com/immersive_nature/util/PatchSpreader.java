@@ -38,42 +38,71 @@ public interface PatchSpreader<T extends Enum<?>> {
      * Should be called on block placement or to refresh the state
      */
     default boolean getWantedWeatheringState(boolean hasTicked, BlockPos pos, Level level, int maxRecursion) {
+        // Called on every neighbor update of a weatherable block and recursively for its neighbors, so it avoids
+        // maps and lists; the results and the use of posRandom are the same as with getInfluenceForDirections.
         Random posRandom = new Random(Mth.getSeed(pos));
-        var v = this.getUnWeatherableChance(level, pos);
-        var directions = getInfluenceForDirections(posRandom, pos, level);
+        Susceptibility[] directions = influenceByDirection(posRandom, pos, level);
 
-        //randomList of weathering effects of surrounding blocks
-        List<WeatheringAgent> weatheringAgents = new ArrayList<>();
         boolean needsAir = this.needsAirToSpread(level, pos);
         boolean hasAir = false;
-        boolean shouldAlwaysWeather = false;
-        for (var e : directions.entrySet()) {
-            BlockPos facingPos = pos.relative(e.getKey());
+        boolean oneSuccess = false;
+        BlockPos.MutableBlockPos facingPos = new BlockPos.MutableBlockPos();
+        for (Direction d : ALL_DIRECTIONS) {
+            facingPos.setWithOffset(pos, d);
             BlockState facingState = level.getBlockState(facingPos);
             if (!hasAir && needsAir) {
                 hasAir = !facingState.isRedstoneConductor(level, pos);
             }
-            var pair = this.getBlockWeatheringEffect(e.getValue(), facingState, level, facingPos, maxRecursion);
-            weatheringAgents.add(pair.getFirst());
-            if (pair.getSecond()) {
-                shouldAlwaysWeather = true;
-                needsAir = false;
+            Susceptibility sus = directions[d.ordinal()];
+            // same as getBlockWeatheringEffect, without the Pair
+            WeatheringAgent effect = WeatheringAgent.NONE;
+            if (sus.value >= Susceptibility.HIGH.value) {
+                effect = getLowInfluenceWeatheringEffect(facingState, level, facingPos.immutable(), maxRecursion);
             }
+            if (effect == WeatheringAgent.NONE && sus.value >= Susceptibility.MEDIUM.value) {
+                effect = getWeatheringEffect(facingState, level, facingPos);
+            }
+            if (effect == WeatheringAgent.NONE && sus.value >= Susceptibility.LOW.value) {
+                effect = getHighInfluenceWeatheringEffect(facingState, level, facingPos);
+                if (effect == WeatheringAgent.WEATHER) needsAir = false; // always weathers, air or not
+            }
+            // a preventing neighbor (lava for moss) wins over everything else: nothing more to look at
+            if (effect == WeatheringAgent.PREVENT_WEATHERING) return false;
+            if (effect == WeatheringAgent.WEATHER) oneSuccess = true;
         }
 
-        if (needsAir && !hasAir){
+        if (needsAir && !hasAir) {
             return false;
         }
         // a block that already weathered once may stop weathering with its unweatherable chance
-        if ( hasTicked && posRandom.nextFloat() < this.getUnWeatherableChance(level, pos)) {
+        if (hasTicked && posRandom.nextFloat() < this.getUnWeatherableChance(level, pos)) {
             return false;
         }
-        boolean oneSuccess = false;
-        for (var w : weatheringAgents) {
-            if (w == WeatheringAgent.PREVENT_WEATHERING) return false;
-            else if (w == WeatheringAgent.WEATHER) oneSuccess = true;
-        }
         return oneSuccess;
+    }
+
+    Direction[] ALL_DIRECTIONS = Direction.values();
+
+    /** getInfluenceForDirections as an array indexed by Direction.ordinal(), with the same use of posRandom. */
+    private Susceptibility[] influenceByDirection(Random posRandom, BlockPos pos, Level level) {
+        double directionChance = this.getInterestForDirection(level, pos);
+        double highInterestChance = this.getDisjointGrowthChance(level, pos);
+        int wantedDirs = getDirectionCount(posRandom, (float) directionChance);
+        Direction[] dirs = Direction.values();
+        // what Collections.shuffle does on a list of 6
+        for (int i = dirs.length; i > 1; i--) {
+            int j = posRandom.nextInt(i);
+            Direction t = dirs[i - 1];
+            dirs[i - 1] = dirs[j];
+            dirs[j] = t;
+        }
+        Susceptibility[] result = new Susceptibility[6];
+        for (int i = 0; i < dirs.length; i++) {
+            result[dirs[i].ordinal()] = i < wantedDirs
+                    ? (posRandom.nextFloat() < highInterestChance ? Susceptibility.HIGH : Susceptibility.MEDIUM)
+                    : Susceptibility.LOW;
+        }
+        return result;
     }
 
     default boolean getWantedWeatheringState(boolean hasTicked, BlockPos pos, Level level) {
@@ -121,13 +150,10 @@ public interface PatchSpreader<T extends Enum<?>> {
 
     default int getDirectionCount(Random random, float a) {
         final int n = 6;
-        float[] values = new float[n + 1];
-        for (int x = 0; x <= n; x++) {
-            values[x] = (-1f / (n * (n + 1f))) * (x * (2 * n * a - 2 * a - 2 * n + 1) + x * x * (1 - 2 * a) + (2 * a * n - 2 * n));
-        }
         float r = random.nextFloat();
-        for (int i = 0; i < values.length; i++) {
-            if (r < values[i]) return i;
+        for (int x = 0; x <= n; x++) {
+            float value = (-1f / (n * (n + 1f))) * (x * (2 * n * a - 2 * a - 2 * n + 1) + x * x * (1 - 2 * a) + (2 * a * n - 2 * n));
+            if (r < value) return x;
         }
         return 0;
     }

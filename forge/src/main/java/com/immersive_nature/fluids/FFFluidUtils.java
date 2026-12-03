@@ -44,7 +44,10 @@ public class FFFluidUtils {
    private static long lastFlowSoundTime = 0L;
 
    public static int seaLevel(LevelReader level) {
-      int override = FlowingFluids.config.dimensionSeaLevelOverrides.getOrDefault(level.dimensionType().hashCode(), Integer.MIN_VALUE);
+      // Immersive Nature: DimensionType is a record, so its hashCode walks all of its fields on every call; only look
+      // it up when there are overrides at all (normally none)
+      var overrides = FlowingFluids.config.dimensionSeaLevelOverrides;
+      int override = overrides.isEmpty() ? Integer.MIN_VALUE : overrides.getOrDefault(level.dimensionType().hashCode(), Integer.MIN_VALUE);
       if (override != Integer.MIN_VALUE) {
          return override;
       } else {

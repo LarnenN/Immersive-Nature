@@ -20,7 +20,17 @@ public interface IFluidGenerator extends Comparable<IFluidGenerator> {
     Codec<IFluidGenerator> CODEC = Type.CODEC.dispatch("type", IFluidGenerator::getType, Type::codec);
 
 
-    Optional<BlockPos> tryGenerating(List<Direction> possibleFlowDir, BlockPos pos, Level level, Map<Direction, BlockState> neighborCache);
+    Optional<BlockPos> tryGenerating(List<Direction> possibleFlowDir, BlockPos pos, Level level, BlockState[] neighborCache);
+
+    /** The block next to pos on side d, read once per generator run (neighborCache has one slot per direction). */
+    static BlockState neighbor(BlockState[] neighborCache, Level level, BlockPos pos, Direction d) {
+        BlockState state = neighborCache[d.ordinal()];
+        if (state == null) {
+            state = level.getBlockState(pos.relative(d));
+            neighborCache[d.ordinal()] = state;
+        }
+        return state;
+    }
 
     Fluid getFluid();
 

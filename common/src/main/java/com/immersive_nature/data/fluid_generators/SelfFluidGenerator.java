@@ -87,7 +87,7 @@ public class SelfFluidGenerator implements IFluidGenerator {
     }
 
     @Override
-    public Optional<BlockPos> tryGenerating(List<Direction> possibleFlowDir, BlockPos pos, Level level, Map<Direction, BlockState> neighborCache) {
+    public Optional<BlockPos> tryGenerating(List<Direction> possibleFlowDir, BlockPos pos, Level level, BlockState[] neighborCache) {
 
         if (!adjacentBlocksCondition.isMet(possibleFlowDir, pos, level, neighborCache, positionTests))
             return Optional.empty();
@@ -133,17 +133,16 @@ public class SelfFluidGenerator implements IFluidGenerator {
         }
 
         public boolean isMet(List<Direction> possibleFlowDir, BlockPos pos, Level level,
-                             Map<Direction, BlockState> neighborCache, Optional<IPositionRuleTest> extraCheck) {
+                             BlockState[] neighborCache, Optional<IPositionRuleTest> extraCheck) {
 
-            Supplier<Holder<Biome>> b = Suppliers.memoize(() -> level.getBiome(pos));
+            Supplier<Holder<Biome>> b = extraCheck.isPresent() ? Suppliers.memoize(() -> level.getBiome(pos)) : null;
             for (var r : anyBlocks) {
                 boolean atLeastOnceSuccess = false;
 
                 for (var d : Direction.values()) {
-                    BlockPos side = pos.relative(d);
-                    BlockState state = neighborCache.computeIfAbsent(d, p -> level.getBlockState(side));
+                    BlockState state = IFluidGenerator.neighbor(neighborCache, level, pos, d);
                     if (r.test(state, level.random)) {
-                        if (extraCheck.isPresent() && !extraCheck.get().test(b, side, level)) continue;
+                        if (extraCheck.isPresent() && !extraCheck.get().test(b, pos.relative(d), level)) continue;
                         atLeastOnceSuccess = true;
                         break;
                     }
@@ -155,10 +154,9 @@ public class SelfFluidGenerator implements IFluidGenerator {
                 boolean atLeastOnceSuccess = false;
                 for (var d : possibleFlowDir) {
                     if (d.getAxis().isHorizontal()) {
-                        BlockPos side = pos.relative(d);
-                        BlockState state = neighborCache.computeIfAbsent(d, p -> level.getBlockState(side));
+                        BlockState state = IFluidGenerator.neighbor(neighborCache, level, pos, d);
                         if (r.test(state, level.random)) {
-                            if (extraCheck.isPresent() && !extraCheck.get().test(b, side, level)) continue;
+                            if (extraCheck.isPresent() && !extraCheck.get().test(b, pos.relative(d), level)) continue;
                             atLeastOnceSuccess = true;
                             break;
                         }
@@ -178,12 +176,11 @@ public class SelfFluidGenerator implements IFluidGenerator {
             return true;
         }
 
-        private boolean testFails(RuleTest test, BlockPos pos, Level level, Map<Direction, BlockState> neighborCache,
+        private boolean testFails(RuleTest test, BlockPos pos, Level level, BlockState[] neighborCache,
                                   Optional<IPositionRuleTest> extraCheck, Supplier<Holder<Biome>> biome, Direction dir) {
-            BlockPos target = pos.relative(dir);
-            BlockState state = neighborCache.computeIfAbsent(dir, p -> level.getBlockState(target));
+            BlockState state = IFluidGenerator.neighbor(neighborCache, level, pos, dir);
             if (!test.test(state, level.random)) return true;
-            return extraCheck.isPresent() && !extraCheck.get().test(biome, target, level);
+            return extraCheck.isPresent() && !extraCheck.get().test(biome, pos.relative(dir), level);
         }
 
     }

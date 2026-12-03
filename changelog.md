@@ -17,6 +17,10 @@
 ### Changed
 - Dark forests no longer grow joke "scarecrows" (a dark oak fence with a carved pumpkin or jack o'lantern on top) on their grass.
 - Less work per tick: desire paths leave standing mobs alone before any other check (every mob ran several lookups every tick), the leaf pile blacklist is only checked when it has entries, and charred blocks look up their biome once per random tick instead of six times.
+- Performance: random ticks are about twice as cheap. Every block a chunk random tick picks (stone, dirt and air included) was looked up in two growth tables; each block now keeps its own growth list, so most blocks are done with one field read, and the block is read again only if it ticked itself. Growth, leaf piles and moss spread exactly as before (checked side by side with the old build).
+- Performance: water and lava updates are lighter. Fluid generators (basalt, tuff, molten nulch cooling, moss burning...) run on every fluid update, which with flowing fluids is constantly; they no longer create helper objects, read the fluid twice or check the loaded chunks around every update (only near a chunk border).
+- Performance: moss and crack spreading works out its state without maps, lists and shuffles (same random numbers, same result), and stops at once when lava blocks it. Water putting out fire skips air at once.
+- Performance: flowing fluids no longer hash the whole dimension type on every water tick when no sea level override is set, the Weather2 storm lookup no longer locks on every rain check, and Overgrowth reads each picked block once.
 - Client: fresh leaf piles skip the colour mixing, and soot, frost and frosty glass register their render type once instead of twice.
 - Code cleanup: removed the unused `wart_grow_blocks` tag (nether wart still grows only on soul sand), a duplicate tag registration, a leftover comment and a wrong "deprecated" mark.
 
