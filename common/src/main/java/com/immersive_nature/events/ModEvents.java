@@ -435,6 +435,7 @@ public class ModEvents {
         if (!(levelAccessor instanceof ServerLevel level) || !CommonConfigs.WATER_EXTINGUISHES.get()) return;
         if (!state.getFluidState().is(net.minecraft.tags.FluidTags.WATER)) return;
         boolean hissed = false;
+        BlockState water = state;
         BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
         for (Direction dir : WATER_TOUCH_DIRECTIONS) {
             BlockState n = level.getBlockState(m.setWithOffset(pos, dir));
@@ -455,7 +456,28 @@ public class ModEvents {
                 level.levelEvent(1501, p, 0);
                 hissed = true;
             }
+            // putting out a fire or a burning block uses up one level of the water (water is finite)
+            water = useWaterLevel(level, pos, water);
+            if (water == null) return; // the water is all used up
         }
+    }
+
+    /**
+     * Takes one level from the water block at pos: returns the water left, or null if none is left. Falling water
+     * (it keeps coming from above) and water inside waterlogged blocks are not used up.
+     */
+    private static BlockState useWaterLevel(ServerLevel level, BlockPos pos, BlockState water) {
+        if (!(water.getBlock() instanceof net.minecraft.world.level.block.LiquidBlock)) return water;
+        int lvl = water.getValue(net.minecraft.world.level.block.LiquidBlock.LEVEL);
+        if (lvl >= 8) return water;
+        if (lvl == 7) {
+            level.setBlock(pos, Blocks.AIR.defaultBlockState(), 3);
+            return null;
+        }
+        // level 0 = 8 water levels, level n = 8 - n levels: one level less
+        BlockState less = water.setValue(net.minecraft.world.level.block.LiquidBlock.LEVEL, lvl + 1);
+        level.setBlock(pos, less, 3);
+        return less;
     }
 
     /**

@@ -11,7 +11,6 @@
   "config.immersive_nature.cracked_blocks.patchiness": "Неоднорідність поширення",
   "config.immersive_nature.cracked_blocks.immune_chance": "Шанс імунітету",
   "config.immersive_nature.cracked_blocks.needs_air": "Наявність повітря",
-  "config.immersive_nature.icicle.react_to_vibrations": "Реагування на вібрації",
   "config.immersive_nature.icicle.spawn_rarity": "Частота появи бурульок",
   "config.immersive_nature.charring.fire_chars_wood": "Частота обвуглення деревини",
   "config.immersive_nature.charring.water_extinguishes": "Вода гасить тління",

@@ -25,6 +25,8 @@
 - Config: removed `general.creative_tab` (items stay in the vanilla creative tabs) and `general.drop_in_creative` (tools now always drop their items in creative too: bricks, bark, rust, moss, sand, snow).
 - Biomes O' Plenty: the maple leaf piles its world generation places are now Immersive Nature leaf piles of the same maple leaves, so they behave like all other leaf piles (layers, slowing, burning, decay). Removed the `leaf_piles.no_bop_leaf_piles` option.
 - Config: `general.block_growths` is gone; `general.block_growth_blacklist` alone turns growths off (empty = all of them work). Its comment lists every growth name, ready to copy in.
+- Putting out fire, smoldering charred blocks or smoldering Dynamic Trees branches with water uses up one level of that water each time (the last level is gone after it). Falling water and waterlogged blocks are not used up.
+- Config: icicles always react to vibrations (removed `icicle.react_to_vibrations`); `icicle.spawn_rarity` = 0 now stops icicles from growing (removed `icicle.disable_icicles`). Icicles from world generation are not affected.
 - Code cleanup: removed the unused `wart_grow_blocks` tag (nether wart still grows only on soul sand), a duplicate tag registration, a leftover comment and a wrong "deprecated" mark.
 
 ## 1.7.0

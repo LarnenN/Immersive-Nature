@@ -11,7 +11,6 @@
   "config.immersive_nature.cracked_blocks.patchiness": "Fleckigkeit",
   "config.immersive_nature.cracked_blocks.immune_chance": "Immunitätschance",
   "config.immersive_nature.cracked_blocks.needs_air": "Braucht Luft",
-  "config.immersive_nature.icicle.react_to_vibrations": "Auf Erschütterungen reagieren",
   "config.immersive_nature.icicle.spawn_rarity": "Eiszapfen-Häufigkeit",
   "config.immersive_nature.charring.fire_chars_wood": "Verkohlungsrate von Holz",
   "config.immersive_nature.charring.water_extinguishes": "Wasser löscht Glut",
