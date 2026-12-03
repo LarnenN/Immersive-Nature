@@ -33,7 +33,6 @@
   "config.immersive_nature.leaf_piles.reach": "Reichweite der Bodenerkennung",
   "config.immersive_nature.leaf_piles.max_pile_height": "Maximale natürliche Haufenhöhe",
   "config.immersive_nature.leaf_piles.leaf_piles_blacklist": "Laubhaufen-Sperrliste",
-  "config.immersive_nature.ice.natural_melting": "Natürliches Schmelzen",
   "config.immersive_nature.lightning_growths.vitrified_lightning": "Fulguritbildung",
   "config.immersive_nature.rusting.rusting": "Eisen rostet",
   "config.immersive_nature.rusting.rusting_influence_radius": "Einflussradius des Rostens",

@@ -93,11 +93,7 @@ public class FallingSnowEntity extends Entity {
 				} else if (!pos.equals(prevPos)) {
 					prevPos = pos;
 					BlockState state = level.getBlockState(pos);
-					if (SnowCommonConfig.snowMakingIce && state.is(Blocks.WATER) && state.getFluidState().isSource()) {
-						level.setBlockAndUpdate(pos, Blocks.ICE.defaultBlockState());
-						discard();
-						return;
-					}
+					// falling snow that lands in water just melts in it (the fluid check below)
 					if (CommonProxy.isHot(state.getFluidState(), level, pos)) {
 						SLavaSmokeEffectPacket.send((ServerLevel) level, pos.above());
 						discard();

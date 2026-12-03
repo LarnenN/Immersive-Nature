@@ -1,6 +1,5 @@
 package com.immersive_nature.blocks;
 
-import com.immersive_nature.configs.CommonConfigs;
 import com.immersive_nature.reg.ModSoundEvents;
 import com.immersive_nature.reg.ModTags;
 import net.minecraft.core.BlockPos;
@@ -97,10 +96,10 @@ public class ThinIceBlock extends IceBlock implements LiquidBlockContainer {
             this.melt(state, level, pos);
         }
 
-        if (CommonConfigs.THIN_ICE_MELTING.get()) {
-            if (level.dimensionType().ultraWarm() || (!level.isRaining() && level.isDay()) || !isDimEnoughToForm(state, level, pos)) {
-                level.setBlockAndUpdate(pos, Blocks.WATER.defaultBlockState());
-            }
+        // thin ice melts in the Nether, on warm (not freezing) days without rain, and where it is too bright
+        boolean warmDay = !level.isRaining() && level.isDay() && !level.getBiome(pos).value().coldEnoughToSnow(pos);
+        if (level.dimensionType().ultraWarm() || warmDay || !isDimEnoughToForm(state, level, pos)) {
+            level.setBlockAndUpdate(pos, Blocks.WATER.defaultBlockState());
         }
     }
 

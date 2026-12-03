@@ -4,7 +4,6 @@ package com.immersive_nature.snow;
 public final class SnowCommonConfig {
 
 	public static boolean snowGravity = true;
-	public static boolean snowMakingIce = true;
 	public static boolean snowAlwaysReplaceable = true;
 	public static boolean thinnerBoundingBox = true;
 	public static boolean snowNeverMelt = false;
@@ -19,7 +18,7 @@ public final class SnowCommonConfig {
 	public static boolean placeSnowOnBlockNaturally = true;
 	public static boolean replaceWorldFeature = true;
 	public static boolean retainOriginalBlocks = false;
-	public static boolean snowAccumulationDuringSnowfall = false;
+	public static boolean snowAccumulationDuringSnowfall = true;
 	public static boolean snowAccumulationDuringSnowstorm = true;
 	public static int snowAccumulationMaxLayers = 8;
 	public static boolean snowAndIceMeltInWarmBiomes = false;
