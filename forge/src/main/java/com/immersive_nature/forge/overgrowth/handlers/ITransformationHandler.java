@@ -62,15 +62,6 @@ public interface ITransformationHandler
     void transformBlock(final BlockPos relativePos, final LevelChunk chunk, final int chunkSection, final BlockState input);
 
     /**
-     * Add a new handler to the list of handlers.
-     * @param handler the new handler.
-     */
-    static void registerHandler(final ITransformationHandler handler)
-    {
-        HANDLERS.add(handler);
-    }
-
-    /**
      * Get the matching setting for this.
      * @return the setting.
      */

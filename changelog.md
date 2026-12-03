@@ -41,7 +41,7 @@
 - Removed Overgrowth changes that copied Immersive Nature mechanics or made no sense: coast decline (made water out of nothing), lava degradation (cracks near lava already do this), underwater plants (seagrass and coral growths already do this) and anvils pressing sand into sandstone.
 - More natural defaults: snow piles up during any snowfall, not only in thunderstorms; thin ice always melts on warm days without rain, in the Nether and where it is too bright (removed `natural_melting`), and stays in freezing biomes; flowing water pushes players and boats; falling snow that lands in water melts instead of turning into ice (removed `snow.making_ice`).
 - Desire paths: one `wear_to_change` for all ground (grass, podzol, dirt, grassy silt, grassy sandy dirt, loam and the extra transformations) replaces the six separate options; sand keeps `sand_wear_to_change`.
-- Code cleanup: removed the unused `wart_grow_blocks` tag (nether wart still grows only on soul sand), a duplicate tag registration, a leftover comment and a wrong "deprecated" mark.
+- Code cleanup: removed 24 unused waxed iron block models (waxed blocks use the normal models), a few unused methods, the unused `wart_grow_blocks` tag (nether wart still grows only on soul sand), a duplicate tag registration, a leftover comment and a wrong "deprecated" mark.
 
 ## 1.7.0
 ### Added

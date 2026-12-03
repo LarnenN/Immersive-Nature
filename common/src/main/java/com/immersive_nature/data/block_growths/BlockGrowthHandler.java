@@ -51,10 +51,6 @@ public class BlockGrowthHandler extends RegistryAccessJsonReloadListener {
         super(GSON, "block_growths");
     }
 
-    public static Optional<Set<IBlockGrowth>> getBlockGrowths(TickSource source, Block block) {
-        return Optional.ofNullable(GROWTH_FOR_BLOCK.get(source)).map(m -> m.get(block));
-    }
-
     private static final TickSource[] SOURCES = TickSource.values();
     private static final IBlockGrowth[] NO_GROWTHS = new IBlockGrowth[0];
     // bumped on every reload, so the growths cached on blocks are rebuilt
