@@ -34,7 +34,7 @@
 - Icicles and the ice sickle can no longer be eaten.
 - Lightning on sand now always has a 60% chance to make fulgurite (removed `lightning_growths.fulgurite_chance`).
 - Dynamic Trees: every burning branch chars, thin or thick (removed `charring.dynamic_trees.branch_charring` and the thin/medium/thick radius and chance options; `smoldering_chance` stays).
-- Rain water is always on (removed `rain_water.enabled`); it now appears up to 48 blocks from a player by default (`rain_water.radius`, was 20).
+- Rain water is always on (removed `rain_water.enabled`); it now appears up to 48 blocks from a player by default (`rain_water.radius`, was 20), and also in other dimensions where it rains (`rain_water.other_dimensions = true`).
 - Code cleanup: removed the unused `wart_grow_blocks` tag (nether wart still grows only on soul sand), a duplicate tag registration, a leftover comment and a wrong "deprecated" mark.
 
 ## 1.7.0
