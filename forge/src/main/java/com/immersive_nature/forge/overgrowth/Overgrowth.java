@@ -1,7 +1,7 @@
 /*
  * Ported from Overgrowth by ldtteam (https://github.com/ldtteam/Overgrowth), GPL-3.0.
  * Modified for Immersive Nature: handlers that duplicate Immersive Weathering mechanics
- * (grass plants, mossy blocks, mushrooms) were removed, torch burn-out is off by default.
+ * (grass plants, mossy blocks, mushrooms) were removed, torch burn-out and cave animals were removed.
  */
 package com.immersive_nature.forge.overgrowth;
 
@@ -26,7 +26,6 @@ public final class Overgrowth {
     public static void init() {
         ITransformationHandler.HANDLERS.add(new GrowWaterPlants());
         ITransformationHandler.HANDLERS.add(new SpiderWebs());
-        ITransformationHandler.HANDLERS.add(new ByeTorch());
         ITransformationHandler.HANDLERS.add(new DegradeFarmland());
         ITransformationHandler.HANDLERS.add(new CrackedBlocksDegradation());
         ITransformationHandler.HANDLERS.add(new CoastDecline());

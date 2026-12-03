@@ -50,7 +50,6 @@ public final class PlatformConfigs {
 
         b.comment("Snow: snow layers that cover plants, slabs, stairs, fences and leaves, fall like sand and pile up during snowfall")
                 .push("snow");
-        bool(b, SNOW, "gravity", "Snow falls down like sand", true, v -> SnowCommonConfig.snowGravity = v);
         bool(b, SNOW, "making_ice", "Falling snow turns into ice when it lands on water", true, v -> SnowCommonConfig.snowMakingIce = v);
         bool(b, SNOW, "always_replaceable", "Snow can be replaced by any block, no matter how many layers it has", true, v -> SnowCommonConfig.snowAlwaysReplaceable = v);
         bool(b, SNOW, "thinner_bounding_box", "The collision box of snow is halved", true, v -> SnowCommonConfig.thinnerBoundingBox = v);
