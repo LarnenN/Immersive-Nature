@@ -41,7 +41,7 @@ public class ModItems {
     //icicle
 
     public static final Supplier<BlockItem> ICICLE = regItem("icicle", () -> new IcicleItem(
-            ModBlocks.ICICLE.get(), new Item.Properties().food(ModFoods.ICICLE)));
+            ModBlocks.ICICLE.get(), new Item.Properties()));
 
     //leaf pile
     public static final Map<LeavesType, BlockItem> LEAF_PILES = new LinkedHashMap<>();
@@ -95,7 +95,7 @@ public class ModItems {
 
     public static final Supplier<Item> ICE_SICKLE = regItem("ice_sickle", () ->
             new IceSickleItem(IcicleToolMaterial.INSTANCE, 5, -1f,
-                    new Item.Properties().food(ModFoods.ICICLE)));
+                    new Item.Properties()));
 
     public static final Supplier<Item> THIN_ICE_ITEM = regItem("thin_ice", () ->
             new ThinIceItem(ModBlocks.THIN_ICE.get(), new Item.Properties()));

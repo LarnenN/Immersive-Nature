@@ -89,7 +89,7 @@ public class LightningGrowth extends BuiltinBlockGrowth {
             level.setBlock(pos, Crackable.getCrackedBlock(state), 3);
         } else if (state.is(BlockTags.SAND)) {
             level.setBlock(pos, ModBlocks.VITRIFIED_SAND.get().defaultBlockState(), 3);
-            if (level.random.nextFloat() < CommonConfigs.FULGURITE_CHANCE.get()) {
+            if (level.random.nextFloat() < 0.6f) { // 60% of strikes on sand make fulgurite
                 var dir = list.getRandom(level.random).get().getData();
                 var offset = pos.relative(dir);
                 if(level.getBlockState(offset).isAir()){

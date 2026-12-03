@@ -31,6 +31,10 @@
 - New defaults: cracking bricks with a pickaxe drops a brick (`cracked_blocks.cracking_drops_brick = true`), a wet sponge dries when it rusts iron (`rusting.sponge_rust_drying = true`), and logs from other mods without their own bark give oak bark when stripped (`bark.generic_bark = "immersive_nature:oak_bark"`).
 - Bricks, stone bricks, tiles and their stairs, slabs and walls now crack on their own where they touch air, on average about once an hour of game time per block (`cracked_blocks.crack_next_to_air_minutes`, 0 = off). Before, they only cracked near lava, fire or other cracks.
 - Config: `cracked_blocks.spread_speed` sets how fast cracks spread from lava, fire and other cracks (1 = normal, 0 = no spreading).
+- Icicles and the ice sickle can no longer be eaten.
+- Lightning on sand now always has a 60% chance to make fulgurite (removed `lightning_growths.fulgurite_chance`).
+- Dynamic Trees: every burning branch chars, thin or thick (removed `charring.dynamic_trees.branch_charring` and the thin/medium/thick radius and chance options; `smoldering_chance` stays).
+- Rain water is always on (removed `rain_water.enabled`); it now appears up to 48 blocks from a player by default (`rain_water.radius`, was 20).
 - Code cleanup: removed the unused `wart_grow_blocks` tag (nether wart still grows only on soul sand), a duplicate tag registration, a leftover comment and a wrong "deprecated" mark.
 
 ## 1.7.0
