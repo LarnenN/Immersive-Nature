@@ -15,7 +15,6 @@ public class CommonConfigs {
 
     public static final ConfigSpec SERVER_SPEC;
 
-    public static final Supplier<Boolean> BLOCK_GROWTHS;
     public static final Supplier<Boolean> WATER_EROSION;
     public static final Supplier<Boolean> WATER_EROSION_FARMLAND;
     public static final Supplier<Boolean> WATER_EROSION_MOSS;
@@ -120,7 +119,6 @@ public class CommonConfigs {
     public static final Supplier<Integer> LEAF_PILE_MAX_HEIGHT;
     public static final Supplier<Integer> LEAF_PILES_REACH;
     public static final Supplier<List<String>> LEAF_PILES_BLACKLIST;
-    public static final Supplier<Boolean> NO_BOP_LEAF_PILES;
 
 
     public static final Supplier<Boolean> THIN_ICE_MELTING;
@@ -147,10 +145,9 @@ public class CommonConfigs {
         builder.setSynced();
 
         builder.push("general");
-        BLOCK_GROWTHS = builder.define("block_growths", true);
-        DISABLED_GROWTHS = builder.comment("put here the name of a block growth json you want to disable i.e: [weeds, weeds_spread]." +
-                        "Note that this is not the preferred way to do this as block growths are all data driven so it would be best to disable or tweak them by creating a datapack that overrides them" +
-                        "Check the mod data folder for the required names. Requires resource reload (/data reload)")
+        DISABLED_GROWTHS = builder.comment("Block growths that are turned off, by the name of their json file (data/immersive_nature/block_growths). Empty = all of them work. "
+                        + "Needs /reload or a restart. To turn all of them off, copy this whole list in: "
+                        + "[\"coral_brain_growth\", \"coral_bubble_growth\", \"coral_fire_growth\", \"coral_horn_growth\", \"coral_tube_growth\", \"crimson_nylium_vegetation\", \"earthen_clay_sugarcane\", \"fire_burns_grass_block\", \"frost_fern\", \"frost_fern_snow\", \"frost_glass\", \"frost_glass_pane\", \"frost_glass_pane_snow\", \"frost_glass_snow\", \"frost_grass\", \"frost_grass_snow\", \"frost_growth\", \"frost_spreading\", \"grass_block_badlands\", \"grass_block_bamboo_jungle\", \"grass_block_base\", \"grass_block_birch_forest\", \"grass_block_cherry_grove\", \"grass_block_dark_forest\", \"grass_block_flower_forest\", \"grass_block_forest\", \"grass_block_jungle\", \"grass_block_lush_caves\", \"grass_block_old_growth_spruce\", \"grass_block_plains\", \"grass_block_seeding\", \"grass_block_sparse_jungle\", \"grass_block_sunflower_plains\", \"grass_block_swamp\", \"grass_block_taiga\", \"grass_block_wooded_badlands\", \"ice_icicle_and_melt\", \"icicle_from_snow\", \"leaf_piles_from_leaves\", \"lightning_crying_obsidian\", \"lightning_lava\", \"lightning_magma_block\", \"lightning_vitrified_sand\", \"magma_block_from_lava\", \"mycelium\", \"podzol\", \"rooted_dirt\", \"rooted_grass\", \"rooted_grass_block_birch_forest\", \"rooted_grass_block_cherry_grove\", \"rooted_grass_block_forest\", \"rooted_grass_block_jungle\", \"rooted_grass_block_mangrove_swamp\", \"rooted_grass_block_taiga\", \"rooted_grass_block_wooded_badlands\", \"roots\", \"sand_layer_seeping\", \"sandstone_erosion\", \"sandstone_erosion_red\", \"sapling\", \"sapling_nether\", \"soot_campfire\", \"soot_fire\", \"soot_fire_above\", \"soot_furnace\", \"tall_fern\", \"tall_grass\", \"tall_seagrass\", \"thin_ice_from_ice\", \"thin_ice_from_ice_snow\", \"thin_ice_from_thin_ice\", \"thin_ice_from_thin_ice_snow\", \"thin_ice_to_ice\", \"warped_nylium\", \"wart_vines_twisting\", \"wart_vines_weeping\", \"weather_sandstorm\", \"weather_snowstorm\", \"weeds\", \"weeds_spread\"]")
                 .define("block_growth_blacklist", new ArrayList<>());
         PLANT_GROWTH_MULTIPLIER = builder.comment("Speeds up grass, ferns, flowers and other plants growing on grass blocks (1 = original Immersive Weathering speed). Plants grow next to other grass plants")
                 .define("plant_growth_multiplier", 1.0, 0, 100);
@@ -261,8 +258,6 @@ public class CommonConfigs {
         LEAF_PILES_REACH = builder.define("reach", 12, 1, 256);
         LEAF_PILE_MAX_HEIGHT = builder.define("max_pile_height", 3, 1, 8);
         LEAF_PILES_BLACKLIST = builder.comment("leaves that wont spawn leaf piles").define("leaf_piles_blacklist", List.of());
-        NO_BOP_LEAF_PILES = builder.comment("Biomes O' Plenty: its own maple leaf piles are not placed in world generation")
-                .define("no_bop_leaf_piles", true);
         builder.pop();
 
         builder.push("thin_ice");
