@@ -95,8 +95,7 @@ public interface Sandy {
                 // one sand level comes off: a fully sandy block keeps a thin layer, a thin layer leaves the clean block
                 if (state.getValue(ModBlockProperties.SANDINESS) == 1) level.setBlockAndUpdate(pos, state.setValue(ModBlockProperties.SANDINESS, 0));
                 else level.setBlockAndUpdate(pos, unSandy.get());
-                if (!player.isCreative() || CommonConfigs.CREATIVE_DROP.get())
-                    Block.popResourceFromFace(level, pos, hitResult.getDirection(), new ItemStack(ModBlocks.SAND_LAYER_BLOCK.get()));
+                                    Block.popResourceFromFace(level, pos, hitResult.getDirection(), new ItemStack(ModBlocks.SAND_LAYER_BLOCK.get()));
                 CriteriaTriggers.ITEM_USED_ON_BLOCK.trigger(serverPlayer, pos, stack);
                 player.awardStat(Stats.ITEM_USED.get(item));
             }

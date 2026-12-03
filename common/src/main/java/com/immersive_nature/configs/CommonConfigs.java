@@ -52,8 +52,6 @@ public class CommonConfigs {
     public static final Supplier<List<String>> DISABLED_GROWTHS;
     public static final Supplier<Double> PLANT_GROWTH_MULTIPLIER;
     public static final Supplier<Integer> WET_CLAY_WATER_LEVELS;
-    public static final Supplier<Boolean> CREATIVE_TAB;
-    public static final Supplier<Boolean> CREATIVE_DROP;
 
     public static final Supplier<Double> MOSS_INTERESTS_FOR_FACE;
     public static final Supplier<Double> MOSS_PATCHINESS;
@@ -162,8 +160,6 @@ public class CommonConfigs {
                 .define("storm_sandy_snowy_multiplier", 3.0, 1, 100);
         WET_CLAY_WATER_LEVELS = builder.comment("How many water levels wet earthen clay leaves behind when broken (0 = none, 8 = a full water block). Uses Flowing Fluids levels")
                 .define("wet_earthen_clay_water_levels", 4, 0, 8);
-        CREATIVE_TAB = builder.define("creative_tab", false);
-        CREATIVE_DROP = builder.comment("Drop stuff when in creative").define("drop_in_creative", false);
 
         builder.pop();
 

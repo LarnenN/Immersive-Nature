@@ -1,10 +1,8 @@
 {
-  "itemGroup.immersive_nature.immersive_nature": "Immersive Nature",
   "config.immersive_nature.general.leaves_decay_particles": "Partikel beim Laubzerfall",
   "config.immersive_nature.general.falling_leaf_particles": "Partikel fallender Blätter",
   "config.immersive_nature.general.decay_sound": "Geräusch beim Laubzerfall",
   "config.immersive_nature.general.block_growths": "Blockwachstum",
-  "config.immersive_nature.general.creative_tab": "Immersive-Nature-Kreativtab",
   "config.immersive_nature.mossy_blocks.interest_for_face": "Einfluss der Seiten",
   "config.immersive_nature.mossy_blocks.patchiness": "Fleckigkeit",
   "config.immersive_nature.mossy_blocks.immune_chance": "Immunitätschance",
