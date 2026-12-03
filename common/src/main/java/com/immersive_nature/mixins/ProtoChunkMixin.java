@@ -17,6 +17,6 @@ public abstract class ProtoChunkMixin {
 
     @Inject(method = "setBlockState", at = @At("HEAD"), cancellable = true)
     private void immersiveNature$bopLeafPiles(BlockPos pos, BlockState state, boolean isMoving, CallbackInfoReturnable<BlockState> cir) {
-        if (com.immersive_nature.integrations.BopLeafPiles.isBlocked(state)) cir.setReturnValue(((ProtoChunk) (Object) this).getBlockState(pos));
+        if (com.immersive_nature.integrations.BopLeafPiles.isBopLeafPile(state)) cir.setReturnValue(((ProtoChunk) (Object) this).getBlockState(pos));
     }
 }
