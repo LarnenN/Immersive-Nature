@@ -20,9 +20,7 @@
     "FluidInteractionRegistryMixin",
     "SelfRustableMixin",
     "WebMixin",
-    "OvergrowthChunkTickMixin",
-    "OvergrowthAnimalMixin",
-    "OvergrowthWaterAnimalMixin"
+    "OvergrowthChunkTickMixin"
   ],
   "injectors": {
     "defaultRequire": 1
