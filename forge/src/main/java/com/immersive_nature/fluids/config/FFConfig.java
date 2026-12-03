@@ -40,9 +40,9 @@ public class FFConfig {
    public float drinkWaterToBreedAnimalChance = 0.1F;
    public boolean encloseAllFluidOnWorldGen = true;
    public boolean easyPistonPump = true;
-   public boolean waterFlowAffectsBoats = false;
+   public boolean waterFlowAffectsBoats = true;
    public boolean waterFlowAffectsEntities = true;
-   public boolean waterFlowAffectsPlayers = false;
+   public boolean waterFlowAffectsPlayers = true;
    public boolean waterFlowAffectsItems = true;
    public float infiniteWaterBiomeNonConsumeChance = 0.01F;
    public float infiniteWaterBiomeDrainSurfaceChance = 0.5F;

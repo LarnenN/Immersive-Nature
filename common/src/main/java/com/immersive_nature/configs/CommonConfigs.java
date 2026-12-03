@@ -37,12 +37,6 @@ public class CommonConfigs {
     public static final Supplier<Boolean> DESIRE_PATHS_CROUCH_PREVENTS;
     public static final Supplier<Boolean> DESIRE_PATHS_BREAK_TALL_GRASS;
     public static final Supplier<List<String>> DESIRE_PATHS_TRANSFORMATIONS;
-    public static final Supplier<Integer> DESIRE_PATHS_GRASS_WEAR;
-    public static final Supplier<Integer> DESIRE_PATHS_PODZOL_WEAR;
-    public static final Supplier<Integer> DESIRE_PATHS_DIRT_WEAR;
-    public static final Supplier<Integer> DESIRE_PATHS_SILT_WEAR;
-    public static final Supplier<Integer> DESIRE_PATHS_SANDY_DIRT_WEAR;
-    public static final Supplier<Integer> DESIRE_PATHS_LOAM_WEAR;
     public static final Supplier<Boolean> DESIRE_PATHS_SAND;
     public static final Supplier<Boolean> DESIRE_PATHS_SAND_BLOCKS;
     public static final Supplier<Integer> DESIRE_PATHS_SAND_WEAR;
@@ -111,7 +105,6 @@ public class CommonConfigs {
     public static final Supplier<List<String>> LEAF_PILES_BLACKLIST;
 
 
-    public static final Supplier<Boolean> THIN_ICE_MELTING;
 
     public static final Supplier<Boolean> VITRIFIED_LIGHTNING;
 
@@ -231,7 +224,6 @@ public class CommonConfigs {
         builder.push("ice");
         ICICLE_RARITY = builder.comment("Icicles grow under leaves and roofs in the cold at 1 in this many spots (higher = fewer icicles). 0 = icicles never grow. Icicles in caves from world generation are not affected")
                 .define("spawn_rarity", 12, 0, 100);
-        THIN_ICE_MELTING = builder.define("natural_melting", false);
         builder.pop();
 
         builder.push("lightning_growths");
@@ -281,20 +273,8 @@ public class CommonConfigs {
         builder.push("desire_paths");
         DESIRE_PATHS = builder.comment("Walking over grass and podzol slowly wears it down into dirt and then coarse dirt, grassy silt and grassy sandy dirt into silt and sandy dirt, loam into dirt and then coarse dirt, and presses sand down, forming trails where people and mobs walk often")
                 .define("enabled", true);
-        DESIRE_PATHS_WEAR = builder.comment("Wear speed of the extra entries in transformations below. Every block remembers how much it was walked on: each tick someone walks on it adds 1 (sprinting more, sneaking less), and at this amount it wears down one step. About 5 ticks = one walk across a block, so 100 = about 20 walks")
-                .define("wear_to_change", 100, 1, 100000);
-        DESIRE_PATHS_GRASS_WEAR = builder.comment("How much walking turns a grass block into dirt (about 5 = one walk across a block). 0 = off")
-                .define("grass_block_wear_to_change", 100, 0, 100000);
-        DESIRE_PATHS_PODZOL_WEAR = builder.comment("How much walking turns podzol into dirt. 0 = off")
-                .define("podzol_wear_to_change", 100, 0, 100000);
-        DESIRE_PATHS_DIRT_WEAR = builder.comment("How much walking turns dirt into coarse dirt. 0 = off")
-                .define("dirt_wear_to_change", 100, 0, 100000);
-        DESIRE_PATHS_SILT_WEAR = builder.comment("How much walking turns grassy silt into silt (grass can grow back on it later). 0 = off")
-                .define("grassy_silt_wear_to_change", 100, 0, 100000);
-        DESIRE_PATHS_SANDY_DIRT_WEAR = builder.comment("How much walking turns grassy sandy dirt into sandy dirt (grass can grow back on it later). 0 = off")
-                .define("grassy_sandy_dirt_wear_to_change", 100, 0, 100000);
-        DESIRE_PATHS_LOAM_WEAR = builder.comment("How much walking turns loam into dirt (which then wears into coarse dirt). 0 = off")
-                .define("loam_wear_to_change", 100, 0, 100000);
+        DESIRE_PATHS_WEAR = builder.comment("How much walking wears the ground down one step: grass block, podzol and loam into dirt, dirt into coarse dirt, grassy silt and grassy sandy dirt into silt and sandy dirt, and the extra entries in transformations below. Every block remembers how much it was walked on: each tick someone walks on it adds 1 (sprinting more, sneaking less); about 5 = one walk across a block, so 100 = about 20 walks. 0 = off (sand has its own sand_wear_to_change)")
+                .define("wear_to_change", 100, 0, 100000);
         DESIRE_PATHS_MOBS = builder.comment("Mobs wear down paths too (except the ones in the entity tag immersive_nature:no_desire_paths, sheep by default). If false, only players and mobs in immersive_nature:makes_desire_paths do")
                 .define("mobs_make_paths", true);
         DESIRE_PATHS_FORGET = builder.comment("Minutes after which a block forgets that it was walked on, if nobody walks on it again")

@@ -38,6 +38,9 @@
 - Weather2: its storms always count as rain and its sandstorms always make Immersive Nature sand piles (removed `weather2.storms_are_rain` and `weather2.sandstorms_make_sand_piles`). New rain water amounts per storm: rain 3, thunderstorm 2, high wind 0.5, hail 0.8, tornado 1.5 (all were 1).
 - Desire paths: sand needs twice as much walking to lose a layer (`sand_wear_to_change` 1000, was 500).
 - Removed Overgrowth's torch burn-out (Hardcore Torches does it) and its option to let animals spawn in caves; snow always falls like sand (removed `snow.gravity`).
+- Removed Overgrowth changes that copied Immersive Nature mechanics or made no sense: coast decline (made water out of nothing), lava degradation (cracks near lava already do this), underwater plants (seagrass and coral growths already do this) and anvils pressing sand into sandstone.
+- More natural defaults: snow piles up during any snowfall, not only in thunderstorms; thin ice always melts on warm days without rain, in the Nether and where it is too bright (removed `natural_melting`), and stays in freezing biomes; flowing water pushes players and boats; falling snow that lands in water melts instead of turning into ice (removed `snow.making_ice`).
+- Desire paths: one `wear_to_change` for all ground (grass, podzol, dirt, grassy silt, grassy sandy dirt, loam and the extra transformations) replaces the six separate options; sand keeps `sand_wear_to_change`.
 - Code cleanup: removed the unused `wart_grow_blocks` tag (nether wart still grows only on soul sand), a duplicate tag registration, a leftover comment and a wrong "deprecated" mark.
 
 ## 1.7.0

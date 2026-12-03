@@ -35,7 +35,6 @@
   "config.immersive_nature.leaf_piles.reach": "Дальность обнаружения земли",
   "config.immersive_nature.leaf_piles.max_pile_height": "Максимальная естественная высота кучек",
   "config.immersive_nature.leaf_piles.leaf_piles_blacklist": "Черный список кучек листьев",
-  "config.immersive_nature.ice.natural_melting": "Естественное плавление",
   "config.immersive_nature.lightning_growths.vitrified_lightning": "Образование фульгурита",
   "config.immersive_nature.rusting.rusting": "Возможность ржавления железа",
   "config.immersive_nature.rusting.rusting_influence_radius": "Радиус воздействия ржавления",

@@ -50,7 +50,6 @@ public final class PlatformConfigs {
 
         b.comment("Snow: snow layers that cover plants, slabs, stairs, fences and leaves, fall like sand and pile up during snowfall")
                 .push("snow");
-        bool(b, SNOW, "making_ice", "Falling snow turns into ice when it lands on water", true, v -> SnowCommonConfig.snowMakingIce = v);
         bool(b, SNOW, "always_replaceable", "Snow can be replaced by any block, no matter how many layers it has", true, v -> SnowCommonConfig.snowAlwaysReplaceable = v);
         bool(b, SNOW, "thinner_bounding_box", "The collision box of snow is halved", true, v -> SnowCommonConfig.thinnerBoundingBox = v);
         bool(b, SNOW, "never_melt", "Snow never melts", false, v -> SnowCommonConfig.snowNeverMelt = v);
@@ -68,7 +67,7 @@ public final class PlatformConfigs {
         bool(b, SNOW, "retain_original_blocks", "Turn snow-covered blocks back to normal over time (use before removing the mod)", false, v -> SnowCommonConfig.retainOriginalBlocks = v);
         b.pop();
         b.push("accumulation");
-        bool(b, SNOW, "during_snowfall", "Snow piles up during normal snowfall", false, v -> SnowCommonConfig.snowAccumulationDuringSnowfall = v);
+        bool(b, SNOW, "during_snowfall", "Snow piles up during normal snowfall", true, v -> SnowCommonConfig.snowAccumulationDuringSnowfall = v);
         bool(b, SNOW, "during_snowstorm", "Snow piles up during thunderstorms", true, v -> SnowCommonConfig.snowAccumulationDuringSnowstorm = v);
         integer(b, SNOW, "max_layers", "The most layers snow piles up to. 9 = no limit", 8, 0, 9, v -> SnowCommonConfig.snowAccumulationMaxLayers = v);
         Supplier<WarmBiomeMelt> melt = b.comment("What melts in warm biomes under the open sky (e.g. snow piled up by Weather2 snowstorms outside cold biomes). OFF = nothing, SNOW = snow layers (snowy stones under them thaw afterwards), SNOW_AND_ICE = snow and ice")
