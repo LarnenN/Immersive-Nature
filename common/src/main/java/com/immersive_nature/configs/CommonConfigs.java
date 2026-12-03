@@ -277,7 +277,7 @@ public class CommonConfigs {
         RAIN_WATER_FLOODS = builder.comment("Rain also adds water to full water blocks (lakes, rivers, oceans), so long rain makes them rise and flood their shores. If false, rain only fills puddles up to a full block")
                 .define("floods", true);
         RAIN_WATER_OTHER_DIMENSIONS = builder.comment("Also gather rain water in dimensions other than the Overworld")
-                .define("other_dimensions", false);
+                .define("other_dimensions", true);
         builder.pop();
 
         builder.push("desire_paths");
