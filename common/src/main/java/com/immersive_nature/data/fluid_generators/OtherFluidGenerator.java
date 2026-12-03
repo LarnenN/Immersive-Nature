@@ -81,14 +81,17 @@ public class OtherFluidGenerator implements IFluidGenerator {
         return priority;
     }
 
-    public Optional<BlockPos> tryGenerating(List<Direction> possibleFlowDir, BlockPos pos, Level level, Map<Direction, BlockState> neighborCache) {
-        Supplier<Holder<Biome>> b = Suppliers.memoize(() -> level.getBiome(pos));
+    public Optional<BlockPos> tryGenerating(List<Direction> possibleFlowDir, BlockPos pos, Level level, BlockState[] neighborCache) {
+        Supplier<Holder<Biome>> b = null;
 
         for (Direction d : possibleFlowDir) {
-            BlockPos p = pos.relative(d);
-            BlockState state = neighborCache.computeIfAbsent(d, c -> level.getBlockState(p));
+            BlockState state = IFluidGenerator.neighbor(neighborCache, level, pos, d);
             if (target.test(state, level.random)) {
-                if (extraCheck.isPresent() && !extraCheck.get().test(b, p, level)) continue;
+                BlockPos p = pos.relative(d);
+                if (extraCheck.isPresent()) {
+                    if (b == null) b = Suppliers.memoize(() -> level.getBiome(pos));
+                    if (!extraCheck.get().test(b, p, level)) continue;
+                }
                 level.setBlockAndUpdate(p, this.growth);
                 return Optional.of(p);
             }

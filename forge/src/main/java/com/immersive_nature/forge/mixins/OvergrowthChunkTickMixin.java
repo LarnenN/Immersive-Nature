@@ -29,7 +29,10 @@ public abstract class OvergrowthChunkTickMixin
         int configValue = Overgrowth.config.globalspeed.get();
         // 0 turns Overgrowth off (Random.nextInt(0) would throw and crash the server tick)
         if (configValue <= 0) return;
-        if (k <= 0 || chunk.getLevel().getGameTime() != 0 && chunk.getLevel().getRandom().nextInt(configValue) != 1)
+        final net.minecraft.world.level.Level level = chunk.getLevel();
+        final long gameTime = level.getGameTime();
+        final RandomSource random = level.getRandom();
+        if (k <= 0 || gameTime != 0 && random.nextInt(configValue) != 1)
         {
             return;
         }
@@ -44,14 +47,14 @@ public abstract class OvergrowthChunkTickMixin
 
             for (int times = 0; times < k; times++)
             {
-                if (chunk.getLevel().getRandom().nextInt(configValue) == 1)
+                if (random.nextInt(configValue) == 1)
                 {
                     final BlockPos randomPos = this.overgrowthGetBlockRandomPos();
+                    // read once; read again only after a handler changed something
+                    BlockState randomState = levelchunksection.getBlockState(randomPos.getX(), randomPos.getY(), randomPos.getZ());
                     for (ITransformationHandler handler : ITransformationHandler.HANDLERS)
                     {
-                        BlockState randomState = levelchunksection.getBlockState(randomPos.getX(), randomPos.getY(), randomPos.getZ());
-
-                        if (handler.transforms(randomState) && handler.ready(chunk.getLevel().getGameTime() + times, chunk))
+                        if (handler.transforms(randomState) && handler.ready(gameTime + times, chunk))
                         {
                             try
                             {
@@ -61,6 +64,7 @@ public abstract class OvergrowthChunkTickMixin
                             {
                                 Overgrowth.LOGGER.warn("Oopsy", ex);
                             }
+                            randomState = levelchunksection.getBlockState(randomPos.getX(), randomPos.getY(), randomPos.getZ());
                         }
                     }
                 }

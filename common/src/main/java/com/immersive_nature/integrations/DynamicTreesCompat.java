@@ -62,6 +62,11 @@ public class DynamicTreesCompat {
     * then reaches its inside, and its sides, which sit inside the block space, are drawn black.
     * A thin root block lets light through like any other non-full block.
     */
+   /** A Dynamic Trees aerial root block (mangrove roots), whatever its radius. */
+   public static boolean isAerialRootyBlock(net.minecraft.world.level.block.Block block) {
+      return LOADED && AERIAL_ROOTY.get(block.getClass());
+   }
+
    public static boolean isThinAerialRoot(BlockState state) {
       if (!LOADED || !AERIAL_ROOTY.get(state.getBlock().getClass())) return false;
       var radius = state.getBlock().getStateDefinition().getProperty("radius");

@@ -1,7 +1,6 @@
 package com.immersive_nature.mixins;
 
 import com.immersive_nature.data.block_growths.BlockGrowthHandler;
-import com.immersive_nature.data.block_growths.TickSource;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.profiling.ProfilerFiller;
@@ -34,12 +33,13 @@ public abstract class ServerLevelMixin {
     )
     private void immersiveNature$weatheringTick(LevelChunk chunk, int randomTickSpeed, CallbackInfo ci, ChunkPos chunkPos,
                                    boolean bl, int i, int j, ProfilerFiller profilerFiller, LevelChunkSection[] levelChunkSections, int m, LevelChunkSection levelChunkSection, int k, int n, int l, BlockPos blockPos3, BlockState blockState4) {
-        // we need to get it again as it might have been changed by its own random tick
-        BlockState newState = levelChunkSection.getBlockState(blockPos3.getX() - i,
-                blockPos3.getY() - n, blockPos3.getZ() - j);
+        // the block's own random tick (just before) may have changed it, so read it again; a block that does not
+        // tick randomly can't have changed, and most picked blocks are like that (stone, dirt, air)
+        BlockState newState = blockState4.isRandomlyTicking()
+                ? levelChunkSection.getBlockState(blockPos3.getX() - i, blockPos3.getY() - n, blockPos3.getZ() - j)
+                : blockState4;
 
-        BlockGrowthHandler.tickBlock(TickSource.BLOCK_TICK, newState, ((ServerLevel) ((Object) this)),  blockPos3);
-        com.immersive_nature.integrations.DynamicTreesCompat.onRandomTick((ServerLevel) (Object) this, blockPos3, newState);
+        BlockGrowthHandler.onRandomTick(((ServerLevel) ((Object) this)), blockPos3, newState);
     }
 
     @Inject(method = "tickChunk",

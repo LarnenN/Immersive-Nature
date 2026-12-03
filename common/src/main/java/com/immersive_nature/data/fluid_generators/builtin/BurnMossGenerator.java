@@ -12,7 +12,6 @@ import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
 
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 
 public class BurnMossGenerator implements IFluidGenerator {
@@ -27,13 +26,13 @@ public class BurnMossGenerator implements IFluidGenerator {
 
     @Override
     public Optional<BlockPos> tryGenerating(List<Direction> possibleFlowDir, BlockPos pos, Level level,
-                                            Map<Direction, BlockState> neighborCache) {
+                                            BlockState[] neighborCache) {
 
         for (Direction d : possibleFlowDir) {
-            BlockPos p = pos.relative(d);
-            BlockState state = neighborCache.computeIfAbsent(d, c -> level.getBlockState(p));
+            BlockState state = IFluidGenerator.neighbor(neighborCache, level, pos, d);
             var s = Mossable.getUnaffectedMossBlock(state);
             if (s != state) {
+                BlockPos p = pos.relative(d);
                 level.setBlockAndUpdate(p, s.setValue(Mossable.WEATHERABLE, Weatherable.WeatheringState.STABLE));
                 return Optional.of(p);
             }

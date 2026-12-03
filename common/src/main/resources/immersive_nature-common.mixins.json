@@ -9,6 +9,7 @@
     "AttachedStemBlockMixin",
     "BeeMixin",
     "BlocksMixin",
+    "BlockGrowthCacheMixin",
     "BubbleColumnMixin",
     "BushBlockMixin",
     "WaterlilyBlockMixin",

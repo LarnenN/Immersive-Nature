@@ -50,9 +50,11 @@ public final class Weather2Compat {
 
     private static final Map<Level, Storms> STORMS = new WeakHashMap<>();
     private static final double[] EMPTY = new double[0];
-    // last used level, so the map is not searched on every call (isRainingAt is called a lot)
-    private static java.lang.ref.WeakReference<Level> lastLevel = new java.lang.ref.WeakReference<>(null);
-    private static Storms lastStorms;
+    // last used level and its storms, so the map is not searched (and locked) on every call (isRainingAt is called a lot)
+    private record Last(java.lang.ref.WeakReference<Level> level, Storms storms) {
+    }
+
+    private static volatile Last last = new Last(new java.lang.ref.WeakReference<>(null), null);
 
     private Weather2Compat() {
     }
@@ -104,14 +106,14 @@ public final class Weather2Compat {
     private static Storms storms(ServerLevel level) {
         if (!loaded || broken || !CommonConfigs.WEATHER2_RAIN.get()) return NO_STORMS;
         Storms s;
-        synchronized (STORMS) {
-            if (lastLevel.get() == level) {
-                s = lastStorms;
-            } else {
-                s = STORMS.computeIfAbsent(level, l -> new Storms());
-                lastLevel = new java.lang.ref.WeakReference<>(level);
-                lastStorms = s;
+        Last l = last;
+        if (l.level().get() == level) {
+            s = l.storms();
+        } else {
+            synchronized (STORMS) {
+                s = STORMS.computeIfAbsent(level, k -> new Storms());
             }
+            last = new Last(new java.lang.ref.WeakReference<>(level), s);
         }
         long time = level.getGameTime();
         if (time - s.time < 20 && time >= s.time) return s;

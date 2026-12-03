@@ -430,13 +430,17 @@ public class ModEvents {
      * Water that just appeared or changed at pos (flowing water, a puddle, rain water, a bucket) puts out
      * what it touches right away: smoldering charred blocks and branches go out with a hiss, fire goes out.
      */
+    private static final Direction[] WATER_TOUCH_DIRECTIONS = Direction.values();
+
     public static void waterTouches(net.minecraft.world.level.LevelAccessor levelAccessor, BlockPos pos, BlockState state) {
         if (!(levelAccessor instanceof ServerLevel level) || !CommonConfigs.WATER_EXTINGUISHES.get()) return;
         if (!state.getFluidState().is(net.minecraft.tags.FluidTags.WATER)) return;
         boolean hissed = false;
-        for (Direction dir : Direction.values()) {
-            BlockPos p = pos.relative(dir);
-            BlockState n = level.getBlockState(p);
+        BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
+        for (Direction dir : WATER_TOUCH_DIRECTIONS) {
+            BlockState n = level.getBlockState(m.setWithOffset(pos, dir));
+            if (n.isAir()) continue;
+            BlockPos p = m.immutable();
             BlockState out = null;
             if (n.getBlock() instanceof com.immersive_nature.blocks.charred.Charred charred && charred.isLitUp(n)) {
                 out = charred.toggleLitState(n, false);

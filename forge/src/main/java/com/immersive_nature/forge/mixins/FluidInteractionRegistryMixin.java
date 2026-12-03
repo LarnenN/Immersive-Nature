@@ -19,13 +19,12 @@ public class FluidInteractionRegistryMixin {
     @Inject(method = "canInteract", at = @At("HEAD"), cancellable = true, remap = false)
     private static void immersiveWeatheringDataFluidInteraction(Level level, BlockPos pos, CallbackInfoReturnable<Boolean> cir) {
         BlockState state = level.getBlockState(pos);
-        if (state.getBlock() instanceof LiquidBlock) {
-            var f = ((LiquidBlock) state.getBlock()).getFluid();
-            boolean lava = state.getFluidState().is(FluidTags.LAVA);
-            var successPos = FluidGeneratorsHandler.applyGenerators(f,
+        if (state.getBlock() instanceof LiquidBlock liquid) {
+            var fluidState = state.getFluidState();
+            var successPos = FluidGeneratorsHandler.applyGenerators(liquid.getFluid(), fluidState.isSource(),
                     FluidGeneratorsHandler.POSSIBLE_FLOW_DIRECTIONS, pos, level);
             if (successPos.isPresent()) {
-                if (lava) {
+                if (fluidState.is(FluidTags.LAVA)) {
                     level.levelEvent(1501, pos, 0);
                 }
                 cir.setReturnValue(false);

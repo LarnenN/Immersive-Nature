@@ -93,20 +93,32 @@ public class FluidGeneratorsHandler extends RegistryAccessJsonReloadListener {
     public static Optional<Pair<BlockPos, @Nullable SoundEvent>> applyGenerators(FlowingFluid fluid, List<Direction> possibleFlowDir,
                                                                                  BlockPos pos, Level level) {
         var source = fluid.getSource();
+        if (!HAS_GENERATOR.contains(source)) return Optional.empty();
+        return applyGenerators(fluid, level.getFluidState(pos).isSource(), possibleFlowDir, pos, level);
+    }
+
+    /** Same, for a caller that already knows if the fluid at pos is a source (saves reading it again). */
+    public static Optional<Pair<BlockPos, @Nullable SoundEvent>> applyGenerators(FlowingFluid fluid, boolean isSource, List<Direction> possibleFlowDir,
+                                                                                 BlockPos pos, Level level) {
+        var source = fluid.getSource();
         if (HAS_GENERATOR.contains(source)) {
-            var list = level.getFluidState(pos).isSource() ? STILL_GENERATORS.get(source) : FLOWING_GENERATORS.get(source);
+            var list = isSource ? STILL_GENERATORS.get(source) : FLOWING_GENERATORS.get(source);
             return generate(possibleFlowDir, pos, level, list);
         }
         return Optional.empty();
     }
 
     private static Optional<Pair<BlockPos, @Nullable SoundEvent>> generate(List<Direction> possibleFlowDir, BlockPos pos, Level level, ImmutableList<IFluidGenerator> list) {
-        if (list != null && !list.isEmpty() && PlatHelper.isAreaLoaded(level, pos,3)) {
-            Map<Direction, BlockState> neighborCache = new EnumMap<>(Direction.class);
-            for (var generator : list) {
-                var res = generator.tryGenerating(possibleFlowDir, pos, level, neighborCache);
-                if (res.isPresent()) return res.map(a -> Pair.of(a, generator.getSound()));
-            }
+        if (list == null || list.isEmpty()) return Optional.empty();
+        // generators read the blocks next to pos and a placed block updates the ones next to it: away from a chunk
+        // border all of these are in the fluid's own (loaded) chunk, so the loaded check is only needed near the border
+        int x = pos.getX() & 15, z = pos.getZ() & 15;
+        boolean inside = x >= 2 && x <= 13 && z >= 2 && z <= 13;
+        if (!inside && !PlatHelper.isAreaLoaded(level, pos, 2)) return Optional.empty();
+        BlockState[] neighborCache = new BlockState[6];
+        for (var generator : list) {
+            var res = generator.tryGenerating(possibleFlowDir, pos, level, neighborCache);
+            if (res.isPresent()) return res.map(a -> Pair.of(a, generator.getSound()));
         }
         return Optional.empty();
     }
