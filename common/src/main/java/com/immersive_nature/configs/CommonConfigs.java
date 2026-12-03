@@ -61,6 +61,7 @@ public class CommonConfigs {
 
     public static final Supplier<Boolean> CRACKING_DROPS_BRICK;
     public static final Supplier<Integer> CRACK_NEXT_TO_AIR_MINUTES;
+    public static final Supplier<Double> CRACK_SPREAD_SPEED;
     public static final Supplier<Double> CRACK_INTERESTS_FOR_FACE;
     public static final Supplier<Double> CRACK_PATCHINESS;
     public static final Supplier<Double> CRACK_IMMUNE_CHANCE;
@@ -187,6 +188,8 @@ public class CommonConfigs {
         CRACK_PATCHINESS = builder.define("patchiness", 0.4, 0, 1);
         CRACK_IMMUNE_CHANCE = builder.define("immune_chance", 0.4, 0, 1);
         CRACK_NEEDS_AIR = builder.define("needs_air", false);
+        CRACK_SPREAD_SPEED = builder.comment("How fast cracks spread from lava, fire and other cracked blocks: 1 = normal, 2 = twice as fast, 0.5 = half as fast, 0 = they don't spread")
+                .define("spread_speed", 1.0, 0, 10);
         CRACK_NEXT_TO_AIR_MINUTES = builder.comment("Bricks, stone bricks, tiles and their stairs, slabs and walls that touch air crack on their own, on average once in this many minutes of game time. 0 = only near lava, fire and other cracks")
                 .define("crack_next_to_air_minutes", 60, 0, 100000);
         PICKAXE_CRACKING = builder.define("pickaxe_cracking", true);
