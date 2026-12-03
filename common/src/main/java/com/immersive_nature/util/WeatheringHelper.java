@@ -276,7 +276,7 @@ public class WeatheringHelper {
 
     public static boolean isIciclePos(BlockPos pos) {
         int rarity = CommonConfigs.ICICLE_RARITY.get();
-        if (CommonConfigs.DISABLE_ICICLES.get()) return false;
+        if (rarity <= 0) return false;
         Random posRandom = AreaTemplates.random(Mth.getSeed(pos));
         return posRandom.nextInt(rarity) == 0;
     }

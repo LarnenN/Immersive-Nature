@@ -11,7 +11,6 @@
   "config.immersive_nature.cracked_blocks.patchiness": "Discontinuité",
   "config.immersive_nature.cracked_blocks.immune_chance": "Chance d'immunité",
   "config.immersive_nature.cracked_blocks.needs_air": "Besoin d'air",
-  "config.immersive_nature.icicle.react_to_vibrations": "Réagir aux vibrations",
   "config.immersive_nature.icicle.spawn_rarity": "Taux d'apparition des glaçons",
   "config.immersive_nature.charring.fire_chars_wood": "Taux de carbonisation du bois",
   "config.immersive_nature.charring.water_extinguishes": "L'eau éteint les braises",

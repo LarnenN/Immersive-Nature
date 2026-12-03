@@ -11,7 +11,6 @@
   "config.immersive_nature.cracked_blocks.patchiness": "Неравномерность",
   "config.immersive_nature.cracked_blocks.immune_chance": "Шанс иммунитета",
   "config.immersive_nature.cracked_blocks.needs_air": "Нуждается в воздухе",
-  "config.immersive_nature.icicle.react_to_vibrations": "Реакция на вибрации",
   "config.immersive_nature.icicle.spawn_rarity": "Скорость появления сосулек",
   "config.immersive_nature.charring.fire_chars_wood": "Скорость обугливания древесины",
   "config.immersive_nature.charring.water_extinguishes": "Вода тушит тление",

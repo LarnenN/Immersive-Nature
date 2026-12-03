@@ -67,9 +67,7 @@ public class CommonConfigs {
     public static final Supplier<Boolean> CRACK_SPREADING_ENABLED;
 
 
-    public static final Supplier<Boolean> FALLING_ICICLES;
     public static final Supplier<Integer> ICICLE_RARITY;
-    public static final Supplier<Boolean> DISABLE_ICICLES;
 
 
     public static final Supplier<Double> FIRE_CHARS_WOOD_CHANCE;
@@ -181,9 +179,8 @@ public class CommonConfigs {
         builder.pop();
 
         builder.push("icicle");
-        FALLING_ICICLES = builder.define("react_to_vibrations", true);
-        ICICLE_RARITY = builder.define("spawn_rarity", 12, 1, 100);
-        DISABLE_ICICLES = builder.define("disable_icicles", false);
+        ICICLE_RARITY = builder.comment("Icicles grow under leaves and roofs in the cold at 1 in this many spots (higher = fewer icicles). 0 = icicles never grow. Icicles in caves from world generation are not affected")
+                .define("spawn_rarity", 12, 0, 100);
         builder.pop();
 
         builder.push("freezing");

@@ -11,7 +11,6 @@
   "config.immersive_nature.cracked_blocks.patchiness": "斑块性",
   "config.immersive_nature.cracked_blocks.immune_chance": "不受影响的概率",
   "config.immersive_nature.cracked_blocks.needs_air": "需要空气",
-  "config.immersive_nature.icicle.react_to_vibrations": "对振动作出反应",
   "config.immersive_nature.icicle.spawn_rarity": "冰凌生成率",
   "config.immersive_nature.charring.fire_chars_wood": "木头烧焦率",
   "config.immersive_nature.charring.water_extinguishes": "水会熄灭阴燃",
