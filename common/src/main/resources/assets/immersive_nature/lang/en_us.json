@@ -11,6 +11,7 @@
   "config.immersive_nature.cracked_blocks.patchiness": "Patchiness",
   "config.immersive_nature.cracked_blocks.immune_chance": "Immune chance",
   "config.immersive_nature.cracked_blocks.needs_air": "Needs air",
+  "config.immersive_nature.cracked_blocks.crack_next_to_air_minutes": "Cracking Next to Air (minutes)",
   "config.immersive_nature.ice.spawn_rarity": "Icicle spawn rate",
   "config.immersive_nature.charring.fire_chars_wood": "Wood charring rate",
   "config.immersive_nature.charring.water_extinguishes": "Water Puts Out Smoldering",

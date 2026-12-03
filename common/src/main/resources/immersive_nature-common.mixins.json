@@ -10,6 +10,7 @@
     "BeeMixin",
     "BlocksMixin",
     "BlockGrowthCacheMixin",
+    "BlockStateCrackMixin",
     "BubbleColumnMixin",
     "BushBlockMixin",
     "WaterlilyBlockMixin",
