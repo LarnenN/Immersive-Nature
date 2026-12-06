@@ -426,7 +426,7 @@ public class ModEvents {
     }
 
     /**
-     * Water that just appeared or changed at pos (flowing water, a puddle, rain water, a bucket) puts out
+     * Water that just arrived at pos (flowing water, a puddle, rain water, a bucket) puts out
      * what it touches right away: smoldering charred blocks and branches go out with a hiss, fire goes out.
      */
     private static final Direction[] WATER_TOUCH_DIRECTIONS = Direction.values();
