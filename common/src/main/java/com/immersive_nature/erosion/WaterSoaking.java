@@ -30,7 +30,7 @@ public final class WaterSoaking {
         if (!CommonConfigs.WATER_SOAKING.get()) return;
 
         BlockPos belowPos = pos.below();
-        BlockState below = level.getBlockState(belowPos);
+        BlockState below = com.immersive_nature.util.TickingChunk.state(level, belowPos);
         if (!below.getFluidState().isEmpty()) return;
 
         // Each rule has its own chance; one roll decides which result (if any) happens

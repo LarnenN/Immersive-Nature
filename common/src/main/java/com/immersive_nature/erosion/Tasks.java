@@ -114,14 +114,14 @@ public class Tasks {
   }
 
   public Block getBlock(Level world, BlockPos pos) {
-    BlockState bs = world.getBlockState(pos);
+    BlockState bs = com.immersive_nature.util.TickingChunk.state(world, pos);
     return bs.getBlock();
   }
 
   protected boolean maybeErodeEdge(Level world, BlockState state, BlockPos pos, RandomSource rand, Integer level) {
     // Get the block under us.
     BlockPos underPos = pos.below();
-    BlockState underState = world.getBlockState(underPos);
+    BlockState underState = com.immersive_nature.util.TickingChunk.state(world, underPos);
     Block underBlock = underState.getBlock();
 
     // Return if the block below us is not erodable.
@@ -189,7 +189,7 @@ public class Tasks {
       if (upDeleteCount > 3) {
         break;
       }
-      if (world.getBlockState(posUp).getValue(LiquidBlock.LEVEL) == FluidLevel.SOURCE) {
+      if (com.immersive_nature.util.TickingChunk.state(world, posUp).getValue(LiquidBlock.LEVEL) == FluidLevel.SOURCE) {
         break;
       }
       world.setBlockAndUpdate(posUp, Blocks.AIR.defaultBlockState());
@@ -230,7 +230,7 @@ public class Tasks {
     Integer count = 0;
     BlockPos currentPos = pos.above();
     while (count < MAX_UP) {
-      BlockState bs = world.getBlockState(currentPos);
+      BlockState bs = com.immersive_nature.util.TickingChunk.state(world, currentPos);
       Block currentBlock = bs.getBlock();
 
       if (bs.is(BlockTags.LOGS)) {
@@ -395,7 +395,7 @@ public class Tasks {
     }
 
     // Skip blocks without air above.
-    Block upBlock = world.getBlockState(pos.above()).getBlock();
+    Block upBlock = com.immersive_nature.util.TickingChunk.state(world, pos.above()).getBlock();
     if (!isAir(upBlock)) {
       return msb.NOT_SURFACE_WATER;
     }
@@ -446,7 +446,7 @@ public class Tasks {
       for (int waterMultipler : Arrays.asList(1, 2, 3)) {
         Vec3i waterDirection = new Vec3i(-dir.getX() * waterMultipler, dir.getY(), -dir.getZ() * waterMultipler);
         BlockPos maybeWaterPos = pos.offset(waterDirection);
-        BlockState maybeWaterState = world.getBlockState(maybeWaterPos);
+        BlockState maybeWaterState = com.immersive_nature.util.TickingChunk.state(world, maybeWaterPos);
         if (maybeWaterState.getBlock() != Blocks.WATER) {
           break;
         }
@@ -494,7 +494,7 @@ public class Tasks {
       distanceToAirWater += 1;
 
       posCurrent = posCurrent.offset(dir);
-      blockstateCurrent = world.getBlockState(posCurrent);
+      blockstateCurrent = com.immersive_nature.util.TickingChunk.state(world, posCurrent);
       blockCurrent = blockstateCurrent.getBlock();
 
       if (isAir(blockCurrent) || blockstateCurrent.is(BlockTags.LEAVES) || blockCurrent == Blocks.WATER) {
@@ -511,7 +511,7 @@ public class Tasks {
     flowDistanceRemaining = 8; // Because the first is falling an is effectively a source block
     while (flowDistanceRemaining > 0) {
       // Check the falling aka "source" block first at same position as above.
-      blockstateCurrent = world.getBlockState(posCurrent);
+      blockstateCurrent = com.immersive_nature.util.TickingChunk.state(world, posCurrent);
       blockCurrent = blockstateCurrent.getBlock();
 
       if (isAir(blockCurrent) || blockstateCurrent.is(BlockTags.LEAVES) || blockCurrent == Blocks.WATER) {
@@ -541,7 +541,7 @@ public class Tasks {
     }
     // Get the block under us.
     BlockPos underPos = pos.below();
-    BlockState underState = world.getBlockState(underPos);
+    BlockState underState = com.immersive_nature.util.TickingChunk.state(world, underPos);
     Block underBlock = underState.getBlock();
 
     if (!ErodableBlocks.canErode(underBlock)) {
@@ -638,7 +638,7 @@ public class Tasks {
         return false; // Stop the loop
       }
 
-      BlockState sideState = world.getBlockState(sidePos);
+      BlockState sideState = com.immersive_nature.util.TickingChunk.state(world, sidePos);
       BlockState mossState = mossBlock.defaultBlockState();
       mossState = copyProperties(sideState, mossState);
       if (mossState == null) {

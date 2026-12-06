@@ -1,0 +1,62 @@
+package com.immersive_nature.util;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.level.material.Fluids;
+import org.jetbrains.annotations.Nullable;
+
+/**
+ * Immersive Nature: reads for code that runs during a chunk's random ticks (water erosion and soaking, the water
+ * random tick, grass spreading, snow and ice). The level reads a block by first looking up its chunk, and in random
+ * ticks that lookup usually misses Minecraft's small chunk cache (each tick jumps to another chunk), which made it the
+ * most expensive part of these ticks. A block inside the chunk being ticked is read straight from that chunk, which
+ * the server is holding anyway (vanilla's random tick reads its blocks the same way); any other block is read from
+ * the level as before. Same blocks, same results.
+ */
+public final class TickingChunk {
+    private TickingChunk() {
+    }
+
+    /** Implemented by ServerLevel (ServerLevelMixin): the chunk whose random ticks run right now, or null. */
+    public interface Holder {
+        @Nullable
+        LevelChunk immersiveNature$tickingChunk();
+    }
+
+    /** The chunk being ticked if pos is inside it, else null. */
+    @Nullable
+    private static LevelChunk inside(LevelReader level, BlockPos pos) {
+        if (level instanceof Holder holder) {
+            LevelChunk chunk = holder.immersiveNature$tickingChunk();
+            if (chunk != null && chunk.getPos().x == (pos.getX() >> 4) && chunk.getPos().z == (pos.getZ() >> 4)) {
+                return chunk;
+            }
+        }
+        return null;
+    }
+
+    /** Same as level.getBlockState(pos). */
+    public static BlockState state(LevelReader level, BlockPos pos) {
+        LevelChunk chunk = inside(level, pos);
+        if (chunk == null) return level.getBlockState(pos);
+        return ((Level) level).isOutsideBuildHeight(pos) ? Blocks.VOID_AIR.defaultBlockState() : chunk.getBlockState(pos);
+    }
+
+    /** Same as level.getFluidState(pos). */
+    public static FluidState fluid(LevelReader level, BlockPos pos) {
+        LevelChunk chunk = inside(level, pos);
+        if (chunk == null) return level.getFluidState(pos);
+        return ((Level) level).isOutsideBuildHeight(pos) ? Fluids.EMPTY.defaultFluidState() : chunk.getFluidState(pos);
+    }
+
+    /** Same as level.getChunkAt(pos). */
+    public static LevelChunk chunkAt(Level level, BlockPos pos) {
+        LevelChunk chunk = inside(level, pos);
+        return chunk != null ? chunk : level.getChunkAt(pos);
+    }
+}

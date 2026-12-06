@@ -18,7 +18,26 @@ import org.spongepowered.asm.mixin.injection.callback.LocalCapture;
 @Mixin(ServerLevel.class)
 // does not extend Level: javac would add a synthetic getChunk bridge to this class, and Mixin compares such a bridge
 // with the one in ServerLevel instruction by instruction, which fails in production when the debug info differs
-public abstract class ServerLevelMixin {
+public abstract class ServerLevelMixin implements com.immersive_nature.util.TickingChunk.Holder {
+
+    /** The chunk whose random ticks run right now (see TickingChunk), null outside of tickChunk. */
+    @org.spongepowered.asm.mixin.Unique
+    private LevelChunk immersiveNature$tickingChunk;
+
+    @Override
+    public LevelChunk immersiveNature$tickingChunk() {
+        return this.immersiveNature$tickingChunk;
+    }
+
+    @Inject(method = "tickChunk", at = @At("HEAD"))
+    private void immersiveNature$enterChunk(LevelChunk chunk, int randomTickSpeed, CallbackInfo ci) {
+        this.immersiveNature$tickingChunk = chunk;
+    }
+
+    @Inject(method = "tickChunk", at = @At("RETURN"))
+    private void immersiveNature$leaveChunk(LevelChunk chunk, int randomTickSpeed, CallbackInfo ci) {
+        this.immersiveNature$tickingChunk = null;
+    }
 
     @Inject(method = "tickChunk",
             at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/state/BlockState;getFluidState()Lnet/minecraft/world/level/material/FluidState;"),

@@ -99,9 +99,10 @@ public abstract class MixinFlowingFluid extends Fluid {
       super.randomTick(level, pos, state, random);
       if (FlowingFluids.config.enableMod
          && FlowingFluids.config.randomTickLevelingDistance > 0
-         && level.getChunkAt(pos).getFluidTicks().count() < 16
+         // Immersive Nature: reads inside the chunk being ticked go straight to that chunk (TickingChunk), same blocks
+         && com.immersive_nature.util.TickingChunk.chunkAt(level, pos).getFluidTicks().count() < 16
          && FlowingFluids.config.isFluidAllowed(this)
-         && !level.getFluidState(pos.above()).getType().isSame(this)) {
+         && !com.immersive_nature.util.TickingChunk.fluid(level, pos.above()).getType().isSame(this)) {
          int amount = state.getAmount();
          if (amount <= this.getDropOff(level)) {
             return;
@@ -130,7 +131,7 @@ public abstract class MixinFlowingFluid extends Fluid {
 
          for (int i = 0; i < FlowingFluids.config.randomTickLevelingDistance; i++) {
             move.accept(movingDir, movingDirAbove);
-            BlockState stateDir = level.getBlockState(movingDir);
+            BlockState stateDir = com.immersive_nature.util.TickingChunk.state(level, movingDir);
             if (!(stateDir.getBlock() instanceof LiquidBlock)) {
                return;
             }
@@ -140,7 +141,7 @@ public abstract class MixinFlowingFluid extends Fluid {
                return;
             }
 
-            if (level.getFluidState(movingDirAbove).getType().isSame(this)) {
+            if (com.immersive_nature.util.TickingChunk.fluid(level, movingDirAbove).getType().isSame(this)) {
                return;
             }
 

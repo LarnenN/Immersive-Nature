@@ -33,7 +33,7 @@ public class FFConfig {
    public int waterFlowDistance = 16;
    public int lavaFlowDistance = 2;
    public int lavaNetherFlowDistance = 4;
-   public int waterTickDelay = 2;
+   public int waterTickDelay = 1;
    public int lavaTickDelay = 15;
    public int lavaNetherTickDelay = 5;
    public int randomTickLevelingDistance = 32;

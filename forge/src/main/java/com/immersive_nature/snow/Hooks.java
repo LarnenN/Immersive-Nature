@@ -64,7 +64,8 @@ public final class Hooks {
 
 	public static boolean canGrassSurvive(BlockState blockState, LevelReader level, BlockPos blockPos) {
 		BlockPos blockPos2 = blockPos.above();
-		BlockState blockState2 = level.getBlockState(blockPos2);
+		// Immersive Nature: read straight from the chunk being random-ticked when it is in it (TickingChunk), same block
+		BlockState blockState2 = com.immersive_nature.util.TickingChunk.state(level, blockPos2);
 		if (blockState2.is(CoreModule.SNOWY_SETTING)) {
 			if (blockState2.getBlock() instanceof SnowVariant snowVariant) {
 				return SnowCommonConfig.sustainGrassIfLayerMoreThanOne || snowVariant.layers(blockState2, level, blockPos2) <= 1;
