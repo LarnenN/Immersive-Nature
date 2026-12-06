@@ -13,7 +13,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * Dynamic Trees compat: a charred branch (left by fire) stays part of the tree it burnt on,
  * so it still connects to the living branches around it and falls with the tree. A charred trunk also keeps
  * standing on the ground: once the tree is dead its rooty soil turns back into dirt, and without this the
- * bottom branch would stop connecting down and float above the ground.
+ * bottom branch would stop connecting down and float above the ground. Dynamic Trees asks two different
+ * methods for that: getSideConnectionRadius for the outline (thin branches; thick ones have their own) and
+ * getConnectionData for the model and the tree's node map, so both are handled.
  * Skipped when Dynamic Trees is not installed.
  */
 @Pseudo
@@ -47,9 +49,10 @@ public abstract class DTCharredBranchMixin {
     }
 
     /**
-     * The branch model (and DT's own node mapping) reads the connections from getConnectionData, which asks the
-     * neighbour directly and never goes through getSideConnectionRadius, so the charred trunk is also connected
-     * down here; otherwise it is drawn hanging above the dirt.
+     * The branch model (and DT's node mapping, also used to draw a falling tree) reads the connections from
+     * getConnectionData, which asks each neighbour directly and never goes through getSideConnectionRadius, so the
+     * charred trunk is connected down here too; otherwise it is drawn hanging above the dirt. The radius array is
+     * the Connections object's own, so setting it changes the returned connections.
      */
     @Inject(method = "getConnectionData", at = @At("RETURN"), remap = false, require = 0)
     private void immersiveNature$charredModelStandsOnGround(net.minecraft.world.level.BlockAndTintGetter level, net.minecraft.core.BlockPos pos,

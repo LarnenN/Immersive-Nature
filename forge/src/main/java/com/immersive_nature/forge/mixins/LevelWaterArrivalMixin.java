@@ -6,6 +6,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -22,8 +23,12 @@ public abstract class LevelWaterArrivalMixin {
     @Inject(method = "markAndNotifyBlock", at = @At("RETURN"), remap = false)
     private void immersiveNature$waterArrived(BlockPos pos, LevelChunk chunk, BlockState oldState, BlockState newState,
                                               int flags, int recursionLeft, CallbackInfo ci) {
+        // this runs for every block change in the world: most of them have no fluid at all, so check that first
+        FluidState arrived = newState.getFluidState();
+        if (arrived.isEmpty() || !arrived.is(FluidTags.WATER)) return;
+        FluidState before = oldState.getFluidState();
+        if (!before.isEmpty() && before.is(FluidTags.WATER)) return;
         if (!((Object) this instanceof ServerLevel level)) return;
-        if (!newState.getFluidState().is(FluidTags.WATER) || oldState.getFluidState().is(FluidTags.WATER)) return;
         if (level.getBlockState(pos) != newState) return; // something already changed it again
         ModEvents.waterTouches(level, pos, newState);
     }
