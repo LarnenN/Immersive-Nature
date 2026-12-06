@@ -45,7 +45,7 @@ public abstract class SpreadableSnowyDirtBlockMixin {
 
 				for (int i = 0; i < 4; ++i) {
 					BlockPos blockPos2 = blockPos.offset(random.nextInt(3) - 1, random.nextInt(5) - 3, random.nextInt(3) - 1);
-					BlockState target = level.getBlockState(blockPos2);
+					BlockState target = com.immersive_nature.util.TickingChunk.state(level, blockPos2);
 					BlockState result = null;
 					if (target.is(Blocks.DIRT)) {
 						result = blockstate;

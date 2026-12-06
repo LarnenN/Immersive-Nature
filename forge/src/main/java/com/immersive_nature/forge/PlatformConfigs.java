@@ -91,7 +91,7 @@ public final class PlatformConfigs {
         fInt(b, "water_flow_distance", "How far water looks for an edge to flow to (higher = water finds slopes further away, but costs more server time)", d.waterFlowDistance, 1, 64, c -> c.waterFlowDistance, (c, v) -> c.waterFlowDistance = v);
         fInt(b, "lava_flow_distance", "How far lava looks for an edge to flow to", d.lavaFlowDistance, 1, 8, c -> c.lavaFlowDistance, (c, v) -> c.lavaFlowDistance = v);
         fInt(b, "lava_nether_flow_distance", "How far lava looks for an edge in the Nether", d.lavaNetherFlowDistance, 1, 8, c -> c.lavaNetherFlowDistance, (c, v) -> c.lavaNetherFlowDistance = v);
-        fInt(b, "water_tick_delay", "Ticks between water flow steps", d.waterTickDelay, 1, 255, c -> c.waterTickDelay, (c, v) -> c.waterTickDelay = v);
+        fInt(b, "water_tick_delay", "Ticks between water flow steps (1 = every tick, the fastest)", d.waterTickDelay, 1, 255, c -> c.waterTickDelay, (c, v) -> c.waterTickDelay = v);
         fInt(b, "lava_tick_delay", "Ticks between lava flow steps", d.lavaTickDelay, 1, 255, c -> c.lavaTickDelay, (c, v) -> c.lavaTickDelay = v);
         fInt(b, "lava_nether_tick_delay", "Ticks between lava flow steps in the Nether", d.lavaNetherTickDelay, 1, 255, c -> c.lavaNetherTickDelay, (c, v) -> c.lavaNetherTickDelay = v);
         fInt(b, "tick_delay_spread", "Random extra ticks added to the flow delay, so fluids don't all move at once", d.tickDelaySpread, 0, 255, c -> c.tickDelaySpread, (c, v) -> c.tickDelaySpread = v);

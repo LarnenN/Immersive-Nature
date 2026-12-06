@@ -47,21 +47,22 @@ public abstract class MixinWaterFluid extends FlowingFluid {
             int amount = fluidState.getAmount();
             // Immersive Nature: a full water block with water above it (inside a lake, river or ocean) can neither
             // get rain nor evaporate, so skip the biome and weather lookups for it (most water random ticks)
-            if (amount == 8 && !level.getFluidState(blockPos.above()).isEmpty()) return;
+            if (amount == 8 && !com.immersive_nature.util.TickingChunk.fluid(level, blockPos.above()).isEmpty()) return;
             if (!FlowingFluids.TWILIGHT_FOREST
                || amount != 1
                || !"twilightforest:twilight_portal".equals(BuiltInRegistries.BLOCK.getKey(level.getBlockState(blockPos).getBlock()).toString())) {
                boolean isWithinInfBiomeHeights = FlowingFluids.config.fastBiomeRefillAtSeaLevelOnly
                   ? FFFluidUtils.seaLevel(level) == blockPos.getY() || FFFluidUtils.seaLevel(level) - 1 == blockPos.getY()
                   : FFFluidUtils.seaLevel(level) == blockPos.getY() && blockPos.getY() > 0;
-               boolean isInfBiome = FFFluidUtils.matchInfiniteBiomes(level.getBiome(blockPos));
+               // Immersive Nature: the biome (an expensive lookup) and the sky light are only worked out when a check
+               // gets that far; most ticks fail their random chance first and never need them. Same results.
+               com.immersive_nature.fluids.FFLazyLookup at = new com.immersive_nature.fluids.FFLazyLookup(level, blockPos);
                if (amount < 8) {
-                  boolean hasSkyLight = level.getBrightness(LightLayer.SKY, blockPos) > 0;
-                  if (this.ff$tryBiomeFillOrDrain(level, blockPos, amount, level.random.nextFloat(), isInfBiome, isWithinInfBiomeHeights, hasSkyLight)) {
+                  if (this.ff$tryBiomeFillOrDrain(level, blockPos, amount, level.random.nextFloat(), at, isWithinInfBiomeHeights)) {
                      return;
                   }
 
-                  if (this.ff$tryRainFill(level, blockPos, level.random.nextFloat(), isInfBiome, isWithinInfBiomeHeights)) {
+                  if (this.ff$tryRainFill(level, blockPos, level.random.nextFloat(), at, isWithinInfBiomeHeights)) {
                      return;
                   }
 
@@ -69,23 +70,23 @@ public abstract class MixinWaterFluid extends FlowingFluid {
                      return;
                   }
 
-               } else if (this.ff$tryRainFill(level, blockPos, level.random.nextFloat(), isInfBiome, isWithinInfBiomeHeights)) {
+               } else if (this.ff$tryRainFill(level, blockPos, level.random.nextFloat(), at, isWithinInfBiomeHeights)) {
                   return;
                }
 
-               this.ff$tryEvaporate(level, blockPos, amount, level.random.nextFloat(), isInfBiome);
+               this.ff$tryEvaporate(level, blockPos, amount, level.random.nextFloat(), at);
             }
          }
       }
    }
 
    @Unique
-   private boolean ff$tryRainFill(Level level, BlockPos blockPos, float chance, boolean isInfBiome, boolean isWithinInfBiomeHeights) {
+   private boolean ff$tryRainFill(Level level, BlockPos blockPos, float chance, com.immersive_nature.fluids.FFLazyLookup at, boolean isWithinInfBiomeHeights) {
       if (chance < FlowingFluids.config.rainRefillChance
          // Immersive Nature: only where rain really falls on the water: open sky and a rainy biome (no refill
          // from snow in cold biomes); Weather2 storms count too (Level#isRainingAt knows them)
          && level.isRainingAt(blockPos.above())
-         && (!isInfBiome || !isWithinInfBiomeHeights)
+         && (!isWithinInfBiomeHeights || !at.isInfBiome())
          && !level.getBiome(blockPos).is(BiomeTags.HAS_VILLAGE_DESERT)) {
          int amount = level.isThundering() ? 2 : 1;
          Pair<Integer, Runnable> result = FFFluidUtils.placeConnectedFluidAmountAndPlaceAction(
@@ -102,19 +103,19 @@ public abstract class MixinWaterFluid extends FlowingFluid {
 
    @Unique
    private boolean ff$tryBiomeFillOrDrain(
-      Level level, BlockPos blockPos, int amount, float chance, boolean isInfBiome, boolean isWithinInfBiomeHeights, boolean hasSkyLight
+      Level level, BlockPos blockPos, int amount, float chance, com.immersive_nature.fluids.FFLazyLookup at, boolean isWithinInfBiomeHeights
    ) {
       if (FFFluidUtils.seaLevel(level) == blockPos.getY()) {
          if (chance < FlowingFluids.config.infiniteWaterBiomeNonConsumeChance
             || chance < FlowingFluids.config.oceanRiverSwampRefillChance
             || (level.isRaining() || level.isRainingAt(blockPos.above())) && chance < FlowingFluids.config.rainRefillChance) {
             FluidState below = level.getFluidState(blockPos.below());
-            if (below.getAmount() == 8 && below.is(FluidTags.WATER) && hasSkyLight && isInfBiome) {
+            if (below.getAmount() == 8 && below.is(FluidTags.WATER) && at.hasSkyLight() && at.isInfBiome()) {
                level.setBlockAndUpdate(blockPos, FFFluidUtils.getBlockForFluidByAmount(this, amount - 2));
                return true;
             }
          }
-      } else if (isWithinInfBiomeHeights && amount < 8 && chance < FlowingFluids.config.oceanRiverSwampRefillChance && isInfBiome && hasSkyLight) {
+      } else if (isWithinInfBiomeHeights && amount < 8 && chance < FlowingFluids.config.oceanRiverSwampRefillChance && at.isInfBiome() && at.hasSkyLight()) {
          level.setBlockAndUpdate(blockPos, FFFluidUtils.getBlockForFluidByAmount(this, amount + 2));
          return true;
       }
@@ -128,8 +129,8 @@ public abstract class MixinWaterFluid extends FlowingFluid {
     * nothing is above its surface (no roof, glass or leaves) and no rain falls on it. Water in oceans, rivers and swamps doesn't evaporate, and
     * neither does water inside waterlogged blocks.
     */
-   private boolean ff$tryEvaporate(Level level, BlockPos blockPos, int amount, float chance, boolean isInfBiome) {
-      if (chance >= FlowingFluids.config.evaporationChanceV2 || isInfBiome) return false;
+   private boolean ff$tryEvaporate(Level level, BlockPos blockPos, int amount, float chance, com.immersive_nature.fluids.FFLazyLookup at) {
+      if (chance >= FlowingFluids.config.evaporationChanceV2 || at.isInfBiome()) return false;
       if (!(level.getBlockState(blockPos).getBlock() instanceof net.minecraft.world.level.block.LiquidBlock)) return false;
       BlockPos above = blockPos.above();
       // nothing at all above it (no roof, glass or leaves) and no rain falling on it
