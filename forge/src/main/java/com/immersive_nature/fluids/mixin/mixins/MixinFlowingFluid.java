@@ -4,10 +4,11 @@ package com.immersive_nature.fluids.mixin.mixins;
 import it.unimi.dsi.fastutil.Pair;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
+import it.unimi.dsi.fastutil.ints.IntArrayList;
+import it.unimi.dsi.fastutil.longs.LongArrayList;
 import it.unimi.dsi.fastutil.shorts.Short2BooleanMap;
+import it.unimi.dsi.fastutil.shorts.ShortOpenHashSet;
 import it.unimi.dsi.fastutil.shorts.Short2BooleanOpenHashMap;
-import it.unimi.dsi.fastutil.shorts.Short2IntMap;
-import it.unimi.dsi.fastutil.shorts.Short2IntOpenHashMap;
 import it.unimi.dsi.fastutil.shorts.Short2ObjectMap;
 import it.unimi.dsi.fastutil.shorts.Short2ObjectOpenHashMap;
 import java.util.ArrayList;
@@ -467,6 +468,11 @@ public abstract class MixinFlowingFluid extends Fluid {
       }
    }
 
+   /**
+    * Immersive Nature: the slope search as one breadth-first search over all start directions at once, instead of a
+    * depth-first search per direction. It gives the same direction as the original (the first direction, in the given
+    * order, of a shortest way to a drop), but looks at every block at most once and stops at the first drop found.
+    */
    @Unique
    @Nullable
    private Direction flowing_fluids$getValidDirectionFromDeepSpreadSearch(
@@ -481,120 +487,73 @@ public abstract class MixinFlowingFluid extends Fluid {
       int slopeFindDistance = this.getSlopeFindDistance(level);
       if (slopeFindDistance < 1) {
          return null;
-      } else {
-         Short2BooleanMap posCanFlowDown = new Short2BooleanOpenHashMap();
-         posCanFlowDown.put(ffCacheKey(blockPos, blockPos), false);
-         Short2IntMap slopeSearchCache = new Short2IntOpenHashMap();
-         slopeSearchCache.defaultReturnValue(Integer.MAX_VALUE);
-         Direction bestDirection = null;
-         int minimalDistance = Integer.MAX_VALUE;
-
-         for (Direction dir : directionsCanSpreadToSortedByAmount) {
-            BlockPos posDir = blockPos.relative(dir);
-            short key = ffCacheKey(blockPos, posDir);
-            int distance;
-            if (level.getFluidState(posDir).getAmount() >= amount - 1
-               && !this.flowing_fluids$getSetFlowDownCache(key, level, posCanFlowDown, posDir, fluidState.getType(), requiresSlope)) {
-               distance = this.flowing_fluids$getSlopeDistance(
-                  level,
-                  blockPos,
-                  1,
-                  dir.getOpposite(),
-                  fluidState.getType(),
-                  amount + 1,
-                  posDir,
-                  statesAtPos,
-                  posCanFlowDown,
-                  slopeSearchCache,
-                  requiresSlope,
-                  slopeFindDistance
-               );
-            } else {
-               distance = 0;
-            }
-
-            if ((!requiresSlope || distance <= slopeFindDistance) && distance < minimalDistance) {
-               minimalDistance = distance;
-               bestDirection = dir;
-            }
-         }
-
-         return bestDirection;
       }
-   }
-
-   @Unique
-   protected int flowing_fluids$getSlopeDistance(
-      LevelReader level,
-      BlockPos sourcePosForKey,
-      int distance,
-      Direction fromDir,
-      Fluid sourceFluid,
-      int sourceAmount,
-      BlockPos newPos,
-      Short2ObjectMap<Pair<BlockState, FluidState>> statesAtPos,
-      Short2BooleanMap posCanFlowDown,
-      Short2IntMap slopeSearchCache,
-      boolean forceSlopeDownSameOrEmpty,
-      int slopeFindDistance
-   ) {
-      short currentKey = ffCacheKey(sourcePosForKey, newPos);
-      int previousBestDistance = slopeSearchCache.getOrDefault(currentKey, Integer.MAX_VALUE);
-      if (previousBestDistance <= distance) {
-         return 1000;
-      } else {
-         slopeSearchCache.put(currentKey, distance);
-         int smallest = 1000;
-         int searchDistance = distance + 1;
-         BlockState state = (BlockState)this.flowing_fluids$getSetPosCache(currentKey, level, statesAtPos, newPos).first();
-
-         for (Direction searchDir : Plane.HORIZONTAL) {
-            if (searchDir != fromDir) {
-               BlockPos searchPos = newPos.relative(searchDir);
-               short searchKey = ffCacheKey(sourcePosForKey, searchPos);
-               Pair<BlockState, FluidState> searchStates = this.flowing_fluids$getSetPosCache(searchKey, level, statesAtPos, searchPos);
-               if (this.flowing_fluids$canSpreadToOptionallySameOrEmpty(
-                  sourceFluid,
-                  sourceAmount,
-                  level,
-                  newPos,
-                  state,
-                  searchDir,
-                  searchPos,
-                  (BlockState)searchStates.first(),
-                  (FluidState)searchStates.second(),
-                  forceSlopeDownSameOrEmpty
-               )) {
-                  if (((FluidState)searchStates.second()).getAmount() < sourceAmount - 2
-                     || this.flowing_fluids$getSetFlowDownCache(searchKey, level, posCanFlowDown, searchPos, sourceFluid, forceSlopeDownSameOrEmpty)) {
-                     return searchDistance;
-                  }
-
-                  if (searchDistance < slopeFindDistance) {
-                     int next = this.flowing_fluids$getSlopeDistance(
-                        level,
-                        sourcePosForKey,
-                        searchDistance,
-                        searchDir.getOpposite(),
-                        sourceFluid,
-                        sourceAmount,
-                        searchPos,
-                        statesAtPos,
-                        posCanFlowDown,
-                        slopeSearchCache,
-                        forceSlopeDownSameOrEmpty,
-                        slopeFindDistance
-                     );
-                     if (next < smallest) {
-                        smallest = next;
-                     }
-                  }
+      Fluid fluid = fluidState.getType();
+      Short2BooleanMap posCanFlowDown = new Short2BooleanOpenHashMap();
+      posCanFlowDown.put(ffCacheKey(blockPos, blockPos), false);
+      int sourceAmount = amount + 1;
+      // a direction whose next block is already lower or can flow down wins right away (distance 0)
+      int n = directionsCanSpreadToSortedByAmount.size();
+      boolean anySearched = false;
+      for (Direction dir : directionsCanSpreadToSortedByAmount) {
+         BlockPos posDir = blockPos.relative(dir);
+         if (level.getFluidState(posDir).getAmount() >= amount - 1
+            && !this.flowing_fluids$getSetFlowDownCache(ffCacheKey(blockPos, posDir), level, posCanFlowDown, posDir, fluid, requiresSlope)) {
+            anySearched = true;
+         } else {
+            return dir;
+         }
+      }
+      if (!anySearched) {
+         return null;
+      }
+      ShortOpenHashSet visited = new ShortOpenHashSet();
+      LongArrayList layer = new LongArrayList();
+      IntArrayList labels = new IntArrayList();
+      for (int i = 0; i < n; i++) {
+         BlockPos posDir = blockPos.relative(directionsCanSpreadToSortedByAmount.get(i));
+         if (visited.add(ffCacheKey(blockPos, posDir))) {
+            layer.add(posDir.asLong());
+            labels.add(i);
+         }
+      }
+      LongArrayList next = new LongArrayList();
+      IntArrayList nextLabels = new IntArrayList();
+      BlockPos.MutableBlockPos node = new BlockPos.MutableBlockPos();
+      for (int distance = 1; !layer.isEmpty() && (distance == 1 || distance < slopeFindDistance); distance++) {
+         int found = distance + 1;
+         for (int k = 0; k < layer.size(); k++) {
+            node.set(layer.getLong(k));
+            BlockPos nodePos = node.immutable();
+            BlockState state = this.flowing_fluids$getSetPosCache(ffCacheKey(blockPos, nodePos), level, statesAtPos, nodePos).first();
+            for (Direction searchDir : Plane.HORIZONTAL) {
+               BlockPos searchPos = nodePos.relative(searchDir);
+               short searchKey = ffCacheKey(blockPos, searchPos);
+               // like the original: the first step never turns straight back into the start block
+               if (visited.contains(searchKey) || distance == 1 && searchPos.equals(blockPos)) {
+                  continue;
                }
+               Pair<BlockState, FluidState> searchStates = this.flowing_fluids$getSetPosCache(searchKey, level, statesAtPos, searchPos);
+               if (!this.flowing_fluids$canSpreadToOptionallySameOrEmpty(
+                  fluid, sourceAmount, level, nodePos, state, searchDir, searchPos, searchStates.first(), searchStates.second(), requiresSlope
+               )) {
+                  continue;
+               }
+               if (searchStates.second().getAmount() < sourceAmount - 2
+                  || this.flowing_fluids$getSetFlowDownCache(searchKey, level, posCanFlowDown, searchPos, fluid, requiresSlope)) {
+                  // the first drop found in the nearest layer, from the earliest direction
+                  return requiresSlope && found > slopeFindDistance ? null : directionsCanSpreadToSortedByAmount.get(labels.getInt(k));
+               }
+               visited.add(searchKey);
+               next.add(searchPos.asLong());
+               nextLabels.add(labels.getInt(k));
             }
          }
-
-         return smallest;
+         LongArrayList swapL = layer; layer = next; next = swapL; next.clear();
+         IntArrayList swapI = labels; labels = nextLabels; nextLabels = swapI; nextLabels.clear();
       }
+      // no drop in reach: like the original search, any direction is fine only when a slope is not required
+      return requiresSlope ? null : directionsCanSpreadToSortedByAmount.get(0);
    }
 
    @Unique
