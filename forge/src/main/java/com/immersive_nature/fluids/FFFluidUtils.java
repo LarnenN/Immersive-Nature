@@ -4,7 +4,6 @@ package com.immersive_nature.fluids;
 import com.google.common.collect.Collections2;
 import it.unimi.dsi.fastutil.Pair;
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
@@ -287,17 +286,20 @@ public class FFFluidUtils {
       boolean notifyListeners
    ) {
       List<BlockPos> toCheck = new ArrayList<>();
-      Set<BlockPos> seen = new HashSet<>();
+      // Immersive Nature: positions as numbers in a fast set instead of BlockPos objects in a HashSet (same positions)
+      it.unimi.dsi.fastutil.longs.LongOpenHashSet seen = new it.unimi.dsi.fastutil.longs.LongOpenHashSet();
       List<Direction> dirs = new ArrayList<>();
       toCheck.add(blockPos);
       if (ignore != null) {
-         seen.addAll(ignore);
+         for (BlockPos ignored : ignore) {
+            seen.add(ignored.asLong());
+         }
       }
 
       Consumer<BlockPos> addSurroundingPositions = blockPos1 -> {
          for (Direction direction : getCardinalsShuffle(levelAccessor.getRandom())) {
             BlockPos offset = blockPos1.relative(direction);
-            if (seen.add(offset)) {
+            if (seen.add(offset.asLong())) {
                toCheck.add(offset);
                if (notifyListeners) {
                   dirs.add(direction);
@@ -307,7 +309,7 @@ public class FFFluidUtils {
 
          if (doUp) {
             BlockPos up = blockPos1.above();
-            if (seen.add(up)) {
+            if (seen.add(up.asLong())) {
                toCheck.add(up);
                if (notifyListeners) {
                   dirs.add(Direction.UP);
@@ -317,7 +319,7 @@ public class FFFluidUtils {
 
          if (doDown) {
             BlockPos down = blockPos1.below();
-            if (seen.add(down)) {
+            if (seen.add(down.asLong())) {
                toCheck.add(down);
                if (notifyListeners) {
                   dirs.add(Direction.DOWN);
