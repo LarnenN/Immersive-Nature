@@ -34,7 +34,7 @@
 - Icicles and the ice sickle can no longer be eaten.
 - Lightning on sand now always has a 60% chance to make fulgurite (removed `lightning_growths.fulgurite_chance`).
 - Dynamic Trees: every burning branch chars, thin or thick (removed `charring.dynamic_trees.branch_charring` and the thin/medium/thick radius and chance options; `smoldering_chance` stays).
-- Rain water is always on (removed `rain_water.enabled`); it now appears up to 48 blocks from a player by default (`rain_water.radius`, was 20), and also in other dimensions where it rains (`rain_water.other_dimensions = true`).
+- Rain water is always on (removed `rain_water.enabled`) and no longer depends on where players are: it gathers in every loaded active chunk where it rains (the chunks around players, the spawn chunks and force-loaded chunks), as densely as it used to near a player. `rain_water.radius` and `rain_water.chance` were replaced by `rain_water.chance_per_chunk` (each chunk has a 1 in 7350 chance per tick, about once every 6 minutes per chunk). It also falls in other dimensions where it rains (`rain_water.other_dimensions = true`).
 - Weather2: its storms always count as rain and its sandstorms always make Immersive Nature sand piles (removed `weather2.storms_are_rain` and `weather2.sandstorms_make_sand_piles`). New rain water amounts per storm: rain 3, thunderstorm 2, high wind 0.5, hail 0.8, tornado 1.5 (all were 1).
 - Desire paths: sand needs twice as much walking to lose a layer (`sand_wear_to_change` 1000, was 500).
 - Removed Overgrowth's torch burn-out (Hardcore Torches does it) and its option to let animals spawn in caves; snow always falls like sand (removed `snow.gravity`).
