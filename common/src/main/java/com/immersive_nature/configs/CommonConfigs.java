@@ -302,7 +302,7 @@ public class CommonConfigs {
         builder.pop();
 
         builder.push("weather2");
-        builder.comment("How much rain water each kind of Weather2 storm makes, compared with normal rain (rain_water.chance): 1 = the same as normal rain, 2 = twice as much, 0.5 = half, 0 = no rain water under this storm. ")
+        builder.comment("How much rain water each kind of Weather2 storm makes, compared with normal rain (rain_water.chance_per_chunk): 1 = the same as normal rain, 2 = twice as much, 0.5 = half, 0 = no rain water under this storm. ")
                 .push("rain_water");
         WEATHER2_WATER_RAIN = builder.comment("Rain storm (/weather2 summon storm_rain)")
                 .define("storm_rain", 3.0, 0, 20);

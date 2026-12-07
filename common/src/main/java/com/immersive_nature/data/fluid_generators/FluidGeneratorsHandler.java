@@ -4,7 +4,6 @@ import com.google.common.collect.ImmutableList;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonElement;
-import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.JsonOps;
 import com.immersive_nature.ImmersiveNature;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
@@ -15,7 +14,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FlowingFluid;
@@ -90,34 +88,15 @@ public class FluidGeneratorsHandler extends RegistryAccessJsonReloadListener {
 
     }
 
-    public static Optional<Pair<BlockPos, @Nullable SoundEvent>> applyGenerators(FlowingFluid fluid, List<Direction> possibleFlowDir,
-                                                                                 BlockPos pos, Level level) {
-        var source = fluid.getSource();
-        if (!HAS_GENERATOR.contains(source)) return Optional.empty();
-        return applyGenerators(fluid, level.getFluidState(pos).isSource(), possibleFlowDir, pos, level);
-    }
-
-    /** Same, for a caller that already knows if the fluid at pos is a source (saves reading it again). */
-    public static Optional<Pair<BlockPos, @Nullable SoundEvent>> applyGenerators(FlowingFluid fluid, boolean isSource, List<Direction> possibleFlowDir,
-                                                                                 BlockPos pos, Level level) {
-        return applyGenerators(fluid, isSource, possibleFlowDir, pos, level, null);
-    }
-
-    /**
-     * Same, with the caller's cache of the blocks around pos (one slot per Direction, null = not read yet): blocks the
-     * generators read stay in it for the caller (only valid while no generator placed anything, i.e. the result is empty).
-     */
-    public static Optional<Pair<BlockPos, @Nullable SoundEvent>> applyGenerators(FlowingFluid fluid, boolean isSource, List<Direction> possibleFlowDir,
-                                                                                 BlockPos pos, Level level, @Nullable BlockState[] neighborCache) {
-        Generated result = applyGeneratorsAt(fluid, isSource, possibleFlowDir, pos, level, neighborCache);
-        return result == null ? Optional.empty() : Optional.of(Pair.of(result.pos(), result.generator().getSound()));
-    }
-
     /** What a generator made: the position it changed and the generator itself. */
     public record Generated(BlockPos pos, IFluidGenerator generator) {
     }
 
-    /** Same as applyGenerators, but also says which generator worked; null if none did. */
+    /**
+     * Runs the fluid's generators at pos (the still or the flowing list) and returns what the first one that worked
+     * made, or null. neighborCache is the caller's cache of the blocks around pos (one slot per Direction, null = not
+     * read yet): blocks the generators read stay in it for the caller (only valid while nothing was generated).
+     */
     @Nullable
     public static Generated applyGeneratorsAt(FlowingFluid fluid, boolean isSource, List<Direction> possibleFlowDir,
                                               BlockPos pos, Level level, @Nullable BlockState[] neighborCache) {

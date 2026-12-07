@@ -34,7 +34,6 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import com.immersive_nature.snow.CoreModule;
 import com.immersive_nature.snow.Hooks;
-import com.immersive_nature.snow.SnowCommonConfig;
 import com.immersive_nature.snow.network.SLavaSmokeEffectPacket;
 import com.immersive_nature.snow.util.CommonProxy;
 

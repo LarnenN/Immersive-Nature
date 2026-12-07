@@ -4,7 +4,6 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
@@ -12,7 +11,6 @@ import net.minecraft.world.level.material.Fluid;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 
 public interface IFluidGenerator extends Comparable<IFluidGenerator> {
@@ -39,10 +37,6 @@ public interface IFluidGenerator extends Comparable<IFluidGenerator> {
     Type<?> getType();
 
     int getPriority();
-
-    default SoundEvent getSound() {
-        return null;
-    }
 
     /** True if water next to the fluid can be what makes this generator work (lava hardening against water). */
     default boolean usesWater() {

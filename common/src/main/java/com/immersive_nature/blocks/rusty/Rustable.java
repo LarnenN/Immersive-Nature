@@ -69,16 +69,6 @@ public interface Rustable extends ChangeOverTimeBlock<Rustable.RustLevel> {
         return Optional.ofNullable(RUST_LEVEL_DECREASES.get().get(block));
     }
 
-    static Block getUnaffectedRustBlock(Block block) {
-        Block block2 = block;
-        Block block3 = RUST_LEVEL_DECREASES.get().get(block2);
-        while (block3 != null) {
-            block2 = block3;
-            block3 = RUST_LEVEL_DECREASES.get().get(block2);
-        }
-        return block2;
-    }
-
     default Optional<BlockState> getPrevious(BlockState state) {
         return Rustable.getDecreasedRustBlock(state.getBlock()).map(block -> block.withPropertiesOf(state));
     }
