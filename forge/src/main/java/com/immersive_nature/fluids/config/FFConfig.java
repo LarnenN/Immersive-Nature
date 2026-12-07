@@ -1,8 +1,7 @@
 // Flowing Fluids by Traben (https://github.com/Traben-0/flowing_fluids), LGPL-3.0. Built into Immersive Nature.
 package com.immersive_nature.fluids.config;
 
-import it.unimi.dsi.fastutil.ints.Int2IntOpenHashMap;
-import it.unimi.dsi.fastutil.ints.Int2IntMap.Entry;
+import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ObjectIterator;
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 import net.minecraft.core.BlockPos;
@@ -53,16 +52,13 @@ public class FFConfig {
    public FFConfig.DisplacementSounds displacementSounds = FFConfig.DisplacementSounds.BOTH;
    public float flowSoundChance = 0.15F;
    public int tickDelaySpread = 0;
-   public FFConfig.AutoPerformance autoPerformanceMode = FFConfig.AutoPerformance.OFF;
-   public int autoPerformanceUpdateRateSeconds = 10;
-   public float autoPerformanceMSPTargetMultiplier = 0.9F;
-   public boolean autoPerformanceShowMessages = true;
    public FFConfig.CreateWaterWheelMode create_waterWheelMode = FFConfig.CreateWaterWheelMode.REQUIRE_FLOW_OR_RIVER;
    public boolean create_infinitePipes = false;
    public int create_waterWheelFlowMaxTickInterval = 80;
    public ObjectOpenHashSet<String> fluidBlacklist = new ObjectOpenHashSet();
    public int defaultSeaLevelOverride = Integer.MIN_VALUE;
-   public Int2IntOpenHashMap dimensionSeaLevelOverrides = new Int2IntOpenHashMap();
+   /** Sea level per dimension, by dimension id (e.g. "minecraft:overworld"). */
+   public Object2IntOpenHashMap<String> dimensionSeaLevelOverrides = new Object2IntOpenHashMap<>();
    public static final ResourceLocation SERVER_CONFIG_PACKET_ID = FFFluidUtils.res("immersive_nature:fluids_config_packet");
 
    public boolean isFluidAllowed(Fluid fluid) {
@@ -144,10 +140,6 @@ public class FFConfig {
       this.displacementSounds = (FFConfig.DisplacementSounds)buffer.readEnum(FFConfig.DisplacementSounds.class);
       this.flowSoundChance = buffer.readFloat();
       this.tickDelaySpread = buffer.readVarInt();
-      this.autoPerformanceMode = (FFConfig.AutoPerformance)buffer.readEnum(FFConfig.AutoPerformance.class);
-      this.autoPerformanceUpdateRateSeconds = buffer.readVarInt();
-      this.autoPerformanceMSPTargetMultiplier = buffer.readFloat();
-      this.autoPerformanceShowMessages = buffer.readBoolean();
       this.create_waterWheelMode = (FFConfig.CreateWaterWheelMode)buffer.readEnum(FFConfig.CreateWaterWheelMode.class);
       this.create_infinitePipes = buffer.readBoolean();
       this.create_waterWheelFlowMaxTickInterval = buffer.readVarInt();
@@ -159,11 +151,11 @@ public class FFConfig {
       }
 
       this.defaultSeaLevelOverride = buffer.readVarInt();
-      this.dimensionSeaLevelOverrides = new Int2IntOpenHashMap();
+      this.dimensionSeaLevelOverrides = new Object2IntOpenHashMap<>();
       int mapSize = buffer.readVarInt();
 
       for (int i = 0; i < mapSize; i++) {
-         int key = buffer.readInt();
+         String key = buffer.readUtf();
          int value = buffer.readInt();
          this.dimensionSeaLevelOverrides.put(key, value);
       }
@@ -207,10 +199,6 @@ public class FFConfig {
       buffer.writeEnum(this.displacementSounds);
       buffer.writeFloat(this.flowSoundChance);
       buffer.writeVarInt(this.tickDelaySpread);
-      buffer.writeEnum(this.autoPerformanceMode);
-      buffer.writeVarInt(this.autoPerformanceUpdateRateSeconds);
-      buffer.writeFloat(this.autoPerformanceMSPTargetMultiplier);
-      buffer.writeBoolean(this.autoPerformanceShowMessages);
       buffer.writeEnum(this.create_waterWheelMode);
       buffer.writeBoolean(this.create_infinitePipes);
       buffer.writeVarInt(this.create_waterWheelFlowMaxTickInterval);
@@ -224,34 +212,11 @@ public class FFConfig {
 
       buffer.writeVarInt(this.defaultSeaLevelOverride);
       buffer.writeVarInt(this.dimensionSeaLevelOverrides.size());
-      var2 = this.dimensionSeaLevelOverrides.int2IntEntrySet().iterator();
-
-      while (var2.hasNext()) {
-         Entry entry = (Entry)var2.next();
-         buffer.writeInt(entry.getIntKey());
+      for (var entry : this.dimensionSeaLevelOverrides.object2IntEntrySet()) {
+         buffer.writeUtf(entry.getKey());
          buffer.writeInt(entry.getIntValue());
       }
 
-   }
-
-   public static enum AutoPerformance {
-      OFF,
-      HIGH_QUALITY_DEFAULT,
-      MEDIUM_QUALITY,
-      LOW_QUALITY;
-
-      public boolean enabled() {
-         return this != OFF;
-      }
-
-      public String pretty2() {
-         return switch (this) {
-            case OFF -> "";
-            case HIGH_QUALITY_DEFAULT -> "High Quality (Default)";
-            case MEDIUM_QUALITY -> "Medium Quality";
-            case LOW_QUALITY -> "Low Quality";
-         };
-      }
    }
 
    public static enum CreateWaterWheelMode {

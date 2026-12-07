@@ -200,15 +200,6 @@ public abstract class MixinFlowingFluid extends Fluid {
             return;
          }
 
-         if (FlowingFluids.debug_killFluidUpdatesUntilTime > 0L) {
-            long diff = FlowingFluids.debug_killFluidUpdatesUntilTime - System.currentTimeMillis();
-            if (diff > 0L) {
-               return;
-            }
-
-            FlowingFluids.debug_killFluidUpdatesUntilTime = 0L;
-         }
-
          FlowingFluids.isManeuveringFluids = true;
          int seaLevel = FFFluidUtils.seaLevel(level);
          boolean withinInfBiomeHeights = FlowingFluids.config.fastBiomeRefillAtSeaLevelOnly

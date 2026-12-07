@@ -52,6 +52,8 @@ public class ImmersiveNatureForge {
         MinecraftForge.EVENT_BUS.addListener(LegacyIdRemapper::onMissingMappings);
 
         com.immersive_nature.forge.rainwater.RainWater.init();
+        // /immersive_nature config: every option of the config file, changed in game
+        ConfigCommand.init();
 
         // water puts out smoldering wood and fire it touches when it arrives: LevelWaterArrivalMixin
 

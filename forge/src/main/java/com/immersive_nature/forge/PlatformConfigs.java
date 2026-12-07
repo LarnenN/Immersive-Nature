@@ -10,7 +10,7 @@ import com.immersive_nature.forge.overgrowth.Overgrowth;
 import com.immersive_nature.forge.overgrowth.configuration.ServerConfiguration;
 import com.immersive_nature.snow.SnowCommonConfig;
 import com.immersive_nature.snow.client.SnowClientConfig;
-import it.unimi.dsi.fastutil.ints.Int2IntOpenHashMap;
+import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 import net.mehvahdjukaar.moonlight.api.platform.configs.ConfigBuilder;
 import net.mehvahdjukaar.moonlight.api.platform.configs.forge.ConfigSpecWrapper;
@@ -42,6 +42,11 @@ public final class PlatformConfigs {
 
     // ---------------------------------------------------------------- common
 
+    /*
+     * Every default comes from where the setting is used: the snow fields' starting values (SnowCommonConfig,
+     * SnowClientConfig) and a fresh FFConfig for the fluids. The config spec built here is then the one list of
+     * options, used by the config file and by /immersive_nature config (ConfigCommand) alike.
+     */
     public static void addCommon(ConfigBuilder b) {
         b.comment("Overgrowth: slow changes of the world around you. Each number is how often that change is tried; 0 turns it off")
                 .push("overgrowth");
@@ -50,39 +55,40 @@ public final class PlatformConfigs {
 
         b.comment("Snow: snow layers that cover plants, slabs, stairs, fences and leaves, fall like sand and pile up during snowfall")
                 .push("snow");
-        bool(b, SNOW, "always_replaceable", "Snow can be replaced by any block, no matter how many layers it has", true, v -> SnowCommonConfig.snowAlwaysReplaceable = v);
-        bool(b, SNOW, "thinner_bounding_box", "The collision box of snow is halved", true, v -> SnowCommonConfig.thinnerBoundingBox = v);
-        bool(b, SNOW, "never_melt", "Snow never melts", false, v -> SnowCommonConfig.snowNeverMelt = v);
-        integer(b, SNOW, "spawn_max_light_level", "Snow falling from the sky only stays where the block light is at most this", 9, 0, 15, v -> SnowCommonConfig.snowSpawnMaxLightLevel = v);
-        integer(b, SNOW, "persist_max_light_level", "Snow melts where the block light is above this", 11, 0, 15, v -> SnowCommonConfig.snowPersistMaxLightLevel = v);
-        bool(b, SNOW, "reduce_fall_damage", "Snow reduces fall damage", true, v -> SnowCommonConfig.snowReduceFallDamage = v);
-        bool(b, SNOW, "sustain_grass", "Grass blocks don't turn into dirt under more than one snow layer", true, v -> SnowCommonConfig.sustainGrassIfLayerMoreThanOne = v);
-        bool(b, SNOW, "sneak_snowball", "Crouch and right-click snow to take a snowball", true, v -> SnowCommonConfig.sneakSnowball = v);
-        bool(b, SNOW, "fancy_snow_on_upper_slab", "Snow placed on a top slab becomes the detailed snow block", true, v -> SnowCommonConfig.fancySnowOnUpperSlab = v);
-        integer(b, SNOW, "mob_spawning_max_layers", "Mobs can spawn on snow with at most this many layers", 8, 1, 8, v -> SnowCommonConfig.mobSpawningMaxLayers = v);
+        bool(b, SNOW, "always_replaceable", "Snow can be replaced by any block, no matter how many layers it has", SnowCommonConfig.snowAlwaysReplaceable, v -> SnowCommonConfig.snowAlwaysReplaceable = v);
+        bool(b, SNOW, "thinner_bounding_box", "The collision box of snow is halved", SnowCommonConfig.thinnerBoundingBox, v -> SnowCommonConfig.thinnerBoundingBox = v);
+        bool(b, SNOW, "never_melt", "Snow never melts", SnowCommonConfig.snowNeverMelt, v -> SnowCommonConfig.snowNeverMelt = v);
+        integer(b, SNOW, "spawn_max_light_level", "Snow falling from the sky only stays where the block light is at most this", SnowCommonConfig.snowSpawnMaxLightLevel, 0, 15, v -> SnowCommonConfig.snowSpawnMaxLightLevel = v);
+        integer(b, SNOW, "persist_max_light_level", "Snow melts where the block light is above this", SnowCommonConfig.snowPersistMaxLightLevel, 0, 15, v -> SnowCommonConfig.snowPersistMaxLightLevel = v);
+        bool(b, SNOW, "reduce_fall_damage", "Snow reduces fall damage", SnowCommonConfig.snowReduceFallDamage, v -> SnowCommonConfig.snowReduceFallDamage = v);
+        bool(b, SNOW, "sustain_grass", "Grass blocks don't turn into dirt under more than one snow layer", SnowCommonConfig.sustainGrassIfLayerMoreThanOne, v -> SnowCommonConfig.sustainGrassIfLayerMoreThanOne = v);
+        bool(b, SNOW, "sneak_snowball", "Crouch and right-click snow to take a snowball", SnowCommonConfig.sneakSnowball, v -> SnowCommonConfig.sneakSnowball = v);
+        bool(b, SNOW, "fancy_snow_on_upper_slab", "Snow placed on a top slab becomes the detailed snow block", SnowCommonConfig.fancySnowOnUpperSlab, v -> SnowCommonConfig.fancySnowOnUpperSlab = v);
+        integer(b, SNOW, "mob_spawning_max_layers", "Mobs can spawn on snow with at most this many layers", SnowCommonConfig.mobSpawningMaxLayers, 1, 8, v -> SnowCommonConfig.mobSpawningMaxLayers = v);
         b.push("snow_cover");
-        bool(b, SNOW, "place_on_blocks", "Snow can be placed on some blocks (plants, fences, stairs...) to make them snow-covered", true, v -> SnowCommonConfig.placeSnowOnBlock = v);
-        bool(b, SNOW, "place_naturally", "Snowfall and world generation also cover such blocks, not only players", true, v -> SnowCommonConfig.placeSnowOnBlockNaturally = v);
-        bool(b, SNOW, "replace_worldgen_feature", "Snow made by world generation covers blocks the same way", true, v -> SnowCommonConfig.replaceWorldFeature = v);
-        bool(b, SNOW, "retain_original_blocks", "Turn snow-covered blocks back to normal over time (use before removing the mod)", false, v -> SnowCommonConfig.retainOriginalBlocks = v);
+        bool(b, SNOW, "place_on_blocks", "Snow can be placed on some blocks (plants, fences, stairs...) to make them snow-covered", SnowCommonConfig.placeSnowOnBlock, v -> SnowCommonConfig.placeSnowOnBlock = v);
+        bool(b, SNOW, "place_naturally", "Snowfall and world generation also cover such blocks, not only players", SnowCommonConfig.placeSnowOnBlockNaturally, v -> SnowCommonConfig.placeSnowOnBlockNaturally = v);
+        bool(b, SNOW, "replace_worldgen_feature", "Snow made by world generation covers blocks the same way", SnowCommonConfig.replaceWorldFeature, v -> SnowCommonConfig.replaceWorldFeature = v);
+        bool(b, SNOW, "retain_original_blocks", "Turn snow-covered blocks back to normal over time (use before removing the mod)", SnowCommonConfig.retainOriginalBlocks, v -> SnowCommonConfig.retainOriginalBlocks = v);
         b.pop();
         b.push("accumulation");
-        bool(b, SNOW, "during_snowfall", "Snow piles up during normal snowfall", true, v -> SnowCommonConfig.snowAccumulationDuringSnowfall = v);
-        bool(b, SNOW, "during_snowstorm", "Snow piles up during thunderstorms", true, v -> SnowCommonConfig.snowAccumulationDuringSnowstorm = v);
-        integer(b, SNOW, "max_layers", "The most layers snow piles up to. 9 = no limit", 8, 0, 9, v -> SnowCommonConfig.snowAccumulationMaxLayers = v);
+        bool(b, SNOW, "during_snowfall", "Snow piles up during normal snowfall", SnowCommonConfig.snowAccumulationDuringSnowfall, v -> SnowCommonConfig.snowAccumulationDuringSnowfall = v);
+        bool(b, SNOW, "during_snowstorm", "Snow piles up during thunderstorms", SnowCommonConfig.snowAccumulationDuringSnowstorm, v -> SnowCommonConfig.snowAccumulationDuringSnowstorm = v);
+        integer(b, SNOW, "max_layers", "The most layers snow piles up to. 9 = no limit", SnowCommonConfig.snowAccumulationMaxLayers, 0, 9, v -> SnowCommonConfig.snowAccumulationMaxLayers = v);
         Supplier<WarmBiomeMelt> melt = b.comment("What melts in warm biomes under the open sky (e.g. snow piled up by Weather2 snowstorms outside cold biomes). OFF = nothing, SNOW = snow layers (snowy stones under them thaw afterwards), SNOW_AND_ICE = snow and ice")
-                .define("melt_in_warm_biomes", WarmBiomeMelt.SNOW);
+                .define("melt_in_warm_biomes", SnowCommonConfig.snowAndIceMeltInWarmBiomes ? WarmBiomeMelt.SNOW_AND_ICE
+                        : SnowCommonConfig.snowMeltInWarmBiomes ? WarmBiomeMelt.SNOW : WarmBiomeMelt.OFF);
         SNOW.add(() -> {
             SnowCommonConfig.snowMeltInWarmBiomes = melt.get() != WarmBiomeMelt.OFF;
             SnowCommonConfig.snowAndIceMeltInWarmBiomes = melt.get() == WarmBiomeMelt.SNOW_AND_ICE;
         });
-        bool(b, SNOW, "natural_melting", "Snow thicker than one layer slowly melts down", true, v -> SnowCommonConfig.snowNaturalMelt = v);
-        bool(b, SNOW, "winter_only", "With a seasons mod, snow piles up only in winter", false, v -> SnowCommonConfig.accumulationWinterOnly = v);
-        integer(b, SNOW, "weather_tick_slowness", "How slowly rain and snow tick. 16 = default, higher = slower", 16, 1, 1000, v -> SnowCommonConfig.weatherTickSlowness = v);
+        bool(b, SNOW, "natural_melting", "Snow thicker than one layer slowly melts down", SnowCommonConfig.snowNaturalMelt, v -> SnowCommonConfig.snowNaturalMelt = v);
+        bool(b, SNOW, "winter_only", "With a seasons mod, snow piles up only in winter", SnowCommonConfig.accumulationWinterOnly, v -> SnowCommonConfig.accumulationWinterOnly = v);
+        integer(b, SNOW, "weather_tick_slowness", "How slowly rain and snow tick. 16 = default, higher = slower", SnowCommonConfig.weatherTickSlowness, 1, 1000, v -> SnowCommonConfig.weatherTickSlowness = v);
         b.pop();
         b.pop();
 
-        b.comment("Fluids: realistic, mostly finite water and lava that flow level by level. Most of these can also be changed in game with /flowing_fluids")
+        b.comment("Fluids: realistic, mostly finite water and lava that flow level by level. They can also be changed in game with /immersive_nature config")
                 .push("fluids");
         FFConfig d = new FFConfig();
         b.push("general");
@@ -112,19 +118,21 @@ public final class PlatformConfigs {
         fFloat(b, "animal_breeding_drinks_water_chance", "Chance that breeding animals drink a nearby water level", d.drinkWaterToBreedAnimalChance, c -> c.drinkWaterToBreedAnimalChance, (c, v) -> c.drinkWaterToBreedAnimalChance = v);
         fInt(b, "min_water_level_for_ice", "Water needs at least this many levels to freeze", d.minWaterLevelForIce, 1, 8, c -> c.minWaterLevelForIce, (c, v) -> c.minWaterLevelForIce = v);
         fInt(b, "default_sea_level_override", "Sea level used for refilling (-2147483648 = the world's own)", d.defaultSeaLevelOverride, Integer.MIN_VALUE, Integer.MAX_VALUE, c -> c.defaultSeaLevelOverride, (c, v) -> c.defaultSeaLevelOverride = v);
-        fList(b, "dimension_sea_level_overrides", "Sea level per dimension, as \"dimension_id=level\" (ids as used by /flowing_fluids)",
+        fList(b, "dimension_sea_level_overrides", "Sea level per dimension, as \"dimension_id=level\", e.g. [\"minecraft:the_nether=31\"]",
                 c -> {
                     List<String> l = new ArrayList<>();
-                    c.dimensionSeaLevelOverrides.int2IntEntrySet().forEach(e -> l.add(e.getIntKey() + "=" + e.getIntValue()));
+                    c.dimensionSeaLevelOverrides.object2IntEntrySet().forEach(e -> l.add(e.getKey() + "=" + e.getIntValue()));
                     return l;
                 },
                 (c, v) -> {
-                    Int2IntOpenHashMap m = new Int2IntOpenHashMap();
+                    Object2IntOpenHashMap<String> m = new Object2IntOpenHashMap<>();
                     for (String s : v) {
                         String[] p = s.split("=");
+                        // the dimension id must be a namespaced id (older numeric ids are ignored)
+                        if (p.length != 2 || !p[0].contains(":")) continue;
                         try {
-                            m.put(Integer.parseInt(p[0].trim()), Integer.parseInt(p[1].trim()));
-                        } catch (Exception ignored) {
+                            m.put(p[0].trim(), Integer.parseInt(p[1].trim()));
+                        } catch (NumberFormatException ignored) {
                         }
                     }
                     c.dimensionSeaLevelOverrides = m;
@@ -150,12 +158,6 @@ public final class PlatformConfigs {
         fEnum(b, "full_liquid_height", "How high a full fluid block is drawn", d.fullLiquidHeight, c -> c.fullLiquidHeight, (c, v) -> c.fullLiquidHeight = v);
         fFloat(b, "flow_sound_chance", "Chance for flowing water to make a sound", d.flowSoundChance, c -> c.flowSoundChance, (c, v) -> c.flowSoundChance = v);
         b.pop();
-        b.push("performance");
-        fEnum(b, "auto_performance_mode", "Lowers fluid quality automatically when the server is slow (OFF by default: the settings in this file are used as they are)", d.autoPerformanceMode, c -> c.autoPerformanceMode, (c, v) -> c.autoPerformanceMode = v);
-        fInt(b, "auto_performance_update_rate_seconds", "Seconds between automatic performance checks", d.autoPerformanceUpdateRateSeconds, 1, 3600, c -> c.autoPerformanceUpdateRateSeconds, (c, v) -> c.autoPerformanceUpdateRateSeconds = v);
-        fFloat(b, "auto_performance_mspt_target_multiplier", "Target tick time, as a part of the 50 ms a tick may take", d.autoPerformanceMSPTargetMultiplier, c -> c.autoPerformanceMSPTargetMultiplier, (c, v) -> c.autoPerformanceMSPTargetMultiplier = v);
-        fBool(b, "auto_performance_show_messages", "Tell operators when automatic performance changes something", d.autoPerformanceShowMessages, c -> c.autoPerformanceShowMessages, (c, v) -> c.autoPerformanceShowMessages = v);
-        b.pop();
         b.pop();
     }
 
@@ -173,7 +175,7 @@ public final class PlatformConfigs {
     }
 
     /**
-     * The /flowing_fluids commands change the settings in game; this writes them into the config file.
+     * Writes fluid settings changed through the API (FlowingFluidsApiImpl.setConfig) into the config file.
      * The file is written directly: Forge then reads it back and the values update everywhere.
      */
     public static synchronized void saveFluids() {
@@ -216,8 +218,8 @@ public final class PlatformConfigs {
 
     public static void addClient(ConfigBuilder b) {
         b.push("snow");
-        bool(b, SNOW_CLIENT, "particles_through_leaves", "Snowflakes fall under snow-covered leaves", true, v -> SnowClientConfig.particleThroughLeaves = v);
-        bool(b, SNOW_CLIENT, "snow_variants", "Some snow-covered plants look different", true, v -> {
+        bool(b, SNOW_CLIENT, "particles_through_leaves", "Snowflakes fall under snow-covered leaves", SnowClientConfig.particleThroughLeaves, v -> SnowClientConfig.particleThroughLeaves = v);
+        bool(b, SNOW_CLIENT, "snow_variants", "Some snow-covered plants look different", SnowClientConfig.snowVariants, v -> {
             boolean changed = SnowClientConfig.snowVariants != v;
             SnowClientConfig.snowVariants = v;
             if (changed) SnowClientConfig.reloadChunks();
