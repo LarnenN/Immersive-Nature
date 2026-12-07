@@ -43,16 +43,23 @@ public class FFFluidUtils {
    private static long lastFlowSoundTime = 0L;
 
    public static int seaLevel(LevelReader level) {
-      // Immersive Nature: DimensionType is a record, so its hashCode walks all of its fields on every call; only look
-      // it up when there are overrides at all (normally none)
+      // Immersive Nature: overrides are by dimension id (config fluids.refill_and_evaporation.dimension_sea_level_overrides),
+      // looked up only when there are any (normally none)
       var overrides = FlowingFluids.config.dimensionSeaLevelOverrides;
-      int override = overrides.isEmpty() ? Integer.MIN_VALUE : overrides.getOrDefault(level.dimensionType().hashCode(), Integer.MIN_VALUE);
+      int override = overrides.isEmpty() ? Integer.MIN_VALUE : overrides.getOrDefault(dimensionId(level), Integer.MIN_VALUE);
       if (override != Integer.MIN_VALUE) {
          return override;
       } else {
          int def = FlowingFluids.config.defaultSeaLevelOverride;
          return def != Integer.MIN_VALUE ? def : level.getSeaLevel();
       }
+   }
+
+   /** The dimension id of a level ("minecraft:overworld"), or "" if it can't be known (e.g. a client-only reader). */
+   private static String dimensionId(LevelReader level) {
+      if (level instanceof net.minecraft.world.level.Level l) return l.dimension().location().toString();
+      if (level instanceof net.minecraft.world.level.ServerLevelAccessor a) return a.getLevel().dimension().location().toString();
+      return "";
    }
 
    @NotNull

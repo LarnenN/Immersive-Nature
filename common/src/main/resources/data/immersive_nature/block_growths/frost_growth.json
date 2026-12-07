@@ -20,7 +20,7 @@
       "day": false
     }
   ],
-  "growth_chance": 0,
+  "growth_chance": 0.01,
   "growth_for_face": [
     {
       "direction": "up",
@@ -43,7 +43,19 @@
   "owners": [
     "minecraft:stone",
     "minecraft:grass_block",
-    "immersive_nature:rooted_grass_block"
+    "immersive_nature:rooted_grass_block",
+    "minecraft:dirt",
+    "minecraft:coarse_dirt",
+    "minecraft:podzol",
+    "minecraft:gravel",
+    "minecraft:cobblestone",
+    "minecraft:mossy_cobblestone",
+    "minecraft:andesite",
+    "minecraft:diorite",
+    "minecraft:granite",
+    "minecraft:deepslate",
+    "minecraft:tuff",
+    "minecraft:calcite"
   ],
   "replacing_target": {
     "predicate_type": "immersive_nature:block_set_match",

@@ -35,7 +35,6 @@ public class FlowingFluids {
    public static boolean pistonTick = false;
    @Nullable
    public static Direction lastPistonMoveDirection = null;
-   public static long debug_killFluidUpdatesUntilTime = 0L;
    public static boolean CREATE = false;
    public static boolean TWILIGHT_FOREST = false;
    public static Map<Fluid, List<TagKey<Block>>> nonDisplacerTags = new Object2ObjectOpenHashMap();

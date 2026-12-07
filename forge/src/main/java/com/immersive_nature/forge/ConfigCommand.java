@@ -1,0 +1,268 @@
+package com.immersive_nature.forge;
+
+import com.electronwill.nightconfig.core.UnmodifiableConfig;
+import com.immersive_nature.NaturePlatform;
+import com.immersive_nature.configs.CommonConfigs;
+import com.immersive_nature.fluids.FlowingFluids;
+import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.context.CommandContext;
+import com.mojang.brigadier.suggestion.Suggestions;
+import com.mojang.brigadier.suggestion.SuggestionsBuilder;
+import net.mehvahdjukaar.moonlight.api.platform.configs.forge.ConfigSpecWrapper;
+import net.minecraft.ChatFormatting;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraftforge.common.ForgeConfigSpec;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.RegisterCommandsEvent;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.TreeSet;
+import java.util.concurrent.CompletableFuture;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/**
+ * /immersive_nature config: reads and changes any option of the Immersive Nature config in game.
+ * The config file is the one place where the settings live: the command works on the same options the file has
+ * (with their comments, defaults and allowed values), writes the change into the file and applies it at once, so
+ * the file, the game and what clients are told always agree.
+ * <ul>
+ *     <li>{@code /immersive_nature config} lists the sections</li>
+ *     <li>{@code /immersive_nature config <section>} lists the options of a section with their values</li>
+ *     <li>{@code /immersive_nature config <option>} shows the value, the default, what is allowed and the description</li>
+ *     <li>{@code /immersive_nature config <option> <value>} changes it; {@code default} puts the default back.
+ *     Lists are written as {@code a,b,c}, an empty list as {@code []}</li>
+ * </ul>
+ */
+public final class ConfigCommand {
+    private static final String KEY = "immersive_nature.command.config.";
+    private static final Pattern RANGE = Pattern.compile("Range: (.*)$");
+
+    private ConfigCommand() {
+    }
+
+    public static void init() {
+        MinecraftForge.EVENT_BUS.addListener((RegisterCommandsEvent e) -> register(e.getDispatcher()));
+    }
+
+    private static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
+        dispatcher.register(Commands.literal("immersive_nature")
+                .requires(ConfigCommand::allowed)
+                .then(Commands.literal("config")
+                        .executes(ctx -> listSections(ctx.getSource()))
+                        .then(Commands.argument("option", StringArgumentType.word())
+                                .suggests(ConfigCommand::suggestOptions)
+                                .executes(ctx -> show(ctx.getSource(), StringArgumentType.getString(ctx, "option")))
+                                .then(Commands.argument("value", StringArgumentType.greedyString())
+                                        .suggests(ConfigCommand::suggestValues)
+                                        .executes(ctx -> set(ctx.getSource(), StringArgumentType.getString(ctx, "option"),
+                                                StringArgumentType.getString(ctx, "value")))))));
+    }
+
+    /** Operators, and the owner of a single player world (also without cheats). */
+    private static boolean allowed(CommandSourceStack source) {
+        if (source.hasPermission(2)) return true;
+        var server = source.getServer();
+        var player = source.getPlayer();
+        return server.isSingleplayer() && player != null && server.isSingleplayerOwner(player.getGameProfile());
+    }
+
+    // ---------------------------------------------------------------- the options of the config file
+
+    private record Option(String path, ForgeConfigSpec.ConfigValue<Object> value, ForgeConfigSpec.ValueSpec spec) {
+    }
+
+    private static ForgeConfigSpec spec() {
+        return ((ConfigSpecWrapper) CommonConfigs.SERVER_SPEC).getSpec();
+    }
+
+    /** Every option of the config, by its path ("fluids.general.water_tick_delay"), in file order. */
+    private static Map<String, Option> options() {
+        Map<String, Option> out = new LinkedHashMap<>();
+        ForgeConfigSpec spec = spec();
+        collect(spec.getValues(), spec.getSpec(), "", out);
+        return out;
+    }
+
+    @SuppressWarnings("unchecked")
+    private static void collect(UnmodifiableConfig values, UnmodifiableConfig specs, String prefix, Map<String, Option> out) {
+        for (Map.Entry<String, Object> e : values.valueMap().entrySet()) {
+            String path = prefix.isEmpty() ? e.getKey() : prefix + "." + e.getKey();
+            Object spec = specs.valueMap().get(e.getKey());
+            if (e.getValue() instanceof ForgeConfigSpec.ConfigValue<?> v && spec instanceof ForgeConfigSpec.ValueSpec vs) {
+                out.put(path, new Option(path, (ForgeConfigSpec.ConfigValue<Object>) v, vs));
+            } else if (e.getValue() instanceof UnmodifiableConfig sub && spec instanceof UnmodifiableConfig subSpec) {
+                collect(sub, subSpec, path, out);
+            }
+        }
+    }
+
+    private static TreeSet<String> sections(Map<String, Option> options) {
+        TreeSet<String> out = new TreeSet<>();
+        for (String path : options.keySet()) {
+            for (int i = path.indexOf('.'); i > 0; i = path.indexOf('.', i + 1)) out.add(path.substring(0, i));
+        }
+        return out;
+    }
+
+    // ---------------------------------------------------------------- commands
+
+    private static int listSections(CommandSourceStack source) {
+        TreeSet<String> top = new TreeSet<>();
+        for (String s : sections(options())) if (!s.contains(".")) top.add(s);
+        source.sendSuccess(() -> Component.translatable(KEY + "sections", String.join(", ", top)), false);
+        return top.size();
+    }
+
+    private static int show(CommandSourceStack source, String path) {
+        Map<String, Option> options = options();
+        Option option = options.get(path);
+        if (option == null) {
+            // a section: its options with their values
+            List<Option> inside = new ArrayList<>();
+            for (Option o : options.values()) if (o.path.startsWith(path + ".")) inside.add(o);
+            if (inside.isEmpty()) {
+                source.sendFailure(Component.translatable(KEY + "unknown", path));
+                return 0;
+            }
+            MutableComponent text = Component.translatable(KEY + "section", path);
+            for (Option o : inside) {
+                text.append("\n").append(Component.literal(o.path.substring(path.length() + 1)).withStyle(ChatFormatting.GRAY))
+                        .append(" = ").append(Component.literal(format(o.value.get())).withStyle(ChatFormatting.AQUA));
+            }
+            source.sendSuccess(() -> text, false);
+            return inside.size();
+        }
+        MutableComponent text = Component.literal(path).withStyle(ChatFormatting.YELLOW)
+                .append(" = ").append(Component.literal(format(option.value.get())).withStyle(ChatFormatting.AQUA))
+                .append("\n").append(Component.translatable(KEY + "default", format(option.spec.getDefault())));
+        String allowed = allowed(option);
+        if (allowed != null) text.append("\n").append(Component.translatable(KEY + "allowed", allowed));
+        String comment = option.spec.getComment();
+        if (comment != null && !comment.isBlank()) {
+            text.append("\n").append(Component.literal(RANGE.matcher(comment).replaceAll("").trim()).withStyle(ChatFormatting.GRAY));
+        }
+        source.sendSuccess(() -> text, false);
+        return 1;
+    }
+
+    private static int set(CommandSourceStack source, String path, String input) {
+        Option option = options().get(path);
+        if (option == null) {
+            source.sendFailure(Component.translatable(KEY + "unknown", path));
+            return 0;
+        }
+        Object value = input.trim().equalsIgnoreCase("default") ? option.spec.getDefault() : parse(option, input.trim());
+        if (value == null || !option.spec.test(value)) {
+            source.sendFailure(Component.translatable(KEY + "invalid", input, path, allowedOrType(option)));
+            return 0;
+        }
+        option.value.set(value);
+        option.value.save();
+        // the parts that copy their settings (snow, fluids) take them over now, and clients get the new fluid settings
+        NaturePlatform.applyCommonConfigs();
+        source.getServer().getPlayerList().getPlayers().forEach(FlowingFluids::sendConfigToClient);
+        source.sendSuccess(() -> Component.translatable(KEY + "set", path, format(option.value.get())), true);
+        return 1;
+    }
+
+    // ---------------------------------------------------------------- values
+
+    /** The text the player typed as a value of the option's type, or null if it isn't one. */
+    private static Object parse(Option option, String text) {
+        Object current = option.value.get();
+        Object def = option.spec.getDefault();
+        Object sample = def != null ? def : current;
+        try {
+            if (sample instanceof Boolean) {
+                if (text.equalsIgnoreCase("true") || text.equalsIgnoreCase("false")) return Boolean.parseBoolean(text);
+                return null;
+            }
+            if (sample instanceof Integer) return Integer.parseInt(text);
+            if (sample instanceof Long) return Long.parseLong(text);
+            if (sample instanceof Double) return Double.parseDouble(text);
+            if (sample instanceof Float) return Float.parseFloat(text);
+            if (sample instanceof Enum<?> e) {
+                for (Object c : e.getDeclaringClass().getEnumConstants()) {
+                    if (((Enum<?>) c).name().equalsIgnoreCase(text)) return c;
+                }
+                return null;
+            }
+            if (sample instanceof List<?>) {
+                String inner = text.startsWith("[") && text.endsWith("]") ? text.substring(1, text.length() - 1) : text;
+                List<String> list = new ArrayList<>();
+                for (String part : inner.split(",")) {
+                    String p = part.trim();
+                    if (p.startsWith("\"") && p.endsWith("\"") && p.length() >= 2) p = p.substring(1, p.length() - 1);
+                    if (!p.isEmpty()) list.add(p);
+                }
+                return list;
+            }
+            if (sample instanceof String) return text;
+        } catch (NumberFormatException e) {
+            return null;
+        }
+        return null;
+    }
+
+    private static String format(Object value) {
+        if (value instanceof List<?> list) return list.isEmpty() ? "[]" : String.join(", ", list.stream().map(String::valueOf).toList());
+        if (value instanceof Enum<?> e) return e.name();
+        return String.valueOf(value);
+    }
+
+    /** What values the option takes ("1 ~ 64", "true, false", the enum values), or null if anything of its type goes. */
+    private static String allowed(Option option) {
+        Object def = option.spec.getDefault();
+        if (def instanceof Boolean) return "true, false";
+        if (def instanceof Enum<?> e) {
+            return String.join(", ", Arrays.stream(e.getDeclaringClass().getEnumConstants()).map(c -> ((Enum<?>) c).name()).toList());
+        }
+        // Forge writes the range of a number option at the end of its comment ("Range: 1 ~ 64")
+        String comment = option.spec.getComment();
+        if (comment != null) {
+            Matcher m = RANGE.matcher(comment);
+            if (m.find()) return m.group(1).trim();
+        }
+        return null;
+    }
+
+    private static String allowedOrType(Option option) {
+        String allowed = allowed(option);
+        if (allowed != null) return allowed;
+        return option.spec.getDefault() instanceof List<?> ? "a,b,c / []" : "text";
+    }
+
+    // ---------------------------------------------------------------- suggestions
+
+    private static CompletableFuture<Suggestions> suggestOptions(CommandContext<CommandSourceStack> ctx, SuggestionsBuilder builder) {
+        Map<String, Option> options = options();
+        List<String> all = new ArrayList<>(sections(options));
+        all.addAll(options.keySet());
+        return SharedSuggestionProvider.suggest(all, builder);
+    }
+
+    private static CompletableFuture<Suggestions> suggestValues(CommandContext<CommandSourceStack> ctx, SuggestionsBuilder builder) {
+        Option option = options().get(StringArgumentType.getString(ctx, "option"));
+        if (option == null) return builder.buildFuture();
+        List<String> values = new ArrayList<>();
+        Object def = option.spec.getDefault();
+        if (def instanceof Boolean) values.addAll(List.of("true", "false"));
+        else if (def instanceof Enum<?> e) {
+            for (Object c : e.getDeclaringClass().getEnumConstants()) values.add(((Enum<?>) c).name());
+        } else {
+            values.add(format(option.value.get()).replace(", ", ","));
+        }
+        values.add("default");
+        return SharedSuggestionProvider.suggest(values, builder);
+    }
+}
