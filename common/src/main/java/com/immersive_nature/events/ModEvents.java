@@ -464,9 +464,10 @@ public class ModEvents {
 
     /**
      * Takes one level from the water block at pos: returns the water left, or null if none is left. Falling water
-     * (it keeps coming from above) and water inside waterlogged blocks are not used up.
+     * (it keeps coming from above) and water inside waterlogged blocks are not used up. Used when water puts out fire
+     * and when lava hardens against water.
      */
-    private static BlockState useWaterLevel(ServerLevel level, BlockPos pos, BlockState water) {
+    public static BlockState useWaterLevel(net.minecraft.world.level.Level level, BlockPos pos, BlockState water) {
         if (!(water.getBlock() instanceof net.minecraft.world.level.block.LiquidBlock)) return water;
         int lvl = water.getValue(net.minecraft.world.level.block.LiquidBlock.LEVEL);
         if (lvl >= 8) return water;

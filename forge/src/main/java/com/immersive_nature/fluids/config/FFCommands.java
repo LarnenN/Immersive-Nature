@@ -572,18 +572,7 @@ public class FFCommands {
                                                                a -> FlowingFluids.config.playerBlockDistanceForFlowing = a,
                                                                () -> FlowingFluids.config.playerBlockDistanceForFlowing
                                                             )
-                                                         ))
-                                                      .then(
-                                                         intCommand(
-                                                            "min_level_for_obsidian",
-                                                            "Controls the minimum level of lava that will convert to obsidian, this is useful for making obsidian form more consistently.\nThe default value is 6, and the maximum value is 8.",
-                                                            "level",
-                                                            0,
-                                                            8,
-                                                            a -> FlowingFluids.config.minLavaLevelForObsidian = a,
-                                                            () -> FlowingFluids.config.minLavaLevelForObsidian
-                                                         )
-                                                      ))
+                                                         )))
                                                    .then(seaLevelOverrides()))
                                                 .then(
                                                    ((LiteralArgumentBuilder)Commands.literal("random_tick_level_check_distance")

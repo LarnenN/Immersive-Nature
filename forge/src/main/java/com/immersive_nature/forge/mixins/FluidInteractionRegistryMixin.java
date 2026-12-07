@@ -3,6 +3,9 @@ package com.immersive_nature.forge.mixins;
 import com.immersive_nature.data.fluid_generators.FluidGeneratorsHandler;
 import com.immersive_nature.data.fluid_generators.IFluidGenerator;
 import com.immersive_nature.forge.FastFluidInteractions;
+import com.immersive_nature.fluids.LavaMeetsWater;
+import net.minecraftforge.common.ForgeMod;
+import net.minecraftforge.event.ForgeEventFactory;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.tags.FluidTags;
@@ -28,7 +31,8 @@ import java.util.Map;
  * interacts with what is around it. Immersive Nature's fluid generators run first; then Forge's registered
  * interactions are checked here in Forge's own order with Forge's result, but every block around is read once,
  * shared with the generators, and "is the neighbouring fluid of type X" checks compare that one read instead of
- * reading the neighbour again for each of them.
+ * reading the neighbour again for each of them. Lava touching water follows Immersive Nature's finite water rules
+ * (LavaMeetsWater) instead of Forge's "source makes obsidian, the rest cobblestone".
  */
 @Mixin(value = FluidInteractionRegistry.class, remap = false)
 public class FluidInteractionRegistryMixin {
@@ -44,11 +48,13 @@ public class FluidInteractionRegistryMixin {
         // the blocks around pos, each read at most once (null = not read yet), by Direction
         BlockState[] around = new BlockState[6];
         if (state.getBlock() instanceof LiquidBlock liquid) {
-            var successPos = FluidGeneratorsHandler.applyGenerators(liquid.getFluid(), fluidState.isSource(),
+            var generated = FluidGeneratorsHandler.applyGeneratorsAt(liquid.getFluid(), fluidState.isSource(),
                     FluidGeneratorsHandler.POSSIBLE_FLOW_DIRECTIONS, pos, level, around);
-            if (successPos.isPresent()) {
+            if (generated != null) {
                 if (fluidState.is(FluidTags.LAVA)) {
                     level.levelEvent(1501, pos, 0);
+                    // lava that hardened against water (andesite, granite, smooth basalt...) uses up 1 level of it
+                    if (generated.generator().usesWater() && LavaMeetsWater.active()) LavaMeetsWater.useTouchingWater(level, pos);
                 }
                 cir.setReturnValue(false);
                 return;
@@ -61,6 +67,8 @@ public class FluidInteractionRegistryMixin {
             return;
         }
         FluidType[] typeChecks = FastFluidInteractions.typeChecks(interactions);
+        // lava touching water: obsidian only from 8 levels of lava, stone from less, and 1 level of the water is used up
+        FluidType lavaMeetsWater = fluidState.getFluidType() == ForgeMod.LAVA_TYPE.get() && LavaMeetsWater.active() ? ForgeMod.WATER_TYPE.get() : null;
         for (Direction direction : LiquidBlock.POSSIBLE_FLOW_DIRECTIONS) {
             Direction side = direction.getOpposite();
             BlockPos relativePos = pos.relative(side);
@@ -77,7 +85,13 @@ public class FluidInteractionRegistryMixin {
                     matches = interaction.predicate().test(level, pos, relativePos, fluidState);
                 }
                 if (matches) {
-                    interaction.interaction().interact(level, pos, relativePos, fluidState);
+                    if (lavaMeetsWater != null && typeChecks[i] == lavaMeetsWater) {
+                        level.setBlockAndUpdate(pos, ForgeEventFactory.fireFluidPlaceBlockEvent(level, pos, pos, LavaMeetsWater.hardened(fluidState)));
+                        level.levelEvent(1501, pos, 0);
+                        LavaMeetsWater.useWater(level, relativePos);
+                    } else {
+                        interaction.interaction().interact(level, pos, relativePos, fluidState);
+                    }
                     cir.setReturnValue(true);
                     return;
                 }

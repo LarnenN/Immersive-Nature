@@ -27,7 +27,6 @@
     "RootedDirtBlockMixin",
     "ServerLevelMixin",
     "SnowballMixin",
-    "SnowLayerBlockMixin",
     "StemBlockMixin",
     "SugarCaneBlockMixin",
     "WorldGenRegionMixin",

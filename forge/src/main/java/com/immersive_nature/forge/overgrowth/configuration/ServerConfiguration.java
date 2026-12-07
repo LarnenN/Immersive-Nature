@@ -13,7 +13,6 @@ public class ServerConfiguration
     public final ForgeConfigSpec.IntValue farmlanddegration;
     public final ForgeConfigSpec.IntValue drylava;
     public final ForgeConfigSpec.IntValue drymud;
-    public final ForgeConfigSpec.IntValue spreadmud;
     public final ForgeConfigSpec.IntValue byecampfire;
     public final ForgeConfigSpec.IntValue spiderwebs;
     public final ForgeConfigSpec.IntValue byepath;
@@ -26,7 +25,6 @@ public class ServerConfiguration
         farmlanddegration = rate(builder, "farmland_degradation", "Farmland slowly degrades", 16);
         drylava = rate(builder, "lava_drying", "Small pools of lava cool into cobblestone", 17);
         drymud = rate(builder, "mud_drying", "Mud away from water dries into dirt when it doesn't rain", 7);
-        spreadmud = rate(builder, "mud_in_rain", "Rain turns dirt and grass under the open sky into mud", 64);
         byecampfire = rate(builder, "campfires_go_out", "Campfires go out over time unless they stand on a hay bale", 11);
         spiderwebs = rate(builder, "spider_webs", "Cobwebs appear around planks and stone bricks", 15);
         byepath = rate(builder, "path_decay", "Dirt paths turn back into dirt", 29);

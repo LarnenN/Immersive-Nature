@@ -341,7 +341,6 @@
   "immersive_nature.fluids.text.behaviour_settings_for_flowing_fluids_use": "流体行为设置，用于更改流体的行为。",
   "immersive_nature.fluids.text.controls_the_minimum_level_of_water": "控制能结冰的最低水位，可让未满的水也能结冰。\n默认为 4，最大为 8。",
   "immersive_nature.fluids.text.allows_you_to_set_a_block": "设置流体处理的方块距离，类似渲染距离，但用于流体流动。\n0 表示无限距离（适用于远离玩家的区块加载器）。\n默认为 0，最大为 256（但受服务器区块处理距离限制）。\n请注意，这只影响流动计算以及雨水等补充行为。",
-  "immersive_nature.fluids.text.controls_the_minimum_level_of_lava": "控制能变成黑曜石的最低熔岩量，可让黑曜石更稳定地生成。\n默认为 6，最大为 8。",
   "immersive_nature.fluids.text.sets_the_distance_fluids_will_check": "设置流体在随机刻中寻找其他流体以平衡水位的距离，0 表示关闭，当前为",
   "immersive_nature.fluids.text.random_tick_level_check_distance_set": "随机刻水位平衡距离设为",
   "immersive_nature.fluids.text.controls_if_boats_are_pushed_by": "控制船是否会被水面上看到的流动方向推动。\n要让船在未满的水中正常工作，必须关闭此项！！！",

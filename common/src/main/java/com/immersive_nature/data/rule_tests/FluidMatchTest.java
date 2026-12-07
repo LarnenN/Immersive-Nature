@@ -29,6 +29,14 @@ public class FluidMatchTest extends RuleTest {
         this.probability = chance;
     }
 
+    /** True if this test matches water (any fluid in the water tag). */
+    public boolean matchesWater() {
+        for (var holder : fluids) {
+            if (holder.value().is(net.minecraft.tags.FluidTags.WATER)) return true;
+        }
+        return false;
+    }
+
     @Override
     public boolean test(BlockState state, RandomSource random) {
         return state.getFluidState().is(fluids) && random.nextFloat() < this.probability;
