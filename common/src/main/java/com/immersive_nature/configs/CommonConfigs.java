@@ -20,7 +20,6 @@ public class CommonConfigs {
     public static final Supplier<Boolean> WATER_EROSION_MOSS;
     public static final Supplier<Boolean> WATER_EROSION_SOURCE_BREAK;
     public static final Supplier<Integer> RAIN_WATER_CHANCE;
-    public static final Supplier<Integer> RAIN_WATER_RADIUS;
     public static final Supplier<Integer> RAIN_WATER_AMOUNT;
     public static final Supplier<Boolean> RAIN_WATER_FLOODS;
     public static final Supplier<Boolean> RAIN_WATER_OTHER_DIMENSIONS;
@@ -258,10 +257,8 @@ public class CommonConfigs {
         builder.pop();
 
         builder.push("rain_water");
-        RAIN_WATER_CHANCE = builder.comment("Every tick, each player has a 1 in this number chance to make a spot of rain water nearby")
-                .define("chance", 200, 1, 100000);
-        RAIN_WATER_RADIUS = builder.comment("How far from the player (in blocks) rain water can appear")
-                .define("radius", 48, 1, 128);
+        RAIN_WATER_CHANCE = builder.comment("Every tick, each loaded chunk where it rains has a 1 in this number chance to make a spot of rain water in it. 7350 = about once every 6 minutes per chunk")
+                .define("chance_per_chunk", 7350, 1, 10000000);
         RAIN_WATER_AMOUNT = builder.comment("How many water levels each raindrop spot adds (1-8, Flowing Fluids levels): 8 = a full water block, 1 = a thin puddle. The water then flows by Flowing Fluids physics")
                 .define("amount", 4, 1, 8);
         RAIN_WATER_FLOODS = builder.comment("Rain also adds water to full water blocks (lakes, rivers, oceans), so long rain makes them rise and flood their shores. If false, rain only fills puddles up to a full block")

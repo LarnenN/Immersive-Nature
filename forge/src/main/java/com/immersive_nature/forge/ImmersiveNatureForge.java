@@ -29,7 +29,6 @@ public class ImmersiveNatureForge {
         new com.immersive_nature.snow.util.CommonProxy();
         new com.immersive_nature.fluids.FlowingFluidsInit();
         com.immersive_nature.forge.overgrowth.Overgrowth.init();
-        com.immersive_nature.forge.rainwater.RainWater.init();
         com.immersive_nature.integrations.forge.Weather2Compat.init();
         com.immersive_nature.forge.desirepaths.DesirePaths.init();
 
@@ -51,6 +50,8 @@ public class ImmersiveNatureForge {
 
         // old worlds: blocks and items of Immersive Weathering keep existing under the new id
         MinecraftForge.EVENT_BUS.addListener(LegacyIdRemapper::onMissingMappings);
+
+        com.immersive_nature.forge.rainwater.RainWater.init();
 
         // water puts out smoldering wood and fire it touches when it arrives: LevelWaterArrivalMixin
 

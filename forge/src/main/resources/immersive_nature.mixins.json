@@ -22,7 +22,8 @@
     "WebMixin",
     "OvergrowthChunkTickMixin",
     "LevelWaterArrivalMixin",
-    "FluidInteractionInfoMixin"
+    "FluidInteractionInfoMixin",
+    "ChunkMapAccessor"
   ],
   "injectors": {
     "defaultRequire": 1
