@@ -10,7 +10,6 @@
   ],
   "mixins": [
     "MixinAfterChunkGen",
-    "MixinBlockState",
     "MixinBoatFloating",
     "MixinBottleItem",
     "MixinBucketItem",

@@ -95,7 +95,7 @@ public class BlockGrowthHandler extends RegistryAccessJsonReloadListener {
         return c;
     }
 
-    /** Called by ServerLevelMixin for every position a chunk random tick picks (after the block's own random tick). */
+    /** Called by ServerLevelChunkTickMixin for every position a chunk random tick picks (after the block's own random tick). */
     public static void onRandomTick(ServerLevel level, BlockPos pos, BlockState state) {
         BlockCache cache = cacheFor(state.getBlock());
         IBlockGrowth[] growths = cache.bySource[TickSource.BLOCK_TICK.ordinal()];

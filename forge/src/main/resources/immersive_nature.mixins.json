@@ -20,7 +20,7 @@
     "FluidInteractionRegistryMixin",
     "SelfRustableMixin",
     "WebMixin",
-    "OvergrowthChunkTickMixin",
+    "ServerLevelChunkTickMixin",
     "LevelWaterArrivalMixin",
     "FluidInteractionInfoMixin",
     "ChunkMapAccessor"
