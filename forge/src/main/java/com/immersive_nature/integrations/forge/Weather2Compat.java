@@ -22,7 +22,7 @@ import java.util.WeakHashMap;
 /**
  * Compat with Weather2 (Corosus). Weather2 storms rain locally while vanilla weather stays clear,
  * so Immersive Nature asks Weather2 where its storms are (by reflection, Weather2 is optional):
- * rain water, rain refill, moss and everything else that uses Level#isRainingAt then works under them.
+ * rain water, moss and everything else that uses Level#isRainingAt then works under them.
  * Sandstorms pile up Immersive Nature sand piles instead of Weather2's own sand layer (see Weather2SandMixin).
  */
 public final class Weather2Compat {

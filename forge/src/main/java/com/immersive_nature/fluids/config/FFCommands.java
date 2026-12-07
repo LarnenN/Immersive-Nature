@@ -341,7 +341,7 @@ public class FFCommands {
    }
 
    public static LiteralArgumentBuilder<CommandSourceStack> drainAndFill() {
-      return (LiteralArgumentBuilder<CommandSourceStack>)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal(
+      return (LiteralArgumentBuilder<CommandSourceStack>)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal(
                                              "draining_and_filling"
                                           )
                                           .executes(
@@ -363,14 +363,6 @@ public class FFCommands {
                                           () -> FlowingFluids.config.evaporationNetherChance
                                        )
                                     ))
-                                 .then(
-                                    floatChanceCommand(
-                                       "water_rain_refill_chance",
-                                       "Sets the chance of non-full water tiles increasing their level while its rains and they are open to the sky, during random ticks. This provides access to renewable water given enough time.\nNOTE: this will always be forcibly limited to 1/3rd of the current water_puddle_evaporation_chance setting otherwise water will endlessly fill the world during rain, this does effectively cap this value to 0.33",
-                                       a -> FlowingFluids.config.rainRefillChance = a,
-                                       () -> FlowingFluids.config.rainRefillChance
-                                    )
-                                 ))
                               .then(
                                  floatChanceCommand(
                                     "water_infinite_biome_refill_chance",
@@ -419,14 +411,6 @@ public class FFCommands {
                      () -> FlowingFluids.config.concreteDrainsWaterChance
                   )
                ))
-            .then(
-               booleanCommand(
-                  "rain_fills_block_above",
-                  "Controls if rain will place new layers of water higher than the previous block of water was.",
-                  a -> FlowingFluids.config.rainFillsWaterHigherV2 = a,
-                  () -> FlowingFluids.config.rainFillsWaterHigherV2
-               )
-            ))
          .then(
             booleanCommand(
                "only_infinite_biomes_at_sea_level",
