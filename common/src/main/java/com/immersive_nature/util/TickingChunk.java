@@ -22,7 +22,7 @@ public final class TickingChunk {
     private TickingChunk() {
     }
 
-    /** Implemented by ServerLevel (ServerLevelMixin): the chunk whose random ticks run right now, or null. */
+    /** Implemented by ServerLevel (ServerLevelChunkTickMixin): the chunk whose random ticks run right now, or null. */
     public interface Holder {
         @Nullable
         LevelChunk immersiveNature$tickingChunk();

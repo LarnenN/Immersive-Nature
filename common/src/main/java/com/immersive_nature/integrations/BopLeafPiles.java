@@ -5,8 +5,8 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * Biomes O' Plenty's own leaf piles (biomesoplenty:*_leaf_pile) are never placed in world generation: leaf piles
- * come only from leaves, the Immersive Nature way (they fall from the trees above).
+ * Biomes O' Plenty's own leaf piles (biomesoplenty:*_leaf_pile): they burn like ours, throwing fire around themselves
+ * (ModEvents.afterBurn).
  */
 public final class BopLeafPiles {
 
