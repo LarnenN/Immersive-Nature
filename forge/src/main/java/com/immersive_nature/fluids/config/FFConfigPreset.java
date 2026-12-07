@@ -33,7 +33,7 @@ public abstract class FFConfigPreset {
          }
       };
       new FFConfigPreset(
-         "The No Infinite Biomes configuration for Flowing Fluids.\nThis will disable all infinite water settings for biomes such as oceans, rivers and swamps.\nBut this will keep rain refilling settings.\nThis setting will only change some config settings and will leave the rest as is.",
+         "The No Infinite Biomes configuration for Flowing Fluids.\nThis will disable all infinite water settings for biomes such as oceans, rivers and swamps.\nThis setting will only change some config settings and will leave the rest as is.",
          "infinite_biomes_off"
       ) {
          @Override
@@ -56,16 +56,6 @@ public abstract class FFConfigPreset {
             config.infiniteWaterBiomeNonConsumeChance = newConfig.infiniteWaterBiomeNonConsumeChance;
             config.infiniteWaterBiomeDrainSurfaceChance = newConfig.infiniteWaterBiomeDrainSurfaceChance;
             config.fastBiomeRefillAtSeaLevelOnly = newConfig.fastBiomeRefillAtSeaLevelOnly;
-            FlowingFluids.config = config;
-         }
-      };
-      new FFConfigPreset(
-         "The Rain Can Flood configuration for Flowing Fluids.\nThis will enable rain to fill water blocks higher than just source blocks, allowing rain to be capable of flooding areas.\nThis setting will only change some config settings and will leave the rest as is.",
-         "rain_can_flood"
-      ) {
-         @Override
-         public void apply(FFConfig config) {
-            config.rainFillsWaterHigherV2 = true;
             FlowingFluids.config = config;
          }
       };

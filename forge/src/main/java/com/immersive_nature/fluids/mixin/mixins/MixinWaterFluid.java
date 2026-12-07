@@ -2,7 +2,6 @@
 package com.immersive_nature.fluids.mixin.mixins;
 
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
-import it.unimi.dsi.fastutil.Pair;
 import java.util.Random;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -62,17 +61,12 @@ public abstract class MixinWaterFluid extends FlowingFluid {
                      return;
                   }
 
-                  if (this.ff$tryRainFill(level, blockPos, level.random.nextFloat(), at, isWithinInfBiomeHeights)) {
-                     return;
-                  }
-
                   if (this.ff$tryEvaporateNether(level, blockPos, amount, level.random.nextFloat())) {
                      return;
                   }
-
-               } else if (this.ff$tryRainFill(level, blockPos, level.random.nextFloat(), at, isWithinInfBiomeHeights)) {
-                  return;
                }
+               // Immersive Nature: no Flowing Fluids rain refill here. Rain adds water only through rain water
+               // (RainWater): it falls into the world as new water and then flows like any other water.
 
                this.ff$tryEvaporate(level, blockPos, amount, level.random.nextFloat(), at);
             }
@@ -81,25 +75,7 @@ public abstract class MixinWaterFluid extends FlowingFluid {
    }
 
    @Unique
-   private boolean ff$tryRainFill(Level level, BlockPos blockPos, float chance, com.immersive_nature.fluids.FFLazyLookup at, boolean isWithinInfBiomeHeights) {
-      if (chance < FlowingFluids.config.rainRefillChance
-         // Immersive Nature: only where rain really falls on the water: open sky and a rainy biome (no refill
-         // from snow in cold biomes); Weather2 storms count too (Level#isRainingAt knows them)
-         && level.isRainingAt(blockPos.above())
-         && (!isWithinInfBiomeHeights || !at.isInfBiome())
-         && !level.getBiome(blockPos).is(BiomeTags.HAS_VILLAGE_DESERT)) {
-         int amount = level.isThundering() ? 2 : 1;
-         Pair<Integer, Runnable> result = FFFluidUtils.placeConnectedFluidAmountAndPlaceAction(
-            level, blockPos, amount, this, 40, FlowingFluids.config.rainFillsWaterHigherV2, false
-         );
-         if ((Integer)result.first() != amount) {
-            ((Runnable)result.second()).run();
-            return true;
-         }
-      }
-
-      return false;
-   }
+   private static final float ff$RAIN_SEA_LEVEL_DRAIN_CHANCE = 0.3F;
 
    @Unique
    private boolean ff$tryBiomeFillOrDrain(
@@ -108,7 +84,8 @@ public abstract class MixinWaterFluid extends FlowingFluid {
       if (FFFluidUtils.seaLevel(level) == blockPos.getY()) {
          if (chance < FlowingFluids.config.infiniteWaterBiomeNonConsumeChance
             || chance < FlowingFluids.config.oceanRiverSwampRefillChance
-            || (level.isRaining() || level.isRainingAt(blockPos.above())) && chance < FlowingFluids.config.rainRefillChance) {
+            // in rain, extra water above sea level drains away faster (0.3 = the old rain_refill_chance default)
+            || (level.isRaining() || level.isRainingAt(blockPos.above())) && chance < ff$RAIN_SEA_LEVEL_DRAIN_CHANCE) {
             FluidState below = level.getFluidState(blockPos.below());
             if (below.getAmount() == 8 && below.is(FluidTags.WATER) && at.hasSkyLight() && at.isInfBiome()) {
                level.setBlockAndUpdate(blockPos, FFFluidUtils.getBlockForFluidByAmount(this, amount - 2));

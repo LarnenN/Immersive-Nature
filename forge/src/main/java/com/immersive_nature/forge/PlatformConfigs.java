@@ -101,8 +101,6 @@ public final class PlatformConfigs {
         fList(b, "fluid_blacklist", "Fluids that keep their normal behaviour, e.g. [\"minecraft:lava\"]", c -> new ArrayList<>(c.fluidBlacklist), (c, v) -> c.fluidBlacklist = new ObjectOpenHashSet<>(v));
         b.pop();
         b.push("refill_and_evaporation");
-        fFloat(b, "rain_refill_chance", "Chance for rain to refill water open to the sky", d.rainRefillChance, c -> c.rainRefillChance, (c, v) -> c.rainRefillChance = v);
-        fBool(b, "rain_fills_water_higher", "Rain can also raise water that is already one level from full", d.rainFillsWaterHigherV2, c -> c.rainFillsWaterHigherV2, (c, v) -> c.rainFillsWaterHigherV2 = v);
         fFloat(b, "ocean_river_swamp_refill_chance", "Chance for water in oceans, rivers and swamps to refill itself", d.oceanRiverSwampRefillChance, c -> c.oceanRiverSwampRefillChance, (c, v) -> c.oceanRiverSwampRefillChance = v);
         fBool(b, "fast_biome_refill_at_sea_level_only", "Oceans, rivers and swamps only refill at sea level", d.fastBiomeRefillAtSeaLevelOnly, c -> c.fastBiomeRefillAtSeaLevelOnly, (c, v) -> c.fastBiomeRefillAtSeaLevelOnly = v);
         fFloat(b, "infinite_biome_non_consume_chance", "Chance that taking water in an ocean, river or swamp doesn't use it up", d.infiniteWaterBiomeNonConsumeChance, c -> c.infiniteWaterBiomeNonConsumeChance, (c, v) -> c.infiniteWaterBiomeNonConsumeChance = v);
@@ -154,7 +152,7 @@ public final class PlatformConfigs {
         fFloat(b, "flow_sound_chance", "Chance for flowing water to make a sound", d.flowSoundChance, c -> c.flowSoundChance, (c, v) -> c.flowSoundChance = v);
         b.pop();
         b.push("performance");
-        fEnum(b, "auto_performance_mode", "Lowers fluid quality automatically when the server is slow", d.autoPerformanceMode, c -> c.autoPerformanceMode, (c, v) -> c.autoPerformanceMode = v);
+        fEnum(b, "auto_performance_mode", "Lowers fluid quality automatically when the server is slow (OFF by default: the settings in this file are used as they are)", d.autoPerformanceMode, c -> c.autoPerformanceMode, (c, v) -> c.autoPerformanceMode = v);
         fInt(b, "auto_performance_update_rate_seconds", "Seconds between automatic performance checks", d.autoPerformanceUpdateRateSeconds, 1, 3600, c -> c.autoPerformanceUpdateRateSeconds, (c, v) -> c.autoPerformanceUpdateRateSeconds = v);
         fFloat(b, "auto_performance_mspt_target_multiplier", "Target tick time, as a part of the 50 ms a tick may take", d.autoPerformanceMSPTargetMultiplier, c -> c.autoPerformanceMSPTargetMultiplier, (c, v) -> c.autoPerformanceMSPTargetMultiplier = v);
         fBool(b, "auto_performance_show_messages", "Tell operators when automatic performance changes something", d.autoPerformanceShowMessages, c -> c.autoPerformanceShowMessages, (c, v) -> c.autoPerformanceShowMessages = v);

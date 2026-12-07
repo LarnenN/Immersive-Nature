@@ -22,7 +22,6 @@ public class FFConfig {
    public boolean enableMod = true;
    public boolean enableDisplacement = true;
    public boolean enablePistonPushing = true;
-   public float rainRefillChance = 0.3F;
    public float oceanRiverSwampRefillChance = 1.0F;
    public float evaporationChanceV2 = 0.02F;
    public float evaporationNetherChance = 1.0F;
@@ -47,7 +46,6 @@ public class FFConfig {
    public float infiniteWaterBiomeNonConsumeChance = 0.01F;
    public float infiniteWaterBiomeDrainSurfaceChance = 0.5F;
    public int minWaterLevelForIce = 4;
-   public boolean rainFillsWaterHigherV2 = false;
    public int minLavaLevelForObsidian = 6;
    public boolean fastBiomeRefillAtSeaLevelOnly = false;
    public int playerBlockDistanceForFlowing = 0;
@@ -56,7 +54,7 @@ public class FFConfig {
    public FFConfig.DisplacementSounds displacementSounds = FFConfig.DisplacementSounds.BOTH;
    public float flowSoundChance = 0.15F;
    public int tickDelaySpread = 0;
-   public FFConfig.AutoPerformance autoPerformanceMode = FFConfig.AutoPerformance.HIGH_QUALITY_DEFAULT;
+   public FFConfig.AutoPerformance autoPerformanceMode = FFConfig.AutoPerformance.OFF;
    public int autoPerformanceUpdateRateSeconds = 10;
    public float autoPerformanceMSPTargetMultiplier = 0.9F;
    public boolean autoPerformanceShowMessages = true;
@@ -116,7 +114,6 @@ public class FFConfig {
       this.enableMod = buffer.readBoolean();
       this.enableDisplacement = buffer.readBoolean();
       this.enablePistonPushing = buffer.readBoolean();
-      this.rainRefillChance = buffer.readFloat();
       this.oceanRiverSwampRefillChance = buffer.readFloat();
       this.evaporationChanceV2 = buffer.readFloat();
       this.evaporationNetherChance = buffer.readFloat();
@@ -141,7 +138,6 @@ public class FFConfig {
       this.infiniteWaterBiomeNonConsumeChance = buffer.readFloat();
       this.infiniteWaterBiomeDrainSurfaceChance = buffer.readFloat();
       this.minWaterLevelForIce = buffer.readVarInt();
-      this.rainFillsWaterHigherV2 = buffer.readBoolean();
       this.minLavaLevelForObsidian = buffer.readVarInt();
       this.fastBiomeRefillAtSeaLevelOnly = buffer.readBoolean();
       this.playerBlockDistanceForFlowing = buffer.readVarInt();
@@ -182,7 +178,6 @@ public class FFConfig {
       buffer.writeBoolean(this.enableMod);
       buffer.writeBoolean(this.enableDisplacement);
       buffer.writeBoolean(this.enablePistonPushing);
-      buffer.writeFloat(this.rainRefillChance);
       buffer.writeFloat(this.oceanRiverSwampRefillChance);
       buffer.writeFloat(this.evaporationChanceV2);
       buffer.writeFloat(this.evaporationNetherChance);
@@ -207,7 +202,6 @@ public class FFConfig {
       buffer.writeFloat(this.infiniteWaterBiomeNonConsumeChance);
       buffer.writeFloat(this.infiniteWaterBiomeDrainSurfaceChance);
       buffer.writeVarInt(this.minWaterLevelForIce);
-      buffer.writeBoolean(this.rainFillsWaterHigherV2);
       buffer.writeVarInt(this.minLavaLevelForObsidian);
       buffer.writeBoolean(this.fastBiomeRefillAtSeaLevelOnly);
       buffer.writeVarInt(this.playerBlockDistanceForFlowing);
