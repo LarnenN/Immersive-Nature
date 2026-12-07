@@ -25,7 +25,8 @@ public abstract class DTCharredBranchMixin {
     @org.spongepowered.asm.mixin.Shadow(remap = false)
     public abstract int getRadius(net.minecraft.world.level.block.state.BlockState state);
 
-    private static java.lang.reflect.Method immersiveNature$allRadii;
+    @org.spongepowered.asm.mixin.Unique
+    private static volatile java.lang.reflect.Method immersiveNature$allRadii;
 
     @Inject(method = "isSameTree(Lcom/ferreusveritas/dynamictrees/block/branch/BranchBlock;)Z",
             at = @At("HEAD"), cancellable = true, remap = false, require = 0)
@@ -61,15 +62,20 @@ public abstract class DTCharredBranchMixin {
         Object connections = cir.getReturnValue();
         if (connections == null) return;
         try {
-            if (immersiveNature$allRadii == null) immersiveNature$allRadii = connections.getClass().getMethod("getAllRadii");
-            int[] radii = (int[]) immersiveNature$allRadii.invoke(connections);
+            java.lang.reflect.Method allRadii = immersiveNature$allRadii;
+            if (allRadii == null || !allRadii.getDeclaringClass().isInstance(connections)) {
+                allRadii = connections.getClass().getMethod("getAllRadii");
+                immersiveNature$allRadii = allRadii;
+            }
+            int[] radii = (int[]) allRadii.invoke(connections);
             int down = net.minecraft.core.Direction.DOWN.get3DDataValue();
             if (radii == null || radii.length <= down || radii[down] != 0) return;
             net.minecraft.core.BlockPos below = pos.below();
             if (level.getBlockState(below).isFaceSturdy(level, below, net.minecraft.core.Direction.UP)) {
                 radii[down] = getRadius(state);
             }
-        } catch (ReflectiveOperationException | ClassCastException ignored) {
+        } catch (ReflectiveOperationException | RuntimeException ignored) {
+            // another Dynamic Trees version or an addon's own connections: leave the model as Dynamic Trees made it
         }
     }
 }
