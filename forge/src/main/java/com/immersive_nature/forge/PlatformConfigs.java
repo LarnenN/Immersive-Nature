@@ -111,7 +111,6 @@ public final class PlatformConfigs {
         fFloat(b, "concrete_drains_water_chance", "Chance that concrete powder uses up the water that hardens it", d.concreteDrainsWaterChance, c -> c.concreteDrainsWaterChance, (c, v) -> c.concreteDrainsWaterChance = v);
         fFloat(b, "animal_breeding_drinks_water_chance", "Chance that breeding animals drink a nearby water level", d.drinkWaterToBreedAnimalChance, c -> c.drinkWaterToBreedAnimalChance, (c, v) -> c.drinkWaterToBreedAnimalChance = v);
         fInt(b, "min_water_level_for_ice", "Water needs at least this many levels to freeze", d.minWaterLevelForIce, 1, 8, c -> c.minWaterLevelForIce, (c, v) -> c.minWaterLevelForIce = v);
-        fInt(b, "min_lava_level_for_obsidian", "Lava needs at least this many levels to make obsidian", d.minLavaLevelForObsidian, 1, 8, c -> c.minLavaLevelForObsidian, (c, v) -> c.minLavaLevelForObsidian = v);
         fInt(b, "default_sea_level_override", "Sea level used for refilling (-2147483648 = the world's own)", d.defaultSeaLevelOverride, Integer.MIN_VALUE, Integer.MAX_VALUE, c -> c.defaultSeaLevelOverride, (c, v) -> c.defaultSeaLevelOverride = v);
         fList(b, "dimension_sea_level_overrides", "Sea level per dimension, as \"dimension_id=level\" (ids as used by /flowing_fluids)",
                 c -> {

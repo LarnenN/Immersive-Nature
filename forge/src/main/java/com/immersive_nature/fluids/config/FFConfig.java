@@ -46,7 +46,6 @@ public class FFConfig {
    public float infiniteWaterBiomeNonConsumeChance = 0.01F;
    public float infiniteWaterBiomeDrainSurfaceChance = 0.5F;
    public int minWaterLevelForIce = 4;
-   public int minLavaLevelForObsidian = 6;
    public boolean fastBiomeRefillAtSeaLevelOnly = false;
    public int playerBlockDistanceForFlowing = 0;
    public float concreteDrainsWaterChance = 0.5F;
@@ -138,7 +137,6 @@ public class FFConfig {
       this.infiniteWaterBiomeNonConsumeChance = buffer.readFloat();
       this.infiniteWaterBiomeDrainSurfaceChance = buffer.readFloat();
       this.minWaterLevelForIce = buffer.readVarInt();
-      this.minLavaLevelForObsidian = buffer.readVarInt();
       this.fastBiomeRefillAtSeaLevelOnly = buffer.readBoolean();
       this.playerBlockDistanceForFlowing = buffer.readVarInt();
       this.concreteDrainsWaterChance = buffer.readFloat();
@@ -202,7 +200,6 @@ public class FFConfig {
       buffer.writeFloat(this.infiniteWaterBiomeNonConsumeChance);
       buffer.writeFloat(this.infiniteWaterBiomeDrainSurfaceChance);
       buffer.writeVarInt(this.minWaterLevelForIce);
-      buffer.writeVarInt(this.minLavaLevelForObsidian);
       buffer.writeBoolean(this.fastBiomeRefillAtSeaLevelOnly);
       buffer.writeVarInt(this.playerBlockDistanceForFlowing);
       buffer.writeFloat(this.concreteDrainsWaterChance);

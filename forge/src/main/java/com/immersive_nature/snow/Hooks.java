@@ -364,6 +364,16 @@ public final class Hooks {
 		if (CommonProxy.terraforged) {
 			return;
 		}
+		// Immersive Nature: rain melts snow. While rain (not snow) falls on it, every random tick takes one layer off,
+		// so thin snow is gone within a minute or two and a full stack within a rain. This is the only rain rule for
+		// snow (the old Immersive Weathering one removed the whole stack and fought with this tick).
+		if (!SnowCommonConfig.snowNeverMelt && level.isRainingAt(pos.above())) {
+			SnowVariant snow = (SnowVariant) state.getBlock();
+			if (snow.layers(state, level, pos) > 0) {
+				level.setBlockAndUpdate(pos, snow.decreaseLayer(state, level, pos, false));
+				return;
+			}
+		}
 		if (chance != 1 && random.nextFloat() > chance) {
 			return;
 		}

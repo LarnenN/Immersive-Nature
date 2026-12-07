@@ -114,6 +114,11 @@ public abstract class MixinLavaFluid extends FlowingFluid {
       if (FlowingFluids.config.enableMod && FlowingFluids.config.isFluidAllowed(this)) {
          BlockPos above = blockPos.above();
          FFFluidUtils.setFluidStateAtPosToNewAmount(levelAccessor, above, Fluids.LAVA, levelAccessor.getFluidState(above).getAmount() - 1);
+         // Immersive Nature: the water block that became stone loses only 1 level, the rest is pushed aside (unless
+         // Flowing Fluids' displacement already did that when the stone was placed)
+         if (com.immersive_nature.fluids.LavaMeetsWater.active() && (FlowingFluids.isManeuveringFluids || !FlowingFluids.config.enableDisplacement)) {
+            com.immersive_nature.fluids.LavaMeetsWater.pushAsideWaterUnderStone(levelAccessor, blockPos, blockState);
+         }
       }
    }
 }

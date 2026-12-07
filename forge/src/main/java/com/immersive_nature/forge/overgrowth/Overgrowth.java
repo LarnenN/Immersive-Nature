@@ -29,12 +29,12 @@ public final class Overgrowth {
         ITransformationHandler.HANDLERS.add(new LavaDry());
         ITransformationHandler.HANDLERS.add(new NightCampfire());
         ITransformationHandler.HANDLERS.add(new UndoPath());
-        ITransformationHandler.HANDLERS.add(new MuddyRain());
         ITransformationHandler.HANDLERS.add(new MudDry());
         ITransformationHandler.HANDLERS.add(new NyliumSpread());
         ITransformationHandler.HANDLERS.add(new SpawnEntities());
 
 
         // Entity paths are handled by Immersive Nature's Desire Paths (grass, podzol)
+        // Mud is made only by water soaking into the ground (WaterSoaking), not straight from rain
     }
 }

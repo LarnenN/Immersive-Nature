@@ -341,7 +341,6 @@
   "immersive_nature.fluids.text.behaviour_settings_for_flowing_fluids_use": "Ajustes de comportamiento de los fluidos: cómo se comportan los fluidos.",
   "immersive_nature.fluids.text.controls_the_minimum_level_of_water": "El nivel mínimo de agua que se congela; útil para que se forme hielo en agua incompleta.\nPor defecto 4 y máximo 8.",
   "immersive_nature.fluids.text.allows_you_to_set_a_block": "Distancia en bloques a la que se procesan los fluidos, como la distancia de renderizado pero para el flujo.\n0 significa sin límite (funciona con cargadores de chunks lejos de los jugadores).\nPor defecto 0 y máximo 256 (aunque limitado por la distancia de procesado de chunks del servidor).\nSolo afecta al cálculo del flujo y al rellenado, como el de la lluvia.",
-  "immersive_nature.fluids.text.controls_the_minimum_level_of_lava": "El nivel mínimo de lava que se convierte en obsidiana; útil para que la obsidiana se forme de forma más constante.\nPor defecto 6 y máximo 8.",
   "immersive_nature.fluids.text.sets_the_distance_fluids_will_check": "Distancia a la que los fluidos buscan otros fluidos para igualar el nivel en ticks aleatorios, 0 lo desactiva, ahora es",
   "immersive_nature.fluids.text.random_tick_level_check_distance_set": "Distancia de igualado en ticks aleatorios:",
   "immersive_nature.fluids.text.controls_if_boats_are_pushed_by": "Si las barcas se empujan según el ángulo de flujo que el agua muestra en la superficie.\n¡¡¡DEBE ESTAR DESACTIVADO PARA QUE LAS BARCAS FUNCIONEN BIEN EN AGUA INCOMPLETA!!!",

@@ -87,6 +87,11 @@ public class SelfFluidGenerator implements IFluidGenerator {
     }
 
     @Override
+    public boolean usesWater() {
+        return adjacentBlocksCondition.usesWater();
+    }
+
+    @Override
     public Optional<BlockPos> tryGenerating(List<Direction> possibleFlowDir, BlockPos pos, Level level, BlockState[] neighborCache) {
 
         if (!adjacentBlocksCondition.isMet(possibleFlowDir, pos, level, neighborCache, positionTests))
@@ -130,6 +135,17 @@ public class SelfFluidGenerator implements IFluidGenerator {
             this.upBlock = upBlock.orElse(null);
             this.downBlock = downBlock.orElse(null);
 
+        }
+
+        /** One of the conditions is "water next to it". */
+        public boolean usesWater() {
+            for (var r : anyBlocks) if (isWater(r)) return true;
+            for (var r : sidesBlocks) if (isWater(r)) return true;
+            return isWater(upBlock) || isWater(downBlock);
+        }
+
+        private static boolean isWater(@org.jetbrains.annotations.Nullable RuleTest test) {
+            return test instanceof com.immersive_nature.data.rule_tests.FluidMatchTest fluidTest && fluidTest.matchesWater();
         }
 
         public boolean isMet(List<Direction> possibleFlowDir, BlockPos pos, Level level,

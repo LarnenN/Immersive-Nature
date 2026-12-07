@@ -44,6 +44,11 @@ public interface IFluidGenerator extends Comparable<IFluidGenerator> {
         return null;
     }
 
+    /** True if water next to the fluid can be what makes this generator work (lava hardening against water). */
+    default boolean usesWater() {
+        return false;
+    }
+
 
     default int compareTo(@NotNull IFluidGenerator o) {
         return Integer.compare(this.getPriority(), o.getPriority());

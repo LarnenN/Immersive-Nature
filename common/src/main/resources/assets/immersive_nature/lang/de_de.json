@@ -341,7 +341,6 @@
   "immersive_nature.fluids.text.behaviour_settings_for_flowing_fluids_use": "Einstellungen dafür, wie sich Flüssigkeiten verhalten.",
   "immersive_nature.fluids.text.controls_the_minimum_level_of_water": "Der minimale Wasserstand, der gefrieren kann. Nützlich, damit sich Eis auch auf nicht vollem Wasser bildet.\nStandard 4, Maximum 8.",
   "immersive_nature.fluids.text.allows_you_to_set_a_block": "Eine Blockentfernung, in der Flüssigkeiten verarbeitet werden, ähnlich der Sichtweite, nur fürs Fließen.\n0 bedeutet unbegrenzt (funktioniert mit Chunkloadern fern von Spielern).\nStandard 0, Maximum 256 (begrenzt durch die Chunk-Verarbeitungsweite des Servers).\nBetrifft nur die Fließberechnung und das Auffüllen, z. B. durch Regen.",
-  "immersive_nature.fluids.text.controls_the_minimum_level_of_lava": "Der minimale Lavastand, der zu Obsidian werden kann. Nützlich, damit Obsidian zuverlässiger entsteht.\nStandard 6, Maximum 8.",
   "immersive_nature.fluids.text.sets_the_distance_fluids_will_check": "Die Entfernung, in der Flüssigkeiten bei Zufallsticks nach anderen Flüssigkeiten suchen, um den Stand auszugleichen. 0 = aus, aktuell",
   "immersive_nature.fluids.text.random_tick_level_check_distance_set": "Ausgleichsentfernung bei Zufallsticks:",
   "immersive_nature.fluids.text.controls_if_boats_are_pushed_by": "Legt fest, ob Boote von dem Fließwinkel geschoben werden, den das Wasser an der Oberfläche zeigt.\nMUSS AUS SEIN, DAMIT BOOTE IN NICHT VOLLEM WASSER RICHTIG FUNKTIONIEREN!!!",
