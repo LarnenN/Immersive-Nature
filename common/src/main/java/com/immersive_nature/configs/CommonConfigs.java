@@ -259,8 +259,8 @@ public class CommonConfigs {
         builder.push("rain_water");
         RAIN_WATER_CHANCE = builder.comment("Every tick, each loaded chunk where it rains has a 1 in this number chance to make a spot of rain water in it. 7350 = about once every 6 minutes per chunk")
                 .define("chance_per_chunk", 7350, 1, 10000000);
-        RAIN_WATER_AMOUNT = builder.comment("How many water levels each raindrop spot adds (1-8, Flowing Fluids levels): 8 = a full water block, 1 = a thin puddle. The water then flows by Flowing Fluids physics")
-                .define("amount", 4, 1, 8);
+        RAIN_WATER_AMOUNT = builder.comment("How many water levels each spot of rain water adds (1-8, Flowing Fluids levels): 1 = one level, the thinnest puddle, 8 = a full water block. The water then flows by Flowing Fluids physics")
+                .define("amount", 1, 1, 8);
         RAIN_WATER_FLOODS = builder.comment("Rain also adds water to full water blocks (lakes, rivers, oceans), so long rain makes them rise and flood their shores. If false, rain only fills puddles up to a full block")
                 .define("floods", true);
         RAIN_WATER_OTHER_DIMENSIONS = builder.comment("Also gather rain water in dimensions other than the Overworld")
