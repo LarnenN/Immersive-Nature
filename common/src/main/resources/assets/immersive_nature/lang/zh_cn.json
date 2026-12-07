@@ -356,7 +356,7 @@
   "immersive_nature.fluids.text.fluids_now_render_affect_entities_up_4": "流体现在渲染并影响实体至方块高度。",
   "immersive_nature.fluids.text.fluids_now_render_affect_entities_up_5": "流体现在渲染并影响实体至半个方块高度。",
   "immersive_nature.fluids.text.all_fluids_now_render_affect_entities": "所有流体现在以 1 像素的高度渲染并影响实体。",
-  "immersive_nature.fluids.text.modifies_the_distance_fluids_will_search": "修改流体寻找向下流动的斜坡的距离。\n原版中水总是 4，熔岩则根据是否在下界在 2 到 4 之间。\n§4警告：此设置是流体流动卡顿的最大来源，被限制为 8（更高会冻结你的世界），强烈建议不要超过默认值 4。",
+  "immersive_nature.fluids.text.modifies_the_distance_fluids_will_search": "修改流体寻找向下流动的斜坡的距离。\n原版中水总是 4，熔岩则根据是否在下界在 2 到 4 之间。\n§4警告：此设置是流体流动卡顿的最大来源。水最多搜索 64 格（默认 16），熔岩最多 8 格；数值越高，服务器负担越大。",
   "immersive_nature.fluids.text.modifies_the_distance_water_will_search": "修改水寻找向下流动的斜坡的距离。\n原版中水总是 4。\n当前水流动距离为",
   "immersive_nature.fluids.text.water_flow_distance_set_to": "水流动距离设为",
   "immersive_nature.fluids.text.modifies_the_distance_lava_will_search": "修改熔岩在主世界中寻找向下流动的斜坡的距离。\n原版中主世界的熔岩总是 2。\n当前熔岩流动距离为",

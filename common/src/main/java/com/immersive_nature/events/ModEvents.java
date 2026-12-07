@@ -431,9 +431,8 @@ public class ModEvents {
      */
     private static final Direction[] WATER_TOUCH_DIRECTIONS = Direction.values();
 
-    public static void waterTouches(net.minecraft.world.level.LevelAccessor levelAccessor, BlockPos pos, BlockState state) {
-        if (!(levelAccessor instanceof ServerLevel level) || !CommonConfigs.WATER_EXTINGUISHES.get()) return;
-        if (!state.getFluidState().is(net.minecraft.tags.FluidTags.WATER)) return;
+    public static void waterTouches(ServerLevel level, BlockPos pos, BlockState state) {
+        if (!CommonConfigs.WATER_EXTINGUISHES.get()) return;
         boolean hissed = false;
         BlockState water = state;
         BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();

@@ -42,13 +42,6 @@ import com.immersive_nature.fluids.config.FFConfig;
 @Mixin({FlowingFluid.class})
 public abstract class MixinFlowingFluid extends Fluid {
    @Unique
-   private static short ffCacheKey(BlockPos sourcePos, BlockPos spreadPos) {
-      int i = spreadPos.getX() - sourcePos.getX();
-      int j = spreadPos.getZ() - sourcePos.getZ();
-      return (short)((i + 128 & 0xFF) << 8 | j + 128 & 0xFF);
-   }
-
-   @Unique
    private static boolean ff$handleWaterLoggedFlowAndReturnIfHandled(
       Level level, BlockPos posFrom, FluidState fluidState, int amount, BlockState thisState, BlockPos posTo, BlockState stateTo, int destFluidAmount,
       boolean flowingDown

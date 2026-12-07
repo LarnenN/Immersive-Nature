@@ -3,6 +3,7 @@ package com.immersive_nature.forge.mixins;
 import com.immersive_nature.data.fluid_generators.FluidGeneratorsHandler;
 import com.immersive_nature.data.fluid_generators.IFluidGenerator;
 import com.immersive_nature.forge.FastFluidInteractions;
+import com.immersive_nature.fluids.FlowingFluids;
 import com.immersive_nature.fluids.LavaMeetsWater;
 import net.minecraftforge.common.ForgeMod;
 import net.minecraftforge.event.ForgeEventFactory;
@@ -43,6 +44,20 @@ public class FluidInteractionRegistryMixin {
 
     @Inject(method = "canInteract", at = @At("HEAD"), cancellable = true)
     private static void immersiveWeatheringDataFluidInteraction(Level level, BlockPos pos, CallbackInfoReturnable<Boolean> cir) {
+        // A fluid that turns into a block here (lava hardening into obsidian, stone, basalt...) is used up by it:
+        // Flowing Fluids must not push its levels aside as it does for a block placed into a fluid, or the lava
+        // would be both the new block and the lava pushed next to it.
+        boolean wasManeuvering = FlowingFluids.isManeuveringFluids;
+        FlowingFluids.isManeuveringFluids = true;
+        try {
+            immersiveNature$interact(level, pos, cir);
+        } finally {
+            FlowingFluids.isManeuveringFluids = wasManeuvering;
+        }
+    }
+
+    @org.spongepowered.asm.mixin.Unique
+    private static void immersiveNature$interact(Level level, BlockPos pos, CallbackInfoReturnable<Boolean> cir) {
         BlockState state = level.getBlockState(pos);
         FluidState fluidState = state.getFluidState();
         // the blocks around pos, each read at most once (null = not read yet), by Direction

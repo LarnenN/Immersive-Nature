@@ -1,6 +1,5 @@
 package com.immersive_nature.util;
 
-import com.mojang.datafixers.util.Pair;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
@@ -38,8 +37,8 @@ public interface PatchSpreader<T extends Enum<?>> {
      * Should be called on block placement or to refresh the state
      */
     default boolean getWantedWeatheringState(boolean hasTicked, BlockPos pos, Level level, int maxRecursion) {
-        // Called on every neighbor update of a weatherable block and recursively for its neighbors, so it avoids
-        // maps and lists; the results and the use of posRandom are the same as with getInfluenceForDirections.
+        // Called on every neighbor update of a weatherable block and recursively for its neighbors, so it uses arrays
+        // instead of maps and lists.
         Random posRandom = new Random(Mth.getSeed(pos));
         Susceptibility[] directions = influenceByDirection(posRandom, pos, level);
 
@@ -54,7 +53,7 @@ public interface PatchSpreader<T extends Enum<?>> {
                 hasAir = !facingState.isRedstoneConductor(level, pos);
             }
             Susceptibility sus = directions[d.ordinal()];
-            // same as getBlockWeatheringEffect, without the Pair
+            // the effect of this neighbor: high susceptibility also counts weathering neighbors, low only fully weathered ones
             WeatheringAgent effect = WeatheringAgent.NONE;
             if (sus.value >= Susceptibility.HIGH.value) {
                 effect = getLowInfluenceWeatheringEffect(facingState, level, facingPos.immutable(), maxRecursion);
@@ -83,7 +82,7 @@ public interface PatchSpreader<T extends Enum<?>> {
 
     Direction[] ALL_DIRECTIONS = Direction.values();
 
-    /** getInfluenceForDirections as an array indexed by Direction.ordinal(), with the same use of posRandom. */
+    /** How much each side (indexed by Direction.ordinal()) is influenced by its neighbor, decided by posRandom. */
     private Susceptibility[] influenceByDirection(Random posRandom, BlockPos pos, Level level) {
         double directionChance = this.getInterestForDirection(level, pos);
         double highInterestChance = this.getDisjointGrowthChance(level, pos);
@@ -109,45 +108,6 @@ public interface PatchSpreader<T extends Enum<?>> {
         return getWantedWeatheringState(hasTicked, pos, level, 2);
     }
 
-    @Deprecated
-    default Map<Direction, Susceptibility> getInfluenceForDirectionsOld(BlockPos pos, Level level) {
-        Random posRandom = new Random(Mth.getSeed(pos));
-        Map<Direction, Susceptibility> directions = new HashMap<>();
-        double directionChance = this.getInterestForDirection(level, pos);
-        double highInterestChange = this.getDisjointGrowthChance(level, pos);
-        for (Direction d : Direction.values()) {
-            if (posRandom.nextFloat() < directionChance) {
-                Susceptibility in = posRandom.nextFloat() < highInterestChange ? Susceptibility.HIGH : Susceptibility.MEDIUM;
-                directions.put(d, in);
-            }
-        }
-        return directions;
-    }
-
-    default Map<Direction, Susceptibility> getInfluenceForDirections(Random posRandom, BlockPos pos, Level level) {
-
-        Map<Direction, Susceptibility> directions = new HashMap<>();
-        double directionChance = this.getInterestForDirection(level, pos);
-        double highInterestChance = this.getDisjointGrowthChance(level, pos);
-        int wantedDirs = getDirectionCount(posRandom, (float)directionChance);
-        List<Direction> dirs = new ArrayList<>(List.of(Direction.values()));
-        Collections.shuffle(dirs, posRandom);
-
-        for (int i = 0; i < dirs.size(); i++) {
-            Susceptibility sus;
-            if (i < wantedDirs) {
-                //med and high Susceptibility for these directions
-                sus = posRandom.nextFloat() < highInterestChance ? Susceptibility.HIGH : Susceptibility.MEDIUM;
-            } else {
-                //low Susceptibility
-                sus = Susceptibility.LOW;
-            }
-            directions.put(dirs.get(i), sus);
-        }
-        return directions;
-    }
-
-
     default int getDirectionCount(Random random, float a) {
         final int n = 6;
         float r = random.nextFloat();
@@ -168,33 +128,6 @@ public interface PatchSpreader<T extends Enum<?>> {
      * By default this causes the spreading to appear in different places that dont touch at once
      */
     double getDisjointGrowthChance(Level level, BlockPos pos);
-
-    /**
-     * gets the weathering effect that this block has on the current block. Override for more control
-     *
-     * @param sus   previously defined "influence". Just used as a param to allow more block spreading and variety
-     * @param state target blockState
-     * @param level level
-     * @param pos   target position
-     * @return weathering effect of the target block, boolean if it was caused by high influence
-     */
-    default Pair<WeatheringAgent, Boolean> getBlockWeatheringEffect(Susceptibility sus, BlockState state, Level level, BlockPos pos, int maxRecursion) {
-        //if high influence it can be affected by weathering blocks
-        WeatheringAgent effect = WeatheringAgent.NONE;
-        boolean alwaysWeather = false;
-        if (sus.value >= Susceptibility.HIGH.value) {
-            effect = getLowInfluenceWeatheringEffect(state, level, pos, maxRecursion);
-        }
-        if (effect == WeatheringAgent.NONE && sus.value >= Susceptibility.MEDIUM.value) {
-            effect = getWeatheringEffect(state, level, pos);
-        }
-        if (effect == WeatheringAgent.NONE && sus.value >= Susceptibility.LOW.value) {
-            effect = getHighInfluenceWeatheringEffect(state, level, pos);
-            if (effect == WeatheringAgent.WEATHER) alwaysWeather = true;
-        }
-
-        return Pair.of(effect, alwaysWeather);
-    }
 
     /**
      * This gets called for each side since each side has at least a Low Susceptibility level

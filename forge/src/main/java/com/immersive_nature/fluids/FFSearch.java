@@ -79,10 +79,6 @@ public final class FFSearch {
         if (stamp < 1) stamp = 1;
     }
 
-    public int radius() {
-        return radius;
-    }
-
     public int index(int dx, int dz) {
         return (dx + radius) * size + (dz + radius);
     }

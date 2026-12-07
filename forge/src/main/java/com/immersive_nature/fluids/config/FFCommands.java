@@ -656,7 +656,7 @@ public class FFCommands {
                                                       .executes(
                                                          cont -> message(
                                                                cont,
-                                                               "Modifies the distance fluids will search for slopes to flow down.\nThe vanilla value is always 4 for water but lava will vary between 2 and 4 depending on if it is in the Nether.\n§4WARNING: this setting is the biggest source of lag for all fluid flowing, this value is limited to 8 (as any higher will freeze your world) and I strongly suggest you never raise it above the default 4."
+                                                               "Modifies the distance fluids will search for slopes to flow down.\nThe vanilla value is always 4 for water but lava will vary between 2 and 4 depending on if it is in the Nether.\n§4WARNING: this setting is the biggest source of lag for fluid flowing. Water looks up to 64 blocks away (default 16), lava up to 8; higher values cost more server time."
                                                             )
                                                       ))
                                                    .then(
