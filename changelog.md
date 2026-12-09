@@ -17,6 +17,7 @@
 - Snowy blocks: the check for water or lava next to them could skip its safety check for water (it could not go wrong with the built-in blocks).
 
 ### Changed
+- Biomes O' Plenty: hand-drawn textures for thin jacaranda and snowblossom leaf piles.
 - Dark forests no longer grow joke "scarecrows" (a dark oak fence with a carved pumpkin or jack o'lantern on top) on their grass.
 - Less work per tick: desire paths leave standing mobs alone before any other check (every mob ran several lookups every tick), the leaf pile blacklist is only checked when it has entries, and charred blocks look up their biome once per random tick instead of six times.
 - Performance: random ticks are about twice as cheap. Every block a chunk random tick picks (stone, dirt and air included) was looked up in two growth tables; each block now keeps its own growth list, so most blocks are done with one field read, and the block is read again only if it ticked itself. Growth, leaf piles and moss spread exactly as before (checked side by side with the old build).
