@@ -472,7 +472,7 @@ public class DynamicTreesCompat {
    };
 
    /** Light level of a smoldering charred branch (the same as a smoldering charred log). */
-   public static final int SMOLDERING_LIGHT = 2;
+   public static final int SMOLDERING_LIGHT = 4;
 
    /**
     * Random tick of a charred branch, like the charred log: rain, a wet biome or water next to it put a smoldering

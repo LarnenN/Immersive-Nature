@@ -17,6 +17,7 @@
 - Snowy blocks: the check for water or lava next to them could skip its safety check for water (it could not go wrong with the built-in blocks).
 
 ### Changed
+- Smoldering charred wood (logs, planks, slabs, stairs, fences, fence gates) and smoldering Dynamic Trees branches give light level 4 (was 2). Smoldering ash stays at 3.
 - Biomes O' Plenty: hand-drawn textures for thin jacaranda and snowblossom leaf piles.
 - Dark forests no longer grow joke "scarecrows" (a dark oak fence with a carved pumpkin or jack o'lantern on top) on their grass.
 - Less work per tick: desire paths leave standing mobs alone before any other check (every mob ran several lookups every tick), the leaf pile blacklist is only checked when it has entries, and charred blocks look up their biome once per random tick instead of six times.
