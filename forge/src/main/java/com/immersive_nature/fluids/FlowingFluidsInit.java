@@ -9,5 +9,6 @@ public class FlowingFluidsInit {
       ForgePacketHandler.init();
       FlowingFluids.start();
       // fluid settings are changed in game with /immersive_nature config (ConfigCommand)
+      AutoPerformance.init();
    }
 }

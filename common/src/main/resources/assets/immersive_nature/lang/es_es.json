@@ -304,21 +304,5 @@
   "immersive_nature.command.config.default": "Por defecto: %s",
   "immersive_nature.command.config.allowed": "Permitido: %s",
   "immersive_nature.command.config.invalid": "«%s» no es un valor válido para %s (permitido: %s)",
-  "immersive_nature.command.config.set": "%s ahora es %s",
-  "immersive_nature.command.stats.started": "Midiendo Immersive Nature durante %s segundos...",
-  "immersive_nature.command.stats.running": "Ya hay una medición en curso",
-  "immersive_nature.command.stats.result": "En %s s el servidor tardó de media %s ms por tick (%s ticks). Unas partes contienen a otras, no las sumes:",
-  "immersive_nature.command.stats.line": "%s: %s ms/s (%s%% del tiempo de tick), %s llamadas/s, %s µs cada una",
-  "immersive_nature.command.stats.part.chunk_random_ticks": "Todos los ticks aleatorios de los chunks (incluido vanilla)",
-  "immersive_nature.command.stats.part.block_random_ticks": "Ticks aleatorios de bloques (incluido vanilla)",
-  "immersive_nature.command.stats.part.fluid_random_ticks": "Ticks aleatorios de agua y lava",
-  "immersive_nature.command.stats.part.fluid_flow": "Flujo de agua y lava",
-  "immersive_nature.command.stats.part.fluid_interactions": "Interacciones de fluidos (lava y agua)",
-  "immersive_nature.command.stats.part.erosion": "Erosión y absorción del agua",
-  "immersive_nature.command.stats.part.growths": "Crecimientos de bloques (musgo, hierba, grietas...)",
-  "immersive_nature.command.stats.part.sky_growths": "Crecimientos a cielo abierto",
-  "immersive_nature.command.stats.part.overgrowth": "Overgrowth",
-  "immersive_nature.command.stats.part.snow_weather": "Clima de nieve",
-  "immersive_nature.command.stats.part.rain_water": "Agua de lluvia",
-  "immersive_nature.command.stats.part.desire_paths": "Senderos"
+  "immersive_nature.command.config.set": "%s ahora es %s"
 }

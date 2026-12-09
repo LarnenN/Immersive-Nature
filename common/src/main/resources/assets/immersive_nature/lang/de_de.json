@@ -304,21 +304,5 @@
   "immersive_nature.command.config.default": "Standard: %s",
   "immersive_nature.command.config.allowed": "Erlaubt: %s",
   "immersive_nature.command.config.invalid": "„%s“ ist kein gültiger Wert für %s (erlaubt: %s)",
-  "immersive_nature.command.config.set": "%s ist jetzt %s",
-  "immersive_nature.command.stats.started": "Messe Immersive Nature für %s Sekunden...",
-  "immersive_nature.command.stats.running": "Es läuft bereits eine Messung",
-  "immersive_nature.command.stats.result": "In %s s brauchte der Server im Schnitt %s ms pro Tick (%s Ticks). Teile enthalten einander, nicht zusammenzählen:",
-  "immersive_nature.command.stats.line": "%s: %s ms/s (%s%% der Tickzeit), %s Aufrufe/s, %s µs pro Aufruf",
-  "immersive_nature.command.stats.part.chunk_random_ticks": "Alle Zufallsticks der Chunks (mit Vanilla)",
-  "immersive_nature.command.stats.part.block_random_ticks": "Zufallsticks der Blöcke (mit Vanilla)",
-  "immersive_nature.command.stats.part.fluid_random_ticks": "Zufallsticks von Wasser und Lava",
-  "immersive_nature.command.stats.part.fluid_flow": "Fließen von Wasser und Lava",
-  "immersive_nature.command.stats.part.fluid_interactions": "Flüssigkeitsreaktionen (Lava und Wasser)",
-  "immersive_nature.command.stats.part.erosion": "Wassererosion und Versickern",
-  "immersive_nature.command.stats.part.growths": "Blockwachstum (Moos, Gras, Risse...)",
-  "immersive_nature.command.stats.part.sky_growths": "Wachstum unter freiem Himmel",
-  "immersive_nature.command.stats.part.overgrowth": "Overgrowth",
-  "immersive_nature.command.stats.part.snow_weather": "Schneewetter",
-  "immersive_nature.command.stats.part.rain_water": "Regenwasser",
-  "immersive_nature.command.stats.part.desire_paths": "Trampelpfade"
+  "immersive_nature.command.config.set": "%s ist jetzt %s"
 }

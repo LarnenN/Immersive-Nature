@@ -57,6 +57,12 @@ public class FFConfig {
    public int create_waterWheelFlowMaxTickInterval = 80;
    public ObjectOpenHashSet<String> fluidBlacklist = new ObjectOpenHashSet();
    public int defaultSeaLevelOverride = Integer.MIN_VALUE;
+   // automatic performance (server only, not sent to players; see AutoPerformance)
+   public boolean autoPerformance = true;
+   public int autoPerformanceTargetMspt = 45;
+   public int autoPerformanceMaxSlowdown = 5;
+   public int autoPerformanceUpdateSeconds = 10;
+   public boolean autoPerformanceMessages = true;
    /** Sea level per dimension, by dimension id (e.g. "minecraft:overworld"). */
    public Object2IntOpenHashMap<String> dimensionSeaLevelOverrides = new Object2IntOpenHashMap<>();
    public static final ResourceLocation SERVER_CONFIG_PACKET_ID = FFFluidUtils.res("immersive_nature:fluids_config_packet");

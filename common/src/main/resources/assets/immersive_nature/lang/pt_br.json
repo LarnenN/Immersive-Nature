@@ -307,21 +307,5 @@
   "immersive_nature.command.config.set": "%s agora é %s",
   "item.immersive_nature.mangrove_bark": "Casca de mangue",
   "item.immersive_nature.cherry_bark": "Casca de cerejeira",
-  "item.immersive_nature.bamboo_bark": "Casca de bambu",
-  "immersive_nature.command.stats.started": "Medindo o Immersive Nature por %s segundos...",
-  "immersive_nature.command.stats.running": "Já há uma medição em andamento",
-  "immersive_nature.command.stats.result": "Em %s s o servidor levou em média %s ms por tick (%s ticks). Algumas partes contêm outras, não as some:",
-  "immersive_nature.command.stats.line": "%s: %s ms/s (%s%% do tempo de tick), %s chamadas/s, %s µs cada",
-  "immersive_nature.command.stats.part.chunk_random_ticks": "Todos os ticks aleatórios dos chunks (incluindo vanilla)",
-  "immersive_nature.command.stats.part.block_random_ticks": "Ticks aleatórios de blocos (incluindo vanilla)",
-  "immersive_nature.command.stats.part.fluid_random_ticks": "Ticks aleatórios de água e lava",
-  "immersive_nature.command.stats.part.fluid_flow": "Fluxo de água e lava",
-  "immersive_nature.command.stats.part.fluid_interactions": "Interações de fluidos (lava e água)",
-  "immersive_nature.command.stats.part.erosion": "Erosão e absorção da água",
-  "immersive_nature.command.stats.part.growths": "Crescimentos de blocos (musgo, grama, rachaduras...)",
-  "immersive_nature.command.stats.part.sky_growths": "Crescimentos a céu aberto",
-  "immersive_nature.command.stats.part.overgrowth": "Overgrowth",
-  "immersive_nature.command.stats.part.snow_weather": "Clima de neve",
-  "immersive_nature.command.stats.part.rain_water": "Água da chuva",
-  "immersive_nature.command.stats.part.desire_paths": "Trilhas"
+  "item.immersive_nature.bamboo_bark": "Casca de bambu"
 }
