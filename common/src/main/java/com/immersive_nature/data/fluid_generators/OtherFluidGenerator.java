@@ -80,6 +80,11 @@ public class OtherFluidGenerator implements IFluidGenerator {
         return priority;
     }
 
+    @Override
+    public java.util.function.Predicate<BlockState> trigger() {
+        return IFluidGenerator.couldPass(target);
+    }
+
     public Optional<BlockPos> tryGenerating(List<Direction> possibleFlowDir, BlockPos pos, Level level, BlockState[] neighborCache) {
         Supplier<Holder<Biome>> b = null;
 

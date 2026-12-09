@@ -38,6 +38,32 @@ public interface IFluidGenerator extends Comparable<IFluidGenerator> {
 
     int getPriority();
 
+    /**
+     * Which blocks next to the fluid can make this generator work: if none of the blocks around the fluid passes it,
+     * the generator does nothing. Null if that can't be told from the block alone (a test of an unknown kind).
+     */
+    @org.jetbrains.annotations.Nullable
+    default java.util.function.Predicate<BlockState> trigger() {
+        return null;
+    }
+
+    /** The blocks a rule test can pass (ignoring its random chance), or null for tests of other kinds. */
+    @org.jetbrains.annotations.Nullable
+    static java.util.function.Predicate<BlockState> couldPass(@org.jetbrains.annotations.Nullable net.minecraft.world.level.levelgen.structure.templatesystem.RuleTest test) {
+        if (test == null) return s -> false;
+        if (test instanceof net.minecraft.world.level.levelgen.structure.templatesystem.AlwaysTrueTest) return s -> true;
+        if (test instanceof com.immersive_nature.data.rule_tests.FluidMatchTest fluidTest) return fluidTest::couldPass;
+        if (test instanceof net.minecraft.world.level.levelgen.structure.templatesystem.BlockMatchTest
+                || test instanceof net.minecraft.world.level.levelgen.structure.templatesystem.BlockStateMatchTest
+                || test instanceof net.minecraft.world.level.levelgen.structure.templatesystem.TagMatchTest) {
+            // these only look at the block (the random is not used)
+            return s -> test.test(s, NO_RANDOM);
+        }
+        return null;
+    }
+
+    net.minecraft.util.RandomSource NO_RANDOM = net.minecraft.util.RandomSource.create(0);
+
     /** True if water next to the fluid can be what makes this generator work (lava hardening against water). */
     default boolean usesWater() {
         return false;

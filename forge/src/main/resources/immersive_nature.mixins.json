@@ -18,6 +18,7 @@
     "FireCharBranchMixin",
     "DTCharredRotMixin",
     "FluidInteractionRegistryMixin",
+    "LiquidBlockNeighborMixin",
     "SelfRustableMixin",
     "WebMixin",
     "ServerLevelChunkTickMixin",

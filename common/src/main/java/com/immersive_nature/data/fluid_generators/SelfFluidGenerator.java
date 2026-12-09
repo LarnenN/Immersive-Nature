@@ -91,6 +91,11 @@ public class SelfFluidGenerator implements IFluidGenerator {
     }
 
     @Override
+    public java.util.function.Predicate<BlockState> trigger() {
+        return adjacentBlocksCondition.trigger();
+    }
+
+    @Override
     public Optional<BlockPos> tryGenerating(List<Direction> possibleFlowDir, BlockPos pos, Level level, BlockState[] neighborCache) {
 
         if (!adjacentBlocksCondition.isMet(possibleFlowDir, pos, level, neighborCache, positionTests))
@@ -134,6 +139,25 @@ public class SelfFluidGenerator implements IFluidGenerator {
             this.upBlock = upBlock.orElse(null);
             this.downBlock = downBlock.orElse(null);
 
+        }
+
+        /** The blocks around that can meet one of the conditions (each needs one of them), or null if unknown. */
+        @org.jetbrains.annotations.Nullable
+        public java.util.function.Predicate<BlockState> trigger() {
+            List<java.util.function.Predicate<BlockState>> all = new java.util.ArrayList<>();
+            List<RuleTest> tests = new java.util.ArrayList<>(anyBlocks);
+            tests.addAll(sidesBlocks);
+            if (upBlock != null) tests.add(upBlock);
+            if (downBlock != null) tests.add(downBlock);
+            for (RuleTest t : tests) {
+                var p = IFluidGenerator.couldPass(t);
+                if (p == null) return null;
+                all.add(p);
+            }
+            return s -> {
+                for (var p : all) if (p.test(s)) return true;
+                return false;
+            };
         }
 
         /** One of the conditions is "water next to it". */

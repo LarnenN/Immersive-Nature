@@ -304,5 +304,21 @@
   "immersive_nature.command.config.default": "За замовчуванням: %s",
   "immersive_nature.command.config.allowed": "Допустимо: %s",
   "immersive_nature.command.config.invalid": "«%s» не підходить для %s (допустимо: %s)",
-  "immersive_nature.command.config.set": "%s тепер %s"
+  "immersive_nature.command.config.set": "%s тепер %s",
+  "immersive_nature.command.stats.started": "Вимірюю Immersive Nature %s секунд...",
+  "immersive_nature.command.stats.running": "Вимір уже триває",
+  "immersive_nature.command.stats.result": "За %s с сервер витрачав у середньому %s мс на тік (%s тіків). Частини входять одна в одну, не додавайте їх:",
+  "immersive_nature.command.stats.line": "%s: %s мс/с (%s%% часу тіків), %s викликів/с, %s мкс на виклик",
+  "immersive_nature.command.stats.part.chunk_random_ticks": "Усі випадкові тіки чанків (з ванільними)",
+  "immersive_nature.command.stats.part.block_random_ticks": "Випадкові тіки блоків (з ванільними)",
+  "immersive_nature.command.stats.part.fluid_random_ticks": "Випадкові тіки води та лави",
+  "immersive_nature.command.stats.part.fluid_flow": "Течія води та лави",
+  "immersive_nature.command.stats.part.fluid_interactions": "Взаємодії рідин (лава та вода)",
+  "immersive_nature.command.stats.part.erosion": "Ерозія та вбирання води",
+  "immersive_nature.command.stats.part.growths": "Рости блоків (мох, трава, тріщини...)",
+  "immersive_nature.command.stats.part.sky_growths": "Рости під відкритим небом",
+  "immersive_nature.command.stats.part.overgrowth": "Overgrowth",
+  "immersive_nature.command.stats.part.snow_weather": "Снігова погода",
+  "immersive_nature.command.stats.part.rain_water": "Дощова вода",
+  "immersive_nature.command.stats.part.desire_paths": "Стежки"
 }

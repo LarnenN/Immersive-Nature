@@ -7,6 +7,7 @@ import com.immersive_nature.forge.overgrowth.Overgrowth;
 import com.immersive_nature.forge.overgrowth.handlers.ITransformationHandler;
 import com.immersive_nature.snow.WorldTickHandler;
 import com.immersive_nature.snow.util.CommonProxy;
+import com.immersive_nature.util.Stats;
 import com.immersive_nature.util.TickingChunk;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.QuartPos;
@@ -76,8 +77,38 @@ public abstract class ServerLevelChunkTickMixin implements TickingChunk.Holder {
 
     @Inject(method = "tickChunk", at = @At("HEAD"))
     private void immersiveNature$chunkTickStart(LevelChunk chunk, int randomTickSpeed, CallbackInfo ci) {
+        this.immersiveNature$chunkTickStart = Stats.start();
         this.immersiveNature$tickingChunk = chunk;
+        long t = Stats.start();
         this.immersiveNature$overgrowth(chunk, randomTickSpeed);
+        Stats.end(Stats.Part.OVERGROWTH, t);
+    }
+
+    /** When this chunk tick started, for /immersive_nature stats (0 when not measuring). */
+    @Unique
+    private long immersiveNature$chunkTickStart;
+    @Unique
+    private long immersiveNature$randomTickStart;
+
+    // /immersive_nature stats: the time of each block's and each fluid's own random tick (vanilla's included)
+    @Inject(method = "tickChunk", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/state/BlockState;randomTick(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/core/BlockPos;Lnet/minecraft/util/RandomSource;)V"))
+    private void immersiveNature$blockRandomTickStart(LevelChunk chunk, int randomTickSpeed, CallbackInfo ci) {
+        this.immersiveNature$randomTickStart = Stats.start();
+    }
+
+    @Inject(method = "tickChunk", at = @At(value = "INVOKE", shift = At.Shift.AFTER, target = "Lnet/minecraft/world/level/block/state/BlockState;randomTick(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/core/BlockPos;Lnet/minecraft/util/RandomSource;)V"))
+    private void immersiveNature$blockRandomTickEnd(LevelChunk chunk, int randomTickSpeed, CallbackInfo ci) {
+        Stats.end(Stats.Part.BLOCK_RANDOM_TICKS, this.immersiveNature$randomTickStart);
+    }
+
+    @Inject(method = "tickChunk", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/material/FluidState;randomTick(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/util/RandomSource;)V"))
+    private void immersiveNature$fluidRandomTickStart(LevelChunk chunk, int randomTickSpeed, CallbackInfo ci) {
+        this.immersiveNature$randomTickStart = Stats.start();
+    }
+
+    @Inject(method = "tickChunk", at = @At(value = "INVOKE", shift = At.Shift.AFTER, target = "Lnet/minecraft/world/level/material/FluidState;randomTick(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/util/RandomSource;)V"))
+    private void immersiveNature$fluidRandomTickEnd(LevelChunk chunk, int randomTickSpeed, CallbackInfo ci) {
+        Stats.end(Stats.Part.FLUID_RANDOM_TICKS, this.immersiveNature$randomTickStart);
     }
 
     /** Vanilla's snow and ice step is replaced: we don't inject into its body because the chance is ours to choose. */
@@ -88,7 +119,9 @@ public abstract class ServerLevelChunkTickMixin implements TickingChunk.Holder {
                     to = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/biome/Biome;shouldFreeze(Lnet/minecraft/world/level/LevelReader;Lnet/minecraft/core/BlockPos;)Z")))
     private void immersiveNature$snowWeather(LevelChunk chunk, int randomTickSpeed, CallbackInfo ci) {
         ServerLevel level = (ServerLevel) (Object) this;
+        long t = Stats.start();
         CommonProxy.weatherTick(level, () -> WorldTickHandler.tick(level, chunk));
+        Stats.end(Stats.Part.SNOW_WEATHER, t);
     }
 
     @Inject(method = "tickChunk",
@@ -102,7 +135,9 @@ public abstract class ServerLevelChunkTickMixin implements TickingChunk.Holder {
         BlockState newState = blockState4.isRandomlyTicking()
                 ? levelChunkSection.getBlockState(blockPos3.getX() - i, blockPos3.getY() - n, blockPos3.getZ() - j)
                 : blockState4;
+        long t = Stats.start();
         BlockGrowthHandler.onRandomTick((ServerLevel) (Object) this, blockPos3, newState);
+        Stats.end(Stats.Part.GROWTHS, t);
     }
 
     @Inject(method = "tickChunk", at = @At("RETURN"))
@@ -110,9 +145,12 @@ public abstract class ServerLevelChunkTickMixin implements TickingChunk.Holder {
         ServerLevel level = (ServerLevel) (Object) this;
         var p = level.getProfiler();
         p.push("ImmersiveNatureExtraRandomTicks");
+        long t = Stats.start();
         BlockGrowthHandler.performSkyAccessTick(level, chunk, randomTickSpeed);
+        Stats.end(Stats.Part.SKY_GROWTHS, t);
         p.pop();
         this.immersiveNature$tickingChunk = null;
+        Stats.end(Stats.Part.CHUNK_RANDOM_TICKS, this.immersiveNature$chunkTickStart);
     }
 
     // ---------------------------------------------------------------- Overgrowth

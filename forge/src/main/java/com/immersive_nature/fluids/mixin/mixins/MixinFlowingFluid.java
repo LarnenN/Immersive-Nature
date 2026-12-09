@@ -195,6 +195,19 @@ public abstract class MixinFlowingFluid extends Fluid {
    private void ff$tickMixin(Level level, BlockPos blockPos, FluidState fluidState, CallbackInfo ci) {
       if (FlowingFluids.config.enableMod && FlowingFluids.config.isFluidAllowed(fluidState)) {
          ci.cancel();
+         long statsStart = com.immersive_nature.util.Stats.start();
+         try {
+            ff$flowTick(level, blockPos, fluidState);
+         } finally {
+            com.immersive_nature.util.Stats.end(com.immersive_nature.util.Stats.Part.FLUID_FLOW, statsStart);
+         }
+      }
+   }
+
+   /** The Flowing Fluids flow step (was the body of ff$tickMixin; split out so /immersive_nature stats can time it). */
+   @Unique
+   private void ff$flowTick(Level level, BlockPos blockPos, FluidState fluidState) {
+      {
          if (FlowingFluids.config.dontTickAtLocation(blockPos, level)) {
             level.scheduleTick(blockPos, this, 200 + level.random.nextInt(200));
             return;

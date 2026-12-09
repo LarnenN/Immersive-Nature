@@ -43,9 +43,11 @@ public final class RainWater {
             LevelChunk chunk = holder.getTickingChunk();
             if (chunk != null && level.shouldTickBlocksAt(chunk.getPos().toLong())) chunks.add(chunk);
         }
+        long t = com.immersive_nature.util.Stats.start();
         for (LevelChunk chunk : chunks) {
             tickChunk(level, chunk);
         }
+        com.immersive_nature.util.Stats.end(com.immersive_nature.util.Stats.Part.RAIN_WATER, t);
     }
 
     private static void tickChunk(ServerLevel level, LevelChunk chunk) {

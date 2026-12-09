@@ -63,7 +63,9 @@ public final class DesirePaths {
         Player player = event.player;
         if (player.level().isClientSide || !player.onGround() || player.isSpectator()) return;
         if (CommonConfigs.DESIRE_PATHS_CROUCH_PREVENTS.get() && player.isCrouching()) return;
+        long t = com.immersive_nature.util.Stats.start();
         wearDown(player);
+        com.immersive_nature.util.Stats.end(com.immersive_nature.util.Stats.Part.DESIRE_PATHS, t);
     }
 
     private static void onLivingTick(LivingEvent.LivingTickEvent event) {
@@ -74,7 +76,9 @@ public final class DesirePaths {
         if (CommonConfigs.DESIRE_PATHS_MOBS.get()) {
             if (entity.getType().is(NO_PATH_MOBS)) return;
         } else if (!entity.getType().is(PATH_MOBS)) return;
+        long t = com.immersive_nature.util.Stats.start();
         wearDown(entity);
+        com.immersive_nature.util.Stats.end(com.immersive_nature.util.Stats.Part.DESIRE_PATHS, t);
     }
 
     /**
