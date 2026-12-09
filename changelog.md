@@ -17,6 +17,7 @@
 - Snowy blocks: the check for water or lava next to them could skip its safety check for water (it could not go wrong with the built-in blocks).
 
 ### Changed
+- Leaf piles under trees: each random tick of a leaves block with air under it drops a pile with a 5% chance (was 40%), so piles build up about 8 times slower (roughly one try every 23 minutes per bottom leaf instead of every 3). Icicles that hang from leaves in cold biomes come along with it, as before.
 - Smoldering charred wood (logs, planks, slabs, stairs, fences, fence gates) and smoldering Dynamic Trees branches give light level 4 (was 2). Smoldering ash stays at 3.
 - Biomes O' Plenty: hand-drawn textures for thin jacaranda and snowblossom leaf piles.
 - Dark forests no longer grow joke "scarecrows" (a dark oak fence with a carved pumpkin or jack o'lantern on top) on their grass.
