@@ -11,6 +11,8 @@
   "config.immersive_nature.cracked_blocks.patchiness": "Irregularidade",
   "config.immersive_nature.cracked_blocks.immune_chance": "Chance de Imunidade",
   "config.immersive_nature.cracked_blocks.needs_air": "Precisa de Ar",
+  "config.immersive_nature.cracked_blocks.crack_next_to_air_minutes": "Rachaduras perto do ar (minutos)",
+  "config.immersive_nature.cracked_blocks.spread_speed": "Velocidade de propagação das rachaduras",
   "config.immersive_nature.ice.spawn_rarity": "Taxa de Geração de estalactites de Gelo",
   "config.immersive_nature.charring.fire_chars_wood": "Taxa de Carbonização da Madeira",
   "config.immersive_nature.charring.water_extinguishes": "A água apaga brasas",
@@ -91,9 +93,6 @@
   "item.immersive_nature.jungle_bark": "Casca de selva",
   "item.immersive_nature.acacia_bark": "Casca de acácia",
   "item.immersive_nature.dark_oak_bark": "Casca de carvalho escuro",
-  "item.immersive_nature.mangrove_bark": "Casca de mangue",
-  "item.immersive_nature.cherry_bark": "Casca de cerejeira",
-  "item.immersive_nature.bamboo_bark": "Casca de bambu",
   "item.immersive_nature.crimson_scales": "Escamas carmesim",
   "item.immersive_nature.warped_scales": "Escamas distorcidas",
   "block.immersive_nature.ivy": "Hera",
@@ -305,5 +304,8 @@
   "immersive_nature.command.config.default": "Padrão: %s",
   "immersive_nature.command.config.allowed": "Permitido: %s",
   "immersive_nature.command.config.invalid": "\"%s\" não é um valor válido para %s (permitido: %s)",
-  "immersive_nature.command.config.set": "%s agora é %s"
+  "immersive_nature.command.config.set": "%s agora é %s",
+  "item.immersive_nature.mangrove_bark": "Casca de mangue",
+  "item.immersive_nature.cherry_bark": "Casca de cerejeira",
+  "item.immersive_nature.bamboo_bark": "Casca de bambu"
 }
