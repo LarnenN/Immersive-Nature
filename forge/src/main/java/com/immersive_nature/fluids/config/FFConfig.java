@@ -61,6 +61,7 @@ public class FFConfig {
    public boolean autoPerformance = true;
    public int autoPerformanceTargetMspt = 25;
    public int autoPerformanceMinFlowDistance = 4;
+   public int autoPerformanceRaiseMspt = 20;
    public int autoPerformanceUpdateSeconds = 10;
    public boolean autoPerformanceMessages = true;
    /** Sea level per dimension, by dimension id (e.g. "minecraft:overworld"). */
@@ -171,6 +172,7 @@ public class FFConfig {
       this.autoPerformance = buffer.readBoolean();
       this.autoPerformanceTargetMspt = buffer.readVarInt();
       this.autoPerformanceMinFlowDistance = buffer.readVarInt();
+      this.autoPerformanceRaiseMspt = buffer.readVarInt();
       this.autoPerformanceUpdateSeconds = buffer.readVarInt();
       this.autoPerformanceMessages = buffer.readBoolean();
    }
@@ -233,6 +235,7 @@ public class FFConfig {
       buffer.writeBoolean(this.autoPerformance);
       buffer.writeVarInt(this.autoPerformanceTargetMspt);
       buffer.writeVarInt(this.autoPerformanceMinFlowDistance);
+      buffer.writeVarInt(this.autoPerformanceRaiseMspt);
       buffer.writeVarInt(this.autoPerformanceUpdateSeconds);
       buffer.writeBoolean(this.autoPerformanceMessages);
    }

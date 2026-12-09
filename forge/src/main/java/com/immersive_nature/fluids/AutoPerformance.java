@@ -7,21 +7,22 @@ import net.minecraftforge.event.server.ServerStartingEvent;
 /**
  * Immersive Nature's automatic fluid performance: while the server's average tick time stays above the target, water
  * looks less far for a way down (the slope search, the most expensive part of a water flow step): water_flow_distance
- * is lowered 2 blocks per step, down to min_flow_distance, and raised again while the server's tick time is below 80%
- * of the target, up to the configured distance. The flow speed and every other setting stay as set; nothing is overwritten.
+ * is lowered 2 blocks per check, down to min_flow_distance, and raised 1 block per check while the tick time is below
+ * raise_below_mspt, up to the configured distance. The flow speed and every other setting stay as set; nothing is overwritten.
  */
 public final class AutoPerformance {
     private AutoPerformance() {
     }
 
-    private static final int STEP = 2;
-    /** How many steps the distance is lowered now (0 = the configured distance). */
-    private static int level = 0;
+    /** Blocks taken off water_flow_distance per step while the server is overloaded. */
+    private static final int STEP_DOWN = 2;
+    /** How many blocks water_flow_distance is lowered now (0 = as configured). */
+    private static int lowered = 0;
     private static long lastCheck = 0;
 
     public static void init() {
         MinecraftForge.EVENT_BUS.addListener((ServerStartingEvent e) -> {
-            level = 0;
+            lowered = 0;
             lastCheck = 0;
         });
         MinecraftForge.EVENT_BUS.addListener(AutoPerformance::onServerTick);
@@ -30,8 +31,8 @@ public final class AutoPerformance {
     /** How far water looks for a way down right now. */
     public static int waterFlowDistance() {
         int configured = FlowingFluids.config.waterFlowDistance;
-        if (level == 0) return configured;
-        return Math.max(Math.min(configured, FlowingFluids.config.autoPerformanceMinFlowDistance), configured - level * STEP);
+        if (lowered == 0) return configured;
+        return Math.max(Math.min(configured, FlowingFluids.config.autoPerformanceMinFlowDistance), configured - lowered);
     }
 
     /** True while the distance is lowered. */
@@ -39,17 +40,16 @@ public final class AutoPerformance {
         return waterFlowDistance() < FlowingFluids.config.waterFlowDistance;
     }
 
-    private static int maxLevel() {
+    private static int maxLowered() {
         var config = FlowingFluids.config;
-        int room = config.waterFlowDistance - config.autoPerformanceMinFlowDistance;
-        return room <= 0 ? 0 : (room + STEP - 1) / STEP;
+        return Math.max(0, config.waterFlowDistance - config.autoPerformanceMinFlowDistance);
     }
 
     private static void onServerTick(TickEvent.ServerTickEvent event) {
         if (event.phase != TickEvent.Phase.END) return;
         var config = FlowingFluids.config;
         if (!config.enableMod || !config.autoPerformance) {
-            if (level != 0) setLevel(0, 0);
+            if (lowered != 0) setLowered(0, 0);
             return;
         }
         long now = System.currentTimeMillis();
@@ -60,23 +60,23 @@ public final class AutoPerformance {
 
         float mspt = event.getServer().getAverageTickTime();
         float target = config.autoPerformanceTargetMspt;
-        int newLevel = level;
+        int newLowered = Math.min(lowered, maxLowered());
         if (mspt >= target) {
-            // the further over the target, the bigger the step
-            newLevel += 1 + (int) Math.min(4, (mspt - target) / target * 2);
-        } else if (mspt <= target * 0.8F) {
-            // room again (below 80% of the target, so it doesn't jump back and forth around the target)
-            newLevel -= mspt <= target * 0.5F ? 2 : 1;
+            // overloaded: 2 blocks less, more when far over the target
+            newLowered += STEP_DOWN * (1 + (int) Math.min(4, (mspt - target) / target * 2));
+        } else if (mspt < config.autoPerformanceRaiseMspt) {
+            // room again: one block more per check, up to the configured distance
+            newLowered -= 1;
         }
-        newLevel = Math.max(0, Math.min(maxLevel(), newLevel));
-        if (newLevel != level) setLevel(newLevel, mspt);
+        newLowered = Math.max(0, Math.min(maxLowered(), newLowered));
+        if (newLowered != lowered) setLowered(newLowered, mspt);
     }
 
-    private static void setLevel(int newLevel, float mspt) {
-        level = newLevel;
+    private static void setLowered(int newLowered, float mspt) {
+        lowered = newLowered;
         if (FlowingFluids.config.autoPerformanceMessages) {
             FlowingFluids.LOG.info("[Immersive Nature] Server at {} ms/tick: water looks {} blocks for a way down{}",
-                    String.format("%.1f", mspt), waterFlowDistance(), level == 0 ? " (as configured)" : "");
+                    String.format("%.1f", mspt), waterFlowDistance(), lowered == 0 ? " (as configured)" : "");
         }
     }
 }
