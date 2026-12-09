@@ -60,7 +60,7 @@ public class FFConfig {
    // automatic performance (server only, not sent to players; see AutoPerformance)
    public boolean autoPerformance = true;
    public int autoPerformanceTargetMspt = 35;
-   public int autoPerformanceMaxSlowdown = 5;
+   public int autoPerformanceMinFlowDistance = 4;
    public int autoPerformanceUpdateSeconds = 10;
    public boolean autoPerformanceMessages = true;
    /** Sea level per dimension, by dimension id (e.g. "minecraft:overworld"). */

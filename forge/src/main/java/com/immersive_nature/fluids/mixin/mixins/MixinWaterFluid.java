@@ -137,7 +137,8 @@ public abstract class MixinWaterFluid extends FlowingFluid {
    )
    private void ff$modifySlopeDistance(LevelReader level, CallbackInfoReturnable<Integer> cir) {
       if (FlowingFluids.config.enableMod && FlowingFluids.config.isFluidAllowed(this)) {
-         cir.setReturnValue(Mth.clamp(FlowingFluids.config.waterFlowDistance, 1, 64));
+         // automatic performance shortens it while the server is overloaded
+         cir.setReturnValue(Mth.clamp(com.immersive_nature.fluids.AutoPerformance.waterFlowDistance(), 1, 64));
       }
    }
 
@@ -148,10 +149,9 @@ public abstract class MixinWaterFluid extends FlowingFluid {
    )
    private void ff$modifyTickDelay(LevelReader level, CallbackInfoReturnable<Integer> cir) {
       if (FlowingFluids.config.enableMod && FlowingFluids.config.isFluidAllowed(this)) {
-         int value = Mth.clamp(com.immersive_nature.fluids.AutoPerformance.delay(FlowingFluids.config.waterTickDelay), 1, 255);
-         int spread = com.immersive_nature.fluids.AutoPerformance.spread(FlowingFluids.config.tickDelaySpread);
-         if (spread > 0) {
-            value -= random.nextInt(spread + 1);
+         int value = Mth.clamp(FlowingFluids.config.waterTickDelay, 1, 255);
+         if (FlowingFluids.config.tickDelaySpread > 0) {
+            value -= random.nextInt(FlowingFluids.config.tickDelaySpread + 1);
          }
 
          cir.setReturnValue(value);

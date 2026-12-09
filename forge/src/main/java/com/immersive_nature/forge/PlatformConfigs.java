@@ -154,9 +154,9 @@ public final class PlatformConfigs {
         fInt(b, "create_water_wheel_flow_max_tick_interval", "Create mod: ticks a water wheel keeps turning after the flow stops", d.create_waterWheelFlowMaxTickInterval, 1, 100000, c -> c.create_waterWheelFlowMaxTickInterval, (c, v) -> c.create_waterWheelFlowMaxTickInterval = v);
         b.pop();
         b.push("performance");
-        fBool(b, "auto_performance", "When the server is overloaded, water and lava flow more slowly (their tick delays from this file are multiplied), and back to normal when it recovers. Nothing else is changed", d.autoPerformance, c -> c.autoPerformance, (c, v) -> c.autoPerformance = v);
-        fInt(b, "target_mspt", "Average milliseconds per server tick above which fluids are slowed down (50 = the server can't keep up)", d.autoPerformanceTargetMspt, 10, 1000, c -> c.autoPerformanceTargetMspt, (c, v) -> c.autoPerformanceTargetMspt = v);
-        fInt(b, "max_slowdown", "Fluids are slowed down at most this many times", d.autoPerformanceMaxSlowdown, 1, 10, c -> c.autoPerformanceMaxSlowdown, (c, v) -> c.autoPerformanceMaxSlowdown = v);
+        fBool(b, "auto_performance", "When the server is overloaded, water looks less far for a way down (water_flow_distance is lowered step by step, down to min_flow_distance), and as far as water_flow_distance again when the server recovers. The flow speed and everything else stay as set", d.autoPerformance, c -> c.autoPerformance, (c, v) -> c.autoPerformance = v);
+        fInt(b, "target_mspt", "Average milliseconds per server tick above which water looks less far (50 = the server can't keep up)", d.autoPerformanceTargetMspt, 10, 1000, c -> c.autoPerformanceTargetMspt, (c, v) -> c.autoPerformanceTargetMspt = v);
+        fInt(b, "min_flow_distance", "The shortest distance water still looks for a way down when the server is overloaded", d.autoPerformanceMinFlowDistance, 1, 64, c -> c.autoPerformanceMinFlowDistance, (c, v) -> c.autoPerformanceMinFlowDistance = v);
         fInt(b, "update_seconds", "How often the server load is checked", d.autoPerformanceUpdateSeconds, 1, 300, c -> c.autoPerformanceUpdateSeconds, (c, v) -> c.autoPerformanceUpdateSeconds = v);
         fBool(b, "messages", "Write to the server log when the fluid speed changes", d.autoPerformanceMessages, c -> c.autoPerformanceMessages, (c, v) -> c.autoPerformanceMessages = v);
         b.pop();
