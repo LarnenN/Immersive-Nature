@@ -59,7 +59,7 @@ public class FFConfig {
    public int defaultSeaLevelOverride = Integer.MIN_VALUE;
    // automatic performance (server only, not sent to players; see AutoPerformance)
    public boolean autoPerformance = true;
-   public int autoPerformanceTargetMspt = 55;
+   public int autoPerformanceTargetMspt = 35;
    public int autoPerformanceMaxSlowdown = 5;
    public int autoPerformanceUpdateSeconds = 10;
    public boolean autoPerformanceMessages = true;
