@@ -150,7 +150,7 @@ public class SelfFluidGenerator implements IFluidGenerator {
         public boolean isMet(List<Direction> possibleFlowDir, BlockPos pos, Level level,
                              BlockState[] neighborCache, Optional<IPositionRuleTest> extraCheck) {
 
-            Supplier<Holder<Biome>> b = extraCheck.isPresent() ? Suppliers.memoize(() -> level.getBiome(pos)) : null;
+            Supplier<Holder<Biome>> b = extraCheck.isPresent() ? Suppliers.memoize(() -> com.immersive_nature.util.TickingChunk.biome(level, pos)) : null;
             for (var r : anyBlocks) {
                 boolean atLeastOnceSuccess = false;
 

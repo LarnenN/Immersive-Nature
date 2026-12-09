@@ -113,7 +113,7 @@ public class BlockGrowthHandler extends RegistryAccessJsonReloadListener {
     private static void grow(BlockCache cache, IBlockGrowth[] growths, BlockState state, ServerLevel level, BlockPos pos) {
         if (cache.conditional && !((IConditionalGrowingBlock) state.getBlock()).canGrow(state)) return;
 
-        Supplier<Holder<Biome>> biome = Suppliers.memoize(() -> level.getBiome(pos));
+        Supplier<Holder<Biome>> biome = Suppliers.memoize(() -> com.immersive_nature.util.TickingChunk.biome(level, pos));
         for (IBlockGrowth config : growths) {
             config.tryGrowing(pos, state, level, biome);
         }
@@ -136,7 +136,7 @@ public class BlockGrowthHandler extends RegistryAccessJsonReloadListener {
 
                 TickSource source = TickSource.CLEAR_SKY;
                 if (isRaining && com.immersive_nature.util.NatureWeather.precipitatesAt(level, targetPos)) {
-                    Biome biome = level.getBiome(targetPos).value();
+                    Biome biome = com.immersive_nature.util.TickingChunk.biome(level, targetPos).value();
                     Biome.Precipitation precipitation = biome.getPrecipitationAt(targetPos);
                     source = precipitation == Biome.Precipitation.SNOW ? TickSource.SNOW : TickSource.RAIN;
                 } else if (isRaining && com.immersive_nature.util.NatureWeather.extraSnowstormAt.test(level, targetPos)) {

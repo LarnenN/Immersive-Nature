@@ -30,7 +30,7 @@ public class WorldTickHandler {
 		}
 
 		pos.move(Direction.DOWN);
-		Holder<Biome> biomeHolder = level.getBiome(pos);
+		Holder<Biome> biomeHolder = com.immersive_nature.util.TickingChunk.biome(level, pos);
 		boolean coldEnoughToSnow = CommonProxy.coldEnoughToSnow(level, pos, biomeHolder);
 		if (coldEnoughToSnow) {
 			doSnow(level, pos);
@@ -42,7 +42,7 @@ public class WorldTickHandler {
 	private static void doMelt(ServerLevel level, MutableBlockPos pos) {
 		BlockState state = level.getBlockState(pos);
 		if (state.getBlock() instanceof IceBlockAccess ice) {
-			Holder<Biome> biome = level.getBiome(pos);
+			Holder<Biome> biome = com.immersive_nature.util.TickingChunk.biome(level, pos);
 			if (CommonProxy.snowAndIceMeltInWarmBiomes(level.dimension(), biome) && !CommonProxy.coldEnoughToSnow(level, pos, biome)) {
 				ice.callMelt(state, level, pos);
 			}

@@ -16,7 +16,7 @@ public class TemperatureManager {
 
     public static boolean canSnowMelt(BlockPos pos, Level level) {
         //warmEnoughToRain should be sufficient to turn back snowy blocks for season mods and works as intended where snow should melt if it rains.
-        Holder<Biome> biome = level.getBiome(pos);
+        Holder<Biome> biome = com.immersive_nature.util.TickingChunk.biome(level, pos);
         return biome.value().warmEnoughToRain(pos);
     }
 

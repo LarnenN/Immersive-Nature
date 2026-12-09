@@ -33,17 +33,17 @@ public final class NatureWeather {
 
     /** A sandstorm here: rain in a sandstorm biome (desert, badlands...) or a Weather2 sandstorm. */
     public static boolean isSandstormAt(Level level, net.minecraft.core.BlockPos pos) {
-        return (level.isRaining() && level.getBiome(pos).is(com.immersive_nature.reg.ModTags.HAS_SANDSTORM)) || extraSandstormAt.test(level, pos);
+        return (level.isRaining() && com.immersive_nature.util.TickingChunk.biome(level, pos).is(com.immersive_nature.reg.ModTags.HAS_SANDSTORM)) || extraSandstormAt.test(level, pos);
     }
 
     /** A real storm (not just weather): a thunderstorm, or a Weather2 sandstorm. Sand piles up faster then. */
     public static boolean isStrongSandstormAt(Level level, net.minecraft.core.BlockPos pos) {
-        return extraSandstormAt.test(level, pos) || (level.isThundering() && level.getBiome(pos).is(com.immersive_nature.reg.ModTags.HAS_SANDSTORM));
+        return extraSandstormAt.test(level, pos) || (level.isThundering() && com.immersive_nature.util.TickingChunk.biome(level, pos).is(com.immersive_nature.reg.ModTags.HAS_SANDSTORM));
     }
 
     /** A blizzard: a thunderstorm while it snows here, or a Weather2 snowstorm. Snow covers blocks faster then. */
     public static boolean isBlizzardAt(Level level, net.minecraft.core.BlockPos pos) {
-        return extraSnowstormAt.test(level, pos) || (level.isThundering() && level.getBiome(pos).value().coldEnoughToSnow(pos));
+        return extraSnowstormAt.test(level, pos) || (level.isThundering() && com.immersive_nature.util.TickingChunk.biome(level, pos).value().coldEnoughToSnow(pos));
     }
 
     /** Vanilla rain or snow, or a weather mod storm over this column (biome decides rain or snow). */

@@ -45,7 +45,7 @@ public interface Charred extends ILightable, Fallable {
     default void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         int temperature = 0;
         boolean isTouchingWater = false;
-        boolean wetBiome = level.getBiome(pos).is(ModTags.WET);
+        boolean wetBiome = com.immersive_nature.util.TickingChunk.biome(level, pos).is(ModTags.WET);
         for (Direction direction : Direction.values()) {
             var targetPos = pos.relative(direction);
             BlockState neighborState = level.getBlockState(targetPos);

@@ -117,7 +117,7 @@ public abstract class MixinWaterFluid extends FlowingFluid {
       return true;
    }
    private boolean ff$tryEvaporateNether(Level level, BlockPos blockPos, int amount, float chance) {
-      if (chance < FlowingFluids.config.evaporationNetherChance && level.getBiome(blockPos).is(BiomeTags.IS_NETHER)) {
+      if (chance < FlowingFluids.config.evaporationNetherChance && com.immersive_nature.util.TickingChunk.biome(level, blockPos).is(BiomeTags.IS_NETHER)) {
          if (amount == 1) {
             level.setBlockAndUpdate(blockPos, Blocks.AIR.defaultBlockState());
          } else {

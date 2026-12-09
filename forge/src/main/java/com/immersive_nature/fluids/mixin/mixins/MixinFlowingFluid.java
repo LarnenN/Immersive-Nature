@@ -207,7 +207,7 @@ public abstract class MixinFlowingFluid extends Fluid {
             : seaLevel == blockPos.getY() && blockPos.getY() > 0;
          boolean isWaterAndInfiniteBiome = fluidState.is(FluidTags.WATER)
             && withinInfBiomeHeights
-            && FFFluidUtils.matchInfiniteBiomes(level.getBiome(blockPos))
+            && FFFluidUtils.matchInfiniteBiomes(com.immersive_nature.util.TickingChunk.biome(level, blockPos))
             && level.getBrightness(LightLayer.SKY, blockPos) > 0;
          boolean dontConsumeWater = isWaterAndInfiniteBiome
             && seaLevel != blockPos.getY()

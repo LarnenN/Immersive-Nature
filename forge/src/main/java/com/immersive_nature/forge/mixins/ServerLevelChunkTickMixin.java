@@ -9,10 +9,12 @@ import com.immersive_nature.snow.WorldTickHandler;
 import com.immersive_nature.snow.util.CommonProxy;
 import com.immersive_nature.util.TickingChunk;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.QuartPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.biome.BiomeManager;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.LevelChunkSection;
@@ -49,6 +51,27 @@ public abstract class ServerLevelChunkTickMixin implements TickingChunk.Holder {
     @Override
     public LevelChunk immersiveNature$tickingChunk() {
         return this.immersiveNature$tickingChunk;
+    }
+
+    /** The level's biome lookup, reading the biomes inside the ticked chunk from that chunk (see TickingChunk.biome). */
+    @Unique
+    private BiomeManager immersiveNature$tickBiomes;
+
+    @Override
+    public BiomeManager immersiveNature$tickBiomes() {
+        BiomeManager biomes = this.immersiveNature$tickBiomes;
+        if (biomes == null) {
+            ServerLevel level = (ServerLevel) (Object) this;
+            biomes = level.getBiomeManager().withDifferentSource((x, y, z) -> {
+                LevelChunk chunk = this.immersiveNature$tickingChunk;
+                if (chunk != null && QuartPos.toSection(x) == chunk.getPos().x && QuartPos.toSection(z) == chunk.getPos().z) {
+                    return chunk.getNoiseBiome(x, y, z);
+                }
+                return level.getNoiseBiome(x, y, z);
+            });
+            this.immersiveNature$tickBiomes = biomes;
+        }
+        return biomes;
     }
 
     @Inject(method = "tickChunk", at = @At("HEAD"))

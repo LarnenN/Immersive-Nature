@@ -4,7 +4,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.immersive_nature.data.block_growths.growths.ConfigurableBlockGrowth;
 import com.immersive_nature.util.StrOpt;
-import net.minecraft.Util;
+import com.immersive_nature.util.AreaTemplates;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
@@ -38,11 +38,21 @@ record NeighborCheck(RuleTest mustHavePredicate, RuleTest mustNotHavePredicate,
     public boolean test(BlockPos pos, Level level, ConfigurableBlockGrowth config) {
         int count = 0;
         //shuffling. provides way better result that iterating through it conventionally
-        RandomSource random = RandomSource.create(Mth.getSeed(pos));
-        List<Direction> list = Util.toShuffledList(directions.stream(), random);
+        // Immersive Nature: the same shuffle (Util.toShuffledList) with the same seed, without a new random, stream
+        // and list on every check
+        RandomSource random = AreaTemplates.randomSource(Mth.getSeed(pos));
+        int size = directions.size();
+        Direction[] list = size <= 64 ? SCRATCH.get() : new Direction[size];
+        for (int i = 0; i < size; i++) list[i] = directions.get(i);
+        for (int i = size; i > 1; i--) {
+            int j = random.nextInt(i);
+            Direction d = list[i - 1];
+            list[i - 1] = list[j];
+            list[j] = d;
+        }
 
-        for (Direction dir : list) {
-            BlockPos p = pos.relative(dir);
+        for (int i = 0; i < size; i++) {
+            BlockPos p = pos.relative(list[i]);
             BlockState state = level.getBlockState(p);
             if (mustHavePredicate.test(state, random)) count += 1;
             else if (mustNotHavePredicate != AlwaysTrueTest.INSTANCE && mustNotHavePredicate.test(state, random))
@@ -51,6 +61,9 @@ record NeighborCheck(RuleTest mustHavePredicate, RuleTest mustNotHavePredicate,
         }
         return false;
     }
+
+    /** Room for the shuffled directions (a list may name a direction more than once). */
+    private static final ThreadLocal<Direction[]> SCRATCH = ThreadLocal.withInitial(() -> new Direction[64]);
 
     @Override
     public int getMaxRange() {
