@@ -377,7 +377,7 @@ public final class Hooks {
 		if (chance != 1 && random.nextFloat() > chance) {
 			return;
 		}
-		Holder<Biome> biome = level.getBiome(pos);
+		Holder<Biome> biome = com.immersive_nature.util.TickingChunk.biome(level, pos);
 		SnowVariant snow = (SnowVariant) state.getBlock();
 		int layers = snow.layers(state, level, pos);
 		boolean meltByTemperature = false;
@@ -426,7 +426,7 @@ public final class Hooks {
 									SnowCommonConfig.snowSpawnMaxLightLevel) {
 								return false;
 							}
-							return CommonProxy.coldEnoughToSnow(w, p, w.getBiome(p));
+							return CommonProxy.coldEnoughToSnow(w, p, com.immersive_nature.util.TickingChunk.biome(w, p));
 						},
 						true);
 			}

@@ -96,7 +96,7 @@ public class MulchBlock extends Block implements SimpleWaterloggedBlock {
       if (!(Boolean)state.getValue(WATERLOGGED)) {
          boolean wet = level.isRainingAt(pos.above());
          boolean hot = level.dimensionType().ultraWarm();
-         Holder<Biome> biome = level.getBiome(pos);
+         Holder<Biome> biome = com.immersive_nature.util.TickingChunk.biome(level, pos);
          if (biome.is(ModTags.WET)) {
             wet = true;
          }

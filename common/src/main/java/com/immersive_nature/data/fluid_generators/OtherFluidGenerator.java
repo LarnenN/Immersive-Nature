@@ -88,7 +88,7 @@ public class OtherFluidGenerator implements IFluidGenerator {
             if (target.test(state, level.random)) {
                 BlockPos p = pos.relative(d);
                 if (extraCheck.isPresent()) {
-                    if (b == null) b = Suppliers.memoize(() -> level.getBiome(pos));
+                    if (b == null) b = Suppliers.memoize(() -> com.immersive_nature.util.TickingChunk.biome(level, pos));
                     if (!extraCheck.get().test(b, p, level)) continue;
                 }
                 level.setBlockAndUpdate(p, this.growth);

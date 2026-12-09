@@ -21,7 +21,7 @@ public final class FFLazyLookup {
 
     /** An ocean, river or swamp-like biome where water refills itself (FFFluidUtils.matchInfiniteBiomes). */
     public boolean isInfBiome() {
-        if (infiniteBiome < 0) infiniteBiome = (byte) (FFFluidUtils.matchInfiniteBiomes(level.getBiome(pos)) ? 1 : 0);
+        if (infiniteBiome < 0) infiniteBiome = (byte) (FFFluidUtils.matchInfiniteBiomes(com.immersive_nature.util.TickingChunk.biome(level, pos)) ? 1 : 0);
         return infiniteBiome == 1;
     }
 

@@ -482,7 +482,7 @@ public class DynamicTreesCompat {
    public static void charredBranchRandomTick(BlockState state, ServerLevel level, BlockPos pos) {
       int temperature = 0;
       boolean wet = state.getFluidState().is(net.minecraft.tags.FluidTags.WATER);
-      boolean wetBiome = level.getBiome(pos).is(com.immersive_nature.reg.ModTags.WET);
+      boolean wetBiome = com.immersive_nature.util.TickingChunk.biome(level, pos).is(com.immersive_nature.reg.ModTags.WET);
       for (net.minecraft.core.Direction dir : net.minecraft.core.Direction.values()) {
          BlockPos p = pos.relative(dir);
          BlockState n = level.getBlockState(p);

@@ -25,6 +25,6 @@ public abstract class LevelRainMixin {
         if (!(self instanceof ServerLevel level) || !Weather2Compat.stormRainsAt(level, pos)) return;
         if (!level.canSeeSky(pos)) return;
         if (level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, pos).getY() > pos.getY()) return;
-        if (level.getBiome(pos).value().getPrecipitationAt(pos) == Biome.Precipitation.RAIN) cir.setReturnValue(true);
+        if (com.immersive_nature.util.TickingChunk.biome(level, pos).value().getPrecipitationAt(pos) == Biome.Precipitation.RAIN) cir.setReturnValue(true);
     }
 }

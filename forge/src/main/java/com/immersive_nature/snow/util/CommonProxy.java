@@ -97,7 +97,7 @@ public class CommonProxy {
 	}
 
 	public static boolean shouldMeltByTemperature(Level level, BlockPos pos) {
-		return shouldMeltByTemperature(level, pos, level.getBiome(pos), 1);
+		return shouldMeltByTemperature(level, pos, com.immersive_nature.util.TickingChunk.biome(level, pos), 1);
 	}
 
 	public static boolean shouldMeltByTemperature(Level level, BlockPos pos, Holder<Biome> biome, int layers) {
@@ -142,7 +142,7 @@ public class CommonProxy {
 	}
 
 	public static boolean shouldMeltInGeneral(Level level, BlockPos pos, int layers) {
-		return shouldMeltByTemperature(level, pos, level.getBiome(pos), layers) || blockLightEnoughToMelt(level, pos);
+		return shouldMeltByTemperature(level, pos, com.immersive_nature.util.TickingChunk.biome(level, pos), layers) || blockLightEnoughToMelt(level, pos);
 	}
 
 	public static boolean shouldMeltInGeneral(Level level, BlockPos pos) {

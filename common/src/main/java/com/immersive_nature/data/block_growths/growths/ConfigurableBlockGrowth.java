@@ -229,9 +229,10 @@ public class ConfigurableBlockGrowth implements IBlockGrowth {
         if (this.canGrow(pos, level, biome)) {
             Direction dir = this.growthForDirection.getRandomValue(level.random).orElse(Direction.UP);
 
-            RandomSource seed = RandomSource.create(Mth.getSeed(pos));
+            // the per-thread random of AreaTemplates, seeded the same (it is done with before the area check below uses it)
+            RandomSource seed = com.immersive_nature.util.AreaTemplates.randomSource(Mth.getSeed(pos));
             BlockPos targetPos = targetSelf ? pos : pos.relative(dir);
-            BlockState target = level.getBlockState(targetPos);
+            BlockState target = com.immersive_nature.util.TickingChunk.state(level, targetPos);
 
             if (targetSelf || targetPredicate.test(target, seed)) {
                 if (targetSelf && targetPredicate instanceof RandomBlockMatchTestAccessor rbm) {
@@ -247,8 +248,8 @@ public class ConfigurableBlockGrowth implements IBlockGrowth {
                         boolean db = toPlace.isDouble();
                         if (db) {
                             targetPos2 = targetPos.relative(dir);
-                            target2 = level.getBlockState(targetPos2);
-                            seed = RandomSource.create(Mth.getSeed(pos));
+                            target2 = com.immersive_nature.util.TickingChunk.state(level, targetPos2);
+                            seed = com.immersive_nature.util.AreaTemplates.randomSource(Mth.getSeed(pos));
                             if (!targetPredicate.test(target2, seed)) {
                                 return;
                             }

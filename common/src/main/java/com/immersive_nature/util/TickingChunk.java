@@ -26,6 +26,9 @@ public final class TickingChunk {
     public interface Holder {
         @Nullable
         LevelChunk immersiveNature$tickingChunk();
+
+        /** The level's biome lookup, but reading the biomes of the ticked chunk straight from that chunk. */
+        net.minecraft.world.level.biome.BiomeManager immersiveNature$tickBiomes();
     }
 
     /** The chunk being ticked if pos is inside it, else null. */
@@ -52,6 +55,21 @@ public final class TickingChunk {
         LevelChunk chunk = inside(level, pos);
         if (chunk == null) return level.getFluidState(pos);
         return ((Level) level).isOutsideBuildHeight(pos) ? Fluids.EMPTY.defaultFluidState() : chunk.getFluidState(pos);
+    }
+
+    /**
+     * Same as level.getBiome(pos). Finding the biome of a block looks at the biomes around it (Minecraft blurs the
+     * borders between biomes), and each of them was looked up through the level's chunk map; inside the chunk being
+     * ticked they are read from that chunk. Same biome.
+     */
+    public static net.minecraft.core.Holder<net.minecraft.world.level.biome.Biome> biome(LevelReader level, BlockPos pos) {
+        if (level instanceof Holder holder) {
+            LevelChunk chunk = holder.immersiveNature$tickingChunk();
+            if (chunk != null) {
+                return holder.immersiveNature$tickBiomes().getBiome(pos);
+            }
+        }
+        return level.getBiome(pos);
     }
 
     /** Same as level.getChunkAt(pos). */

@@ -49,7 +49,7 @@ public class LeavesGrowth extends BuiltinBlockGrowth {
 
 
                 //also spawns icicles
-                if (random.nextBoolean() && WeatheringHelper.isIciclePos(pos) && level.getBiome(pos).value().coldEnoughToSnow(pos)) {
+                if (random.nextBoolean() && WeatheringHelper.isIciclePos(pos) && com.immersive_nature.util.TickingChunk.biome(level, pos).value().coldEnoughToSnow(pos)) {
                     level.setBlock(pos.below(), ModBlocks.ICICLE.get().defaultBlockState()
                             .setValue(PointedDripstoneBlock.TIP_DIRECTION, Direction.DOWN), 2);
                 }
