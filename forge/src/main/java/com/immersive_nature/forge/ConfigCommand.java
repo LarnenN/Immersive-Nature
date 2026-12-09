@@ -60,7 +60,6 @@ public final class ConfigCommand {
 
     // ---------------------------------------------------------------- /immersive_nature stats
 
-    private static final String STATS = "immersive_nature.command.stats.";
     private static CommandSourceStack statsSource;
     private static int statsTicksLeft;
     private static int statsTicks;
@@ -70,7 +69,7 @@ public final class ConfigCommand {
 
     private static int startStats(CommandSourceStack source, int seconds) {
         if (Stats.running()) {
-            source.sendFailure(Component.translatable(STATS + "running"));
+            source.sendFailure(Component.literal("[IN stats] already measuring"));
             return 0;
         }
         statsSource = source;
@@ -80,8 +79,32 @@ public final class ConfigCommand {
         statsTickStart = 0;
         statsStartNanos = System.nanoTime();
         Stats.begin();
-        source.sendSuccess(() -> Component.translatable(STATS + "started", seconds), true);
+        source.sendSuccess(() -> Component.literal("[IN stats] measuring " + seconds + " s..."), true);
         return 1;
+    }
+
+    /** Short English names of the measured parts. */
+    private static String statsName(Stats.Part part) {
+        return switch (part) {
+            case CHUNK_RANDOM_TICKS -> "random ticks (all)";
+            case BLOCK_RANDOM_TICKS -> "block random ticks";
+            case FLUID_RANDOM_TICKS -> "fluid random ticks";
+            case FLUID_FLOW -> "fluid flow";
+            case FLUID_INTERACTIONS -> "fluid interactions";
+            case EROSION -> "erosion";
+            case GROWTHS -> "growths";
+            case SKY_GROWTHS -> "sky growths";
+            case OVERGROWTH -> "overgrowth";
+            case SNOW_WEATHER -> "snow weather";
+            case RAIN_WATER -> "rain water";
+            case DESIRE_PATHS -> "desire paths";
+        };
+    }
+
+    private static String count(double perSecond) {
+        if (perSecond >= 1_000_000) return String.format("%.1fM", perSecond / 1_000_000);
+        if (perSecond >= 1_000) return String.format("%.1fk", perSecond / 1_000);
+        return String.format("%.0f", perSecond);
     }
 
     private static void onServerTick(TickEvent.ServerTickEvent event) {
@@ -97,27 +120,23 @@ public final class ConfigCommand {
         if (--statsTicksLeft > 0) return;
         Stats.finish();
         double seconds = (System.nanoTime() - statsStartNanos) / 1e9;
-        MutableComponent text = Component.translatable(STATS + "result", String.format("%.0f", seconds),
-                String.format("%.2f", statsTicks == 0 ? 0 : statsTickNanos / 1e6 / statsTicks), statsTicks);
-        StringBuilder log = new StringBuilder("Immersive Nature stats over " + String.format("%.0f", seconds) + " s:");
+        double mspt = statsTicks == 0 ? 0 : statsTickNanos / 1e6 / statsTicks;
+        StringBuilder out = new StringBuilder(String.format("[IN stats] %.0f s, tick %.1f ms avg", seconds, mspt));
+        float slowdown = com.immersive_nature.fluids.AutoPerformance.slowdown();
+        if (slowdown > 1) out.append(String.format(", fluids %.1fx slower (auto)", slowdown));
+        out.append(" | ms/s, % of tick, calls/s, us/call");
         for (Stats.Part part : Stats.Part.values()) {
             long calls = Stats.calls(part);
             if (calls == 0) continue;
-            double ms = Stats.nanos(part) / 1e6;
-            String msPerSecond = String.format("%.2f", ms / seconds);
-            String share = String.format("%.1f", statsTickNanos == 0 ? 0 : Stats.nanos(part) * 100.0 / statsTickNanos);
-            String callsPerSecond = String.format("%.0f", calls / seconds);
-            String each = String.format("%.1f", Stats.nanos(part) / 1e3 / calls);
-            text.append("\n").append(Component.translatable(STATS + "line",
-                    Component.translatable(STATS + "part." + part.key()).withStyle(ChatFormatting.YELLOW),
-                    Component.literal(msPerSecond).withStyle(ChatFormatting.AQUA), share, callsPerSecond, each));
-            log.append("\n  ").append(part.key()).append(": ").append(msPerSecond).append(" ms/s, ").append(share)
-                    .append("% of tick time, ").append(callsPerSecond).append(" calls/s, ").append(each).append(" us each");
+            double nanos = Stats.nanos(part);
+            out.append(String.format("%n%s: %.2f ms/s, %.1f%%, %s/s, %.1f us", statsName(part), nanos / 1e6 / seconds,
+                    statsTickNanos == 0 ? 0 : nanos * 100.0 / statsTickNanos, count(calls / seconds), nanos / 1e3 / calls));
         }
-        com.immersive_nature.ImmersiveNature.LOGGER.info(log.toString());
+        String text = out.toString();
+        com.immersive_nature.ImmersiveNature.LOGGER.info(text);
         CommandSourceStack source = statsSource;
         statsSource = null;
-        if (source != null) source.sendSuccess(() -> text, false);
+        if (source != null) source.sendSuccess(() -> Component.literal(text), false);
     }
 
     private static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
