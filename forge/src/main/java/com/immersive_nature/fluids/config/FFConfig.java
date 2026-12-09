@@ -57,9 +57,9 @@ public class FFConfig {
    public int create_waterWheelFlowMaxTickInterval = 80;
    public ObjectOpenHashSet<String> fluidBlacklist = new ObjectOpenHashSet();
    public int defaultSeaLevelOverride = Integer.MIN_VALUE;
-   // automatic performance (server only, not sent to players; see AutoPerformance)
+   // automatic performance (see AutoPerformance)
    public boolean autoPerformance = true;
-   public int autoPerformanceTargetMspt = 30;
+   public int autoPerformanceTargetMspt = 25;
    public int autoPerformanceMinFlowDistance = 4;
    public int autoPerformanceUpdateSeconds = 10;
    public boolean autoPerformanceMessages = true;
@@ -166,6 +166,13 @@ public class FFConfig {
          this.dimensionSeaLevelOverrides.put(key, value);
       }
 
+      // automatic performance: in single player the game and its server share these settings, so the copy sent to
+      // the player must carry them too (or it would put the defaults in place of the config file's values)
+      this.autoPerformance = buffer.readBoolean();
+      this.autoPerformanceTargetMspt = buffer.readVarInt();
+      this.autoPerformanceMinFlowDistance = buffer.readVarInt();
+      this.autoPerformanceUpdateSeconds = buffer.readVarInt();
+      this.autoPerformanceMessages = buffer.readBoolean();
    }
 
    public void encodeToByteBuffer(FriendlyByteBuf buffer) {
@@ -223,6 +230,11 @@ public class FFConfig {
          buffer.writeInt(entry.getIntValue());
       }
 
+      buffer.writeBoolean(this.autoPerformance);
+      buffer.writeVarInt(this.autoPerformanceTargetMspt);
+      buffer.writeVarInt(this.autoPerformanceMinFlowDistance);
+      buffer.writeVarInt(this.autoPerformanceUpdateSeconds);
+      buffer.writeBoolean(this.autoPerformanceMessages);
    }
 
    public static enum CreateWaterWheelMode {
