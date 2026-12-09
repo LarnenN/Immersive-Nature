@@ -122,8 +122,9 @@ public final class ConfigCommand {
         double seconds = (System.nanoTime() - statsStartNanos) / 1e9;
         double mspt = statsTicks == 0 ? 0 : statsTickNanos / 1e6 / statsTicks;
         StringBuilder out = new StringBuilder(String.format("[IN stats] %.0f s, tick %.1f ms avg", seconds, mspt));
-        float slowdown = com.immersive_nature.fluids.AutoPerformance.slowdown();
-        if (slowdown > 1) out.append(String.format(", fluids %.1fx slower (auto)", slowdown));
+        if (com.immersive_nature.fluids.AutoPerformance.active()) {
+            out.append(", water looks ").append(com.immersive_nature.fluids.AutoPerformance.waterFlowDistance()).append(" blocks (auto)");
+        }
         out.append(" | ms/s, % of tick, calls/s, us/call");
         for (Stats.Part part : Stats.Part.values()) {
             long calls = Stats.calls(part);

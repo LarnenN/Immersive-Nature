@@ -80,12 +80,11 @@ public abstract class MixinLavaFluid extends FlowingFluid {
    )
    private void ff$modifyTickDelay(LevelReader level, CallbackInfoReturnable<Integer> cir) {
       if (FlowingFluids.config.enableMod && FlowingFluids.config.isFluidAllowed(this)) {
-         int value = Mth.clamp(com.immersive_nature.fluids.AutoPerformance.delay(
-            FFFluidUtils.dimensionEvaporatesWaterVanilla(level) ? FlowingFluids.config.lavaNetherTickDelay : FlowingFluids.config.lavaTickDelay), 1, 255
+         int value = Mth.clamp(
+            FFFluidUtils.dimensionEvaporatesWaterVanilla(level) ? FlowingFluids.config.lavaNetherTickDelay : FlowingFluids.config.lavaTickDelay, 1, 255
          );
-         int spread = com.immersive_nature.fluids.AutoPerformance.spread(FlowingFluids.config.tickDelaySpread);
-         if (spread > 0) {
-            value -= random.nextInt(spread + 1);
+         if (FlowingFluids.config.tickDelaySpread > 0) {
+            value -= random.nextInt(FlowingFluids.config.tickDelaySpread + 1);
          }
 
          cir.setReturnValue(value);
