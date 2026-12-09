@@ -7,8 +7,8 @@ import net.minecraftforge.event.server.ServerStartingEvent;
 /**
  * Immersive Nature's automatic fluid performance: while the server's average tick time stays above the target, water
  * looks less far for a way down (the slope search, the most expensive part of a water flow step): water_flow_distance
- * is lowered 2 blocks per step, down to min_flow_distance, and raised again while the server has room, up to the
- * configured distance. The flow speed and every other setting stay as set; nothing is overwritten.
+ * is lowered 2 blocks per step, down to min_flow_distance, and raised again while the server's tick time is below 80%
+ * of the target, up to the configured distance. The flow speed and every other setting stay as set; nothing is overwritten.
  */
 public final class AutoPerformance {
     private AutoPerformance() {
@@ -64,8 +64,9 @@ public final class AutoPerformance {
         if (mspt >= target) {
             // the further over the target, the bigger the step
             newLevel += 1 + (int) Math.min(4, (mspt - target) / target * 2);
-        } else if (mspt <= target * 0.5F) {
-            newLevel -= mspt <= target * 0.25F ? 2 : 1;
+        } else if (mspt <= target * 0.8F) {
+            // room again (below 80% of the target, so it doesn't jump back and forth around the target)
+            newLevel -= mspt <= target * 0.5F ? 2 : 1;
         }
         newLevel = Math.max(0, Math.min(maxLevel(), newLevel));
         if (newLevel != level) setLevel(newLevel, mspt);
