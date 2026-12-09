@@ -304,5 +304,21 @@
   "immersive_nature.command.config.default": "По умолчанию: %s",
   "immersive_nature.command.config.allowed": "Допустимо: %s",
   "immersive_nature.command.config.invalid": "«%s» не подходит для %s (допустимо: %s)",
-  "immersive_nature.command.config.set": "%s теперь %s"
+  "immersive_nature.command.config.set": "%s теперь %s",
+  "immersive_nature.command.stats.started": "Замеряю Immersive Nature %s секунд...",
+  "immersive_nature.command.stats.running": "Замер уже идёт",
+  "immersive_nature.command.stats.result": "За %s с сервер тратил в среднем %s мс на тик (%s тиков). Части входят друг в друга, не складывайте их:",
+  "immersive_nature.command.stats.line": "%s: %s мс/с (%s%% времени тиков), %s вызовов/с, %s мкс на вызов",
+  "immersive_nature.command.stats.part.chunk_random_ticks": "Все случайные тики чанков (с ванильными)",
+  "immersive_nature.command.stats.part.block_random_ticks": "Случайные тики блоков (с ванильными)",
+  "immersive_nature.command.stats.part.fluid_random_ticks": "Случайные тики воды и лавы",
+  "immersive_nature.command.stats.part.fluid_flow": "Течение воды и лавы",
+  "immersive_nature.command.stats.part.fluid_interactions": "Взаимодействия жидкостей (лава и вода)",
+  "immersive_nature.command.stats.part.erosion": "Эрозия и впитывание воды",
+  "immersive_nature.command.stats.part.growths": "Росты блоков (мох, трава, трещины...)",
+  "immersive_nature.command.stats.part.sky_growths": "Росты под открытым небом",
+  "immersive_nature.command.stats.part.overgrowth": "Overgrowth",
+  "immersive_nature.command.stats.part.snow_weather": "Снежная погода",
+  "immersive_nature.command.stats.part.rain_water": "Дождевая вода",
+  "immersive_nature.command.stats.part.desire_paths": "Тропинки"
 }

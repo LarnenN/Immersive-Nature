@@ -35,9 +35,11 @@ public abstract class LiquidBlockMixin extends Block implements BucketPickup {
     @Inject(method = "randomTick", at = @At("HEAD"))
     private void immersiveNature$erode(BlockState state, ServerLevel level, BlockPos pos, RandomSource random, CallbackInfo ci) {
         if (state.getBlock() == Blocks.WATER) {
+            long t = com.immersive_nature.util.Stats.start();
             Tasks.INSTANCE.run(level, state, pos, random);
             BlockState now = com.immersive_nature.util.TickingChunk.state(level, pos);
             if (now.getBlock() == Blocks.WATER) WaterSoaking.tick(now, level, pos, random);
+            com.immersive_nature.util.Stats.end(com.immersive_nature.util.Stats.Part.EROSION, t);
         }
     }
 

@@ -44,17 +44,26 @@ public class FluidInteractionRegistryMixin {
 
     @Inject(method = "canInteract", at = @At("HEAD"), cancellable = true)
     private static void immersiveWeatheringDataFluidInteraction(Level level, BlockPos pos, CallbackInfoReturnable<Boolean> cir) {
+        if (com.immersive_nature.forge.FluidTriggers.interactions == null) com.immersive_nature.forge.FluidTriggers.interactions = INTERACTIONS;
         // A fluid that turns into a block here (lava hardening into obsidian, stone, basalt...) is used up by it:
         // Flowing Fluids must not push its levels aside as it does for a block placed into a fluid, or the lava
         // would be both the new block and the lava pushed next to it.
         boolean wasManeuvering = FlowingFluids.isManeuveringFluids;
         FlowingFluids.isManeuveringFluids = true;
+        long t = com.immersive_nature.util.Stats.start();
         try {
             immersiveNature$interact(level, pos, cir);
         } finally {
             FlowingFluids.isManeuveringFluids = wasManeuvering;
+            com.immersive_nature.util.Stats.end(com.immersive_nature.util.Stats.Part.FLUID_INTERACTIONS, t);
         }
     }
+
+    // Forge's lava and water fluid types, looked up once (a registry lookup on every fluid update otherwise)
+    @org.spongepowered.asm.mixin.Unique
+    private static FluidType immersiveNature$lavaType;
+    @org.spongepowered.asm.mixin.Unique
+    private static FluidType immersiveNature$waterType;
 
     @org.spongepowered.asm.mixin.Unique
     private static void immersiveNature$interact(Level level, BlockPos pos, CallbackInfoReturnable<Boolean> cir) {
@@ -83,7 +92,11 @@ public class FluidInteractionRegistryMixin {
         }
         FluidType[] typeChecks = FastFluidInteractions.typeChecks(interactions);
         // lava touching water: obsidian only from 8 levels of lava, stone from less, and 1 level of the water is used up
-        FluidType lavaMeetsWater = fluidState.getFluidType() == ForgeMod.LAVA_TYPE.get() && LavaMeetsWater.active() ? ForgeMod.WATER_TYPE.get() : null;
+        if (immersiveNature$lavaType == null) {
+            immersiveNature$lavaType = ForgeMod.LAVA_TYPE.get();
+            immersiveNature$waterType = ForgeMod.WATER_TYPE.get();
+        }
+        FluidType lavaMeetsWater = fluidState.getFluidType() == immersiveNature$lavaType && LavaMeetsWater.active() ? immersiveNature$waterType : null;
         for (Direction direction : LiquidBlock.POSSIBLE_FLOW_DIRECTIONS) {
             Direction side = direction.getOpposite();
             BlockPos relativePos = pos.relative(side);

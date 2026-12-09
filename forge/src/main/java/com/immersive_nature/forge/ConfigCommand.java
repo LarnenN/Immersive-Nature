@@ -5,6 +5,7 @@ import com.immersive_nature.NaturePlatform;
 import com.immersive_nature.configs.CommonConfigs;
 import com.immersive_nature.fluids.FlowingFluids;
 import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.suggestion.Suggestions;
@@ -19,6 +20,8 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraftforge.common.ForgeConfigSpec;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.RegisterCommandsEvent;
+import net.minecraftforge.event.TickEvent;
+import com.immersive_nature.util.Stats;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -52,11 +55,78 @@ public final class ConfigCommand {
 
     public static void init() {
         MinecraftForge.EVENT_BUS.addListener((RegisterCommandsEvent e) -> register(e.getDispatcher()));
+        MinecraftForge.EVENT_BUS.addListener(ConfigCommand::onServerTick);
+    }
+
+    // ---------------------------------------------------------------- /immersive_nature stats
+
+    private static final String STATS = "immersive_nature.command.stats.";
+    private static CommandSourceStack statsSource;
+    private static int statsTicksLeft;
+    private static int statsTicks;
+    private static long statsStartNanos;
+    private static long statsTickStart;
+    private static long statsTickNanos;
+
+    private static int startStats(CommandSourceStack source, int seconds) {
+        if (Stats.running()) {
+            source.sendFailure(Component.translatable(STATS + "running"));
+            return 0;
+        }
+        statsSource = source;
+        statsTicksLeft = seconds * 20;
+        statsTicks = 0;
+        statsTickNanos = 0;
+        statsTickStart = 0;
+        statsStartNanos = System.nanoTime();
+        Stats.begin();
+        source.sendSuccess(() -> Component.translatable(STATS + "started", seconds), true);
+        return 1;
+    }
+
+    private static void onServerTick(TickEvent.ServerTickEvent event) {
+        if (!Stats.running()) return;
+        if (event.phase == TickEvent.Phase.START) {
+            statsTickStart = System.nanoTime();
+            return;
+        }
+        if (statsTickStart != 0) {
+            statsTickNanos += System.nanoTime() - statsTickStart;
+            statsTicks++;
+        }
+        if (--statsTicksLeft > 0) return;
+        Stats.finish();
+        double seconds = (System.nanoTime() - statsStartNanos) / 1e9;
+        MutableComponent text = Component.translatable(STATS + "result", String.format("%.0f", seconds),
+                String.format("%.2f", statsTicks == 0 ? 0 : statsTickNanos / 1e6 / statsTicks), statsTicks);
+        StringBuilder log = new StringBuilder("Immersive Nature stats over " + String.format("%.0f", seconds) + " s:");
+        for (Stats.Part part : Stats.Part.values()) {
+            long calls = Stats.calls(part);
+            if (calls == 0) continue;
+            double ms = Stats.nanos(part) / 1e6;
+            String msPerSecond = String.format("%.2f", ms / seconds);
+            String share = String.format("%.1f", statsTickNanos == 0 ? 0 : Stats.nanos(part) * 100.0 / statsTickNanos);
+            String callsPerSecond = String.format("%.0f", calls / seconds);
+            String each = String.format("%.1f", Stats.nanos(part) / 1e3 / calls);
+            text.append("\n").append(Component.translatable(STATS + "line",
+                    Component.translatable(STATS + "part." + part.key()).withStyle(ChatFormatting.YELLOW),
+                    Component.literal(msPerSecond).withStyle(ChatFormatting.AQUA), share, callsPerSecond, each));
+            log.append("\n  ").append(part.key()).append(": ").append(msPerSecond).append(" ms/s, ").append(share)
+                    .append("% of tick time, ").append(callsPerSecond).append(" calls/s, ").append(each).append(" us each");
+        }
+        com.immersive_nature.ImmersiveNature.LOGGER.info(log.toString());
+        CommandSourceStack source = statsSource;
+        statsSource = null;
+        if (source != null) source.sendSuccess(() -> text, false);
     }
 
     private static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal("immersive_nature")
                 .requires(ConfigCommand::allowed)
+                .then(Commands.literal("stats")
+                        .executes(ctx -> startStats(ctx.getSource(), 30))
+                        .then(Commands.argument("seconds", IntegerArgumentType.integer(5, 600))
+                                .executes(ctx -> startStats(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "seconds")))))
                 .then(Commands.literal("config")
                         .executes(ctx -> listSections(ctx.getSource()))
                         .then(Commands.argument("option", StringArgumentType.word())

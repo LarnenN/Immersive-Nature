@@ -86,6 +86,53 @@ public class FluidGeneratorsHandler extends RegistryAccessJsonReloadListener {
         flowingMap.forEach((key, value) -> FLOWING_GENERATORS.put(key, ImmutableList.copyOf(value)));
         stillMap.forEach((key, value) -> STILL_GENERATORS.put(key, ImmutableList.copyOf(value)));
 
+        // which blocks next to a fluid can make one of its generators work (see triggers)
+        Map<Fluid, java.util.function.Predicate<BlockState>> triggers = new HashMap<>();
+        Map<Fluid, List<IFluidGenerator>> byFluid = new HashMap<>();
+        for (var g : generators) byFluid.computeIfAbsent(g.getFluid(), f -> new ArrayList<>()).add(g);
+        byFluid.forEach((fluid, list) -> {
+            List<java.util.function.Predicate<BlockState>> parts = new ArrayList<>();
+            for (var g : list) {
+                var t = g.trigger();
+                if (t == null) {
+                    parts = null;
+                    break;
+                }
+                parts.add(t);
+            }
+            if (parts == null) {
+                triggers.put(fluid, null);
+            } else {
+                var all = List.copyOf(parts);
+                triggers.put(fluid, state -> {
+                    for (var t : all) if (t.test(state)) return true;
+                    return false;
+                });
+            }
+        });
+        TRIGGERS = triggers;
+        triggersVersion++;
+
+    }
+
+    private static volatile Map<Fluid, java.util.function.Predicate<BlockState>> TRIGGERS = Map.of();
+    private static volatile int triggersVersion = 0;
+
+    /**
+     * The blocks that, next to the given fluid (its source form), can make one of its generators work: when none of
+     * the blocks around passes it, no generator of that fluid can do anything. Fluids without generators get a test
+     * that passes nothing; null if that can't be told for this fluid (a generator test of an unknown kind).
+     */
+    @Nullable
+    public static java.util.function.Predicate<BlockState> triggers(Fluid source) {
+        Map<Fluid, java.util.function.Predicate<BlockState>> map = TRIGGERS;
+        if (!map.containsKey(source)) return state -> false;
+        return map.get(source);
+    }
+
+    /** Changes every time the generators are reloaded. */
+    public static int triggersVersion() {
+        return triggersVersion;
     }
 
     /** What a generator made: the position it changed and the generator itself. */

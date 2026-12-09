@@ -41,6 +41,11 @@ public class BurnMossGenerator implements IFluidGenerator {
     }
 
     @Override
+    public java.util.function.Predicate<BlockState> trigger() {
+        return state -> Mossable.getUnaffectedMossBlock(state) != state;
+    }
+
+    @Override
     public Fluid getFluid() {
         return Fluids.LAVA;
     }

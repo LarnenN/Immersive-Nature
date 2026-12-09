@@ -37,6 +37,11 @@ public class FluidMatchTest extends RuleTest {
         return false;
     }
 
+    /** True if the block holds one of the fluids (the test then passes with its probability). */
+    public boolean couldPass(BlockState state) {
+        return state.getFluidState().is(fluids);
+    }
+
     @Override
     public boolean test(BlockState state, RandomSource random) {
         return state.getFluidState().is(fluids) && random.nextFloat() < this.probability;

@@ -615,16 +615,11 @@ public class Tasks {
     // (same odds as shuffling, without reordering the shared static list every tick)
     Vec3i randomDir = listDirection.get(rand.nextInt(listDirection.size()));
 
-    for (Vec3i dir : List.of(randomDir)) {
-      if (dir == null) {
-        throw new NullPointerException("dir cannot be null");
-      }
-
+    {
+      Vec3i dir = randomDir;
       BlockPos sidePos = pos.offset(dir);
-      if (sidePos == null) {
-        throw new NullPointerException("sidePos cannot be null");
-      }
-      Block sideBlock = getBlock(world, sidePos);
+      BlockState sideState = com.immersive_nature.util.TickingChunk.state(world, sidePos);
+      Block sideBlock = sideState.getBlock();
 
       if (!isCobbleStone(sideBlock) && !isStoneBrick(sideBlock)) {
         // Stop the loop. Randomized, means 1:16 odds.
@@ -638,7 +633,6 @@ public class Tasks {
         return false; // Stop the loop
       }
 
-      BlockState sideState = com.immersive_nature.util.TickingChunk.state(world, sidePos);
       BlockState mossState = mossBlock.defaultBlockState();
       mossState = copyProperties(sideState, mossState);
       if (mossState == null) {
@@ -648,7 +642,6 @@ public class Tasks {
       world.setBlockAndUpdate(sidePos, mossState);
       return true; // Stop the loop
     }
-    return false;
   }
 
   @SuppressWarnings({ "unchecked", "rawtypes" })

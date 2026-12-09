@@ -33,6 +33,9 @@ public final class WaterSoaking {
         BlockState below = com.immersive_nature.util.TickingChunk.state(level, belowPos);
         if (!below.getFluidState().isEmpty()) return;
 
+        // most ground under water (sand, gravel, stone) has no soaking rule: done without a roll
+        if (!canSoak(below)) return;
+
         // Each rule has its own chance; one roll decides which result (if any) happens
         double roll = random.nextDouble();
         double sum = 0;
@@ -63,6 +66,30 @@ public final class WaterSoaking {
                 level.setBlock(pos, water.setValue(LiquidBlock.LEVEL, lvl + 1), Block.UPDATE_ALL);
             }
         }
+    }
+
+    private static java.util.List<BlockRules.Rule> canSoakRules = null;
+    private static final java.util.Map<BlockState, Boolean> CAN_SOAK = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /** True if some soaking rule can change this block (remembered per block state while the rules stay the same). */
+    private static boolean canSoak(BlockState below) {
+        java.util.List<BlockRules.Rule> rules = RULES.get();
+        if (rules != canSoakRules) {
+            CAN_SOAK.clear();
+            canSoakRules = rules;
+        }
+        Boolean known = CAN_SOAK.get(below);
+        if (known == null) {
+            known = false;
+            for (BlockRules.Rule rule : rules) {
+                if (rule.matches(below) && !below.is(rule.result())) {
+                    known = true;
+                    break;
+                }
+            }
+            CAN_SOAK.put(below, known);
+        }
+        return known;
     }
 
     /** Grass dying under deep water: pick a result from the grass rules by their chances, null = keep vanilla dirt. */
