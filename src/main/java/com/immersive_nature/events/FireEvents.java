@@ -1,5 +1,6 @@
 package com.immersive_nature.events;
 
+import com.immersive_nature.blocks.campfire.CampfireFuel;
 import com.immersive_nature.reg.ModTags;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -17,6 +18,8 @@ import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseFireBlock;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.CampfireBlock;
+import net.minecraft.world.level.block.entity.CampfireBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -29,7 +32,8 @@ import net.minecraftforge.event.level.BlockEvent;
  * Fire and the player:
  * a water bottle puts fire out (idea from Better Burning by Darkhax, LGPL-2.1),
  * putting fire out with the hand hurts,
- * a burning arrow sets the place it hits on fire (idea from Fire Arrows by Mars, MIT).
+ * a burning arrow sets the place it hits on fire (idea from Fire Arrows by Mars, MIT),
+ * campfires take fuel (see CampfireFuel).
  */
 public final class FireEvents {
 
@@ -40,6 +44,8 @@ public final class FireEvents {
         MinecraftForge.EVENT_BUS.addListener(FireEvents::onRightClickBlock);
         MinecraftForge.EVENT_BUS.addListener(FireEvents::onBlockBreak);
         MinecraftForge.EVENT_BUS.addListener(FireEvents::onProjectileImpact);
+        MinecraftForge.EVENT_BUS.addListener(FireEvents::onCampfireFuel);
+        MinecraftForge.EVENT_BUS.addListener(FireEvents::onBlockPlaced);
     }
 
     /** A water bottle used on fire puts it out and becomes an empty bottle. */
@@ -89,5 +95,40 @@ public final class FireEvents {
         }
         BlockState fire = BaseFireBlock.getState(level, firePos);
         if (fire.canSurvive(level, firePos)) level.setBlock(firePos, fire, Block.UPDATE_ALL_IMMEDIATE);
+    }
+
+    /** A burnable item used on a campfire (lit or not) goes in as fuel, one at a time. */
+    private static void onCampfireFuel(PlayerInteractEvent.RightClickBlock event) {
+        ItemStack stack = event.getItemStack();
+        if (!CampfireFuel.isFuel(stack)) return;
+        Level level = event.getLevel();
+        BlockPos pos = event.getPos();
+        BlockState state = level.getBlockState(pos);
+        if (!(state.getBlock() instanceof CampfireBlock)) return;
+        if (!(level.getBlockEntity(pos) instanceof CampfireBlockEntity campfire)) return;
+        // food that can be cooked here goes on the campfire as usual
+        if (campfire.getCookableRecipe(stack).isPresent()) return;
+        if (((CampfireFuel.Holder) campfire).immersiveNature$getFuel() < 0) return;
+
+        if (!level.isClientSide) {
+            if (!CampfireFuel.addFuel(level, pos, state, campfire)) return;
+            if (!event.getEntity().getAbilities().instabuild) stack.shrink(1);
+            level.playSound(null, pos, SoundEvents.CAMPFIRE_CRACKLE, SoundSource.BLOCKS, 1.0F, 0.8F + level.random.nextFloat() * 0.4F);
+        } else if (((CampfireFuel.Holder) campfire).immersiveNature$getFuel() >= CampfireFuel.MAX_FUEL) {
+            return;
+        }
+        event.setCanceled(true);
+        event.setCancellationResult(InteractionResult.sidedSuccess(level.isClientSide));
+    }
+
+    /** A campfire placed by a player starts with 4000 ticks of fuel. */
+    private static void onBlockPlaced(BlockEvent.EntityPlaceEvent event) {
+        if (!(event.getEntity() instanceof Player)) return;
+        if (!(event.getPlacedBlock().getBlock() instanceof CampfireBlock)) return;
+        if (event.getLevel().getBlockEntity(event.getPos()) instanceof CampfireBlockEntity campfire) {
+            ((CampfireFuel.Holder) campfire).immersiveNature$setFuel(CampfireFuel.START_FUEL);
+            campfire.setChanged();
+            if (event.getLevel() instanceof Level level) level.sendBlockUpdated(event.getPos(), event.getPlacedBlock(), event.getPlacedBlock(), Block.UPDATE_ALL);
+        }
     }
 }
