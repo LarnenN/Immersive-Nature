@@ -1,5 +1,6 @@
 package com.immersive_nature.snow.block;
 
+import com.immersive_nature.configs.CommonConfigs.Snow;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -17,7 +18,6 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import com.immersive_nature.snow.CoreModule;
 import com.immersive_nature.snow.Hooks;
-import com.immersive_nature.snow.SnowCommonConfig;
 import com.immersive_nature.snow.block.entity.SnowCoveredBlockEntity;
 
 public class SnowFenceBlock extends FenceBlock implements WaterLoggableSnowVariant, WatcherSnowVariant {
@@ -55,7 +55,7 @@ public class SnowFenceBlock extends FenceBlock implements WaterLoggableSnowVaria
 
 	@Override
 	public void randomTick(BlockState state, ServerLevel worldIn, BlockPos pos, RandomSource random) {
-		if (SnowCommonConfig.retainOriginalBlocks) {
+		if (Snow.retainOriginalBlocks) {
 			worldIn.setBlockAndUpdate(pos, getRaw(state, worldIn, pos));
 			return;
 		}

@@ -1,6 +1,7 @@
 // Flowing Fluids by Traben (https://github.com/Traben-0/flowing_fluids), LGPL-3.0. Built into Immersive Nature.
 package com.immersive_nature.fluids.mixin.mixins;
 
+import com.immersive_nature.configs.CommonConfigs.FiniteFluids;
 import it.unimi.dsi.fastutil.Pair;
 import java.util.ArrayList;
 import java.util.List;
@@ -37,7 +38,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import com.immersive_nature.fluids.FFFlowListenerLevel;
 import com.immersive_nature.fluids.FFFluidUtils;
 import com.immersive_nature.fluids.FlowingFluids;
-import com.immersive_nature.fluids.config.FFConfig;
 
 @Mixin({FlowingFluid.class})
 public abstract class MixinFlowingFluid extends Fluid {
@@ -48,11 +48,11 @@ public abstract class MixinFlowingFluid extends Fluid {
    ) {
       boolean fromIsWaterloggable = thisState.getBlock() instanceof LiquidBlockContainer && thisState.getBlock() instanceof BucketPickup;
       if (!fromIsWaterloggable
-         || (flowingDown ? !FlowingFluids.config.waterLogFlowMode.blocksFlowOutDown() : !FlowingFluids.config.waterLogFlowMode.blocksFlowOutSides())) {
+         || (flowingDown ? !FiniteFluids.waterLogFlowMode.blocksFlowOutDown() : !FiniteFluids.waterLogFlowMode.blocksFlowOutSides())) {
          // Immersive Nature: the caller read posTo just before (nothing changed since), no need to read it again
          Block blockTo = stateTo.getBlock();
          boolean toIsWaterloggable = blockTo instanceof LiquidBlockContainer && blockTo instanceof BucketPickup;
-         if (toIsWaterloggable && FlowingFluids.config.waterLogFlowMode.blocksFlowIn(flowingDown)) {
+         if (toIsWaterloggable && FiniteFluids.waterLogFlowMode.blocksFlowIn(flowingDown)) {
             return true;
          } else if (!fromIsWaterloggable && !toIsWaterloggable) {
             return false;
@@ -85,16 +85,16 @@ public abstract class MixinFlowingFluid extends Fluid {
    }
 
    protected boolean isRandomlyTicking() {
-      return FlowingFluids.config.enableMod && FlowingFluids.config.isFluidAllowed(this) ? true : super.isRandomlyTicking();
+      return FiniteFluids.enableMod && FiniteFluids.isFluidAllowed(this) ? true : super.isRandomlyTicking();
    }
 
    protected void randomTick(Level level, BlockPos pos, FluidState state, RandomSource random) {
       super.randomTick(level, pos, state, random);
-      if (FlowingFluids.config.enableMod
-         && FlowingFluids.config.randomTickLevelingDistance > 0
+      if (FiniteFluids.enableMod
+         && FiniteFluids.randomTickLevelingDistance > 0
          // Immersive Nature: reads inside the chunk being ticked go straight to that chunk (TickingChunk), same blocks
          && com.immersive_nature.util.TickingChunk.chunkAt(level, pos).getFluidTicks().count() < 16
-         && FlowingFluids.config.isFluidAllowed(this)
+         && FiniteFluids.isFluidAllowed(this)
          && !com.immersive_nature.util.TickingChunk.fluid(level, pos.above()).getType().isSame(this)) {
          int amount = state.getAmount();
          if (amount <= this.getDropOff(level)) {
@@ -122,7 +122,7 @@ public abstract class MixinFlowingFluid extends Fluid {
          MutableBlockPos movingDir = pos.mutable();
          MutableBlockPos movingDirAbove = pos.above().mutable();
 
-         for (int i = 0; i < FlowingFluids.config.randomTickLevelingDistance; i++) {
+         for (int i = 0; i < FiniteFluids.randomTickLevelingDistance; i++) {
             move.accept(movingDir, movingDirAbove);
             BlockState stateDir = com.immersive_nature.util.TickingChunk.state(level, movingDir);
             if (!(stateDir.getBlock() instanceof LiquidBlock)) {
@@ -173,10 +173,10 @@ public abstract class MixinFlowingFluid extends Fluid {
       cancellable = true
    )
    private void ff$differentRenderHeight(FluidState state, CallbackInfoReturnable<Float> cir) {
-      if (FlowingFluids.config.enableMod
-         && FlowingFluids.config.isFluidAllowed(state)
-         && FlowingFluids.config.fullLiquidHeight != FFConfig.LiquidHeight.REGULAR) {
-         cir.setReturnValue(switch (FlowingFluids.config.fullLiquidHeight) {
+      if (FiniteFluids.enableMod
+         && FiniteFluids.isFluidAllowed(state)
+         && FiniteFluids.fullLiquidHeight != FiniteFluids.LiquidHeight.REGULAR) {
+         cir.setReturnValue(switch (FiniteFluids.fullLiquidHeight) {
             case BLOCK -> (float)state.getAmount() / 8.0F;
             case SLAB -> (float)state.getAmount() / 16.0F;
             case CARPET -> 0.0625F;
@@ -193,7 +193,7 @@ public abstract class MixinFlowingFluid extends Fluid {
       cancellable = true
    )
    private void ff$tickMixin(Level level, BlockPos blockPos, FluidState fluidState, CallbackInfo ci) {
-      if (FlowingFluids.config.enableMod && FlowingFluids.config.isFluidAllowed(fluidState)) {
+      if (FiniteFluids.enableMod && FiniteFluids.isFluidAllowed(fluidState)) {
          ci.cancel();
          long statsStart = com.immersive_nature.util.Stats.start();
          try {
@@ -208,14 +208,14 @@ public abstract class MixinFlowingFluid extends Fluid {
    @Unique
    private void ff$flowTick(Level level, BlockPos blockPos, FluidState fluidState) {
       {
-         if (FlowingFluids.config.dontTickAtLocation(blockPos, level)) {
+         if (FiniteFluids.dontTickAtLocation(blockPos, level)) {
             level.scheduleTick(blockPos, this, 200 + level.random.nextInt(200));
             return;
          }
 
          FlowingFluids.isManeuveringFluids = true;
          int seaLevel = FFFluidUtils.seaLevel(level);
-         boolean withinInfBiomeHeights = FlowingFluids.config.fastBiomeRefillAtSeaLevelOnly
+         boolean withinInfBiomeHeights = FiniteFluids.fastBiomeRefillAtSeaLevelOnly
             ? seaLevel == blockPos.getY() || seaLevel - 1 == blockPos.getY()
             : seaLevel == blockPos.getY() && blockPos.getY() > 0;
          boolean isWaterAndInfiniteBiome = fluidState.is(FluidTags.WATER)
@@ -224,7 +224,7 @@ public abstract class MixinFlowingFluid extends Fluid {
             && level.getBrightness(LightLayer.SKY, blockPos) > 0;
          boolean dontConsumeWater = isWaterAndInfiniteBiome
             && seaLevel != blockPos.getY()
-            && level.getRandom().nextFloat() < FlowingFluids.config.infiniteWaterBiomeNonConsumeChance;
+            && level.getRandom().nextFloat() < FiniteFluids.infiniteWaterBiomeNonConsumeChance;
          BlockState thisState = level.getBlockState(blockPos);
          boolean haveListeners = !((FFFlowListenerLevel)level).ff$getFlowListenerPositions().isEmpty();
          List<Pair<BlockPos, Direction>> forListeners = haveListeners ? new ArrayList<>() : null;
@@ -274,7 +274,7 @@ public abstract class MixinFlowingFluid extends Fluid {
                if (directionFinal != null && haveListeners) {
                   forListeners.add(Pair.of(blockPos, directionFinal));
                }
-            } else if (FlowingFluids.config.flowToEdges) {
+            } else if (FiniteFluids.flowToEdges) {
                Direction dir = this.flowing_fluids$getLowestSpreadableLookingFor4BlockDrops(level, blockPos, fluidState, 1, true);
                if (dir != null) {
                   BlockPos pos = blockPos.relative(dir);
@@ -290,7 +290,7 @@ public abstract class MixinFlowingFluid extends Fluid {
                if (seaLevel == blockPos.getY()) {
                   int amount = level.getFluidState(blockPos).getAmount();
                   if (amount > 0
-                     && (amount <= this.getDropOff(level) || level.getRandom().nextFloat() < FlowingFluids.config.infiniteWaterBiomeDrainSurfaceChance)) {
+                     && (amount <= this.getDropOff(level) || level.getRandom().nextFloat() < FiniteFluids.infiniteWaterBiomeDrainSurfaceChance)) {
                      FluidState below = level.getFluidState(blockPos.below());
                      if (below.getAmount() == 8 && below.is(FluidTags.WATER)) {
                         level.setBlockAndUpdate(blockPos, FFFluidUtils.getBlockForFluidByAmount(this, amount - 1));
@@ -364,7 +364,7 @@ public abstract class MixinFlowingFluid extends Fluid {
             return amount - 1;
          }
 
-         if (FlowingFluids.config.easyPistonPump && FlowingFluids.config.enablePistonPushing) {
+         if (FiniteFluids.easyPistonPump && FiniteFluids.enablePistonPushing) {
             BlockState block = level.getBlockState(posDown.below());
             if (block.is(Blocks.MOVING_PISTON) && block.getValue(DirectionalBlock.FACING) == Direction.UP) {
                level.scheduleTick(blockPos, this, 10);
@@ -406,7 +406,7 @@ public abstract class MixinFlowingFluid extends Fluid {
       cancellable = true
    )
    private void flowing_fluids$validateLiquidMixin(Level level, BlockPos blockPos, BlockState blockState, CallbackInfoReturnable<FluidState> cir) {
-      if (FlowingFluids.config.enableMod && FlowingFluids.config.isFluidAllowed(this)) {
+      if (FiniteFluids.enableMod && FiniteFluids.isFluidAllowed(this)) {
          FluidState state = level.getFluidState(blockPos);
          cir.setReturnValue(FFFluidUtils.getStateForFluidByAmount(state.getType(), state.getAmount()));
       }

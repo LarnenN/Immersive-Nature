@@ -1,5 +1,6 @@
 package com.immersive_nature.snow.mixin;
 
+import com.immersive_nature.configs.CommonConfigs.Snow;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -18,7 +19,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import com.immersive_nature.snow.Hooks;
-import com.immersive_nature.snow.SnowCommonConfig;
 import com.immersive_nature.snow.block.SnowVariant;
 
 @Mixin(BlockItem.class)
@@ -32,7 +32,7 @@ public abstract class BlockItemMixin {
 		Level level = context.getLevel();
 		BlockPos pos = context.getClickedPos();
 		Player player = context.getPlayer();
-		if (SnowCommonConfig.canPlaceSnowInBlock() && level.getFluidState(pos).isEmpty()) {
+		if (Snow.canPlaceSnowInBlock() && level.getFluidState(pos).isEmpty()) {
 			BlockState state = level.getBlockState(pos);
 			BlockPlaceContext blockContext = new BlockPlaceContext(context);
 			if (Hooks.canContainState(state)) {

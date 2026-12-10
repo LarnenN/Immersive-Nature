@@ -1,6 +1,7 @@
 // Flowing Fluids by Traben (https://github.com/Traben-0/flowing_fluids), LGPL-3.0. Built into Immersive Nature.
 package com.immersive_nature.fluids;
 
+import com.immersive_nature.configs.CommonConfigs.FiniteFluids;
 import com.google.common.collect.Collections2;
 import it.unimi.dsi.fastutil.Pair;
 import java.util.ArrayList;
@@ -45,12 +46,12 @@ public class FFFluidUtils {
    public static int seaLevel(LevelReader level) {
       // Immersive Nature: overrides are by dimension id (config fluids.refill_and_evaporation.dimension_sea_level_overrides),
       // looked up only when there are any (normally none)
-      var overrides = FlowingFluids.config.dimensionSeaLevelOverrides;
+      var overrides = FiniteFluids.dimensionSeaLevelOverrides;
       int override = overrides.isEmpty() ? Integer.MIN_VALUE : overrides.getOrDefault(dimensionId(level), Integer.MIN_VALUE);
       if (override != Integer.MIN_VALUE) {
          return override;
       } else {
-         int def = FlowingFluids.config.defaultSeaLevelOverride;
+         int def = FiniteFluids.defaultSeaLevelOverride;
          return def != Integer.MIN_VALUE ? def : level.getSeaLevel();
       }
    }
@@ -485,12 +486,12 @@ public class FFFluidUtils {
    }
 
    public static void displaceFluids(Level level, BlockPos pos, BlockState state, int flags, LevelChunk levelChunk, BlockState originalState) {
-      if (!level.isClientSide() && FlowingFluids.config.enableMod && !FlowingFluids.isManeuveringFluids) {
-         boolean isPistonMove = FlowingFluids.config.enablePistonPushing && (flags & 18) == 18;
-         if ((FlowingFluids.config.enableDisplacement || isPistonMove)
+      if (!level.isClientSide() && FiniteFluids.enableMod && !FlowingFluids.isManeuveringFluids) {
+         boolean isPistonMove = FiniteFluids.enablePistonPushing && (flags & 18) == 18;
+         if ((FiniteFluids.enableDisplacement || isPistonMove)
             && !originalState.getFluidState().isEmpty()
             && originalState.getFluidState().getType() instanceof FlowingFluid flowSource
-            && FlowingFluids.config.isFluidAllowed(flowSource)
+            && FiniteFluids.isFluidAllowed(flowSource)
             && (isPistonMove || !state.isAir())
             && state.getFluidState().isEmpty()
             && (flags & 64) != 64
@@ -513,7 +514,7 @@ public class FFFluidUtils {
                   }
                }
 
-               if (FlowingFluids.config.enableDisplacement) {
+               if (FiniteFluids.enableDisplacement) {
                   if (!didUp && amountRemaining > 0) {
                      amountRemaining = displaceUpFar(level, pos, levelChunk, originalState, flowSource, amountRemaining);
                   }
@@ -523,7 +524,7 @@ public class FFFluidUtils {
                   }
                }
 
-               if (FlowingFluids.config.displacementSounds.allow(piston)) {
+               if (FiniteFluids.displacementSounds.allow(piston)) {
                   boolean lava = flowSource.isSame(Fluids.LAVA);
                   level.playSound(
                      null,
@@ -559,7 +560,7 @@ public class FFFluidUtils {
       }
 
       Pair<Integer, Runnable> result = placeConnectedFluidAmountAndPlaceActionCanIgnoreStart(
-         level, pos, amountRemaining, flowSource, (int)(200.0F * FlowingFluids.config.displacementDepthMultiplier), true, true, positionsToIgnore, false
+         level, pos, amountRemaining, flowSource, (int)(200.0F * FiniteFluids.displacementDepthMultiplier), true, true, positionsToIgnore, false
       );
       if ((Integer)result.first() < amountRemaining) {
          ((Runnable)result.second()).run();
@@ -571,7 +572,7 @@ public class FFFluidUtils {
 
    private static int displaceUpFar(Level level, BlockPos pos, LevelChunk levelChunk, BlockState originalState, FlowingFluid flowSource, int amountRemaining) {
       MutableBlockPos posTraversing = new MutableBlockPos(pos.getX(), pos.getY(), pos.getZ());
-      int height = Math.min(levelChunk.getMaxBuildHeight(), pos.getY() + (int)(48.0F * FlowingFluids.config.displacementDepthMultiplier));
+      int height = Math.min(levelChunk.getMaxBuildHeight(), pos.getY() + (int)(48.0F * FiniteFluids.displacementDepthMultiplier));
 
       while (amountRemaining > 0 && posTraversing.getY() < height) {
          posTraversing.move(Direction.UP);
@@ -596,8 +597,8 @@ public class FFFluidUtils {
    }
 
    public static void playFlowSound(Level level, BlockPos blockPos, Fluid fluid) {
-      if (FlowingFluids.config.flowSoundChance != 0.0F) {
-         if (!(level.getRandom().nextFloat() > FlowingFluids.config.flowSoundChance)) {
+      if (FiniteFluids.flowSoundChance != 0.0F) {
+         if (!(level.getRandom().nextFloat() > FiniteFluids.flowSoundChance)) {
             long currentTime = level.getGameTime();
             if (lastFlowSoundTime + 60L <= currentTime) {
                boolean lava = fluid.isSame(Fluids.LAVA);

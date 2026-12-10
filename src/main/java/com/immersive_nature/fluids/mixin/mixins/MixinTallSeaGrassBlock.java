@@ -1,6 +1,7 @@
 // Flowing Fluids by Traben (https://github.com/Traben-0/flowing_fluids), LGPL-3.0. Built into Immersive Nature.
 package com.immersive_nature.fluids.mixin.mixins;
 
+import com.immersive_nature.configs.CommonConfigs.FiniteFluids;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
@@ -23,10 +24,10 @@ public class MixinTallSeaGrassBlock {
       cancellable = true
    )
    private void flowing_fluids$removeHeightCheck(BlockState state, LevelReader level, BlockPos pos, CallbackInfoReturnable<Boolean> cir) {
-      if (FlowingFluids.config.enableMod
+      if (FiniteFluids.enableMod
          && level instanceof LevelAccessor accessor
          && (Boolean)cir.getReturnValue()
-         && FlowingFluids.config.isWaterAllowed()
+         && FiniteFluids.isWaterAllowed()
          && state.getValue(TallSeagrassBlock.HALF) == DoubleBlockHalf.UPPER
          && FFFluidUtils.canFluidFlowToNeighbourFromPos(accessor, pos, Fluids.WATER, 8)) {
          cir.setReturnValue(false);

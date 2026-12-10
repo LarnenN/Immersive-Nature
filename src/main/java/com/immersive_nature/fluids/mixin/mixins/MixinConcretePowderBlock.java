@@ -1,6 +1,7 @@
 // Flowing Fluids by Traben (https://github.com/Traben-0/flowing_fluids), LGPL-3.0. Built into Immersive Nature.
 package com.immersive_nature.fluids.mixin.mixins;
 
+import com.immersive_nature.configs.CommonConfigs.FiniteFluids;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.core.BlockPos.MutableBlockPos;
@@ -25,12 +26,12 @@ public class MixinConcretePowderBlock {
    )
    private static boolean ff$drainWater(boolean original, @Local(ordinal = 0) MutableBlockPos blockPos, @Local(ordinal = 0,argsOnly = true) BlockGetter getter) {
       if (!original
-         && FlowingFluids.config.enableMod
-         && FlowingFluids.config.concreteDrainsWaterChance > 0.0F
-         && FlowingFluids.config.isWaterAllowed()
+         && FiniteFluids.enableMod
+         && FiniteFluids.concreteDrainsWaterChance > 0.0F
+         && FiniteFluids.isWaterAllowed()
          && getter instanceof ServerLevel serverLevel
-         && !FlowingFluids.config.dontTickAtLocation(blockPos, serverLevel)
-         && serverLevel.random.nextFloat() <= FlowingFluids.config.concreteDrainsWaterChance) {
+         && !FiniteFluids.dontTickAtLocation(blockPos, serverLevel)
+         && serverLevel.random.nextFloat() <= FiniteFluids.concreteDrainsWaterChance) {
          FFFluidUtils.removeAmountFromFluidAtPosWithRemainder(serverLevel, blockPos, Fluids.WATER, 1);
       }
 

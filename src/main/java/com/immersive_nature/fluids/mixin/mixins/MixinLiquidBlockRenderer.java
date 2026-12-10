@@ -1,6 +1,7 @@
 // Flowing Fluids by Traben (https://github.com/Traben-0/flowing_fluids), LGPL-3.0. Built into Immersive Nature.
 package com.immersive_nature.fluids.mixin.mixins;
 
+import com.immersive_nature.configs.CommonConfigs.FiniteFluids;
 import net.minecraft.client.renderer.block.LiquidBlockRenderer;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.Vec3;
@@ -25,6 +26,6 @@ public abstract class MixinLiquidBlockRenderer {
       ordinal = 0
    )
    private Vec3 ff$alterFlowDir(Vec3 value) {
-      return FlowingFluids.config.enableMod && FlowingFluids.config.hideFlowingTexture ? Vec3.ZERO : value;
+      return FiniteFluids.enableMod && FiniteFluids.hideFlowingTexture ? Vec3.ZERO : value;
    }
 }

@@ -58,6 +58,9 @@ public class ImmersiveNatureClient {
         modBus.addListener(ImmersiveNatureClient::registerBlockColors);
         modBus.addListener(ImmersiveNatureClient::registerItemColors);
         modBus.addListener(ImmersiveNatureClient::registerParticles);
+        // after leaving a server, the player's own config is used again
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(
+                (net.minecraftforge.client.event.ClientPlayerNetworkEvent.LoggingOut event) -> com.immersive_nature.configs.ConfigFile.restoreLocal());
     }
 
     private static void registerRenderType(Block block, RenderType type) {

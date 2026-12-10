@@ -1,5 +1,6 @@
 package com.immersive_nature.snow.block;
 
+import com.immersive_nature.configs.CommonConfigs.Snow;
 import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.core.BlockPos;
@@ -38,7 +39,6 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import com.immersive_nature.snow.CoreModule;
 import com.immersive_nature.snow.Hooks;
-import com.immersive_nature.snow.SnowCommonConfig;
 import com.immersive_nature.snow.block.entity.SnowBlockEntity;
 import com.immersive_nature.snow.mixin.BlockBehaviourAccess;
 
@@ -178,7 +178,7 @@ public class EntitySnowLayerBlock extends SnowLayerBlock implements EntityBlock,
 	@Override
 	public void randomTick(BlockState state, ServerLevel worldIn, BlockPos pos, RandomSource random) {
 		BlockState stateIn = getRaw(state, worldIn, pos);
-		if (SnowCommonConfig.retainOriginalBlocks) {
+		if (Snow.retainOriginalBlocks) {
 			worldIn.setBlockAndUpdate(pos, stateIn);
 			return;
 		}

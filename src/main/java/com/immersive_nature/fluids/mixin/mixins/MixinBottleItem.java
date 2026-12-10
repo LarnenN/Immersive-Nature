@@ -1,6 +1,7 @@
 // Flowing Fluids by Traben (https://github.com/Traben-0/flowing_fluids), LGPL-3.0. Built into Immersive Nature.
 package com.immersive_nature.fluids.mixin.mixins;
 
+import com.immersive_nature.configs.CommonConfigs.FiniteFluids;
 import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionResultHolder;
@@ -29,7 +30,7 @@ public class MixinBottleItem {
       index = 2
    )
    private Fluid flowing_fluids$allowAnyFluid(Fluid par3) {
-      return FlowingFluids.config.enableMod && FlowingFluids.config.isWaterAllowed() && par3 == Fluid.SOURCE_ONLY ? Fluid.ANY : par3;
+      return FiniteFluids.enableMod && FiniteFluids.isWaterAllowed() && par3 == Fluid.SOURCE_ONLY ? Fluid.ANY : par3;
    }
 
    @Inject(
@@ -45,7 +46,7 @@ public class MixinBottleItem {
    private void ff$drainWater(
       CallbackInfoReturnable<InteractionResultHolder<ItemStack>> cir, @Local ItemStack itemStack, @Local(argsOnly = true) Level level, @Local BlockPos blockPos
    ) {
-      if (FlowingFluids.config.enableMod && FlowingFluids.config.isWaterAllowed()) {
+      if (FiniteFluids.enableMod && FiniteFluids.isWaterAllowed()) {
          // Immersive Nature: a bottle takes 1 level of water (Flowing Fluids took 2-3)
          int foundAmount = FFFluidUtils.collectConnectedFluidAmountAndRemove(level, blockPos, 1, 1, Fluids.WATER);
          if (foundAmount == 0) {

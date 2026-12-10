@@ -1,6 +1,7 @@
 // Flowing Fluids by Traben (https://github.com/Traben-0/flowing_fluids), LGPL-3.0. Built into Immersive Nature.
 package com.immersive_nature.fluids.mixin.mixins;
 
+import com.immersive_nature.configs.CommonConfigs.FiniteFluids;
 import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.item.ItemStack;
@@ -41,7 +42,7 @@ public abstract class MixinLiquidBlock extends Block implements BucketPickup {
       @Local(argsOnly = true,ordinal = 0) LevelAccessor levelAccessor,
       @Local(argsOnly = true,ordinal = 0) BlockPos blockPos
    ) {
-      if (((ItemStack)cir.getReturnValue()).isEmpty() && FlowingFluids.config.enableMod && FlowingFluids.config.isFluidAllowed(this.fluid)) {
+      if (((ItemStack)cir.getReturnValue()).isEmpty() && FiniteFluids.enableMod && FiniteFluids.isFluidAllowed(this.fluid)) {
          int level = FFFluidUtils.collectConnectedFluidAmountAndRemove(levelAccessor, blockPos, 1, 8, this.fluid);
          if (level > 0) {
             if (level >= 8) {

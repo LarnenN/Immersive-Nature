@@ -1,6 +1,7 @@
 // Flowing Fluids by Traben (https://github.com/Traben-0/flowing_fluids), LGPL-3.0. Built into Immersive Nature.
 package com.immersive_nature.fluids.mixin.mixins;
 
+import com.immersive_nature.configs.CommonConfigs.FiniteFluids;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.LevelAccessor;
@@ -24,8 +25,8 @@ public abstract class MixinKelpPlantBlock extends GrowingPlantBodyBlock {
    public boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
       boolean canSurvive = super.canSurvive(state, level, pos);
       if (canSurvive
-         && FlowingFluids.config.enableMod
-         && FlowingFluids.config.isWaterAllowed()
+         && FiniteFluids.enableMod
+         && FiniteFluids.isWaterAllowed()
          && level instanceof LevelAccessor accessor
          && FFFluidUtils.canFluidFlowToNeighbourFromPos(accessor, pos, Fluids.WATER, 8)) {
          return false;

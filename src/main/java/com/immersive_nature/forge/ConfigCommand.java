@@ -1,9 +1,7 @@
 package com.immersive_nature.forge;
 
 import com.electronwill.nightconfig.core.UnmodifiableConfig;
-import com.immersive_nature.forge.PlatformConfigs;
 import com.immersive_nature.configs.CommonConfigs;
-import com.immersive_nature.fluids.FlowingFluids;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
@@ -257,9 +255,9 @@ public final class ConfigCommand {
         }
         option.value.set(value);
         option.value.save();
-        // the parts that copy their settings (snow, fluids) take them over now, and clients get the new fluid settings
-        PlatformConfigs.applyCommon();
-        source.getServer().getPlayerList().getPlayers().forEach(FlowingFluids::sendConfigToClient);
+        // snow and fluids take the new value now, and the players get the changed config
+        CommonConfigs.bake();
+        CommonConfigs.SERVER_SPEC.sendToAllPlayers();
         source.sendSuccess(() -> Component.translatable(KEY + "set", path, format(option.value.get())), true);
         return 1;
     }

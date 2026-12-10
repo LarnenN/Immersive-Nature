@@ -1,5 +1,6 @@
 package com.immersive_nature.snow.block;
 
+import com.immersive_nature.configs.CommonConfigs.Snow;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -26,7 +27,6 @@ import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import com.immersive_nature.snow.SnowCommonConfig;
 import com.immersive_nature.snow.block.entity.SnowCoveredBlockEntity;
 import com.immersive_nature.snow.util.CommonProxy;
 
@@ -100,7 +100,7 @@ public class SnowSlabBlock extends Block implements WaterLoggableSnowVariant {
 
 	@Override
 	public void randomTick(BlockState state, ServerLevel worldIn, BlockPos pos, RandomSource random) {
-		if (SnowCommonConfig.retainOriginalBlocks || CommonProxy.shouldMeltInGeneral(worldIn, pos)) {
+		if (Snow.retainOriginalBlocks || CommonProxy.shouldMeltInGeneral(worldIn, pos)) {
 			worldIn.setBlockAndUpdate(pos, getRaw(state, worldIn, pos));
 		}
 	}

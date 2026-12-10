@@ -1,6 +1,7 @@
 // Flowing Fluids by Traben (https://github.com/Traben-0/flowing_fluids), LGPL-3.0. Built into Immersive Nature.
 package com.immersive_nature.fluids.mixin.mixins;
 
+import com.immersive_nature.configs.CommonConfigs.FiniteFluids;
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import java.util.Random;
 import net.minecraft.core.BlockPos;
@@ -40,8 +41,8 @@ public abstract class MixinWaterFluid extends FlowingFluid {
 
    protected void randomTick(Level level, BlockPos blockPos, FluidState fluidState, RandomSource randomSource) {
       super.randomTick(level, blockPos, fluidState, randomSource);
-      if (!level.isClientSide() && !fluidState.isEmpty() && FlowingFluids.config.enableMod && FlowingFluids.config.isFluidAllowed(fluidState)) {
-         if (!FlowingFluids.config.dontTickAtLocation(blockPos, level)) {
+      if (!level.isClientSide() && !fluidState.isEmpty() && FiniteFluids.enableMod && FiniteFluids.isFluidAllowed(fluidState)) {
+         if (!FiniteFluids.dontTickAtLocation(blockPos, level)) {
             int amount = fluidState.getAmount();
             // Immersive Nature: a full water block with water above it (inside a lake, river or ocean) cannot
             // evaporate, so skip the biome and weather lookups for it (most water random ticks)
@@ -49,7 +50,7 @@ public abstract class MixinWaterFluid extends FlowingFluid {
             if (!FlowingFluids.TWILIGHT_FOREST
                || amount != 1
                || !"twilightforest:twilight_portal".equals(BuiltInRegistries.BLOCK.getKey(level.getBlockState(blockPos).getBlock()).toString())) {
-               boolean isWithinInfBiomeHeights = FlowingFluids.config.fastBiomeRefillAtSeaLevelOnly
+               boolean isWithinInfBiomeHeights = FiniteFluids.fastBiomeRefillAtSeaLevelOnly
                   ? FFFluidUtils.seaLevel(level) == blockPos.getY() || FFFluidUtils.seaLevel(level) - 1 == blockPos.getY()
                   : FFFluidUtils.seaLevel(level) == blockPos.getY() && blockPos.getY() > 0;
                // Immersive Nature: the biome (an expensive lookup) and the sky light are only worked out when a check
@@ -81,8 +82,8 @@ public abstract class MixinWaterFluid extends FlowingFluid {
       Level level, BlockPos blockPos, int amount, float chance, com.immersive_nature.fluids.FFLazyLookup at, boolean isWithinInfBiomeHeights
    ) {
       if (FFFluidUtils.seaLevel(level) == blockPos.getY()) {
-         if (chance < FlowingFluids.config.infiniteWaterBiomeNonConsumeChance
-            || chance < FlowingFluids.config.oceanRiverSwampRefillChance
+         if (chance < FiniteFluids.infiniteWaterBiomeNonConsumeChance
+            || chance < FiniteFluids.oceanRiverSwampRefillChance
             // in rain, extra water above sea level drains away faster (0.3 = the old rain_refill_chance default)
             || (level.isRaining() || level.isRainingAt(blockPos.above())) && chance < ff$RAIN_SEA_LEVEL_DRAIN_CHANCE) {
             FluidState below = level.getFluidState(blockPos.below());
@@ -91,7 +92,7 @@ public abstract class MixinWaterFluid extends FlowingFluid {
                return true;
             }
          }
-      } else if (isWithinInfBiomeHeights && amount < 8 && chance < FlowingFluids.config.oceanRiverSwampRefillChance && at.isInfBiome() && at.hasSkyLight()) {
+      } else if (isWithinInfBiomeHeights && amount < 8 && chance < FiniteFluids.oceanRiverSwampRefillChance && at.isInfBiome() && at.hasSkyLight()) {
          level.setBlockAndUpdate(blockPos, FFFluidUtils.getBlockForFluidByAmount(this, amount + 2));
          return true;
       }
@@ -106,7 +107,7 @@ public abstract class MixinWaterFluid extends FlowingFluid {
     * neither does water inside waterlogged blocks.
     */
    private boolean ff$tryEvaporate(Level level, BlockPos blockPos, int amount, float chance, com.immersive_nature.fluids.FFLazyLookup at) {
-      if (chance >= FlowingFluids.config.evaporationChanceV2 || at.isInfBiome()) return false;
+      if (chance >= FiniteFluids.evaporationChanceV2 || at.isInfBiome()) return false;
       if (!(level.getBlockState(blockPos).getBlock() instanceof net.minecraft.world.level.block.LiquidBlock)) return false;
       BlockPos above = blockPos.above();
       // nothing at all above it (no roof, glass or leaves) and no rain falling on it
@@ -117,7 +118,7 @@ public abstract class MixinWaterFluid extends FlowingFluid {
       return true;
    }
    private boolean ff$tryEvaporateNether(Level level, BlockPos blockPos, int amount, float chance) {
-      if (chance < FlowingFluids.config.evaporationNetherChance && com.immersive_nature.util.TickingChunk.biome(level, blockPos).is(BiomeTags.IS_NETHER)) {
+      if (chance < FiniteFluids.evaporationNetherChance && com.immersive_nature.util.TickingChunk.biome(level, blockPos).is(BiomeTags.IS_NETHER)) {
          if (amount == 1) {
             level.setBlockAndUpdate(blockPos, Blocks.AIR.defaultBlockState());
          } else {
@@ -136,7 +137,7 @@ public abstract class MixinWaterFluid extends FlowingFluid {
       cancellable = true
    )
    private void ff$modifySlopeDistance(LevelReader level, CallbackInfoReturnable<Integer> cir) {
-      if (FlowingFluids.config.enableMod && FlowingFluids.config.isFluidAllowed(this)) {
+      if (FiniteFluids.enableMod && FiniteFluids.isFluidAllowed(this)) {
          // automatic performance shortens it while the server is overloaded
          cir.setReturnValue(Mth.clamp(com.immersive_nature.fluids.AutoPerformance.waterFlowDistance(), 1, 64));
       }
@@ -148,10 +149,10 @@ public abstract class MixinWaterFluid extends FlowingFluid {
       cancellable = true
    )
    private void ff$modifyTickDelay(LevelReader level, CallbackInfoReturnable<Integer> cir) {
-      if (FlowingFluids.config.enableMod && FlowingFluids.config.isFluidAllowed(this)) {
-         int value = Mth.clamp(FlowingFluids.config.waterTickDelay, 1, 255);
-         if (FlowingFluids.config.tickDelaySpread > 0) {
-            value -= random.nextInt(FlowingFluids.config.tickDelaySpread + 1);
+      if (FiniteFluids.enableMod && FiniteFluids.isFluidAllowed(this)) {
+         int value = Mth.clamp(FiniteFluids.waterTickDelay, 1, 255);
+         if (FiniteFluids.tickDelaySpread > 0) {
+            value -= random.nextInt(FiniteFluids.tickDelaySpread + 1);
          }
 
          cir.setReturnValue(value);
@@ -166,6 +167,6 @@ public abstract class MixinWaterFluid extends FlowingFluid {
       )}
    )
    private boolean ff$cancelWaterSounds(Level instance, double d, double e, double f, SoundEvent arg, SoundSource arg2, float g, float h, boolean bl) {
-      return !FlowingFluids.config.enableMod;
+      return !FiniteFluids.enableMod;
    }
 }

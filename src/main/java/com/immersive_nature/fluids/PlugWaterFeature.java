@@ -1,6 +1,7 @@
 // Flowing Fluids by Traben (https://github.com/Traben-0/flowing_fluids), LGPL-3.0. Built into Immersive Nature.
 package com.immersive_nature.fluids;
 
+import com.immersive_nature.configs.CommonConfigs.FiniteFluids;
 import it.unimi.dsi.fastutil.Pair;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -134,7 +135,7 @@ public class PlugWaterFeature {
 
    private static boolean isFluidSource(BlockState state) {
       FluidState fluid = state.getFluidState();
-      return !fluid.isEmpty() && fluid.isSource() ? FlowingFluids.config.isFluidAllowed(fluid) : false;
+      return !fluid.isEmpty() && fluid.isSource() ? FiniteFluids.isFluidAllowed(fluid) : false;
    }
 
    private static void fillBlock(ChunkAccess chunk, BlockPos pos, int seaLevel) {

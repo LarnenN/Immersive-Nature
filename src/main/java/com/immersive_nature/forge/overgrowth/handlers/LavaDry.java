@@ -1,6 +1,7 @@
 // Ported from Overgrowth by ldtteam (https://github.com/ldtteam/Overgrowth), GPL-3.0. Modified for Immersive Nature.
 package com.immersive_nature.forge.overgrowth.handlers;
 
+import com.immersive_nature.configs.CommonConfigs;
 import com.immersive_nature.forge.overgrowth.Overgrowth;
 import com.immersive_nature.forge.overgrowth.utils.Utils;
 import net.minecraft.core.BlockPos;
@@ -20,7 +21,7 @@ public class LavaDry extends AbstractTransformationHandler
     @Override
     public ForgeConfigSpec.IntValue getMatchingSetting()
     {
-        return Overgrowth.config.drylava;
+        return CommonConfigs.OVERGROWTH_LAVA;
     }
 
     @Override

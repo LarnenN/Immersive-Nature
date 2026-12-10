@@ -1,6 +1,7 @@
 // Flowing Fluids by Traben (https://github.com/Traben-0/flowing_fluids), LGPL-3.0. Built into Immersive Nature.
 package com.immersive_nature.fluids.mixin.mixins;
 
+import com.immersive_nature.configs.CommonConfigs.FiniteFluids;
 import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.BlockSource;
@@ -48,12 +49,12 @@ public class MixinDispenserBlock {
                new DefaultDispenseItemBehavior() {
                   @NotNull
                   public ItemStack execute(BlockSource blockSource, ItemStack item) {
-                     if (FlowingFluids.config.enableMod && item.getItem() instanceof FFBucketItem bucket) {
+                     if (FiniteFluids.enableMod && item.getItem() instanceof FFBucketItem bucket) {
                         BlockPos blockPos = blockSource.getPos().relative((Direction)blockSource.getBlockState().getValue(DispenserBlock.FACING));
                         Level level = blockSource.getLevel();
                         FluidState fState = level.getFluidState(blockPos);
                         if (fState.getType() instanceof FlowingFluid flowingFluid
-                           && FlowingFluids.config.isFluidAllowed(fState)
+                           && FiniteFluids.isFluidAllowed(fState)
                            && fState.getAmount() > 0
                            && fState.getAmount() < 8) {
                            int found = FFFluidUtils.collectConnectedFluidAmountAndRemove(level, blockPos, 1, 8, flowingFluid);
@@ -75,9 +76,9 @@ public class MixinDispenserBlock {
                new DefaultDispenseItemBehavior() {
                   @NotNull
                   public ItemStack execute(BlockSource blockSource, ItemStack item) {
-                     if (FlowingFluids.config.enableMod
+                     if (FiniteFluids.enableMod
                         && item.getItem() instanceof FFBucketItem bucket
-                        && FlowingFluids.config.isFluidAllowed(bucket.ff$getFluid())) {
+                        && FiniteFluids.isFluidAllowed(bucket.ff$getFluid())) {
                         BlockPos blockPos = blockSource.getPos().relative((Direction)blockSource.getBlockState().getValue(DispenserBlock.FACING));
                         Level level = blockSource.getLevel();
                         FluidState fState = level.getFluidState(blockPos);

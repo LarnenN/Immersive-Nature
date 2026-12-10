@@ -5,7 +5,6 @@
  */
 package com.immersive_nature.forge.overgrowth;
 
-import com.immersive_nature.forge.overgrowth.configuration.ServerConfiguration;
 import com.immersive_nature.forge.overgrowth.handlers.*;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -13,14 +12,7 @@ import org.apache.logging.log4j.Logger;
 public final class Overgrowth {
     public static final Logger LOGGER = LogManager.getLogger("Immersive Nature/Overgrowth");
 
-    // the "overgrowth" section of the Immersive Nature config, set up by PlatformConfigs
-    public static ServerConfiguration config;
-
     private Overgrowth() {
-    }
-
-    public static void setConfig(ServerConfiguration serverConfig) {
-        config = serverConfig;
     }
 
     public static void init() {

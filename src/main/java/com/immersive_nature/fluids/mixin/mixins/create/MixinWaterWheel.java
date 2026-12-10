@@ -1,6 +1,7 @@
 // Flowing Fluids by Traben (https://github.com/Traben-0/flowing_fluids), LGPL-3.0. Built into Immersive Nature.
 package com.immersive_nature.fluids.mixin.mixins.create;
 
+import com.immersive_nature.configs.CommonConfigs.FiniteFluids;
 import com.simibubi.create.content.kinetics.base.GeneratingKineticBlockEntity;
 import com.simibubi.create.content.kinetics.waterwheel.WaterWheelBlockEntity;
 import com.simibubi.create.foundation.advancement.AllAdvancements;
@@ -33,7 +34,6 @@ import com.immersive_nature.fluids.FFFlowListenerLevel;
 import com.immersive_nature.fluids.FFFluidUtils;
 import com.immersive_nature.fluids.FlowingFluids;
 import com.immersive_nature.fluids.IFFFlowListener;
-import com.immersive_nature.fluids.config.FFConfig;
 
 @Pseudo
 @Mixin({WaterWheelBlockEntity.class})
@@ -116,19 +116,19 @@ public abstract class MixinWaterWheel extends GeneratingKineticBlockEntity imple
    )
    private void ff$modifyWaterCheck(CallbackInfo ci) {
       try {
-         if (!FlowingFluids.config.enableMod
-            || FlowingFluids.config.create_waterWheelMode == FFConfig.CreateWaterWheelMode.REQUIRE_FLOW
+         if (!FiniteFluids.enableMod
+            || FiniteFluids.create_waterWheelMode == FiniteFluids.CreateWaterWheelMode.REQUIRE_FLOW
             || this.level == null) {
             return;
          }
 
          this.mountListeners();
-         if (FlowingFluids.config.create_waterWheelMode.isRiver()
+         if (FiniteFluids.create_waterWheelMode.isRiver()
             && (
                !this.level.getBiome(this.worldPosition).is(BiomeTags.IS_RIVER)
                   || Math.abs(this.worldPosition.getY() - FFFluidUtils.seaLevel(this.level)) > 5
             )) {
-            if (FlowingFluids.config.create_waterWheelMode.isRiverOnly()) {
+            if (FiniteFluids.create_waterWheelMode.isRiverOnly()) {
                ci.cancel();
                this.setFlowScoreAndUpdate(0);
             }
@@ -139,9 +139,9 @@ public abstract class MixinWaterWheel extends GeneratingKineticBlockEntity imple
          ci.cancel();
          boolean lava = false;
          int score = 0;
-         boolean fluidCanBeAnyHeight = !FlowingFluids.config.create_waterWheelMode.needsFullFluid();
-         boolean oppositeSpin = FlowingFluids.config.create_waterWheelMode.isCounterSpin();
-         boolean alwaysSpin = FlowingFluids.config.create_waterWheelMode.always();
+         boolean fluidCanBeAnyHeight = !FiniteFluids.create_waterWheelMode.needsFullFluid();
+         boolean oppositeSpin = FiniteFluids.create_waterWheelMode.isCounterSpin();
+         boolean alwaysSpin = FiniteFluids.create_waterWheelMode.always();
 
          for (BlockPos blockPos : this.getOffsetsToCheck()) {
             BlockPos checkPos = blockPos.offset(this.worldPosition);
@@ -189,7 +189,7 @@ public abstract class MixinWaterWheel extends GeneratingKineticBlockEntity imple
       remap = false
    )
    private void ff$modifyGetFlowVectorAtPosition(BlockPos pos, CallbackInfoReturnable<Vec3> cir) {
-      if (this.level != null && FlowingFluids.config.enableMod && FlowingFluids.config.create_waterWheelMode.needsFlow()) {
+      if (this.level != null && FiniteFluids.enableMod && FiniteFluids.create_waterWheelMode.needsFlow()) {
          BlockState blockState = this.level.getBlockState(pos);
          if (blockState.getBlock() == Blocks.BUBBLE_COLUMN) {
             cir.setReturnValue(new Vec3(0.0, blockState.getValue(BubbleColumnBlock.DRAG_DOWN) ? -1.0 : 1.0, 0.0));
@@ -198,8 +198,8 @@ public abstract class MixinWaterWheel extends GeneratingKineticBlockEntity imple
             if (dir == null) {
                cir.setReturnValue(Vec3.ZERO);
             } else {
-               boolean ignoreExpiry = FlowingFluids.config.dontTickAtLocation(this.worldPosition, this.level);
-               if (!ignoreExpiry && (Long)dir.second() + (long)FlowingFluids.config.create_waterWheelFlowMaxTickInterval < this.level.getGameTime()) {
+               boolean ignoreExpiry = FiniteFluids.dontTickAtLocation(this.worldPosition, this.level);
+               if (!ignoreExpiry && (Long)dir.second() + (long)FiniteFluids.create_waterWheelFlowMaxTickInterval < this.level.getGameTime()) {
                   this.recentDirections.remove(pos);
                   cir.setReturnValue(Vec3.ZERO);
                } else {

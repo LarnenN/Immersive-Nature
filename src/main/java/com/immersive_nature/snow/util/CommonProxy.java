@@ -1,5 +1,6 @@
 package com.immersive_nature.snow.util;
 
+import com.immersive_nature.configs.CommonConfigs.Snow;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.network.protocol.Packet;
@@ -19,7 +20,6 @@ import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.network.NetworkHooks;
 import com.immersive_nature.snow.GameEvents;
-import com.immersive_nature.snow.SnowCommonConfig;
 import com.immersive_nature.snow.SnowRealMagic;
 import com.immersive_nature.snow.compat.sereneseasons.SereneSeasonsCompat;
 
@@ -60,7 +60,7 @@ public class CommonProxy {
 			return;
 		}
 
-		if (level.random.nextInt(SnowCommonConfig.weatherTickSlowness) == 0) {
+		if (level.random.nextInt(Snow.weatherTickSlowness) == 0) {
 			action.run();
 		}
 	}
@@ -69,11 +69,11 @@ public class CommonProxy {
 		if (!level.isRaining()) {
 			return false;
 		}
-		if (SnowCommonConfig.snowAccumulationDuringSnowfall) {
+		if (Snow.snowAccumulationDuringSnowfall) {
 			return true;
 		}
 		// there is no thundering in winter in Serene Seasons
-		if (SnowCommonConfig.snowAccumulationDuringSnowstorm && (level.isThundering() || sereneseasons)) {
+		if (Snow.snowAccumulationDuringSnowstorm && (level.isThundering() || sereneseasons)) {
 			return true;
 		}
 		return false;
@@ -100,30 +100,30 @@ public class CommonProxy {
 	}
 
 	public static boolean shouldMeltByTemperature(Level level, BlockPos pos, Holder<Biome> biome, int layers) {
-		if (SnowCommonConfig.snowNeverMelt) {
+		if (Snow.snowNeverMelt) {
 			return false;
 		}
 		if (sereneseasons) {
 			return SereneSeasonsCompat.shouldMelt(level, pos, biome);
 		}
-		if ((snowAndIceMeltInWarmBiomes(level.dimension(), biome) || SnowCommonConfig.snowMeltInWarmBiomes)
+		if ((snowAndIceMeltInWarmBiomes(level.dimension(), biome) || Snow.snowMeltInWarmBiomes)
 				&& biome.value().warmEnoughToRain(pos)
 				&& skyLightEnoughToMelt(level, pos, layers)) {
 			return true;
 		}
 		if (layers <= 1) {
-			if (SnowCommonConfig.snowAccumulationMaxLayers < 9) {
+			if (Snow.snowAccumulationMaxLayers < 9) {
 				return false;
 			}
 			if (!(level.getBlockState(pos.below()).getBlock() instanceof SnowLayerBlock)) {
 				return false;
 			}
 		}
-		return SnowCommonConfig.snowNaturalMelt && skyLightEnoughToMelt(level, pos, layers);
+		return Snow.snowNaturalMelt && skyLightEnoughToMelt(level, pos, layers);
 	}
 
 	public static boolean snowAndIceMeltInWarmBiomes(ResourceKey<Level> dimension, Holder<Biome> biome) {
-		if (SnowCommonConfig.snowAndIceMeltInWarmBiomes) {
+		if (Snow.snowAndIceMeltInWarmBiomes) {
 			return true;
 		}
 		if (sereneseasons) {
@@ -137,7 +137,7 @@ public class CommonProxy {
 	}
 
 	public static boolean blockLightEnoughToMelt(Level level, BlockPos pos) {
-		return level.getBrightness(LightLayer.BLOCK, pos) > SnowCommonConfig.snowPersistMaxLightLevel;
+		return level.getBrightness(LightLayer.BLOCK, pos) > Snow.snowPersistMaxLightLevel;
 	}
 
 	public static boolean shouldMeltInGeneral(Level level, BlockPos pos, int layers) {

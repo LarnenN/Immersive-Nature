@@ -1,6 +1,7 @@
 // Flowing Fluids by Traben (https://github.com/Traben-0/flowing_fluids), LGPL-3.0. Built into Immersive Nature.
 package com.immersive_nature.fluids.mixin.mixins;
 
+import com.immersive_nature.configs.CommonConfigs.FiniteFluids;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.cauldron.CauldronInteraction;
 import net.minecraft.server.Bootstrap;
@@ -153,12 +154,12 @@ public abstract class MixinCauldronInteraction {
 
    @Unique
    private static boolean allow(Fluid fluid) {
-      return allow() && FlowingFluids.config.isFluidAllowed(fluid);
+      return allow() && FiniteFluids.isFluidAllowed(fluid);
    }
 
    @Unique
    private static boolean allow() {
-      return FlowingFluids.config.enableMod;
+      return FiniteFluids.enableMod;
    }
 
    @Unique

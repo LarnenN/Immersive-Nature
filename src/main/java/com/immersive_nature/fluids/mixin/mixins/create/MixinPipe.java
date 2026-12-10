@@ -1,6 +1,7 @@
 // Flowing Fluids by Traben (https://github.com/Traben-0/flowing_fluids), LGPL-3.0. Built into Immersive Nature.
 package com.immersive_nature.fluids.mixin.mixins.create;
 
+import com.immersive_nature.configs.CommonConfigs.FiniteFluids;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.simibubi.create.content.fluids.OpenEndedPipe;
@@ -36,9 +37,9 @@ public abstract class MixinPipe {
       index = 1
    )
    private BlockState ff$modifyWaterRemoval(BlockState blockState) {
-      if (FlowingFluids.config.enableMod
-         && !FlowingFluids.config.create_infinitePipes
-         && FlowingFluids.config.isFluidAllowed(blockState.getFluidState())
+      if (FiniteFluids.enableMod
+         && !FiniteFluids.create_infinitePipes
+         && FiniteFluids.isFluidAllowed(blockState.getFluidState())
          && (Boolean)AllConfigs.server().fluids.pipesPlaceFluidSourceBlocks.get()) {
          this.world.getChunkAt(this.outputPos).getBlockTicks().schedule(new ScheduledTick(blockState.getBlock(), this.outputPos, this.world.getGameTime() + 5L, 99L));
          return Blocks.AIR.defaultBlockState();
@@ -60,10 +61,10 @@ public abstract class MixinPipe {
       boolean result = (Boolean)original.call(new Object[]{potentiallyFilled, originalFluidState});
       if (!result) {
          return false;
-      } else if (!FlowingFluids.config.enableMod || FlowingFluids.config.create_infinitePipes) {
+      } else if (!FiniteFluids.enableMod || FiniteFluids.create_infinitePipes) {
          return true;
       } else {
-         return originalFluidState instanceof FluidState fluidState ? !FlowingFluids.config.isFluidAllowed(fluidState) : true;
+         return originalFluidState instanceof FluidState fluidState ? !FiniteFluids.isFluidAllowed(fluidState) : true;
       }
    }
 }
