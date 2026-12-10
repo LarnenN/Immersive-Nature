@@ -6,7 +6,12 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.block.AbstractFurnaceBlock;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.CampfireBlock;
+import net.minecraft.world.level.block.CandleBlock;
+import net.minecraft.world.level.block.RedstoneTorchBlock;
+import net.minecraft.world.level.block.TorchBlock;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import org.spongepowered.asm.mixin.Final;
@@ -41,15 +46,34 @@ public abstract class BlockStateBaseMixin {
     @Unique
     private boolean immersiveNature$onlyAirCracks;
 
+    /**
+     * Fire sources (torches, campfires, furnaces, candles) set blocks around them on fire from their random ticks
+     * (the ignite growths), so they tick randomly; their own random tick, which they never had, is skipped.
+     */
+    @Unique
+    private boolean immersiveNature$onlyIgnites;
+
     @Inject(method = "initCache", at = @At("TAIL"))
     private void immersiveNature$airCrackTicks(CallbackInfo ci) {
         immersiveNature$airCracks = getBlock() instanceof Crackable c && c.getCrackLevel() == Crackable.CrackLevel.UNCRACKED;
         immersiveNature$onlyAirCracks = immersiveNature$airCracks && !isRandomlyTicking;
         if (immersiveNature$airCracks) isRandomlyTicking = true;
+
+        Block block = getBlock();
+        boolean fireSource = (block instanceof TorchBlock && !(block instanceof RedstoneTorchBlock))
+                || block instanceof CampfireBlock || block instanceof AbstractFurnaceBlock || block instanceof CandleBlock;
+        if (fireSource && !isRandomlyTicking) {
+            immersiveNature$onlyIgnites = true;
+            isRandomlyTicking = true;
+        }
     }
 
     @Inject(method = "randomTick", at = @At("HEAD"), cancellable = true)
     private void immersiveNature$airCrack(ServerLevel level, BlockPos pos, RandomSource random, CallbackInfo ci) {
+        if (immersiveNature$onlyIgnites) {
+            ci.cancel();
+            return;
+        }
         if (!immersiveNature$airCracks) return;
         Crackable.crackNextToAir(asState(), level, pos, random);
         if (immersiveNature$onlyAirCracks) ci.cancel();

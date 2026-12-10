@@ -1,0 +1,7 @@
+{
+  "builtin": "ignite_touching",
+  "tick_sources": [
+    "block_tick"
+  ],
+  "owners": "#minecraft:candles"
+}
