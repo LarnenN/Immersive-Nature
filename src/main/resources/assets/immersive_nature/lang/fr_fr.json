@@ -304,5 +304,7 @@
   "immersive_nature.command.config.default": "Par défaut : %s",
   "immersive_nature.command.config.allowed": "Autorisé : %s",
   "immersive_nature.command.config.invalid": "« %s » n'est pas une valeur valide pour %s (autorisé : %s)",
-  "immersive_nature.command.config.set": "%s vaut maintenant %s"
+  "immersive_nature.command.config.set": "%s vaut maintenant %s",
+  "jade.immersive_nature.campfire_fuel": "Combustible : %s",
+  "config.jade.plugin_immersive_nature.campfire_fuel": "Combustible du feu de camp"
 }

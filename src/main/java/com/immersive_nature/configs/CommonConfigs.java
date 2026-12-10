@@ -124,6 +124,15 @@ public class CommonConfigs {
     public static final Supplier<Integer> SMOLDERING_LOG_FIRES;
     public static final Supplier<Boolean> RUST_STREAKING;
 
+    // campfire fuel (ticks)
+    public static final Supplier<Integer> CAMPFIRE_START_FUEL;
+    public static final Supplier<Integer> CAMPFIRE_FUEL_PER_ITEM;
+    public static final Supplier<Integer> CAMPFIRE_MAX_FUEL;
+    public static final Supplier<Integer> SOUL_CAMPFIRE_START_FUEL;
+    public static final Supplier<Integer> SOUL_CAMPFIRE_FUEL_PER_ITEM;
+    public static final Supplier<Integer> SOUL_CAMPFIRE_MAX_FUEL;
+    public static final Supplier<Boolean> CAMPFIRE_COUNT_SLEEP;
+
     // overgrowth: how often each change is tried (0 = off)
     public static ForgeConfigSpec.IntValue OVERGROWTH_GLOBAL_SPEED;
     public static ForgeConfigSpec.IntValue OVERGROWTH_FARMLAND;
@@ -336,6 +345,18 @@ public class CommonConfigs {
         WEATHER2_WATER_TORNADO = builder.comment("Tornadoes and hurricanes, and storms that are forming into one (/weather2 summon tornado_f0 ... tornado_f5)")
                 .define("tornado", 1.5, 0, 20);
         builder.pop();
+        builder.pop();
+
+        builder.comment("Campfires burn fuel. A campfire placed by a player starts unlit; right-click it with a burnable item to add fuel (one item at a time). "
+                + "A lit campfire uses 1 tick of fuel per tick, 2 in the rain, gets darker over its last 1000 ticks and turns into ash with no fuel left. "
+                + "Campfires of villages and other structures never go out").push("campfires");
+        CAMPFIRE_START_FUEL = builder.comment("Ticks of fuel a placed campfire starts with (20 ticks = 1 second)").define("campfire_start_fuel", 4000, 1, 1000000);
+        CAMPFIRE_FUEL_PER_ITEM = builder.comment("Ticks of fuel one burnable item adds to a campfire").define("campfire_fuel_per_item", 500, 1, 1000000);
+        CAMPFIRE_MAX_FUEL = builder.comment("Most ticks of fuel a campfire can hold").define("campfire_max_fuel", 8000, 1, 1000000);
+        SOUL_CAMPFIRE_START_FUEL = builder.comment("Ticks of fuel a placed soul campfire starts with").define("soul_campfire_start_fuel", 4000, 1, 1000000);
+        SOUL_CAMPFIRE_FUEL_PER_ITEM = builder.comment("Ticks of fuel one burnable item adds to a soul campfire").define("soul_campfire_fuel_per_item", 500, 1, 1000000);
+        SOUL_CAMPFIRE_MAX_FUEL = builder.comment("Most ticks of fuel a soul campfire can hold").define("soul_campfire_max_fuel", 8000, 1, 1000000);
+        CAMPFIRE_COUNT_SLEEP = builder.comment("Lit campfires also burn the time skipped by sleeping").define("count_sleep", true);
         builder.pop();
 
         addOvergrowth(builder);

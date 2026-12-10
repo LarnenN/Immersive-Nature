@@ -46,6 +46,7 @@ public final class FireEvents {
         MinecraftForge.EVENT_BUS.addListener(FireEvents::onProjectileImpact);
         MinecraftForge.EVENT_BUS.addListener(FireEvents::onCampfireFuel);
         MinecraftForge.EVENT_BUS.addListener(FireEvents::onBlockPlaced);
+        CampfireFuel.init();
     }
 
     /** A water bottle used on fire puts it out and becomes an empty bottle. */
@@ -114,19 +115,19 @@ public final class FireEvents {
             if (!CampfireFuel.addFuel(level, pos, state, campfire)) return;
             if (!event.getEntity().getAbilities().instabuild) stack.shrink(1);
             level.playSound(null, pos, SoundEvents.CAMPFIRE_CRACKLE, SoundSource.BLOCKS, 1.0F, 0.8F + level.random.nextFloat() * 0.4F);
-        } else if (((CampfireFuel.Holder) campfire).immersiveNature$getFuel() >= CampfireFuel.MAX_FUEL) {
+        } else if (((CampfireFuel.Holder) campfire).immersiveNature$getFuel() >= CampfireFuel.maxFuel(state)) {
             return;
         }
         event.setCanceled(true);
         event.setCancellationResult(InteractionResult.sidedSuccess(level.isClientSide));
     }
 
-    /** A campfire placed by a player starts with 4000 ticks of fuel. */
+    /** A campfire placed by a player starts with its fuel from the config. */
     private static void onBlockPlaced(BlockEvent.EntityPlaceEvent event) {
         if (!(event.getEntity() instanceof Player)) return;
         if (!(event.getPlacedBlock().getBlock() instanceof CampfireBlock)) return;
         if (event.getLevel().getBlockEntity(event.getPos()) instanceof CampfireBlockEntity campfire) {
-            ((CampfireFuel.Holder) campfire).immersiveNature$setFuel(CampfireFuel.START_FUEL);
+            ((CampfireFuel.Holder) campfire).immersiveNature$setFuel(CampfireFuel.startFuel(event.getPlacedBlock()));
             campfire.setChanged();
             if (event.getLevel() instanceof Level level) level.sendBlockUpdated(event.getPos(), event.getPlacedBlock(), event.getPlacedBlock(), Block.UPDATE_ALL);
         }

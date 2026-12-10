@@ -304,5 +304,7 @@
   "immersive_nature.command.config.default": "默认值：%s",
   "immersive_nature.command.config.allowed": "允许：%s",
   "immersive_nature.command.config.invalid": "“%s”不是 %s 的有效值（允许：%s）",
-  "immersive_nature.command.config.set": "%s 已设为 %s"
+  "immersive_nature.command.config.set": "%s 已设为 %s",
+  "jade.immersive_nature.campfire_fuel": "燃料：%s",
+  "config.jade.plugin_immersive_nature.campfire_fuel": "营火燃料"
 }

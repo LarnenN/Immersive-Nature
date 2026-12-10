@@ -23,6 +23,19 @@ public abstract class CampfireBlockEntityMixin implements CampfireFuel.Holder {
     @Unique
     private int immersiveNature$fuel = CampfireFuel.INFINITE;
 
+    @Unique
+    private long immersiveNature$sleepBurnt = -1;
+
+    @Override
+    public long immersiveNature$getSleepBurnt() {
+        return immersiveNature$sleepBurnt;
+    }
+
+    @Override
+    public void immersiveNature$setSleepBurnt(long sleep) {
+        immersiveNature$sleepBurnt = sleep;
+    }
+
     @Override
     public int immersiveNature$getFuel() {
         return immersiveNature$fuel;
@@ -53,5 +66,10 @@ public abstract class CampfireBlockEntityMixin implements CampfireFuel.Holder {
     @Inject(method = "cookTick", at = @At("HEAD"), cancellable = true)
     private static void immersiveNature$burnFuel(Level level, BlockPos pos, BlockState state, CampfireBlockEntity campfire, CallbackInfo ci) {
         if (!CampfireFuel.burn(level, pos, state, campfire)) ci.cancel();
+    }
+
+    @Inject(method = "cooldownTick", at = @At("HEAD"))
+    private static void immersiveNature$unlit(Level level, BlockPos pos, BlockState state, CampfireBlockEntity campfire, CallbackInfo ci) {
+        CampfireFuel.unlitTick(level, campfire);
     }
 }

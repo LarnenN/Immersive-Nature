@@ -304,5 +304,7 @@
   "immersive_nature.command.config.default": "По умолчанию: %s",
   "immersive_nature.command.config.allowed": "Допустимо: %s",
   "immersive_nature.command.config.invalid": "«%s» не подходит для %s (допустимо: %s)",
-  "immersive_nature.command.config.set": "%s теперь %s"
+  "immersive_nature.command.config.set": "%s теперь %s",
+  "jade.immersive_nature.campfire_fuel": "Топливо: %s",
+  "config.jade.plugin_immersive_nature.campfire_fuel": "Топливо костра"
 }

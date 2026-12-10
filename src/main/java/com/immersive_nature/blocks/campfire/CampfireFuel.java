@@ -1,24 +1,35 @@
 package com.immersive_nature.blocks.campfire;
 
 import com.immersive_nature.blocks.LayerBlock;
+import com.immersive_nature.configs.CommonConfigs;
 import com.immersive_nature.reg.ModBlocks;
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.Containers;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.entity.CampfireBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraftforge.common.ForgeHooks;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.level.SleepFinishedTimeEvent;
+import net.minecraftforge.event.server.ServerStoppedEvent;
+import net.minecraftforge.eventbus.api.EventPriority;
+
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Campfires burn fuel (idea from Unlit Campfire by Cech12, MIT).
- * A campfire placed by a player starts unlit with 4000 ticks of fuel; every burnable item thrown in adds 500 ticks, up
- * to 8000. A lit campfire uses 1 tick of fuel per tick, 2 in the rain. Over its last 1000 ticks it slowly gets darker,
- * and with no fuel left it turns into a layer of ash. Campfires that were not placed by a player (villages and other
- * structures, old worlds, commands) have no fuel count and never go out.
+ * A campfire placed by a player starts unlit with some fuel (config "campfires", 4000 ticks by default); every burnable
+ * item thrown in adds more (500), up to a limit (8000). Campfire and soul campfire have their own numbers. A lit campfire
+ * uses 1 tick of fuel per tick, 2 in the rain, and also the time skipped by sleeping. Over its last 1000 ticks it slowly
+ * gets darker, and with no fuel left it turns into a layer of ash; the food on it burns too. Campfires that were not
+ * placed by a player (villages and other structures, old worlds, commands) have no fuel count and never go out.
  */
 public final class CampfireFuel {
 
@@ -26,9 +37,6 @@ public final class CampfireFuel {
     public static final IntegerProperty FLAME = IntegerProperty.create("flame", 0, 7);
     public static final int FULL_FLAME = 7;
 
-    public static final int START_FUEL = 4000;
-    public static final int MAX_FUEL = 8000;
-    public static final int FUEL_PER_ITEM = 500;
     /** Over the last this many ticks the campfire gets darker. */
     public static final int FADE_TICKS = 1000;
     /** No fuel count: the campfire never goes out. */
@@ -42,6 +50,39 @@ public final class CampfireFuel {
         int immersiveNature$getFuel();
 
         void immersiveNature$setFuel(int fuel);
+
+        /** The sleep time of its dimension this campfire has already burnt (-1 = not known yet). */
+        long immersiveNature$getSleepBurnt();
+
+        void immersiveNature$setSleepBurnt(long sleep);
+    }
+
+    /** Ticks skipped by sleeping in each dimension since the server started (server only). */
+    private static final Map<ResourceKey<Level>, Long> SLEEP_SKIPPED = new ConcurrentHashMap<>();
+
+    public static void init() {
+        MinecraftForge.EVENT_BUS.addListener(EventPriority.LOWEST, (SleepFinishedTimeEvent event) -> {
+            if (!(event.getLevel() instanceof ServerLevel level)) return;
+            long skipped = event.getNewTime() - level.getDayTime();
+            if (skipped > 0) SLEEP_SKIPPED.merge(level.dimension(), skipped, Long::sum);
+        });
+        MinecraftForge.EVENT_BUS.addListener((ServerStoppedEvent event) -> SLEEP_SKIPPED.clear());
+    }
+
+    private static boolean isSoul(BlockState state) {
+        return state.is(Blocks.SOUL_CAMPFIRE);
+    }
+
+    public static int startFuel(BlockState state) {
+        return (isSoul(state) ? CommonConfigs.SOUL_CAMPFIRE_START_FUEL : CommonConfigs.CAMPFIRE_START_FUEL).get();
+    }
+
+    public static int fuelPerItem(BlockState state) {
+        return (isSoul(state) ? CommonConfigs.SOUL_CAMPFIRE_FUEL_PER_ITEM : CommonConfigs.CAMPFIRE_FUEL_PER_ITEM).get();
+    }
+
+    public static int maxFuel(BlockState state) {
+        return (isSoul(state) ? CommonConfigs.SOUL_CAMPFIRE_MAX_FUEL : CommonConfigs.CAMPFIRE_MAX_FUEL).get();
     }
 
     public static int flameFor(int fuel) {
@@ -67,9 +108,17 @@ public final class CampfireFuel {
         if (fuel < 0 || !state.hasProperty(FLAME)) return true;
         // the rain makes it burn twice as fast
         fuel -= level.isRainingAt(pos.above()) ? 2 : 1;
+        // the time skipped by sleeping
+        long skipped = SLEEP_SKIPPED.getOrDefault(level.dimension(), 0L);
+        long burnt = holder.immersiveNature$getSleepBurnt();
+        holder.immersiveNature$setSleepBurnt(skipped);
+        if (burnt >= 0 && skipped > burnt && CommonConfigs.CAMPFIRE_COUNT_SLEEP.get()) {
+            fuel = (int) Math.max(0, fuel - (skipped - burnt));
+        }
         if (fuel <= 0) {
+            // the food on it burns with it
             holder.immersiveNature$setFuel(0);
-            Containers.dropContents(level, pos, campfire.getItems());
+            campfire.getItems().clear();
             level.setBlock(pos, ModBlocks.ASH_LAYER_BLOCK.get().defaultBlockState().setValue(LayerBlock.LAYERS_8, 1), Block.UPDATE_ALL);
             return false;
         }
@@ -78,12 +127,18 @@ public final class CampfireFuel {
         return true;
     }
 
+    /** Called every tick while the campfire is not lit: sleeping while it is out costs no fuel. */
+    public static void unlitTick(Level level, CampfireBlockEntity campfire) {
+        ((Holder) campfire).immersiveNature$setSleepBurnt(SLEEP_SKIPPED.getOrDefault(level.dimension(), 0L));
+    }
+
     /** Adds the fuel of one item; false if the campfire has no fuel count or is full. */
     public static boolean addFuel(Level level, BlockPos pos, BlockState state, CampfireBlockEntity campfire) {
         Holder holder = (Holder) campfire;
         int fuel = holder.immersiveNature$getFuel();
-        if (fuel < 0 || fuel >= MAX_FUEL || !state.hasProperty(FLAME)) return false;
-        fuel = Math.min(MAX_FUEL, fuel + FUEL_PER_ITEM);
+        int max = maxFuel(state);
+        if (fuel < 0 || fuel >= max || !state.hasProperty(FLAME)) return false;
+        fuel = (int) Math.min(max, (long) fuel + fuelPerItem(state));
         holder.immersiveNature$setFuel(fuel);
         campfire.setChanged();
         level.sendBlockUpdated(pos, state, state, Block.UPDATE_ALL);
