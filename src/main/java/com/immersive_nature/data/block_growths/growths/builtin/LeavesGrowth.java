@@ -8,7 +8,6 @@ import com.immersive_nature.network.ModNetwork;
 import com.immersive_nature.network.SendCustomParticlesPacket;
 import com.immersive_nature.reg.ModBlocks;
 import com.immersive_nature.util.WeatheringHelper;
-import net.mehvahdjukaar.moonlight.api.platform.PlatHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
@@ -54,7 +53,7 @@ public class LeavesGrowth extends BuiltinBlockGrowth {
                             .setValue(PointedDripstoneBlock.TIP_DIRECTION, Direction.DOWN), 2);
                 }
 
-                if (!PlatHelper.isAreaLoaded(level, pos, 2)) return;
+                if (!level.isAreaLoaded(pos, 2)) return;
                 BlockPos targetPos = com.immersive_nature.util.SnowLeafCompat.spreadHeightmap(level, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, pos);
                 int maxFallenLeavesReach = CommonConfigs.LEAF_PILES_REACH.get();
                 int maxPileHeight = CommonConfigs.LEAF_PILE_MAX_HEIGHT.get();

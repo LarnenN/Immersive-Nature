@@ -8,9 +8,8 @@ import com.mojang.datafixers.util.Pair;
 import com.immersive_nature.blocks.LeafPileBlock;
 import com.immersive_nature.configs.CommonConfigs;
 import com.immersive_nature.reg.ModBlocks;
-import net.mehvahdjukaar.moonlight.api.set.BlockSetAPI;
-import net.mehvahdjukaar.moonlight.api.set.leaves.LeavesTypeRegistry;
-import net.mehvahdjukaar.moonlight.api.set.wood.WoodType;
+import com.immersive_nature.lib.BlockTypes;
+import com.immersive_nature.lib.WoodType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -50,8 +49,8 @@ public class WeatheringHelper {
         var builder = ImmutableBiMap.<Block, Block>builder()
                 .put(Blocks.FLOWERING_AZALEA, Blocks.AZALEA)
                 .put(Blocks.FLOWERING_AZALEA_LEAVES, Blocks.AZALEA_LEAVES)
-                .put(ModBlocks.LEAF_PILES.get(LeavesTypeRegistry.getValue(new ResourceLocation("flowering_azalea"))),
-                        ModBlocks.LEAF_PILES.get(LeavesTypeRegistry.getValue(new ResourceLocation("azalea"))));
+                .put(ModBlocks.LEAF_PILES.get(BlockTypes.LEAVES.get(new ResourceLocation("flowering_azalea"))),
+                        ModBlocks.LEAF_PILES.get(BlockTypes.LEAVES.get(new ResourceLocation("azalea"))));
         addOptional(builder, "quark:flowering_azalea_hedge", "quark:azalea_hedge");
         addOptional(builder, "quark:flowering_azalea_leaf_carpet", "quark:azalea_leaf_carpet");
         return builder.build();
@@ -124,7 +123,7 @@ public class WeatheringHelper {
 
     @Nullable
     public static Item getBarkToStrip(BlockState normalLog) {
-        WoodType woodType = BlockSetAPI.getBlockTypeOf(normalLog.getBlock(), WoodType.class);
+        WoodType woodType = BlockTypes.getBlockTypeOf(normalLog.getBlock(), WoodType.class);
         if (woodType != null) {
             boolean log = false;
 
@@ -148,7 +147,7 @@ public class WeatheringHelper {
     }
 
     public static Optional<Pair<Item, Block>> getBarkForStrippedLog(BlockState stripped) {
-        WoodType woodType = BlockSetAPI.getBlockTypeOf(stripped.getBlock(), WoodType.class);
+        WoodType woodType = BlockTypes.getBlockTypeOf(stripped.getBlock(), WoodType.class);
         if (woodType != null) {
             Object log = null;
             if (woodType.getChild("stripped_log") == stripped.getBlock()) {
@@ -173,7 +172,7 @@ public class WeatheringHelper {
     }
 
     public static Optional<Pair<Item, Block>> getWoodFromLog(BlockState sourceLog) {
-        WoodType woodType = BlockSetAPI.getBlockTypeOf(sourceLog.getBlock(), WoodType.class);
+        WoodType woodType = BlockTypes.getBlockTypeOf(sourceLog.getBlock(), WoodType.class);
         if (woodType != null) {
             Object log = null;
             if (woodType.getChild("log") == sourceLog.getBlock()) {

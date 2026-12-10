@@ -1,7 +1,6 @@
 package com.immersive_nature.entities;
 
 import com.immersive_nature.reg.ModEntities;
-import net.mehvahdjukaar.moonlight.api.entity.ImprovedFallingBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;

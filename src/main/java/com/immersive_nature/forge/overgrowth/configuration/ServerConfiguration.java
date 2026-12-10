@@ -1,7 +1,7 @@
 // Ported from Overgrowth by ldtteam (https://github.com/ldtteam/Overgrowth), GPL-3.0. Modified for Immersive Nature.
 package com.immersive_nature.forge.overgrowth.configuration;
 
-import net.mehvahdjukaar.moonlight.api.platform.configs.ConfigBuilder;
+import com.immersive_nature.configs.ConfigBuilder;
 import net.minecraftforge.common.ForgeConfigSpec;
 
 /**
@@ -34,6 +34,6 @@ public class ServerConfiguration
 
     private static ForgeConfigSpec.IntValue rate(ConfigBuilder builder, String key, String comment, int def)
     {
-        return (ForgeConfigSpec.IntValue) builder.comment(comment).define(key, def, 0, 1000);
+        return builder.comment(comment).define(key, def, 0, 1000);
     }
 }

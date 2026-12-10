@@ -1,5 +1,7 @@
 package com.immersive_nature.reg;
 
+import com.immersive_nature.blocks.ModStairBlock;
+
 import com.immersive_nature.ImmersiveNature;
 import com.immersive_nature.blocks.*;
 import com.immersive_nature.blocks.charred.*;
@@ -19,13 +21,9 @@ import com.immersive_nature.blocks.snowy.SnowySlabBlock;
 import com.immersive_nature.blocks.snowy.SnowyStairsBlock;
 import com.immersive_nature.blocks.snowy.SnowyWallBlock;
 import com.immersive_nature.blocks.soil_types.*;
-import net.mehvahdjukaar.moonlight.api.block.ModStairBlock;
-import net.mehvahdjukaar.moonlight.api.item.FuelBlockItem;
-import net.mehvahdjukaar.moonlight.api.misc.Registrator;
-import net.mehvahdjukaar.moonlight.api.platform.RegHelper;
-import net.mehvahdjukaar.moonlight.api.set.BlockSetAPI;
-import net.mehvahdjukaar.moonlight.api.set.leaves.LeavesType;
-import net.mehvahdjukaar.moonlight.api.set.leaves.LeavesTypeRegistry;
+import com.immersive_nature.items.FuelBlockItem;
+import com.immersive_nature.lib.BlockTypes;
+import com.immersive_nature.lib.LeavesType;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
@@ -47,11 +45,11 @@ import java.util.function.ToIntFunction;
 public class ModBlocks {
 
     public static void init() {
-        BlockSetAPI.addDynamicBlockRegistration(ModBlocks::registerLeafPiles, LeavesType.class);
+        BlockTypes.addDynamicBlockRegistration(BlockTypes.LEAVES, ModBlocks::registerLeafPiles);
     }
 
     public static <T extends Block> Supplier<T> regBlock(String name, Supplier<T> block) {
-        return RegHelper.registerBlock(ImmersiveNature.res(name), block);
+        return Registration.block(name, block);
     }
 
     public static <T extends Block> Supplier<T> regWithItem(String name, Supplier<T> blockFactory) {
@@ -67,11 +65,11 @@ public class ModBlocks {
     }
 
     public static Supplier<BlockItem> regBlockItem(String name, Supplier<? extends Block> blockSup, Item.Properties properties) {
-        return RegHelper.registerItem(ImmersiveNature.res(name), () -> new BlockItem(blockSup.get(), properties));
+        return Registration.item(name, () -> new BlockItem(blockSup.get(), properties));
     }
 
     public static Supplier<BlockItem> regBurnableBlockItem(String name, Supplier<? extends Block> blockSup, Item.Properties properties, Supplier<Integer> time) {
-        return RegHelper.registerItem(ImmersiveNature.res(name), () -> new FuelBlockItem(blockSup.get(), properties, time));
+        return Registration.item(name, () -> new FuelBlockItem(blockSup.get(), properties, time));
     }
 
     //predicates
@@ -99,7 +97,7 @@ public class ModBlocks {
     public static final Map<LeavesType, LeafPileBlock> LEAF_PILES = new LinkedHashMap<>();
 
     public static final Supplier<LeafPileBlock> AZALEA_FLOWER_PILE = regBlock("azalea_flower_pile", () ->
-        new LeafPileBlock(LEAF_PILE_PROPERTIES.sound(SoundType.AZALEA), LeavesTypeRegistry.OAK_TYPE));
+        new LeafPileBlock(LEAF_PILE_PROPERTIES.sound(SoundType.AZALEA), BlockTypes.OAK_LEAVES));
 
     //layer stuff
 
@@ -599,13 +597,13 @@ public class ModBlocks {
     // leaves that get no leaf pile at all (Biomes O' Plenty "null" leaves are not real foliage)
     private static final java.util.Set<String> NO_LEAF_PILE = java.util.Set.of("biomesoplenty:null");
 
-    private static void registerLeafPiles(Registrator<Block> event, Collection<LeavesType> leavesTypes) {
+    private static void registerLeafPiles(java.util.function.BiConsumer<net.minecraft.resources.ResourceLocation, Block> event, Collection<LeavesType> leavesTypes) {
         for (LeavesType type : leavesTypes) {
             if (NO_LEAF_PILE.contains(type.id.toString())) continue;
             String name = type.getVariantId("leaf_pile", false);
 
             LeafPileBlock block = new LeafPileBlock(LEAF_PILE_PROPERTIES, type);
-            event.register(ImmersiveNature.res(name), block);
+            event.accept(ImmersiveNature.res(name), block);
 
             LEAF_PILES.put(type, block);
             type.addChild("immersive_nature:leaf_pile", block);

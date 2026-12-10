@@ -4,10 +4,14 @@
   "package": "com.immersive_nature.forge.mixins",
   "compatibilityLevel": "JAVA_16",
   "client": [
+    "ClientLanguageMixin",
+    "ReloadableResourceManagerMixin",
     "AccessorBlockColor",
     "AccessorItemColor"
   ],
   "mixins": [
+    "LightningBoltMixin",
+    "ThrownPotionMixin",
     "LevelRainMixin",
     "Weather2SandMixin",
     "BlockEntityLegacyIdMixin",

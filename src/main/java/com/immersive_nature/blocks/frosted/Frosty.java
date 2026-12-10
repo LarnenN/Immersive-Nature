@@ -5,7 +5,7 @@ import com.google.common.collect.BiMap;
 import com.google.common.collect.ImmutableBiMap;
 import com.immersive_nature.blocks.ModBlockProperties;
 import com.immersive_nature.reg.ModBlocks;
-import net.mehvahdjukaar.moonlight.api.client.util.ParticleUtil;
+import com.immersive_nature.util.ParticleUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;

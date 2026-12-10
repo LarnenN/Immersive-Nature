@@ -16,10 +16,7 @@ import com.immersive_nature.data.block_growths.TickSource;
 import com.immersive_nature.reg.*;
 import com.immersive_nature.util.Weatherable;
 import com.immersive_nature.util.WeatheringHelper;
-import net.mehvahdjukaar.moonlight.api.client.util.ParticleUtil;
-import net.mehvahdjukaar.moonlight.api.events.IFireConsumeBlockEvent;
-import net.mehvahdjukaar.moonlight.api.events.ILightningStruckBlockEvent;
-import net.mehvahdjukaar.moonlight.api.misc.EventCalled;
+import com.immersive_nature.util.ParticleUtil;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -417,12 +414,10 @@ public class ModEvents {
         return InteractionResult.PASS;
     }
 
-    @EventCalled
-    public static void onLightningHit(ILightningStruckBlockEvent event) {
-        BlockPos blockPos = event.getPos();
-        LevelAccessor level = event.getLevel();
+    /** lightning struck the block at blockPos (LightningBoltMixin) */
+    public static void onLightningHit(ServerLevel level, BlockPos blockPos) {
         BlockState blockState = level.getBlockState(blockPos);
-        BlockGrowthHandler.tickBlock(TickSource.LIGHTNING, blockState, (ServerLevel) level, blockPos);
+        BlockGrowthHandler.tickBlock(TickSource.LIGHTNING, blockState, level, blockPos);
     }
 
     /**
@@ -556,8 +551,8 @@ public class ModEvents {
         return charred.setValue(CharredBlock.SMOLDERING, level.random.nextBoolean());
     }
 
-    @EventCalled
-    public static void onFireConsume(IFireConsumeBlockEvent event) {
+    /** fire burnt a block away (FireCharBranchMixin) */
+    public static void onFireConsume(FireConsumeEvent event) {
         var level = event.getLevel();
         if (level instanceof ServerLevel serverLevel) {
 

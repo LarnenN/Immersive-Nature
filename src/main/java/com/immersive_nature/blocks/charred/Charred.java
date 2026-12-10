@@ -3,8 +3,8 @@ package com.immersive_nature.blocks.charred;
 import com.immersive_nature.blocks.ModBlockProperties;
 import com.immersive_nature.reg.ModParticles;
 import com.immersive_nature.reg.ModTags;
-import net.mehvahdjukaar.moonlight.api.block.ILightable;
-import net.mehvahdjukaar.moonlight.api.client.util.ParticleUtil;
+import com.immersive_nature.lib.Lightable;
+import com.immersive_nature.util.ParticleUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -38,7 +38,7 @@ import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.BlockHitResult;
 
-public interface Charred extends ILightable, Fallable {
+public interface Charred extends Lightable, Fallable {
 
     BooleanProperty SMOLDERING = ModBlockProperties.SMOLDERING;
 

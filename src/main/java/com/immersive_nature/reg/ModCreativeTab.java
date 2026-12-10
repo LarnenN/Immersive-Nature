@@ -1,6 +1,9 @@
 package com.immersive_nature.reg;
 
-import net.mehvahdjukaar.moonlight.api.platform.RegHelper;
+import com.google.common.collect.Lists;
+import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
+import net.minecraftforge.eventbus.api.EventPriority;
+import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.*;
 import net.minecraft.world.level.ItemLike;
@@ -11,11 +14,11 @@ import java.util.function.Supplier;
 
 public class ModCreativeTab {
 
-    public static void init(){
-        RegHelper.addItemsToTabsRegistration(ModCreativeTab::addItems);
+    public static void init(IEventBus modBus) {
+        modBus.addListener(EventPriority.LOW, ModCreativeTab::addItems);
     }
 
-    public static void addItems(RegHelper.ItemToTabEvent e) {
+    public static void addItems(BuildCreativeModeTabContentsEvent e) {
 
         //BUILDING BLOCKS
         after(e, Items.BAMBOO_BUTTON, CreativeModeTabs.BUILDING_BLOCKS,
@@ -247,25 +250,55 @@ public class ModCreativeTab {
 
     }
 
-    private static void after(RegHelper.ItemToTabEvent event, Item target,
+    private static void after(BuildCreativeModeTabContentsEvent event, Item target,
                               ResourceKey<CreativeModeTab> tab, Supplier<?>... items) {
         after(event, i -> i.is(target), tab, items);
     }
 
-    private static void after(RegHelper.ItemToTabEvent event, Predicate<ItemStack> targetPred,
+    private static void after(BuildCreativeModeTabContentsEvent event, Predicate<ItemStack> targetPred,
                               ResourceKey<CreativeModeTab> tab, Supplier<?>... items) {
         ItemLike[] entries = Arrays.stream(items).map((s -> (ItemLike) (s.get()))).toArray(ItemLike[]::new);
-        event.addAfter(tab, targetPred, entries);
+        add(event, tab, targetPred, true, entries);
     }
 
-    private static void before(RegHelper.ItemToTabEvent event, Item target,
+    private static void before(BuildCreativeModeTabContentsEvent event, Item target,
                                ResourceKey<CreativeModeTab> tab, Supplier<?>... items) {
         before(event, i -> i.is(target), tab, items);
     }
 
-    private static void before(RegHelper.ItemToTabEvent event, Predicate<ItemStack> targetPred,
+    private static void before(BuildCreativeModeTabContentsEvent event, Predicate<ItemStack> targetPred,
                                ResourceKey<CreativeModeTab> tab, Supplier<?>... items) {
         ItemLike[] entries = Arrays.stream(items).map(s -> (ItemLike) s.get()).toArray(ItemLike[]::new);
-        event.addBefore(tab, targetPred, entries);
+        add(event, tab, targetPred, false, entries);
+    }
+
+    /** puts the items right after the last (or before the first) matching entry of the tab, or at its end */
+    private static void add(BuildCreativeModeTabContentsEvent event, ResourceKey<CreativeModeTab> tab,
+                            Predicate<ItemStack> target, boolean after, ItemLike... items) {
+        if (tab != event.getTabKey()) return;
+        var stacks = Arrays.stream(items).map(i -> i.asItem().getDefaultInstance()).filter(st -> !st.isEmpty()).toList();
+        var entries = event.getEntries();
+        ItemStack lastValid = null;
+        for (var e : entries) {
+            ItemStack item = e.getKey();
+            if (!item.isItemEnabled(event.getFlags())) continue;
+            boolean isValid = target.test(item);
+            if (after && lastValid != null && !isValid) {
+                for (var ni : Lists.reverse(new java.util.ArrayList<>(stacks))) {
+                    entries.putAfter(lastValid, ni, CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
+                }
+                return;
+            }
+            if (isValid) lastValid = item;
+            if (!after && isValid) {
+                ItemStack before = item;
+                stacks.forEach(ni -> entries.putBefore(before, ni, CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS));
+                return;
+            }
+        }
+        // add at the end if no entry matched
+        for (var ni : stacks) {
+            entries.put(ni, CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
+        }
     }
 }

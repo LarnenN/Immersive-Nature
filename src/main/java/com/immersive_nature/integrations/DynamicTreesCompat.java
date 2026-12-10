@@ -6,7 +6,6 @@ import java.lang.reflect.Method;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
-import net.mehvahdjukaar.moonlight.api.platform.PlatHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.core.Holder;
@@ -27,7 +26,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
 public class DynamicTreesCompat {
-   private static final boolean LOADED = PlatHelper.isModLoaded("dynamictrees");
+   private static final boolean LOADED = net.minecraftforge.fml.ModList.get().isLoaded("dynamictrees");
    private static boolean broken = false;
    private static Method getDatabase;
    private static Method getSelector;
@@ -458,7 +457,7 @@ public class DynamicTreesCompat {
    }
 
    /** Flint and steel, fire charges and extinguishing items on charred branches (Moonlight's lightable logic). */
-   public static final net.mehvahdjukaar.moonlight.api.block.ILightable CHARRED_BRANCH_LIGHT = new net.mehvahdjukaar.moonlight.api.block.ILightable() {
+   public static final com.immersive_nature.lib.Lightable CHARRED_BRANCH_LIGHT = new com.immersive_nature.lib.Lightable() {
       @Override
       public boolean isLitUp(BlockState state) {
          return isSmolderingBranch(state.getBlock());

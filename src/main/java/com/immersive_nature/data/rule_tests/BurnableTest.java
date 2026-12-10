@@ -2,7 +2,6 @@ package com.immersive_nature.data.rule_tests;
 
 import com.mojang.serialization.Codec;
 import com.immersive_nature.reg.ModRuleTests;
-import net.mehvahdjukaar.moonlight.api.platform.PlatHelper;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.state.BlockState;
@@ -18,7 +17,7 @@ public class BurnableTest extends RuleTest {
     public boolean test(BlockState state, RandomSource random) {
         //hack since we don't have world and pos. mods are expected not to use them
         try {
-            return PlatHelper.getFlammability(state, null, null, Direction.UP) != 0;
+            return state.getFlammability(null, null, Direction.UP) != 0;
         } catch (Exception e) {
             return false;
         }

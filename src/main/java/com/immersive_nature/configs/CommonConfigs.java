@@ -2,9 +2,7 @@ package com.immersive_nature.configs;
 
 import com.immersive_nature.ImmersiveNature;
 import com.immersive_nature.forge.PlatformConfigs;
-import net.mehvahdjukaar.moonlight.api.platform.configs.ConfigBuilder;
-import net.mehvahdjukaar.moonlight.api.platform.configs.ConfigSpec;
-import net.mehvahdjukaar.moonlight.api.platform.configs.ConfigType;
+import net.minecraftforge.fml.config.ModConfig;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -13,7 +11,7 @@ import java.util.function.Supplier;
 public class CommonConfigs {
 
 
-    public static final ConfigSpec SERVER_SPEC;
+    public static final ConfigFile SERVER_SPEC;
 
     public static final Supplier<Boolean> WATER_EROSION;
     public static final Supplier<Boolean> WATER_EROSION_FARMLAND;
@@ -121,7 +119,7 @@ public class CommonConfigs {
     }
 
     static{
-        ConfigBuilder builder = ConfigBuilder.create(ImmersiveNature.res("common"), ConfigType.COMMON);
+        ConfigBuilder builder = ConfigBuilder.create(ImmersiveNature.res("common"), ModConfig.Type.COMMON);
 
         builder.setSynced();
 
