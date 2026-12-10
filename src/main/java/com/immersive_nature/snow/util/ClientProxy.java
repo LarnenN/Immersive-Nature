@@ -44,7 +44,9 @@ import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import net.minecraftforge.registries.ForgeRegistries;
-import snownee.kiwi.KiwiGO;
+import com.immersive_nature.util.Registered;
+import net.minecraft.client.renderer.ItemBlockRenderTypes;
+import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 import com.immersive_nature.snow.CoreModule;
 import com.immersive_nature.snow.SnowRealMagic;
 import com.immersive_nature.snow.client.FallingSnowRenderer;
@@ -55,6 +57,16 @@ import com.immersive_nature.snow.client.model.SnowCoveredModel;
 import com.immersive_nature.snow.client.model.SnowVariantModel;
 
 public class ClientProxy {
+	@SubscribeEvent
+	public static void onClientSetup(FMLClientSetupEvent event) {
+		// the snowy blocks draw in the layer of the block they cover
+		java.util.Set<RenderType> chunkLayers = java.util.Set.of(RenderType.solid(), RenderType.cutout(), RenderType.cutoutMipped(), RenderType.translucent());
+		event.enqueueWork(() -> {
+			for (Registered<? extends Block> block : List.of(TILE_BLOCK, FENCE, FENCE2, FENCE_GATE, SLAB, STAIRS, WALL))
+				ItemBlockRenderTypes.setRenderLayer(block.get(), chunkLayers::contains);
+		});
+	}
+
 	public static void init() {
 		IEventBus modEventBus = FMLJavaModLoadingContext.get().getModEventBus();
 		modEventBus.register(ClientProxy.class);
@@ -102,9 +114,9 @@ public class ClientProxy {
 				SnowClient.overrideBlocks.add(block);
 			}
 		}
-		List<KiwiGO<? extends Block>> allBlocks = List.of(TILE_BLOCK, FENCE, FENCE2, STAIRS, SLAB, FENCE_GATE, WALL);
-		for (KiwiGO<? extends Block> kiwiGO : allBlocks) {
-			Block block = kiwiGO.get();
+		List<Registered<? extends Block>> allBlocks = List.of(TILE_BLOCK, FENCE, FENCE2, STAIRS, SLAB, FENCE_GATE, WALL);
+		for (Registered<? extends Block> snowBlock : allBlocks) {
+			Block block = snowBlock.get();
 			for (BlockState state : block.getStateDefinition().getPossibleStates()) {
 				ModelResourceLocation modelId = BlockModelShaper.stateToModelLocation(
 						ForgeRegistries.BLOCKS.getKey(block),

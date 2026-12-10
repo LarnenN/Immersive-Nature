@@ -15,13 +15,11 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import snownee.kiwi.util.NotNullByDefault;
 import com.immersive_nature.snow.CoreModule;
 import com.immersive_nature.snow.Hooks;
 import com.immersive_nature.snow.SnowCommonConfig;
 import com.immersive_nature.snow.block.entity.SnowCoveredBlockEntity;
 
-@NotNullByDefault
 public class SnowFenceBlock extends FenceBlock implements WaterLoggableSnowVariant, WatcherSnowVariant {
 
 	public SnowFenceBlock(Properties properties) {
