@@ -1,5 +1,6 @@
 package com.immersive_nature.snow;
 
+import net.minecraft.world.level.block.IceBlock;
 import com.immersive_nature.configs.CommonConfigs.Snow;
 import net.minecraft.core.BlockPos.MutableBlockPos;
 import net.minecraft.core.Direction;
@@ -14,7 +15,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.Heightmap;
 import com.immersive_nature.snow.block.SnowVariant;
-import com.immersive_nature.snow.mixin.IceBlockAccess;
 import com.immersive_nature.snow.util.CommonProxy;
 
 public class WorldTickHandler {
@@ -42,10 +42,10 @@ public class WorldTickHandler {
 
 	private static void doMelt(ServerLevel level, MutableBlockPos pos) {
 		BlockState state = level.getBlockState(pos);
-		if (state.getBlock() instanceof IceBlockAccess ice) {
+		if (state.getBlock() instanceof IceBlock ice) {
 			Holder<Biome> biome = com.immersive_nature.util.TickingChunk.biome(level, pos);
 			if (CommonProxy.snowAndIceMeltInWarmBiomes(level.dimension(), biome) && !CommonProxy.coldEnoughToSnow(level, pos, biome)) {
-				ice.callMelt(state, level, pos);
+				ice.melt(state, level, pos);
 			}
 			return;
 		}

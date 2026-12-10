@@ -3,7 +3,6 @@ package com.immersive_nature.data.position_tests;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import com.immersive_nature.mixins.accessors.BiomeAccessor;
 import com.immersive_nature.util.StrOpt;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -46,7 +45,7 @@ record TemperatureMatchTest(float max, float min, boolean useLocalPos) implement
         if (level.dimensionType().ultraWarm()) {
             temp = 3;
         } else if (useLocalPos) {
-            temp = ((BiomeAccessor) (Object) biome.get().value()).invokeGetTemperature(pos);
+            temp = biome.get().value().getTemperature(pos);
         } else {
             temp = biome.get().value().getBaseTemperature();
         }

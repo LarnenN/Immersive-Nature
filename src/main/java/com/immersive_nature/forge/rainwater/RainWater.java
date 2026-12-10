@@ -7,7 +7,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.server.level.ChunkHolder;
-import com.immersive_nature.forge.mixins.ChunkMapAccessor;
+import com.immersive_nature.mixin.ChunkMapAccessor;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.TickEvent;
 import java.util.ArrayList;
