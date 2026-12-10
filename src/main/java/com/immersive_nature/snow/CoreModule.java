@@ -1,11 +1,10 @@
 package com.immersive_nature.snow;
 
-import java.util.List;
-import java.util.function.Predicate;
 import java.util.function.Supplier;
 
-import net.minecraft.client.renderer.ItemBlockRenderTypes;
-import net.minecraft.client.renderer.RenderType;
+import com.immersive_nature.util.Registered;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
@@ -17,17 +16,10 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.storage.loot.entries.LootPoolEntryType;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
-import snownee.kiwi.AbstractModule;
-import snownee.kiwi.KiwiGO;
-import snownee.kiwi.KiwiModule;
-import snownee.kiwi.KiwiModule.Name;
-import snownee.kiwi.KiwiModule.NoItem;
-import snownee.kiwi.loader.event.ClientInitEvent;
-import snownee.kiwi.loader.event.InitEvent;
-import snownee.kiwi.util.EnumUtil;
 import com.immersive_nature.snow.block.EntitySnowLayerBlock;
 import com.immersive_nature.snow.block.SnowFenceBlock;
 import com.immersive_nature.snow.block.SnowFenceGateBlock;
@@ -40,8 +32,13 @@ import com.immersive_nature.snow.entity.FallingSnowEntity;
 import com.immersive_nature.snow.loot.NormalizeLoot;
 import com.immersive_nature.snow.mixin.BlockAccess;
 
-@KiwiModule
-public class CoreModule extends AbstractModule {
+/** Blocks, block entities, the falling snow entity and the loot entry of the snow part (based on Snow! Real Magic). */
+public final class CoreModule {
+
+	private static final DeferredRegister<Block> BLOCKS = DeferredRegister.create(ForgeRegistries.BLOCKS, SnowRealMagic.MODID);
+	private static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES = DeferredRegister.create(ForgeRegistries.BLOCK_ENTITY_TYPES, SnowRealMagic.MODID);
+	private static final DeferredRegister<EntityType<?>> ENTITIES = DeferredRegister.create(ForgeRegistries.ENTITY_TYPES, SnowRealMagic.MODID);
+	private static final DeferredRegister<LootPoolEntryType> LOOT_ENTRIES = DeferredRegister.create(Registries.LOOT_POOL_ENTRY_TYPE, SnowRealMagic.MODID);
 
 	public static final TagKey<Block> SNOWY_SETTING = blockTag(SnowRealMagic.MODID, "snowy_setting");
 
@@ -55,79 +52,76 @@ public class CoreModule extends AbstractModule {
 
 	public static final TagKey<Block> ENTITY_INSIDE = blockTag(SnowRealMagic.MODID, "entity_inside");
 
-	@NoItem
-	@Name("snow_layer")
-	public static final KiwiGO<EntitySnowLayerBlock> TILE_BLOCK = go(() -> new EntitySnowLayerBlock(blockProp(Blocks.SNOW).dynamicShape()));
+	public static final Registered<EntitySnowLayerBlock> TILE_BLOCK = block("snow_layer", () -> new EntitySnowLayerBlock(blockProp(Blocks.SNOW).dynamicShape()));
 
-	@NoItem
-	@Name("snowy_fence")
-	public static final KiwiGO<Block> FENCE = go(() -> new SnowFenceBlock(blockProp(Blocks.OAK_FENCE).mapColor(MapColor.SNOW)
+	public static final Registered<Block> FENCE = block("snowy_fence", () -> new SnowFenceBlock(blockProp(Blocks.OAK_FENCE).mapColor(MapColor.SNOW)
 			.sound(SoundType.SNOW)
 			.randomTicks()));
 
-	@NoItem
-	@Name("snowy_fence2")
-	public static final KiwiGO<Block> FENCE2 = go(() -> new SnowFenceBlock(blockProp(Blocks.NETHER_BRICK_FENCE).mapColor(MapColor.SNOW)
+	public static final Registered<Block> FENCE2 = block("snowy_fence2", () -> new SnowFenceBlock(blockProp(Blocks.NETHER_BRICK_FENCE).mapColor(MapColor.SNOW)
 			.sound(SoundType.SNOW)
 			.randomTicks()));
 
-	@NoItem
-	@Name("snowy_stairs")
-	public static final KiwiGO<Block> STAIRS = go(() -> new SnowStairsBlock(blockProp(Blocks.OAK_STAIRS).mapColor(MapColor.SNOW)
+	public static final Registered<Block> STAIRS = block("snowy_stairs", () -> new SnowStairsBlock(blockProp(Blocks.OAK_STAIRS).mapColor(MapColor.SNOW)
 			.sound(SoundType.SNOW)
 			.randomTicks()));
 
-	@NoItem
-	@Name("snowy_slab")
-	public static final KiwiGO<Block> SLAB = go(() -> new SnowSlabBlock(blockProp(Blocks.OAK_SLAB).mapColor(MapColor.SNOW)
+	public static final Registered<Block> SLAB = block("snowy_slab", () -> new SnowSlabBlock(blockProp(Blocks.OAK_SLAB).mapColor(MapColor.SNOW)
 			.sound(SoundType.SNOW)
 			.randomTicks()));
 
-	@NoItem
-	@Name("snowy_fence_gate")
-	public static final KiwiGO<Block> FENCE_GATE = go(() -> new SnowFenceGateBlock(blockProp(Blocks.OAK_FENCE_GATE).mapColor(MapColor.SNOW)
+	public static final Registered<Block> FENCE_GATE = block("snowy_fence_gate", () -> new SnowFenceGateBlock(blockProp(Blocks.OAK_FENCE_GATE).mapColor(MapColor.SNOW)
 			.sound(SoundType.SNOW)
 			.randomTicks()));
 
-	@NoItem
-	@Name("snowy_wall")
-	public static final KiwiGO<Block> WALL = go(() -> new SnowWallBlock(blockProp(Blocks.COBBLESTONE_WALL).mapColor(MapColor.SNOW)
+	public static final Registered<Block> WALL = block("snowy_wall", () -> new SnowWallBlock(blockProp(Blocks.COBBLESTONE_WALL).mapColor(MapColor.SNOW)
 			.sound(SoundType.SNOW)
 			.randomTicks()));
 
-	@Name("snow_layer")
-	public static final KiwiGO<BlockEntityType<SnowBlockEntity>> TILE = blockEntity(SnowBlockEntity::new, null, TILE_BLOCK);
+	public static final Registered<BlockEntityType<SnowBlockEntity>> TILE = new Registered<>(BLOCK_ENTITIES.register("snow_layer",
+			() -> BlockEntityType.Builder.of(SnowBlockEntity::new, TILE_BLOCK.get()).build(null)));
 
-	@Name("snow_covered_block")
-	public static final KiwiGO<BlockEntityType<SnowCoveredBlockEntity>> TEXTURE_TILE = blockEntity(
-			SnowCoveredBlockEntity::new,
-			null,
-			FENCE,
-			FENCE2,
-			STAIRS,
-			SLAB,
-			FENCE_GATE,
-			WALL);
+	public static final Registered<BlockEntityType<SnowCoveredBlockEntity>> TEXTURE_TILE = new Registered<>(BLOCK_ENTITIES.register("snow_covered_block",
+			() -> BlockEntityType.Builder.of(SnowCoveredBlockEntity::new,
+					FENCE.get(), FENCE2.get(), STAIRS.get(), SLAB.get(), FENCE_GATE.get(), WALL.get()).build(null)));
 
-	@Name("falling_snow")
-	public static final KiwiGO<EntityType<FallingSnowEntity>> ENTITY = go(() -> EntityType.Builder.<FallingSnowEntity>of(
-					FallingSnowEntity::new,
-					MobCategory.MISC)
-			.setCustomClientFactory((spawnEntity, world) -> new FallingSnowEntity(world))
-			.sized(0.98F, 0.001F)
-			.clientTrackingRange(10)
-			.updateInterval(20)
-			.build(SnowRealMagic.MODID + ".falling_snow"));
+	public static final Registered<EntityType<FallingSnowEntity>> ENTITY = new Registered<>(ENTITIES.register("falling_snow",
+			() -> EntityType.Builder.<FallingSnowEntity>of(
+							FallingSnowEntity::new,
+							MobCategory.MISC)
+					.setCustomClientFactory((spawnEntity, world) -> new FallingSnowEntity(world))
+					.sized(0.98F, 0.001F)
+					.clientTrackingRange(10)
+					.updateInterval(20)
+					.build(SnowRealMagic.MODID + ".falling_snow")));
 
-	@Name("snow_normalize")
-	public static final KiwiGO<LootPoolEntryType> NORMALIZE = go(() -> new LootPoolEntryType(new NormalizeLoot.Serializer()));
+	public static final Registered<LootPoolEntryType> NORMALIZE = new Registered<>(LOOT_ENTRIES.register("snow_normalize",
+			() -> new LootPoolEntryType(new NormalizeLoot.Serializer())));
 
-	public CoreModule() {
-		decorators.remove(ForgeRegistries.BLOCKS);
+	private CoreModule() {
 	}
 
-	@Override
-	protected void init(InitEvent event) {
+	public static TagKey<Block> blockTag(String namespace, String path) {
+		return TagKey.create(Registries.BLOCK, new ResourceLocation(namespace, path));
+	}
+
+	private static BlockBehaviour.Properties blockProp(Block copyFrom) {
+		return BlockBehaviour.Properties.copy(copyFrom);
+	}
+
+	private static <T extends Block> Registered<T> block(String name, Supplier<T> factory) {
+		return new Registered<>(BLOCKS.register(name, factory));
+	}
+
+	public static void register(IEventBus modBus) {
+		BLOCKS.register(modBus);
+		BLOCK_ENTITIES.register(modBus);
+		ENTITIES.register(modBus);
+		LOOT_ENTRIES.register(modBus);
+		modBus.addListener(CoreModule::init);
+	}
+
+	private static void init(FMLCommonSetupEvent event) {
 		event.enqueueWork(() -> {
 			BlockBehaviour.StateArgumentPredicate<EntityType<?>> predicate = (blockState, blockGetter, blockPos, entityType) -> {
 				final var below = blockPos.below();
@@ -138,14 +132,4 @@ public class CoreModule extends AbstractModule {
 			((BlockAccess) TILE_BLOCK.get()).getProperties().isValidSpawn(predicate);
 		});
 	}
-
-	@Override
-	@OnlyIn(Dist.CLIENT)
-	protected void clientInit(ClientInitEvent event) {
-		Predicate<RenderType> blockRenderTypes = EnumUtil.BLOCK_RENDER_TYPES::contains;
-		for (Supplier<? extends Block> block : List.of(TILE_BLOCK, FENCE, FENCE2, FENCE_GATE, SLAB, STAIRS, WALL))
-			ItemBlockRenderTypes.setRenderLayer(block.get(), blockRenderTypes);
-	}
-
-
 }

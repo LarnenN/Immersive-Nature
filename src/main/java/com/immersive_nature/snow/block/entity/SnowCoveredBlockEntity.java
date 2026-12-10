@@ -11,7 +11,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import snownee.kiwi.util.Util;
 import com.immersive_nature.snow.CoreModule;
 import com.immersive_nature.snow.Hooks;
 import com.immersive_nature.snow.block.WatcherSnowVariant;
@@ -28,7 +27,7 @@ public class SnowCoveredBlockEntity extends SnowBlockEntity {
 		boolean changed = false;
 		if (!network && data.contains("Items")) {
 			String idStr = data.getCompound("Items").getString("0");
-			ResourceLocation id = Util.RL(idStr);
+			ResourceLocation id = ResourceLocation.tryParse(idStr);
 			if (id != null) {
 				Item item = BuiltInRegistries.ITEM.get(id);
 				if (item instanceof BlockItem) {
@@ -37,7 +36,7 @@ public class SnowCoveredBlockEntity extends SnowBlockEntity {
 				}
 			}
 		} else if (data.contains("Block")) {
-			ResourceLocation id = Util.RL(data.getString("Block"));
+			ResourceLocation id = ResourceLocation.tryParse(data.getString("Block"));
 			Block block = BuiltInRegistries.BLOCK.get(id);
 			if (block != null && block != Blocks.AIR) {
 				changed |= setContainedState(Hooks.copyProperties(getBlockState(), block.defaultBlockState()), network);

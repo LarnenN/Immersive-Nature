@@ -12,12 +12,10 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraftforge.client.model.data.ModelData;
 import net.minecraftforge.client.model.data.ModelProperty;
-import snownee.kiwi.block.entity.ModBlockEntity;
-import snownee.kiwi.util.Util;
 import com.immersive_nature.snow.CoreModule;
 import com.immersive_nature.snow.block.SnowVariant;
 
-public class SnowBlockEntity extends ModBlockEntity {
+public class SnowBlockEntity extends SyncedBlockEntity {
 
 	public static class Options {
 		public boolean renderOverlay;
@@ -95,7 +93,7 @@ public class SnowBlockEntity extends ModBlockEntity {
 			}
 		}
 		if (data.contains("Block")) {
-			ResourceLocation id = Util.RL(data.getString("Block"));
+			ResourceLocation id = ResourceLocation.tryParse(data.getString("Block"));
 			Block block = BuiltInRegistries.BLOCK.get(id);
 			if (block != null && block != Blocks.AIR) {
 				changed |= setContainedState(block.defaultBlockState(), network);

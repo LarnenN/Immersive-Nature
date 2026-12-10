@@ -18,7 +18,6 @@ import net.minecraft.world.level.material.FluidState;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.network.NetworkHooks;
-import snownee.kiwi.loader.Platform;
 import com.immersive_nature.snow.GameEvents;
 import com.immersive_nature.snow.SnowCommonConfig;
 import com.immersive_nature.snow.SnowRealMagic;
@@ -37,12 +36,12 @@ public class CommonProxy {
 				event.setCancellationResult(result);
 			}
 		});
-		sereneseasons = Platform.isModLoaded("sereneseasons");
+		sereneseasons = net.minecraftforge.fml.ModList.get().isLoaded("sereneseasons");
 		if (sereneseasons) {
 			SnowRealMagic.LOGGER.info("SereneSeasons detected. Overriding weather behavior.");
 		}
 
-		if (Platform.isPhysicalClient()) {
+		if (net.minecraftforge.fml.loading.FMLEnvironment.dist.isClient()) {
 			ClientProxy.init();
 		}
 	}

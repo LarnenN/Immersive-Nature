@@ -45,7 +45,6 @@ dependencies {
     modImplementation("maven.modrinth:moonlight:${moonlight_version}-forge")
 
     // Snow! Real Magic (built into Immersive Nature, MIT, Snownee)
-    modImplementation("maven.modrinth:kiwi:11.8.31+forge")
     modCompileOnly("maven.modrinth:jade:11.13.2+forge")
     modCompileOnly("curse.maven:serene-seasons-291874:5790653")
     modCompileOnly("curse.maven:glitchcore-955399:5787839")

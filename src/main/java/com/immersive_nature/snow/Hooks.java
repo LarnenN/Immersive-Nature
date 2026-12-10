@@ -51,7 +51,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 import net.minecraft.world.level.lighting.LightEngine;
-import snownee.kiwi.KiwiGO;
+import com.immersive_nature.util.Registered;
 import com.immersive_nature.snow.block.SnowFenceBlock;
 import com.immersive_nature.snow.block.SnowVariant;
 import com.immersive_nature.snow.block.entity.SnowBlockEntity;
@@ -216,7 +216,7 @@ public final class Hooks {
 			// can't copy properties as this doesn't extend vanilla slabs
 			level.setBlock(pos, CoreModule.SLAB.defaultBlockState(), flags);
 		} else if (block instanceof FenceBlock && block.getClass() != SnowFenceBlock.class) {
-			KiwiGO<Block> newBlock =
+			Registered<Block> newBlock =
 					state.is(BlockTags.WOODEN_FENCES) || state.getSoundType() == SoundType.WOOD ? CoreModule.FENCE : CoreModule.FENCE2;
 			BlockState newState = newBlock.defaultBlockState();
 			newState = copyProperties(state, newState).setValue(SnowVariant.OPTIONAL_LAYERS, layers);

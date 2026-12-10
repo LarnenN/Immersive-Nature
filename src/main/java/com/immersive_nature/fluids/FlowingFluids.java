@@ -26,7 +26,6 @@ import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import com.immersive_nature.fluids.config.FFConfig;
-import com.immersive_nature.fluids.networking.ForgePacketHandler;
 
 public class FlowingFluids {
    public static final String MOD_ID = "immersive_nature";
@@ -82,7 +81,7 @@ public class FlowingFluids {
    }
 
    public static void sendConfigToClient(ServerPlayer player) {
-      ForgePacketHandler.INSTANCE.send(PacketDistributor.PLAYER.with(() -> player), new ForgePacketHandler.FFConfigPacket());
+      com.immersive_nature.network.ModNetwork.sendTo(player, new com.immersive_nature.fluids.networking.FFConfigPacket());
       info("- Sending server config to [" + player.getName().getString() + "]");
    }
 

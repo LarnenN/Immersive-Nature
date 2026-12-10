@@ -20,13 +20,11 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import snownee.kiwi.util.NotNullByDefault;
 import com.immersive_nature.snow.Hooks;
 import com.immersive_nature.snow.SnowCommonConfig;
 import com.immersive_nature.snow.block.entity.SnowCoveredBlockEntity;
 import com.immersive_nature.snow.mixin.FenceGateBlockAccess;
 
-@NotNullByDefault
 public class SnowFenceGateBlock extends FenceGateBlock implements WatcherSnowVariant, WaterLoggableSnowVariant {
 
 	public SnowFenceGateBlock(Properties properties) {

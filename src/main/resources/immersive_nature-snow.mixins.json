@@ -1,7 +1,6 @@
 {
 	"required": true,
 	"package": "com.immersive_nature.snow.mixin",
-	"plugin": "com.immersive_nature.snow.mixin.MixinPlugin",
 	"compatibilityLevel": "JAVA_16",
 	"refmap": "immersive_nature-refmap.json",
 	"mixins": [

@@ -44,13 +44,6 @@ versionRange = "*"
 ordering = "AFTER"
 side = "BOTH"
 
-[[dependencies.immersive_nature]]
-modId = "kiwi"
-mandatory = true
-versionRange = "[11, 12)"
-ordering = "NONE"
-side = "BOTH"
-
 # Immersive Nature replaces these mods - having both installed would run every mechanic twice
 [[dependencies.immersive_nature]]
 modId = "immersive_weathering"
