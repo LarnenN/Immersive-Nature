@@ -1,5 +1,6 @@
 package com.immersive_nature.snow;
 
+import com.immersive_nature.configs.CommonConfigs.Snow;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -36,7 +37,7 @@ public final class GameEvents {
 				held.hurtAndBreak(1, player, stack -> stack.broadcastBreakEvent(InteractionHand.MAIN_HAND));
 			}
 			return InteractionResult.sidedSuccess(level.isClientSide);
-		} else if (player.isSecondaryUseActive() && SnowCommonConfig.sneakSnowball) {
+		} else if (player.isSecondaryUseActive() && Snow.sneakSnowball) {
 			if (playerCollectSnowball(level, pos, state, snowVariant)) {
 				ItemStack snowball = new ItemStack(Items.SNOWBALL);
 				if (!player.isCreative() || !player.getInventory().contains(snowball)) {

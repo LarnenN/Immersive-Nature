@@ -1,5 +1,6 @@
 package com.immersive_nature.snow.compat.sereneseasons;
 
+import com.immersive_nature.configs.CommonConfigs.Snow;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.resources.ResourceKey;
@@ -13,7 +14,6 @@ import sereneseasons.config.SeasonsConfig;
 import sereneseasons.init.ModConfig;
 import sereneseasons.init.ModTags;
 import sereneseasons.season.SeasonHooks;
-import com.immersive_nature.snow.SnowCommonConfig;
 
 public class SereneSeasonsCompat {
 
@@ -65,7 +65,7 @@ public class SereneSeasonsCompat {
 		Season.SubSeason subSeason = SeasonHelper.getSeasonState(level).getSubSeason();
 		// we assume that winter is always snowy
 		if (subSeason.getSeason() == Season.WINTER) {
-			if (level.random.nextInt(SnowCommonConfig.weatherTickSlowness) == 0) {
+			if (level.random.nextInt(Snow.weatherTickSlowness) == 0) {
 				action.run();
 			}
 			return;

@@ -50,6 +50,9 @@ public final class ConfigFile {
     private final boolean synced;
     @Nullable
     private final Runnable changeCallback;
+    /** The player's own config while the values of a server are in use. */
+    @Nullable
+    private CommentedConfig localData;
 
     ConfigFile(String fileName, ForgeConfigSpec spec, ModConfig.Type type, boolean synced, @Nullable Runnable onChange) {
         this.fileName = fileName;
@@ -64,7 +67,6 @@ public final class ConfigFile {
         if (onChange != null || synced) bus.addListener(this::onConfigChange);
         if (synced) {
             MinecraftForge.EVENT_BUS.addListener(this::onPlayerLoggedIn);
-            MinecraftForge.EVENT_BUS.addListener(this::onPlayerLoggedOut);
         }
     }
 
@@ -121,11 +123,15 @@ public final class ConfigFile {
     }
 
     private void onPlayerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
-        if (event.getEntity() instanceof ServerPlayer player) sendTo(player);
+        if (event.getEntity() instanceof ServerPlayer player && !isHost(player)) sendTo(player);
     }
 
-    private void onPlayerLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
-        if (event.getEntity().level().isClientSide) onRefresh();
+    /**
+     * The player who runs a single player or LAN world shares this config with the server. Sending it to him would
+     * swap the file for a copy in memory, and changes made with /immersive_nature config would no longer be saved.
+     */
+    private static boolean isHost(ServerPlayer player) {
+        return player.server.isSingleplayerOwner(player.getGameProfile());
     }
 
     private void sendTo(ServerPlayer player) {
@@ -136,9 +142,13 @@ public final class ConfigFile {
         }
     }
 
-    private void sendToAllPlayers() {
+    /** Sends the config to every connected player except the host of the world. */
+    public void sendToAllPlayers() {
         MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
-        if (server != null) server.getPlayerList().getPlayers().forEach(this::sendTo);
+        if (server == null) return;
+        for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+            if (!isHost(player)) sendTo(player);
+        }
     }
 
     /** the player's game takes the values the server sent */
@@ -146,9 +156,24 @@ public final class ConfigFile {
         ConfigFile file = BY_FILE_NAME.get(fileName);
         if (file == null) return;
         try {
+            if (file.localData == null) file.localData = file.modConfig.getConfigData();
             file.modConfig.acceptSyncedConfig(bytes);
         } catch (Exception e) {
             ImmersiveNature.LOGGER.warn("Failed to sync config file {}:", fileName, e);
+        }
+    }
+
+    /** After leaving a server: the player's own config file is used again (called when the player disconnects). */
+    public static void restoreLocal() {
+        for (ConfigFile file : BY_FILE_NAME.values()) {
+            if (file.localData == null) continue;
+            try {
+                SET_CONFIG_DATA.invoke(file.modConfig, file.localData);
+                file.localData = null;
+                file.modContainer.dispatchConfigEvent(IConfigEvent.reloading(file.modConfig));
+            } catch (Exception e) {
+                ImmersiveNature.LOGGER.warn("Failed to restore config file {}:", file.fileName, e);
+            }
         }
     }
 

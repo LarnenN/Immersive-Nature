@@ -1,6 +1,7 @@
 // Flowing Fluids by Traben (https://github.com/Traben-0/flowing_fluids), LGPL-3.0. Built into Immersive Nature.
 package com.immersive_nature.fluids.mixin.mixins;
 
+import com.immersive_nature.configs.CommonConfigs.FiniteFluids;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -71,7 +72,7 @@ public abstract class MixinBucketItem extends Item implements FFBucketItem {
       index = 2
    )
    private net.minecraft.world.level.ClipContext.Fluid flowing_fluids$allowAnyFluid(net.minecraft.world.level.ClipContext.Fluid par3) {
-      return FlowingFluids.config.enableMod && par3 == net.minecraft.world.level.ClipContext.Fluid.SOURCE_ONLY
+      return FiniteFluids.enableMod && par3 == net.minecraft.world.level.ClipContext.Fluid.SOURCE_ONLY
          ? net.minecraft.world.level.ClipContext.Fluid.ANY
          : par3;
    }
@@ -84,7 +85,7 @@ public abstract class MixinBucketItem extends Item implements FFBucketItem {
    private void flowing_fluids$alterBehaviourIfPartial(
       Level level, Player player, InteractionHand interactionHand, CallbackInfoReturnable<InteractionResultHolder<ItemStack>> cir
    ) {
-      if (FlowingFluids.config.enableMod && this.content instanceof FlowingFluid && FlowingFluids.config.isFluidAllowed(this.content)) {
+      if (FiniteFluids.enableMod && this.content instanceof FlowingFluid && FiniteFluids.isFluidAllowed(this.content)) {
          ItemStack heldBucket = player.getItemInHand(interactionHand);
          BlockHitResult blockHitResult = getPlayerPOVHitResult(level, player, net.minecraft.world.level.ClipContext.Fluid.ANY);
          if (blockHitResult.getType() != Type.MISS && blockHitResult.getType() == Type.BLOCK) {
@@ -132,7 +133,7 @@ public abstract class MixinBucketItem extends Item implements FFBucketItem {
    public int ff$emptyContents_AndGetRemainder(
       @Nullable Player player, Level level, BlockPos blockPos, @Nullable BlockHitResult blockHitResult, int amount, boolean onlyModifyThatBlock
    ) {
-      if (this.content instanceof FlowingFluid flowingFluid && FlowingFluids.config.isFluidAllowed(this.content)) {
+      if (this.content instanceof FlowingFluid flowingFluid && FiniteFluids.isFluidAllowed(this.content)) {
          BlockState state = level.getBlockState(blockPos);
          FluidState fluidState = level.getFluidState(blockPos);
          boolean fluidIsSameAsContent = this.content.isSame(fluidState.getType());
@@ -213,7 +214,7 @@ public abstract class MixinBucketItem extends Item implements FFBucketItem {
    public ItemStack ff$bucketOfAmount(ItemStack originalItemData, int amount) {
       if (amount == 0) {
          return Items.BUCKET.getDefaultInstance();
-      } else if (!FlowingFluids.config.isFluidAllowed(this.content)) {
+      } else if (!FiniteFluids.isFluidAllowed(this.content)) {
          return originalItemData;
       } else {
          ItemStack resultBucket = originalItemData.copy();
@@ -231,7 +232,7 @@ public abstract class MixinBucketItem extends Item implements FFBucketItem {
    }
 
    public int getBarColor(ItemStack itemStack) {
-      return FlowingFluids.config.enableMod && FlowingFluids.config.isFluidAllowed(this.content)
+      return FiniteFluids.enableMod && FiniteFluids.isFluidAllowed(this.content)
          ? this.content.defaultFluidState().createLegacyBlock().getMapColor(null, null).col
          : super.getBarColor(itemStack);
    }

@@ -1,5 +1,6 @@
 package com.immersive_nature.snow.client;
 
+import com.immersive_nature.configs.ClientConfigs;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Supplier;
@@ -59,7 +60,7 @@ public final class SnowClient {
 		BakedModel model;
 		if (!full && !camo.isAir() && camo.getRenderShape() == RenderShape.MODEL) {
 			model = ClientProxy.getBlockModel(camo);
-			if (SnowClientConfig.snowVariants && overrideBlocks.contains(camo.getBlock())) {
+			if (ClientConfigs.snowVariants && overrideBlocks.contains(camo.getBlock())) {
 				useVariant = true;
 			}
 			double yOffset = camo.is(CoreModule.OFFSET_Y) ? 0.101 : 0;

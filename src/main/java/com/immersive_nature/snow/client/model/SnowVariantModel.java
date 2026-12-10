@@ -1,5 +1,6 @@
 package com.immersive_nature.snow.client.model;
 
+import com.immersive_nature.configs.ClientConfigs;
 import java.util.List;
 
 import org.jetbrains.annotations.NotNull;
@@ -19,7 +20,6 @@ import net.minecraftforge.client.model.BakedModelWrapper;
 import net.minecraftforge.client.model.data.ModelData;
 import com.immersive_nature.snow.CoreModule;
 import com.immersive_nature.snow.block.entity.SnowBlockEntity;
-import com.immersive_nature.snow.client.SnowClientConfig;
 
 public class SnowVariantModel extends BakedModelWrapper<BakedModel> {
 
@@ -32,7 +32,7 @@ public class SnowVariantModel extends BakedModelWrapper<BakedModel> {
 	}
 
 	private BakedModel pick(@Nullable BlockState state, ModelData data) {
-		if (state != null && SnowClientConfig.snowVariants && (data == USE_SNOW_VARIANT || data.has(SnowBlockEntity.OPTIONS))) {
+		if (state != null && ClientConfigs.snowVariants && (data == USE_SNOW_VARIANT || data.has(SnowBlockEntity.OPTIONS))) {
 			return variantModel;
 		}
 		return originalModel;
@@ -62,7 +62,7 @@ public class SnowVariantModel extends BakedModelWrapper<BakedModel> {
 			@NotNull BlockPos pos,
 			@NotNull BlockState state,
 			@NotNull ModelData modelData) {
-		if (SnowClientConfig.snowVariants && modelData != SnowVariantModel.USE_SNOW_VARIANT) {
+		if (ClientConfigs.snowVariants && modelData != SnowVariantModel.USE_SNOW_VARIANT) {
 			if (modelData.has(SnowBlockEntity.OPTIONS)) {
 				return USE_SNOW_VARIANT;
 			}

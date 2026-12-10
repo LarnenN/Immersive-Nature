@@ -1,5 +1,6 @@
 package com.immersive_nature.snow.mixin;
 
+import com.immersive_nature.configs.CommonConfigs.Snow;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -39,7 +40,6 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import com.immersive_nature.snow.CoreModule;
 import com.immersive_nature.snow.Hooks;
-import com.immersive_nature.snow.SnowCommonConfig;
 import com.immersive_nature.snow.block.SnowVariant;
 import com.immersive_nature.snow.block.entity.SnowBlockEntity;
 import com.immersive_nature.snow.entity.FallingSnowEntity;
@@ -74,7 +74,7 @@ public class SnowLayerBlockMixin extends Block implements SnowVariant {
 			CollisionContext context,
 			CallbackInfoReturnable<VoxelShape> ci) {
 		int layers = state.getValue(SnowLayerBlock.LAYERS);
-		if (CommonProxy.terraforged || !SnowCommonConfig.thinnerBoundingBox) {
+		if (CommonProxy.terraforged || !Snow.thinnerBoundingBox) {
 			ci.setReturnValue(SHAPE_BY_LAYER[layers - 1]);
 			return;
 		}
@@ -155,7 +155,7 @@ public class SnowLayerBlockMixin extends Block implements SnowVariant {
 			}
 			return;
 		}
-		ci.setReturnValue(layers == 1 || (SnowCommonConfig.snowAlwaysReplaceable && layers < 8));
+		ci.setReturnValue(layers == 1 || (Snow.snowAlwaysReplaceable && layers < 8));
 	}
 
 	@Override
@@ -220,7 +220,7 @@ public class SnowLayerBlockMixin extends Block implements SnowVariant {
 
 	@Override
 	public void fallOn(Level worldIn, BlockState state, BlockPos pos, Entity entityIn, float fallDistance) {
-		if (SnowCommonConfig.snowReduceFallDamage) {
+		if (Snow.snowReduceFallDamage) {
 			BlockState stateBelow = worldIn.getBlockState(pos.below());
 			if (stateBelow.is(Blocks.SNOW) || CoreModule.TILE_BLOCK.is(stateBelow)) {
 				entityIn.causeFallDamage(fallDistance, 0.2F, worldIn.damageSources().fall());
@@ -235,7 +235,7 @@ public class SnowLayerBlockMixin extends Block implements SnowVariant {
 
 	@Override
 	public void stepOn(Level worldIn, BlockPos pos, BlockState state, Entity entityIn) {
-		if (!SnowCommonConfig.thinnerBoundingBox || !state.is(this)) {
+		if (!Snow.thinnerBoundingBox || !state.is(this)) {
 			return;
 		}
 		int layers = state.getValue(SnowLayerBlock.LAYERS) - 2;

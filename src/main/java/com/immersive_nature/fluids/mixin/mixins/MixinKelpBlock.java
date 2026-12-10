@@ -1,6 +1,7 @@
 // Flowing Fluids by Traben (https://github.com/Traben-0/flowing_fluids), LGPL-3.0. Built into Immersive Nature.
 package com.immersive_nature.fluids.mixin.mixins;
 
+import com.immersive_nature.configs.CommonConfigs.FiniteFluids;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.world.level.block.GrowingPlantHeadBlock;
@@ -21,6 +22,6 @@ public abstract class MixinKelpBlock extends GrowingPlantHeadBlock {
       at = {@At("RETURN")}
    )
    boolean ff$canGrowInto(boolean original, @Local(argsOnly = true) BlockState state) {
-      return original && FlowingFluids.config.enableMod && FlowingFluids.config.isWaterAllowed() ? state.getFluidState().getAmount() >= 8 : original;
+      return original && FiniteFluids.enableMod && FiniteFluids.isWaterAllowed() ? state.getFluidState().getAmount() >= 8 : original;
    }
 }

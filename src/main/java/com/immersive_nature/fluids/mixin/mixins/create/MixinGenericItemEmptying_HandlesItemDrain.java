@@ -1,6 +1,7 @@
 // Flowing Fluids by Traben (https://github.com/Traben-0/flowing_fluids), LGPL-3.0. Built into Immersive Nature.
 package com.immersive_nature.fluids.mixin.mixins.create;
 
+import com.immersive_nature.configs.CommonConfigs.FiniteFluids;
 import com.simibubi.create.content.fluids.transfer.GenericItemEmptying;
 import net.createmod.catnip.data.Pair;
 import net.minecraft.world.item.BottleItem;
@@ -26,9 +27,9 @@ public abstract class MixinGenericItemEmptying_HandlesItemDrain {
    )
    private static void ff$onEmptyItem(Level level, ItemStack stack, boolean simulate, CallbackInfoReturnable<Pair<FluidStack, ItemStack>> cir) {
       if (level != null
-         && FlowingFluids.config.enableMod
-         && FlowingFluids.config.create_waterWheelMode.needsFlow()
-         && FlowingFluids.config.isFluidAllowed(((FluidStack)((Pair)cir.getReturnValue()).getFirst()).getFluid())) {
+         && FiniteFluids.enableMod
+         && FiniteFluids.create_waterWheelMode.needsFlow()
+         && FiniteFluids.isFluidAllowed(((FluidStack)((Pair)cir.getReturnValue()).getFirst()).getFluid())) {
          if (stack.getItem() instanceof BucketItem) {
             int damage = stack.getDamageValue();
             if (damage == 0) {

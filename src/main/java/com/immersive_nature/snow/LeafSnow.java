@@ -1,6 +1,7 @@
 // Immersive Nature addition to Snow! Real Magic (MIT, Snownee): snow and fallen leaves.
 package com.immersive_nature.snow;
 
+import com.immersive_nature.configs.CommonConfigs.Snow;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -83,7 +84,7 @@ public final class LeafSnow {
 	 * @return true if the tick was handled here
 	 */
 	public static boolean snowTick(ServerLevel level, BlockPos pos) {
-		if (!level.isRaining() || SnowCommonConfig.snowAccumulationMaxLayers <= 0) {
+		if (!level.isRaining() || Snow.snowAccumulationMaxLayers <= 0) {
 			return false;
 		}
 		BlockPos target = null;

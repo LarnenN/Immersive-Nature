@@ -1,5 +1,6 @@
 package com.immersive_nature.snow.mixin.client;
 
+import com.immersive_nature.configs.CommonConfigs.Snow;
 import java.util.Arrays;
 
 import org.joml.Vector3f;
@@ -21,7 +22,6 @@ import net.minecraft.world.phys.HitResult.Type;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import com.immersive_nature.snow.SnowCommonConfig;
 
 @Mixin(Camera.class)
 public abstract class CameraMixin {
@@ -37,7 +37,7 @@ public abstract class CameraMixin {
 
 	@Inject(at = @At("HEAD"), method = "getFluidInCamera", cancellable = true)
 	private void srm_getFluidInCamera(CallbackInfoReturnable<FogType> ci) {
-		if (!initialized || !SnowCommonConfig.thinnerBoundingBox) {
+		if (!initialized || !Snow.thinnerBoundingBox) {
 			return;
 		}
 		Camera.NearPlane camera$nearplane = getNearPlane();

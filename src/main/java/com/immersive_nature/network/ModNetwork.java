@@ -1,7 +1,6 @@
 package com.immersive_nature.network;
 
 import com.immersive_nature.ImmersiveNature;
-import com.immersive_nature.fluids.networking.FFConfigPacket;
 import com.immersive_nature.snow.network.SLavaSmokeEffectPacket;
 import com.immersive_nature.snow.network.SSnowLandEffectPacket;
 import net.minecraft.core.BlockPos;
@@ -48,12 +47,6 @@ public final class ModNetwork {
                 .encoder(com.immersive_nature.configs.ConfigFile.SyncConfigPacket::write)
                 .decoder(com.immersive_nature.configs.ConfigFile.SyncConfigPacket::read)
                 .consumerMainThread((msg, ctx) -> msg.handle())
-                .add();
-        // the water and lava settings of the server, for the players
-        CHANNEL.messageBuilder(FFConfigPacket.class, id++, NetworkDirection.PLAY_TO_CLIENT)
-                .encoder(FFConfigPacket::encoder)
-                .decoder(FFConfigPacket::decoder)
-                .consumerNetworkThread(FFConfigPacket::messageConsumer)
                 .add();
     }
 

@@ -1,5 +1,6 @@
 package com.immersive_nature.snow;
 
+import com.immersive_nature.configs.CommonConfigs.Snow;
 import java.util.function.Supplier;
 
 import com.immersive_nature.util.Registered;
@@ -125,7 +126,7 @@ public final class CoreModule {
 		event.enqueueWork(() -> {
 			BlockBehaviour.StateArgumentPredicate<EntityType<?>> predicate = (blockState, blockGetter, blockPos, entityType) -> {
 				final var below = blockPos.below();
-				return blockState.getValue(BlockStateProperties.LAYERS) <= SnowCommonConfig.mobSpawningMaxLayers &&
+				return blockState.getValue(BlockStateProperties.LAYERS) <= Snow.mobSpawningMaxLayers &&
 						blockGetter.getBlockState(below).isValidSpawn(blockGetter, below, entityType);
 			};
 			((BlockAccess) Blocks.SNOW).getProperties().isValidSpawn(predicate);

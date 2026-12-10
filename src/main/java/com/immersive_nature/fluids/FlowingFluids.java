@@ -25,7 +25,6 @@ import net.minecraftforge.network.PacketDistributor;
 import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import com.immersive_nature.fluids.config.FFConfig;
 
 public class FlowingFluids {
    public static final String MOD_ID = "immersive_nature";
@@ -42,7 +41,6 @@ public class FlowingFluids {
    public static Map<Fluid, List<String>> nonDisplacerIds = new Object2ObjectOpenHashMap();
    public static Set<TagKey<Biome>> infiniteBiomeTags = new HashSet<>();
    public static Set<ResourceKey<Biome>> infiniteBiomes = new HashSet<>();
-   public static FFConfig config = new FFConfig();
 
    public static void info(String str) {
       LOG.info("[Flowing Fluids] {}", str);
@@ -75,14 +73,8 @@ public class FlowingFluids {
       nonDisplacers.put(Fluids.WATER, waterBlockList);
       nonDisplacers.put(Fluids.LAVA, lavaBlockList);
       nonDisplacerIds.put(Fluids.WATER, waterBlockListIds);
-      loadConfig();
       CREATE = isThisModLoaded("create");
       TWILIGHT_FOREST = isThisModLoaded("twilightforest");
-   }
-
-   public static void sendConfigToClient(ServerPlayer player) {
-      com.immersive_nature.network.ModNetwork.sendTo(player, new com.immersive_nature.fluids.networking.FFConfigPacket());
-      info("- Sending server config to [" + player.getName().getString() + "]");
    }
 
    public static boolean isThisModLoaded(String modId) {
@@ -103,14 +95,5 @@ public class FlowingFluids {
       }
 
       return false;
-   }
-
-   // the settings live in the "fluids" section of the Immersive Nature config
-   public static void loadConfig() {
-      com.immersive_nature.forge.PlatformConfigs.loadFluids();
-   }
-
-   public static void saveConfig() {
-      com.immersive_nature.forge.PlatformConfigs.saveFluids();
    }
 }

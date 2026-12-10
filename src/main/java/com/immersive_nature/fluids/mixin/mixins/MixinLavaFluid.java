@@ -1,6 +1,7 @@
 // Flowing Fluids by Traben (https://github.com/Traben-0/flowing_fluids), LGPL-3.0. Built into Immersive Nature.
 package com.immersive_nature.fluids.mixin.mixins;
 
+import com.immersive_nature.configs.CommonConfigs.FiniteFluids;
 import java.util.Random;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -42,7 +43,7 @@ public abstract class MixinLavaFluid extends FlowingFluid {
    private void flowing_fluids$removeHeightCheck(
       FluidState fluidState, BlockGetter blockGetter, BlockPos blockPos, Fluid fluid, Direction direction, CallbackInfoReturnable<Boolean> cir
    ) {
-      if (FlowingFluids.config.enableMod && !(Boolean)cir.getReturnValue() && FlowingFluids.config.isFluidAllowed(this)) {
+      if (FiniteFluids.enableMod && !(Boolean)cir.getReturnValue() && FiniteFluids.isFluidAllowed(this)) {
          cir.setReturnValue(fluid.isSame(Fluids.WATER));
       }
    }
@@ -53,7 +54,7 @@ public abstract class MixinLavaFluid extends FlowingFluid {
       cancellable = true
    )
    private void ff$fizzOnlyForNonLava(LevelAccessor level, BlockPos pos, BlockState state, CallbackInfo ci) {
-      if (FlowingFluids.config.enableMod && FlowingFluids.config.isFluidAllowed(this) && this.isSame(state.getFluidState().getType())) {
+      if (FiniteFluids.enableMod && FiniteFluids.isFluidAllowed(this) && this.isSame(state.getFluidState().getType())) {
          ci.cancel();
       }
    }
@@ -64,10 +65,10 @@ public abstract class MixinLavaFluid extends FlowingFluid {
       cancellable = true
    )
    private void ff$modifySlopeDistance(LevelReader level, CallbackInfoReturnable<Integer> cir) {
-      if (FlowingFluids.config.enableMod && FlowingFluids.config.isFluidAllowed(this)) {
+      if (FiniteFluids.enableMod && FiniteFluids.isFluidAllowed(this)) {
          cir.setReturnValue(
             Mth.clamp(
-               FFFluidUtils.dimensionEvaporatesWaterVanilla(level) ? FlowingFluids.config.lavaNetherFlowDistance : FlowingFluids.config.lavaFlowDistance, 1, 8
+               FFFluidUtils.dimensionEvaporatesWaterVanilla(level) ? FiniteFluids.lavaNetherFlowDistance : FiniteFluids.lavaFlowDistance, 1, 8
             )
          );
       }
@@ -79,12 +80,12 @@ public abstract class MixinLavaFluid extends FlowingFluid {
       cancellable = true
    )
    private void ff$modifyTickDelay(LevelReader level, CallbackInfoReturnable<Integer> cir) {
-      if (FlowingFluids.config.enableMod && FlowingFluids.config.isFluidAllowed(this)) {
+      if (FiniteFluids.enableMod && FiniteFluids.isFluidAllowed(this)) {
          int value = Mth.clamp(
-            FFFluidUtils.dimensionEvaporatesWaterVanilla(level) ? FlowingFluids.config.lavaNetherTickDelay : FlowingFluids.config.lavaTickDelay, 1, 255
+            FFFluidUtils.dimensionEvaporatesWaterVanilla(level) ? FiniteFluids.lavaNetherTickDelay : FiniteFluids.lavaTickDelay, 1, 255
          );
-         if (FlowingFluids.config.tickDelaySpread > 0) {
-            value -= random.nextInt(FlowingFluids.config.tickDelaySpread + 1);
+         if (FiniteFluids.tickDelaySpread > 0) {
+            value -= random.nextInt(FiniteFluids.tickDelaySpread + 1);
          }
 
          cir.setReturnValue(value);
@@ -96,7 +97,7 @@ public abstract class MixinLavaFluid extends FlowingFluid {
       at = {@At("HEAD")}
    )
    private void ff$callSuper(Level level, BlockPos pos, FluidState state, RandomSource random, CallbackInfo ci) {
-      if (FlowingFluids.config.enableMod && FlowingFluids.config.isFluidAllowed(this)) {
+      if (FiniteFluids.enableMod && FiniteFluids.isFluidAllowed(this)) {
          super.randomTick(level, pos, state, random);
       }
    }
@@ -111,12 +112,12 @@ public abstract class MixinLavaFluid extends FlowingFluid {
    private void ff$consumeLevelStoneCreation(
       LevelAccessor levelAccessor, BlockPos blockPos, BlockState blockState, Direction direction, FluidState fluidState, CallbackInfo ci
    ) {
-      if (FlowingFluids.config.enableMod && FlowingFluids.config.isFluidAllowed(this)) {
+      if (FiniteFluids.enableMod && FiniteFluids.isFluidAllowed(this)) {
          BlockPos above = blockPos.above();
          FFFluidUtils.setFluidStateAtPosToNewAmount(levelAccessor, above, Fluids.LAVA, levelAccessor.getFluidState(above).getAmount() - 1);
          // Immersive Nature: the water block that became stone loses only 1 level, the rest is pushed aside (unless
          // Flowing Fluids' displacement already did that when the stone was placed)
-         if (com.immersive_nature.fluids.LavaMeetsWater.active() && (FlowingFluids.isManeuveringFluids || !FlowingFluids.config.enableDisplacement)) {
+         if (com.immersive_nature.fluids.LavaMeetsWater.active() && (FlowingFluids.isManeuveringFluids || !FiniteFluids.enableDisplacement)) {
             com.immersive_nature.fluids.LavaMeetsWater.pushAsideWaterUnderStone(levelAccessor, blockPos, blockState);
          }
       }

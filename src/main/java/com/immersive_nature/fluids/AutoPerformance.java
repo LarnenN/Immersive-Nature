@@ -1,5 +1,6 @@
 package com.immersive_nature.fluids;
 
+import com.immersive_nature.configs.CommonConfigs.FiniteFluids;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.server.ServerStartingEvent;
@@ -30,41 +31,39 @@ public final class AutoPerformance {
 
     /** How far water looks for a way down right now. */
     public static int waterFlowDistance() {
-        int configured = FlowingFluids.config.waterFlowDistance;
+        int configured = FiniteFluids.waterFlowDistance;
         if (lowered == 0) return configured;
-        return Math.max(Math.min(configured, FlowingFluids.config.autoPerformanceMinFlowDistance), configured - lowered);
+        return Math.max(Math.min(configured, FiniteFluids.autoPerformanceMinFlowDistance), configured - lowered);
     }
 
     /** True while the distance is lowered. */
     public static boolean active() {
-        return waterFlowDistance() < FlowingFluids.config.waterFlowDistance;
+        return waterFlowDistance() < FiniteFluids.waterFlowDistance;
     }
 
     private static int maxLowered() {
-        var config = FlowingFluids.config;
-        return Math.max(0, config.waterFlowDistance - config.autoPerformanceMinFlowDistance);
+        return Math.max(0, FiniteFluids.waterFlowDistance - FiniteFluids.autoPerformanceMinFlowDistance);
     }
 
     private static void onServerTick(TickEvent.ServerTickEvent event) {
         if (event.phase != TickEvent.Phase.END) return;
-        var config = FlowingFluids.config;
-        if (!config.enableMod || !config.autoPerformance) {
+        if (!FiniteFluids.enableMod || !FiniteFluids.autoPerformance) {
             if (lowered != 0) setLowered(0, 0);
             return;
         }
         long now = System.currentTimeMillis();
         // the first check comes 30 seconds after the server started (loading the world makes the first ticks slow)
-        if (lastCheck == 0) lastCheck = now + 30_000L - config.autoPerformanceUpdateSeconds * 1000L;
-        if (now - lastCheck < config.autoPerformanceUpdateSeconds * 1000L) return;
+        if (lastCheck == 0) lastCheck = now + 30_000L - FiniteFluids.autoPerformanceUpdateSeconds * 1000L;
+        if (now - lastCheck < FiniteFluids.autoPerformanceUpdateSeconds * 1000L) return;
         lastCheck = now;
 
         float mspt = event.getServer().getAverageTickTime();
-        float target = config.autoPerformanceTargetMspt;
+        float target = FiniteFluids.autoPerformanceTargetMspt;
         int newLowered = Math.min(lowered, maxLowered());
         if (mspt >= target) {
             // overloaded: 2 blocks less, more when far over the target
             newLowered += STEP_DOWN * (1 + (int) Math.min(4, (mspt - target) / target * 2));
-        } else if (mspt < config.autoPerformanceRaiseMspt) {
+        } else if (mspt < FiniteFluids.autoPerformanceRaiseMspt) {
             // room again: one block more per check, up to the configured distance
             newLowered -= 1;
         }
@@ -74,7 +73,7 @@ public final class AutoPerformance {
 
     private static void setLowered(int newLowered, float mspt) {
         lowered = newLowered;
-        if (FlowingFluids.config.autoPerformanceMessages) {
+        if (FiniteFluids.autoPerformanceMessages) {
             FlowingFluids.LOG.info("[Immersive Nature] Server at {} ms/tick: water looks {} blocks for a way down{}",
                     String.format("%.1f", mspt), waterFlowDistance(), lowered == 0 ? " (as configured)" : "");
         }

@@ -1,6 +1,7 @@
 // Flowing Fluids by Traben (https://github.com/Traben-0/flowing_fluids), LGPL-3.0. Built into Immersive Nature.
 package com.immersive_nature.fluids.mixin.mixins.create;
 
+import com.immersive_nature.configs.CommonConfigs.FiniteFluids;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
@@ -54,11 +55,11 @@ public abstract class MixinHosePulley {
       )}
    )
    private FluidStack ff$modifyWaterRemoval1(FluidDrainingBehaviour instance, BlockPos blockPos, Operation<FluidStack> original) {
-      if (FlowingFluids.config.enableMod) {
+      if (FiniteFluids.enableMod) {
          Fluid fluid = ((FluidDrainingBehaviourAccessor)this.drainer).ff$getFluid();
          if (fluid == null) {
             Fluid newFluid = this.drainer.getWorld().getFluidState(blockPos).getType();
-            if (FlowingFluids.config.isFluidAllowed(newFluid)) {
+            if (FiniteFluids.isFluidAllowed(newFluid)) {
                if (((FluidDrainingBehaviourAccessor)this.drainer).ff$getFluid() == null) {
                   ((FluidDrainingBehaviourAccessor)this.drainer).ff$setFluid(FluidHelper.convertToStill(newFluid));
                }
@@ -71,7 +72,7 @@ public abstract class MixinHosePulley {
             return FluidStack.EMPTY;
          }
 
-         if (FlowingFluids.config.isFluidAllowed(fluid)) {
+         if (FiniteFluids.isFluidAllowed(fluid)) {
             Fluid source = FluidHelper.convertToStill(fluid);
             return new FluidStack(source, 1000);
          }
@@ -97,7 +98,7 @@ public abstract class MixinHosePulley {
       @Local(ordinal = 0,argsOnly = true) int maxAmount
    ) {
       foundLevels.set(8);
-      if (FlowingFluids.config.enableMod) {
+      if (FiniteFluids.enableMod) {
          Level world = this.drainer.getWorld();
          BlockState state = world.getBlockState(blockPos);
          FluidState fluidState = state.getFluidState();
@@ -105,7 +106,7 @@ public abstract class MixinHosePulley {
             return false;
          }
 
-         if (FlowingFluids.config.isFluidAllowed(fluidState) && fluidState.getType() instanceof FlowingFluid flowing) {
+         if (FiniteFluids.isFluidAllowed(fluidState) && fluidState.getType() instanceof FlowingFluid flowing) {
             if (simulate) {
                return true;
             }
@@ -116,7 +117,7 @@ public abstract class MixinHosePulley {
                this.drainer.blockEntity.award(AllAdvancements.HOSE_PULLEY_LAVA);
             }
 
-            if (!FlowingFluids.config.create_infinitePipes && !this.drainer.isInfinite()) {
+            if (!FiniteFluids.create_infinitePipes && !this.drainer.isInfinite()) {
                Pair<Integer, Runnable> data = FFFluidUtils.collectConnectedFluidAmountAndRemoveAction(world, blockPos, 1, 8, flowing);
                Integer found = (Integer)data.first();
                if (found == 0) {
@@ -159,7 +160,7 @@ public abstract class MixinHosePulley {
       FluidFillingBehaviour instance, Fluid fluid, BlockPos blockPos, boolean b, Operation<Boolean> original, @Share("placedLevels") LocalIntRef placedLevels
    ) {
       placedLevels.set(8);
-      if (FlowingFluids.config.enableMod && !FlowingFluids.config.create_infinitePipes && FlowingFluids.config.isFluidAllowed(fluid)) {
+      if (FiniteFluids.enableMod && !FiniteFluids.create_infinitePipes && FiniteFluids.isFluidAllowed(fluid)) {
          Level world = this.filler.getWorld();
          int remainder = FFFluidUtils.addAmountToFluidAtPosWithRemainder(world, blockPos.below(), fluid, 8);
          if (remainder == 8) {

@@ -2,6 +2,7 @@
 // snow weather part from Snow! Real Magic by Snownee (https://github.com/Snownee/SnowRealMagic); modified for Immersive Nature.
 package com.immersive_nature.forge.mixins;
 
+import com.immersive_nature.configs.CommonConfigs;
 import com.immersive_nature.data.block_growths.BlockGrowthHandler;
 import com.immersive_nature.forge.overgrowth.Overgrowth;
 import com.immersive_nature.forge.overgrowth.handlers.ITransformationHandler;
@@ -157,7 +158,7 @@ public abstract class ServerLevelChunkTickMixin implements TickingChunk.Holder {
 
     @Unique
     private void immersiveNature$overgrowth(LevelChunk chunk, int k) {
-        int configValue = Overgrowth.config.globalspeed.get();
+        int configValue = CommonConfigs.OVERGROWTH_GLOBAL_SPEED.get();
         // 0 turns Overgrowth off (Random.nextInt(0) would throw and crash the server tick)
         if (configValue <= 0) return;
         final net.minecraft.world.level.Level level = chunk.getLevel();

@@ -1,6 +1,7 @@
 // Flowing Fluids by Traben (https://github.com/Traben-0/flowing_fluids), LGPL-3.0. Built into Immersive Nature.
 package com.immersive_nature.fluids.mixin.mixins;
 
+import com.immersive_nature.configs.CommonConfigs.FiniteFluids;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.minecraft.world.level.biome.Biome;
@@ -22,10 +23,10 @@ public class MixinIceCreationCondition {
    )
    private Fluid ff$freeze(FluidState instance, Operation<Fluid> original) {
       return (Fluid)(instance != null
-            && FlowingFluids.config.enableMod
-            && FlowingFluids.config.isWaterAllowed()
+            && FiniteFluids.enableMod
+            && FiniteFluids.isWaterAllowed()
             && instance.getType() == Fluids.FLOWING_WATER
-            && instance.getAmount() >= FlowingFluids.config.minWaterLevelForIce
+            && instance.getAmount() >= FiniteFluids.minWaterLevelForIce
          ? Fluids.WATER
          : (Fluid)original.call(new Object[]{instance}));
    }

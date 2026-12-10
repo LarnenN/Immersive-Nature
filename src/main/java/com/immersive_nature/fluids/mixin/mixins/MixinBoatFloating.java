@@ -1,6 +1,7 @@
 // Flowing Fluids by Traben (https://github.com/Traben-0/flowing_fluids), LGPL-3.0. Built into Immersive Nature.
 package com.immersive_nature.fluids.mixin.mixins;
 
+import com.immersive_nature.configs.CommonConfigs.FiniteFluids;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
@@ -28,7 +29,7 @@ public abstract class MixinBoatFloating extends Entity {
       )}
    )
    private Status ff$float1(Boat instance, Operation<Status> original) {
-      return FlowingFluids.config.enableMod && !FlowingFluids.config.waterFlowAffectsBoats ? null : (Status)original.call(new Object[]{instance});
+      return FiniteFluids.enableMod && !FiniteFluids.waterFlowAffectsBoats ? null : (Status)original.call(new Object[]{instance});
    }
 
    @ModifyExpressionValue(
@@ -40,6 +41,6 @@ public abstract class MixinBoatFloating extends Entity {
       )}
    )
    private int ff$float2(int original, @Local(ordinal = 0) AABB aabb) {
-      return FlowingFluids.config.enableMod && !FlowingFluids.config.waterFlowAffectsBoats ? Mth.ceil(aabb.maxY) : original;
+      return FiniteFluids.enableMod && !FiniteFluids.waterFlowAffectsBoats ? Mth.ceil(aabb.maxY) : original;
    }
 }

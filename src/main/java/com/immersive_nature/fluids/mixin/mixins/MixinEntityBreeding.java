@@ -1,6 +1,7 @@
 // Flowing Fluids by Traben (https://github.com/Traben-0/flowing_fluids), LGPL-3.0. Built into Immersive Nature.
 package com.immersive_nature.fluids.mixin.mixins;
 
+import com.immersive_nature.configs.CommonConfigs.FiniteFluids;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.server.level.ServerLevel;
@@ -41,8 +42,8 @@ public class MixinEntityBreeding {
       cancellable = true
    )
    private void ff$drinkToBreed(CallbackInfo ci) {
-      if (FlowingFluids.config.enableMod && FlowingFluids.config.drinkWaterToBreedAnimalChance > 0.0F && FlowingFluids.config.isWaterAllowed()) {
-         if (this.animal.getRandom().nextFloat() < FlowingFluids.config.drinkWaterToBreedAnimalChance) {
+      if (FiniteFluids.enableMod && FiniteFluids.drinkWaterToBreedAnimalChance > 0.0F && FiniteFluids.isWaterAllowed()) {
+         if (this.animal.getRandom().nextFloat() < FiniteFluids.drinkWaterToBreedAnimalChance) {
             return;
          }
 

@@ -1,11 +1,21 @@
 package com.immersive_nature.configs;
 
 import com.immersive_nature.ImmersiveNature;
-import com.immersive_nature.forge.PlatformConfigs;
+import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
+import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.level.material.Fluids;
+import net.minecraftforge.common.ForgeConfigSpec;
 import net.minecraftforge.fml.config.ModConfig;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Consumer;
 import java.util.function.Supplier;
 
 public class CommonConfigs {
@@ -114,6 +124,20 @@ public class CommonConfigs {
     public static final Supplier<Integer> SMOLDERING_LOG_FIRES;
     public static final Supplier<Boolean> RUST_STREAKING;
 
+    // overgrowth: how often each change is tried (0 = off)
+    public static ForgeConfigSpec.IntValue OVERGROWTH_GLOBAL_SPEED;
+    public static ForgeConfigSpec.IntValue OVERGROWTH_FARMLAND;
+    public static ForgeConfigSpec.IntValue OVERGROWTH_LAVA;
+    public static ForgeConfigSpec.IntValue OVERGROWTH_MUD;
+    public static ForgeConfigSpec.IntValue OVERGROWTH_CAMPFIRES;
+    public static ForgeConfigSpec.IntValue OVERGROWTH_SPIDER_WEBS;
+    public static ForgeConfigSpec.IntValue OVERGROWTH_PATHS;
+    public static ForgeConfigSpec.IntValue OVERGROWTH_ANIMALS;
+    public static ForgeConfigSpec.IntValue OVERGROWTH_NYLIUM;
+
+
+    /** Copies (filled while the spec is built, so declared before it): the values read in hot code into the Snow and FiniteFluids fields. */
+    private static final List<Runnable> BAKE = new ArrayList<>();
 
     public static void init() {
     }
@@ -315,12 +339,394 @@ public class CommonConfigs {
         builder.pop();
         builder.pop();
 
-        // overgrowth, snow and fluids
-        PlatformConfigs.addCommon(builder);
-        builder.onChange(PlatformConfigs::applyCommon);
+        addOvergrowth(builder);
+        addSnow(builder);
+        addFluids(builder);
+        builder.onChange(CommonConfigs::bake);
 
         SERVER_SPEC = builder.buildAndRegister();
         SERVER_SPEC.loadFromFile();
-        PlatformConfigs.applyCommon();
+        bake();
+    }
+
+    // ---------------------------------------------------------------- overgrowth, snow and fluids
+    // Snow and fluids are read many times per tick, so their values are copied into plain fields
+    // (Snow, FiniteFluids) every time the config loads or changes. Overgrowth reads its values directly.
+
+    public static void bake() {
+        BAKE.forEach(Runnable::run);
+    }
+
+    private static ForgeConfigSpec.IntValue rate(ConfigBuilder b, String key, String comment, int def) {
+        return b.comment(comment).define(key, def, 0, 1000);
+    }
+
+    private static void addOvergrowth(ConfigBuilder b) {
+        b.comment("Overgrowth: slow changes of the world around you. Each number is how often that change is tried; 0 turns it off")
+                .push("overgrowth");
+        OVERGROWTH_GLOBAL_SPEED = rate(b, "global_speed", "How often the changes below are tried in general. 0 turns all of them off", 80);
+        OVERGROWTH_FARMLAND = rate(b, "farmland_degradation", "Farmland slowly degrades", 16);
+        OVERGROWTH_LAVA = rate(b, "lava_drying", "Small pools of lava cool into cobblestone", 17);
+        OVERGROWTH_MUD = rate(b, "mud_drying", "Mud away from water dries into dirt when it doesn't rain", 7);
+        OVERGROWTH_CAMPFIRES = rate(b, "campfires_go_out", "Campfires go out over time unless they stand on a hay bale", 11);
+        OVERGROWTH_SPIDER_WEBS = rate(b, "spider_webs", "Cobwebs appear around planks and stone bricks", 15);
+        OVERGROWTH_PATHS = rate(b, "path_decay", "Dirt paths turn back into dirt", 29);
+        OVERGROWTH_ANIMALS = rate(b, "entity_spawning", "Farm animals (cows, sheep, chickens, pigs) appear on grass over time", 10);
+        OVERGROWTH_NYLIUM = rate(b, "nylium_spread", "Nylium spreads over netherrack", 24);
+        b.pop();
+    }
+
+    private static void addSnow(ConfigBuilder b) {
+        b.comment("Snow: snow layers that cover plants, slabs, stairs, fences and leaves, fall like sand and pile up during snowfall")
+                .push("snow");
+        bool(b, "always_replaceable", "Snow can be replaced by any block, no matter how many layers it has", Snow.snowAlwaysReplaceable, v -> Snow.snowAlwaysReplaceable = v);
+        bool(b, "thinner_bounding_box", "The collision box of snow is halved", Snow.thinnerBoundingBox, v -> Snow.thinnerBoundingBox = v);
+        bool(b, "never_melt", "Snow never melts", Snow.snowNeverMelt, v -> Snow.snowNeverMelt = v);
+        integer(b, "spawn_max_light_level", "Snow falling from the sky only stays where the block light is at most this", Snow.snowSpawnMaxLightLevel, 0, 15, v -> Snow.snowSpawnMaxLightLevel = v);
+        integer(b, "persist_max_light_level", "Snow melts where the block light is above this", Snow.snowPersistMaxLightLevel, 0, 15, v -> Snow.snowPersistMaxLightLevel = v);
+        bool(b, "reduce_fall_damage", "Snow reduces fall damage", Snow.snowReduceFallDamage, v -> Snow.snowReduceFallDamage = v);
+        bool(b, "sustain_grass", "Grass blocks don't turn into dirt under more than one snow layer", Snow.sustainGrassIfLayerMoreThanOne, v -> Snow.sustainGrassIfLayerMoreThanOne = v);
+        bool(b, "sneak_snowball", "Crouch and right-click snow to take a snowball", Snow.sneakSnowball, v -> Snow.sneakSnowball = v);
+        bool(b, "fancy_snow_on_upper_slab", "Snow placed on a top slab becomes the detailed snow block", Snow.fancySnowOnUpperSlab, v -> Snow.fancySnowOnUpperSlab = v);
+        integer(b, "mob_spawning_max_layers", "Mobs can spawn on snow with at most this many layers", Snow.mobSpawningMaxLayers, 1, 8, v -> Snow.mobSpawningMaxLayers = v);
+        b.push("snow_cover");
+        bool(b, "place_on_blocks", "Snow can be placed on some blocks (plants, fences, stairs...) to make them snow-covered", Snow.placeSnowOnBlock, v -> Snow.placeSnowOnBlock = v);
+        bool(b, "place_naturally", "Snowfall and world generation also cover such blocks, not only players", Snow.placeSnowOnBlockNaturally, v -> Snow.placeSnowOnBlockNaturally = v);
+        bool(b, "replace_worldgen_feature", "Snow made by world generation covers blocks the same way", Snow.replaceWorldFeature, v -> Snow.replaceWorldFeature = v);
+        bool(b, "retain_original_blocks", "Turn snow-covered blocks back to normal over time (use before removing the mod)", Snow.retainOriginalBlocks, v -> Snow.retainOriginalBlocks = v);
+        b.pop();
+        b.push("accumulation");
+        bool(b, "during_snowfall", "Snow piles up during normal snowfall", Snow.snowAccumulationDuringSnowfall, v -> Snow.snowAccumulationDuringSnowfall = v);
+        bool(b, "during_snowstorm", "Snow piles up during thunderstorms", Snow.snowAccumulationDuringSnowstorm, v -> Snow.snowAccumulationDuringSnowstorm = v);
+        integer(b, "max_layers", "The most layers snow piles up to. 9 = no limit", Snow.snowAccumulationMaxLayers, 0, 9, v -> Snow.snowAccumulationMaxLayers = v);
+        Supplier<WarmBiomeMelt> melt = b.comment("What melts in warm biomes under the open sky (e.g. snow piled up by Weather2 snowstorms outside cold biomes). OFF = nothing, SNOW = snow layers (snowy stones under them thaw afterwards), SNOW_AND_ICE = snow and ice")
+                .define("melt_in_warm_biomes", Snow.snowAndIceMeltInWarmBiomes ? WarmBiomeMelt.SNOW_AND_ICE
+                        : Snow.snowMeltInWarmBiomes ? WarmBiomeMelt.SNOW : WarmBiomeMelt.OFF);
+        BAKE.add(() -> {
+            Snow.snowMeltInWarmBiomes = melt.get() != WarmBiomeMelt.OFF;
+            Snow.snowAndIceMeltInWarmBiomes = melt.get() == WarmBiomeMelt.SNOW_AND_ICE;
+        });
+        bool(b, "natural_melting", "Snow thicker than one layer slowly melts down", Snow.snowNaturalMelt, v -> Snow.snowNaturalMelt = v);
+        bool(b, "winter_only", "With a seasons mod, snow piles up only in winter", Snow.accumulationWinterOnly, v -> Snow.accumulationWinterOnly = v);
+        integer(b, "weather_tick_slowness", "How slowly rain and snow tick. 16 = default, higher = slower", Snow.weatherTickSlowness, 1, 1000, v -> Snow.weatherTickSlowness = v);
+        b.pop();
+        b.pop();
+    }
+
+    private static void addFluids(ConfigBuilder b) {
+        b.comment("Fluids: realistic, mostly finite water and lava that flow level by level. They can also be changed in game with /immersive_nature config")
+                .push("fluids");
+        b.push("general");
+        bool(b, "enabled", "Turns the finite fluids on or off", FiniteFluids.enableMod, v -> FiniteFluids.enableMod = v);
+        bool(b, "flow_to_edges", "Fluids flow towards nearby edges and holes", FiniteFluids.flowToEdges, v -> FiniteFluids.flowToEdges = v);
+        integer(b, "water_flow_distance", "How far water looks for an edge to flow to (higher = water finds slopes further away, but costs more server time)", FiniteFluids.waterFlowDistance, 1, 64, v -> FiniteFluids.waterFlowDistance = v);
+        integer(b, "lava_flow_distance", "How far lava looks for an edge to flow to", FiniteFluids.lavaFlowDistance, 1, 8, v -> FiniteFluids.lavaFlowDistance = v);
+        integer(b, "lava_nether_flow_distance", "How far lava looks for an edge in the Nether", FiniteFluids.lavaNetherFlowDistance, 1, 8, v -> FiniteFluids.lavaNetherFlowDistance = v);
+        integer(b, "water_tick_delay", "Ticks between water flow steps (1 = every tick, the fastest)", FiniteFluids.waterTickDelay, 1, 255, v -> FiniteFluids.waterTickDelay = v);
+        integer(b, "lava_tick_delay", "Ticks between lava flow steps", FiniteFluids.lavaTickDelay, 1, 255, v -> FiniteFluids.lavaTickDelay = v);
+        integer(b, "lava_nether_tick_delay", "Ticks between lava flow steps in the Nether", FiniteFluids.lavaNetherTickDelay, 1, 255, v -> FiniteFluids.lavaNetherTickDelay = v);
+        integer(b, "tick_delay_spread", "Random extra ticks added to the flow delay, so fluids don't all move at once", FiniteFluids.tickDelaySpread, 0, 255, v -> FiniteFluids.tickDelaySpread = v);
+        integer(b, "random_tick_leveling_distance", "How far random ticks look to level out uneven water surfaces", FiniteFluids.randomTickLevelingDistance, 0, 64, v -> FiniteFluids.randomTickLevelingDistance = v);
+        integer(b, "player_block_distance_for_flowing", "Fluids only flow within this many blocks of a player (0 = everywhere)", FiniteFluids.playerBlockDistanceForFlowing, 0, 512, v -> FiniteFluids.playerBlockDistanceForFlowing = v);
+        choice(b, "water_log_flow_mode", "How water flows in and out of waterlogged blocks", FiniteFluids.waterLogFlowMode, v -> FiniteFluids.waterLogFlowMode = v);
+        list(b, "fluid_blacklist", "Fluids that keep their normal behaviour, e.g. [\"minecraft:lava\"]", v -> FiniteFluids.fluidBlacklist = new ObjectOpenHashSet<>(v));
+        b.pop();
+        b.push("refill_and_evaporation");
+        decimal(b, "ocean_river_swamp_refill_chance", "Chance for water in oceans, rivers and swamps to refill itself", FiniteFluids.oceanRiverSwampRefillChance, v -> FiniteFluids.oceanRiverSwampRefillChance = v);
+        bool(b, "fast_biome_refill_at_sea_level_only", "Oceans, rivers and swamps only refill at sea level", FiniteFluids.fastBiomeRefillAtSeaLevelOnly, v -> FiniteFluids.fastBiomeRefillAtSeaLevelOnly = v);
+        decimal(b, "infinite_biome_non_consume_chance", "Chance that taking water in an ocean, river or swamp doesn't use it up", FiniteFluids.infiniteWaterBiomeNonConsumeChance, v -> FiniteFluids.infiniteWaterBiomeNonConsumeChance = v);
+        decimal(b, "infinite_biome_drain_surface_chance", "Chance that taking water in those biomes lowers the surface instead", FiniteFluids.infiniteWaterBiomeDrainSurfaceChance, v -> FiniteFluids.infiniteWaterBiomeDrainSurfaceChance = v);
+        decimal(b, "evaporation_chance_per_level", "Chance per random tick that water open to the sky (and not rained on) loses one level; full blocks too, not in oceans, rivers and swamps. 0 = no evaporation", FiniteFluids.evaporationChanceV2, v -> FiniteFluids.evaporationChanceV2 = v);
+        decimal(b, "evaporation_nether_chance", "Chance for water to evaporate in the Nether", FiniteFluids.evaporationNetherChance, v -> FiniteFluids.evaporationNetherChance = v);
+        decimal(b, "farmland_drain_water_chance", "Chance for farmland to drink a nearby water level", FiniteFluids.farmlandDrainWaterChance, v -> FiniteFluids.farmlandDrainWaterChance = v);
+        decimal(b, "concrete_drains_water_chance", "Chance that concrete powder uses up the water that hardens it", FiniteFluids.concreteDrainsWaterChance, v -> FiniteFluids.concreteDrainsWaterChance = v);
+        decimal(b, "animal_breeding_drinks_water_chance", "Chance that breeding animals drink a nearby water level", FiniteFluids.drinkWaterToBreedAnimalChance, v -> FiniteFluids.drinkWaterToBreedAnimalChance = v);
+        integer(b, "min_water_level_for_ice", "Water needs at least this many levels to freeze", FiniteFluids.minWaterLevelForIce, 1, 8, v -> FiniteFluids.minWaterLevelForIce = v);
+        integer(b, "default_sea_level_override", "Sea level used for refilling (-2147483648 = the world's own)", FiniteFluids.defaultSeaLevelOverride, Integer.MIN_VALUE, Integer.MAX_VALUE, v -> FiniteFluids.defaultSeaLevelOverride = v);
+        list(b, "dimension_sea_level_overrides", "Sea level per dimension, as \"dimension_id=level\", e.g. [\"minecraft:the_nether=31\"]",
+                v -> FiniteFluids.dimensionSeaLevelOverrides = seaLevels(v));
+        b.pop();
+        b.push("interactions");
+        bool(b, "enable_displacement", "Blocks placed into fluids push the fluid aside", FiniteFluids.enableDisplacement, v -> FiniteFluids.enableDisplacement = v);
+        decimal(b, "displacement_depth_multiplier", "How deep displaced fluid can be pushed", FiniteFluids.displacementDepthMultiplier, v -> FiniteFluids.displacementDepthMultiplier = v);
+        choice(b, "displacement_sounds", "When displacing fluid plays a sound", FiniteFluids.displacementSounds, v -> FiniteFluids.displacementSounds = v);
+        bool(b, "enable_piston_pushing", "Pistons push fluids", FiniteFluids.enablePistonPushing, v -> FiniteFluids.enablePistonPushing = v);
+        bool(b, "easy_piston_pump", "A simple piston setup can pump water", FiniteFluids.easyPistonPump, v -> FiniteFluids.easyPistonPump = v);
+        bool(b, "flow_affects_boats", "Flowing water pushes boats", FiniteFluids.waterFlowAffectsBoats, v -> FiniteFluids.waterFlowAffectsBoats = v);
+        bool(b, "flow_affects_entities", "Flowing water pushes mobs", FiniteFluids.waterFlowAffectsEntities, v -> FiniteFluids.waterFlowAffectsEntities = v);
+        bool(b, "flow_affects_players", "Flowing water pushes players", FiniteFluids.waterFlowAffectsPlayers, v -> FiniteFluids.waterFlowAffectsPlayers = v);
+        bool(b, "flow_affects_items", "Flowing water pushes items", FiniteFluids.waterFlowAffectsItems, v -> FiniteFluids.waterFlowAffectsItems = v);
+        bool(b, "enclose_fluids_on_worldgen", "World generation closes off fluids so new chunks don't flood", FiniteFluids.encloseAllFluidOnWorldGen, v -> FiniteFluids.encloseAllFluidOnWorldGen = v);
+        choice(b, "create_water_wheel_mode", "Create mod: what a water wheel needs to turn", FiniteFluids.create_waterWheelMode, v -> FiniteFluids.create_waterWheelMode = v);
+        bool(b, "create_infinite_pipes", "Create mod: open pipes are an infinite water source", FiniteFluids.create_infinitePipes, v -> FiniteFluids.create_infinitePipes = v);
+        integer(b, "create_water_wheel_flow_max_tick_interval", "Create mod: ticks a water wheel keeps turning after the flow stops", FiniteFluids.create_waterWheelFlowMaxTickInterval, 1, 100000, v -> FiniteFluids.create_waterWheelFlowMaxTickInterval = v);
+        b.pop();
+        b.push("performance");
+        bool(b, "auto_performance", "When the server is overloaded, water looks less far for a way down (water_flow_distance is lowered 2 blocks per check, down to min_flow_distance), and back up 1 block per check while the server is below raise_below_mspt. The flow speed and everything else stay as set", FiniteFluids.autoPerformance, v -> FiniteFluids.autoPerformance = v);
+        integer(b, "target_mspt", "Average milliseconds per server tick above which water looks less far (50 = the server can't keep up)", FiniteFluids.autoPerformanceTargetMspt, 10, 1000, v -> FiniteFluids.autoPerformanceTargetMspt = v);
+        integer(b, "raise_below_mspt", "Below this average milliseconds per tick, the water flow distance goes back up 1 block per check, up to water_flow_distance", FiniteFluids.autoPerformanceRaiseMspt, 1, 1000, v -> FiniteFluids.autoPerformanceRaiseMspt = v);
+        integer(b, "min_flow_distance", "The shortest distance water still looks for a way down when the server is overloaded", FiniteFluids.autoPerformanceMinFlowDistance, 1, 64, v -> FiniteFluids.autoPerformanceMinFlowDistance = v);
+        integer(b, "update_seconds", "How often the server load is checked", FiniteFluids.autoPerformanceUpdateSeconds, 1, 300, v -> FiniteFluids.autoPerformanceUpdateSeconds = v);
+        bool(b, "messages", "Write to the server log when the fluid speed changes", FiniteFluids.autoPerformanceMessages, v -> FiniteFluids.autoPerformanceMessages = v);
+        b.pop();
+        b.push("visuals_and_sound");
+        bool(b, "hide_flowing_texture", "Settled water uses the still water texture", FiniteFluids.hideFlowingTexture, v -> FiniteFluids.hideFlowingTexture = v);
+        choice(b, "full_liquid_height", "How high a full fluid block is drawn", FiniteFluids.fullLiquidHeight, v -> FiniteFluids.fullLiquidHeight = v);
+        decimal(b, "flow_sound_chance", "Chance for flowing water to make a sound", FiniteFluids.flowSoundChance, v -> FiniteFluids.flowSoundChance = v);
+        b.pop();
+        b.pop();
+    }
+
+    /** "dimension_id=level" entries; entries without a namespaced id or a number are ignored. */
+    private static Object2IntOpenHashMap<String> seaLevels(List<String> entries) {
+        Object2IntOpenHashMap<String> m = new Object2IntOpenHashMap<>();
+        for (String s : entries) {
+            String[] p = s.split("=");
+            // the dimension id must be a namespaced id (older numeric ids are ignored)
+            if (p.length != 2 || !p[0].contains(":")) continue;
+            try {
+                m.put(p[0].trim(), Integer.parseInt(p[1].trim()));
+            } catch (NumberFormatException ignored) {
+            }
+        }
+        return m;
+    }
+
+    private static void bool(ConfigBuilder b, String key, String comment, boolean def, Consumer<Boolean> set) {
+        Supplier<Boolean> v = b.comment(comment).define(key, def);
+        BAKE.add(() -> set.accept(v.get()));
+    }
+
+    private static void integer(ConfigBuilder b, String key, String comment, int def, int min, int max, Consumer<Integer> set) {
+        Supplier<Integer> v = b.comment(comment).define(key, def, min, max);
+        BAKE.add(() -> set.accept(v.get()));
+    }
+
+    private static void decimal(ConfigBuilder b, String key, String comment, float def, Consumer<Float> set) {
+        Supplier<Double> v = b.comment(comment).define(key, (double) def, 0, 1000);
+        BAKE.add(() -> set.accept(v.get().floatValue()));
+    }
+
+    private static <E extends Enum<E>> void choice(ConfigBuilder b, String key, String comment, E def, Consumer<E> set) {
+        Supplier<E> v = b.comment(comment).define(key, def);
+        BAKE.add(() -> set.accept(v.get()));
+    }
+
+    private static void list(ConfigBuilder b, String key, String comment, Consumer<List<String>> set) {
+        Supplier<List<String>> v = b.comment(comment).define(key, new ArrayList<String>());
+        BAKE.add(() -> set.accept(v.get()));
+    }
+
+    // ---------------------------------------------------------------- values read in hot code
+
+    /** The "snow" section (snow based on Snow! Real Magic). */
+    public static final class Snow {
+        private Snow() {
+        }
+
+        public static boolean snowAlwaysReplaceable = true;
+        public static boolean thinnerBoundingBox = true;
+        public static boolean snowNeverMelt = false;
+        public static int snowSpawnMaxLightLevel = 9;
+        public static int snowPersistMaxLightLevel = 11;
+        public static boolean snowReduceFallDamage = true;
+        public static boolean sustainGrassIfLayerMoreThanOne = true;
+        public static boolean sneakSnowball = true;
+        public static boolean fancySnowOnUpperSlab = true;
+        public static int mobSpawningMaxLayers = 8;
+        public static boolean placeSnowOnBlock = true;
+        public static boolean placeSnowOnBlockNaturally = true;
+        public static boolean replaceWorldFeature = true;
+        public static boolean retainOriginalBlocks = false;
+        public static boolean snowAccumulationDuringSnowfall = true;
+        public static boolean snowAccumulationDuringSnowstorm = true;
+        public static int snowAccumulationMaxLayers = 8;
+        public static boolean snowAndIceMeltInWarmBiomes = false;
+        /** Immersive Nature: snow (not ice) melts in warm biomes, e.g. snow left by Weather2 snowstorms outside cold biomes. */
+        public static boolean snowMeltInWarmBiomes = true;
+        public static boolean snowNaturalMelt = true;
+
+        public static boolean accumulationWinterOnly = false;
+        public static int weatherTickSlowness = 16;
+
+        public static boolean canPlaceSnowInBlock() {
+        return placeSnowOnBlock && !retainOriginalBlocks;
+        }
+    }
+
+    public enum WarmBiomeMelt { OFF, SNOW, SNOW_AND_ICE }
+
+    /** The "fluids" section (finite water and lava based on Flowing Fluids). */
+    public static final class FiniteFluids {
+        private FiniteFluids() {
+        }
+
+        public static boolean flowToEdges = true;
+        public static boolean enableMod = true;
+        public static boolean enableDisplacement = true;
+        public static boolean enablePistonPushing = true;
+        public static float oceanRiverSwampRefillChance = 1.0F;
+        public static float evaporationChanceV2 = 0.02F;
+        public static float evaporationNetherChance = 1.0F;
+        public static boolean hideFlowingTexture = true;
+        public static LiquidHeight fullLiquidHeight = LiquidHeight.REGULAR;
+        public static float farmlandDrainWaterChance = 0.01F;
+        public static WaterLogFlowMode waterLogFlowMode = WaterLogFlowMode.IN_FROM_TOP_ELSE_OUT;
+        public static int waterFlowDistance = 16;
+        public static int lavaFlowDistance = 2;
+        public static int lavaNetherFlowDistance = 4;
+        public static int waterTickDelay = 4;
+        public static int lavaTickDelay = 15;
+        public static int lavaNetherTickDelay = 5;
+        public static int randomTickLevelingDistance = 32;
+        public static float drinkWaterToBreedAnimalChance = 0.1F;
+        public static boolean encloseAllFluidOnWorldGen = true;
+        public static boolean easyPistonPump = true;
+        public static boolean waterFlowAffectsBoats = true;
+        public static boolean waterFlowAffectsEntities = true;
+        public static boolean waterFlowAffectsPlayers = true;
+        public static boolean waterFlowAffectsItems = true;
+        public static float infiniteWaterBiomeNonConsumeChance = 0.01F;
+        public static float infiniteWaterBiomeDrainSurfaceChance = 0.5F;
+        public static int minWaterLevelForIce = 4;
+        public static boolean fastBiomeRefillAtSeaLevelOnly = false;
+        public static int playerBlockDistanceForFlowing = 0;
+        public static float concreteDrainsWaterChance = 0.5F;
+        public static float displacementDepthMultiplier = 1.0F;
+        public static DisplacementSounds displacementSounds = DisplacementSounds.BOTH;
+        public static float flowSoundChance = 0.15F;
+        public static int tickDelaySpread = 0;
+        public static CreateWaterWheelMode create_waterWheelMode = CreateWaterWheelMode.REQUIRE_FLOW_OR_RIVER;
+        public static boolean create_infinitePipes = false;
+        public static int create_waterWheelFlowMaxTickInterval = 80;
+        public static ObjectOpenHashSet<String> fluidBlacklist = new ObjectOpenHashSet();
+        public static int defaultSeaLevelOverride = Integer.MIN_VALUE;
+        // automatic performance (see AutoPerformance)
+        public static boolean autoPerformance = true;
+        public static int autoPerformanceTargetMspt = 25;
+        public static int autoPerformanceMinFlowDistance = 4;
+        public static int autoPerformanceRaiseMspt = 20;
+        public static int autoPerformanceUpdateSeconds = 10;
+        public static boolean autoPerformanceMessages = true;
+        /** Sea level per dimension, by dimension id (e.g. "minecraft:overworld"). */
+        public static Object2IntOpenHashMap<String> dimensionSeaLevelOverrides = new Object2IntOpenHashMap<>();
+
+        public static boolean isFluidAllowed(Fluid fluid) {
+           if (fluid == null) {
+              return false;
+           } else {
+              return !fluidBlacklist.isEmpty() && fluid != Fluids.EMPTY
+                 ? !fluidBlacklist.contains(BuiltInRegistries.FLUID.getKey(fluid).toString())
+                 : true;
+           }
+        }
+
+        public static boolean isFluidAllowed(FluidState fluid) {
+           return isFluidAllowed(fluid.getType());
+        }
+
+        public static boolean isWaterAllowed() {
+           return isFluidAllowed(Fluids.WATER);
+        }
+
+        public static boolean dontTickAtLocation(BlockPos pos, LevelAccessor level) {
+           if (playerBlockDistanceForFlowing == 0) {
+              return false;
+           } else {
+              int sqrDist = playerBlockDistanceForFlowing * playerBlockDistanceForFlowing;
+
+              for (Player player2 : level.players()) {
+                 double i = player2.distanceToSqr((double)pos.getX(), (double)pos.getY(), (double)pos.getZ());
+                 if (i < (double)sqrDist) {
+                    return false;
+                 }
+              }
+
+              return true;
+           }
+        }
+
+        public static enum CreateWaterWheelMode {
+           ALWAYS,
+           REQUIRE_FLOW,
+           REQUIRE_FLOW_OR_RIVER,
+           REQUIRE_FLUID,
+           REQUIRE_FULL_FLUID,
+           RIVER_ONLY,
+           REQUIRE_FLOW_OR_RIVER_OPPOSITE,
+           REQUIRE_FLUID_OPPOSITE,
+           REQUIRE_FULL_FLUID_OPPOSITE,
+           ALWAYS_OPPOSITE,
+           RIVER_ONLY_OPPOSITE;
+
+           public boolean isCounterSpin() {
+              return this.ordinal() > 5;
+           }
+
+           public boolean isRiver() {
+              return this == REQUIRE_FLOW_OR_RIVER || this == REQUIRE_FLOW_OR_RIVER_OPPOSITE || this == RIVER_ONLY || this == RIVER_ONLY_OPPOSITE;
+           }
+
+           public boolean isRiverOnly() {
+              return this == RIVER_ONLY || this == RIVER_ONLY_OPPOSITE;
+           }
+
+           public boolean needsFullFluid() {
+              return this == REQUIRE_FULL_FLUID || this == REQUIRE_FULL_FLUID_OPPOSITE;
+           }
+
+           public boolean always() {
+              return this == ALWAYS || this == ALWAYS_OPPOSITE;
+           }
+
+           public boolean needsFlow() {
+              return this == REQUIRE_FLOW || this == REQUIRE_FLOW_OR_RIVER || this == REQUIRE_FLOW_OR_RIVER_OPPOSITE;
+           }
+        }
+
+        public static enum DisplacementSounds {
+           NONE,
+           PISTON_ONLY,
+           BLOCKS_ONLY,
+           BOTH;
+
+           public boolean allow(boolean isPiston) {
+              return switch (this) {
+                 case NONE -> false;
+                 case BOTH -> true;
+                 case PISTON_ONLY -> isPiston;
+                 case BLOCKS_ONLY -> !isPiston;
+              };
+           }
+        }
+
+        public static enum LiquidHeight {
+           REGULAR,
+           REGULAR_LOWER_BOUND,
+           BLOCK,
+           BLOCK_LOWER_BOUND,
+           SLAB,
+           CARPET;
+        }
+
+        public static enum WaterLogFlowMode {
+           ONLY_IN,
+           ONLY_OUT,
+           IN_FROM_TOP_ELSE_OUT,
+           OUT_DOWN_ELSE_IN,
+           IGNORE;
+
+           public boolean blocksFlowOutDown() {
+              return this == ONLY_IN || this == IGNORE;
+           }
+
+           public boolean blocksFlowIn(boolean down) {
+              return down ? this == ONLY_OUT || this == IGNORE : this == ONLY_OUT || this == IN_FROM_TOP_ELSE_OUT || this == IGNORE;
+           }
+
+           public boolean blocksFlowOutSides() {
+              return this == ONLY_IN || this == OUT_DOWN_ELSE_IN || this == IGNORE;
+           }
+        }
     }
 }

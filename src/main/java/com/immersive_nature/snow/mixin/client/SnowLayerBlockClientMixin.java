@@ -1,5 +1,6 @@
 package com.immersive_nature.snow.mixin.client;
 
+import com.immersive_nature.configs.ClientConfigs;
 import org.spongepowered.asm.mixin.Mixin;
 
 import net.minecraft.client.Minecraft;
@@ -12,7 +13,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SnowLayerBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import com.immersive_nature.snow.client.SnowClientConfig;
 
 @Mixin(SnowLayerBlock.class)
 public class SnowLayerBlockClientMixin extends Block {
@@ -23,7 +23,7 @@ public class SnowLayerBlockClientMixin extends Block {
 
 	@Override
 	public void animateTick(BlockState stateIn, Level worldIn, BlockPos pos, RandomSource rand) {
-		if (!SnowClientConfig.particleThroughLeaves || rand.nextInt(32) > 0) {
+		if (!ClientConfigs.snowParticlesThroughLeaves || rand.nextInt(32) > 0) {
 			return;
 		}
 		Entity entity = Minecraft.getInstance().getCameraEntity();

@@ -1,5 +1,6 @@
 package com.immersive_nature.fluids;
 
+import com.immersive_nature.configs.CommonConfigs.FiniteFluids;
 import com.immersive_nature.events.ModEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -37,7 +38,7 @@ public final class LavaMeetsWater {
 
     /** These rules apply while Flowing Fluids handles both lava and water (finite fluids). */
     public static boolean active() {
-        return FlowingFluids.config.enableMod && FlowingFluids.config.isFluidAllowed(Fluids.LAVA) && FlowingFluids.config.isFluidAllowed(Fluids.WATER);
+        return FiniteFluids.enableMod && FiniteFluids.isFluidAllowed(Fluids.LAVA) && FiniteFluids.isFluidAllowed(Fluids.WATER);
     }
 
     /** What a lava block hardens into when it touches water. */

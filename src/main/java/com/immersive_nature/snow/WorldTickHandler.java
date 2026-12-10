@@ -1,5 +1,6 @@
 package com.immersive_nature.snow;
 
+import com.immersive_nature.configs.CommonConfigs.Snow;
 import net.minecraft.core.BlockPos.MutableBlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
@@ -66,11 +67,11 @@ public class WorldTickHandler {
 			return;
 		}
 		BlockState state = level.getBlockState(pos);
-		if (SnowCommonConfig.snowAccumulationMaxLayers <= 0) {
+		if (Snow.snowAccumulationMaxLayers <= 0) {
 			return;
 		}
 		if (!Hooks.canContainState(state)) {
-			if (SnowCommonConfig.snowAccumulationMaxLayers < 9 && state.getBlock() instanceof SnowVariant) {
+			if (Snow.snowAccumulationMaxLayers < 9 && state.getBlock() instanceof SnowVariant) {
 				return;
 			}
 			state = level.getBlockState(pos.move(Direction.UP));
@@ -82,10 +83,10 @@ public class WorldTickHandler {
 		if (state.isAir() && !Hooks.canSnowSurvive(Blocks.SNOW.defaultBlockState(), level, pos)) {
 			return;
 		}
-		if (level.getBrightness(LightLayer.BLOCK, pos.move(Direction.UP)) > SnowCommonConfig.snowSpawnMaxLightLevel) {
+		if (level.getBrightness(LightLayer.BLOCK, pos.move(Direction.UP)) > Snow.snowSpawnMaxLightLevel) {
 			return;
 		}
-		Hooks.convert(level, pos.move(Direction.DOWN), state, 1, 3, SnowCommonConfig.placeSnowOnBlockNaturally);
+		Hooks.convert(level, pos.move(Direction.DOWN), state, 1, 3, Snow.placeSnowOnBlockNaturally);
 
 		for (int i = 0; i < 5; i++) {
 			if (state.is(BlockTags.SLABS) || state.is(BlockTags.STAIRS)) {
@@ -98,10 +99,10 @@ public class WorldTickHandler {
 			if (Hooks.canSnowSurvive(Blocks.SNOW.defaultBlockState(), level, pos)) {
 				pos.move(Direction.UP);
 				if (level.getBlockState(pos).getBlock() instanceof SnowLayerBlock || level.getBrightness(LightLayer.BLOCK, pos) >
-						SnowCommonConfig.snowSpawnMaxLightLevel) {
+						Snow.snowSpawnMaxLightLevel) {
 					break;
 				}
-				Hooks.convert(level, pos.move(Direction.DOWN), state, 1, 3, SnowCommonConfig.placeSnowOnBlockNaturally);
+				Hooks.convert(level, pos.move(Direction.DOWN), state, 1, 3, Snow.placeSnowOnBlockNaturally);
 			}
 		}
 	}

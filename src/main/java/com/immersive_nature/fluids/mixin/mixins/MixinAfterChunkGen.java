@@ -1,6 +1,7 @@
 // Flowing Fluids by Traben (https://github.com/Traben-0/flowing_fluids), LGPL-3.0. Built into Immersive Nature.
 package com.immersive_nature.fluids.mixin.mixins;
 
+import com.immersive_nature.configs.CommonConfigs.FiniteFluids;
 import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.chunk.ChunkAccess;
@@ -19,7 +20,7 @@ public abstract class MixinAfterChunkGen {
       at = {@At("TAIL")}
    )
    private void ff$postGen(WorldGenLevel worldGenLevel, ChunkAccess chunkAccess, StructureManager structureManager, CallbackInfo ci) {
-      if (FlowingFluids.config.enableMod && FlowingFluids.config.encloseAllFluidOnWorldGen) {
+      if (FiniteFluids.enableMod && FiniteFluids.encloseAllFluidOnWorldGen) {
          PlugWaterFeature.processChunk(worldGenLevel, chunkAccess.getPos(), chunkAccess);
       }
    }
