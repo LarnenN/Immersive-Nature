@@ -480,14 +480,6 @@ public class CommonConfigs {
         bool(b, "create_infinite_pipes", "Create mod: open pipes are an infinite water source", FiniteFluids.create_infinitePipes, v -> FiniteFluids.create_infinitePipes = v);
         integer(b, "create_water_wheel_flow_max_tick_interval", "Create mod: ticks a water wheel keeps turning after the flow stops", FiniteFluids.create_waterWheelFlowMaxTickInterval, 1, 100000, v -> FiniteFluids.create_waterWheelFlowMaxTickInterval = v);
         b.pop();
-        b.push("performance");
-        bool(b, "auto_performance", "When the server is overloaded, water looks less far for a way down (water_flow_distance is lowered 2 blocks per check, down to min_flow_distance), and back up 1 block per check while the server is below raise_below_mspt. The flow speed and everything else stay as set", FiniteFluids.autoPerformance, v -> FiniteFluids.autoPerformance = v);
-        integer(b, "target_mspt", "Average milliseconds per server tick above which water looks less far (50 = the server can't keep up)", FiniteFluids.autoPerformanceTargetMspt, 10, 1000, v -> FiniteFluids.autoPerformanceTargetMspt = v);
-        integer(b, "raise_below_mspt", "Below this average milliseconds per tick, the water flow distance goes back up 1 block per check, up to water_flow_distance", FiniteFluids.autoPerformanceRaiseMspt, 1, 1000, v -> FiniteFluids.autoPerformanceRaiseMspt = v);
-        integer(b, "min_flow_distance", "The shortest distance water still looks for a way down when the server is overloaded", FiniteFluids.autoPerformanceMinFlowDistance, 1, 64, v -> FiniteFluids.autoPerformanceMinFlowDistance = v);
-        integer(b, "update_seconds", "How often the server load is checked", FiniteFluids.autoPerformanceUpdateSeconds, 1, 300, v -> FiniteFluids.autoPerformanceUpdateSeconds = v);
-        bool(b, "messages", "Write to the server log when the fluid speed changes", FiniteFluids.autoPerformanceMessages, v -> FiniteFluids.autoPerformanceMessages = v);
-        b.pop();
         b.push("visuals_and_sound");
         bool(b, "hide_flowing_texture", "Settled water uses the still water texture", FiniteFluids.hideFlowingTexture, v -> FiniteFluids.hideFlowingTexture = v);
         choice(b, "full_liquid_height", "How high a full fluid block is drawn", FiniteFluids.fullLiquidHeight, v -> FiniteFluids.fullLiquidHeight = v);
@@ -620,13 +612,6 @@ public class CommonConfigs {
         public static int create_waterWheelFlowMaxTickInterval = 80;
         public static ObjectOpenHashSet<String> fluidBlacklist = new ObjectOpenHashSet();
         public static int defaultSeaLevelOverride = Integer.MIN_VALUE;
-        // automatic performance (see AutoPerformance)
-        public static boolean autoPerformance = true;
-        public static int autoPerformanceTargetMspt = 25;
-        public static int autoPerformanceMinFlowDistance = 4;
-        public static int autoPerformanceRaiseMspt = 20;
-        public static int autoPerformanceUpdateSeconds = 10;
-        public static boolean autoPerformanceMessages = true;
         /** Sea level per dimension, by dimension id (e.g. "minecraft:overworld"). */
         public static Object2IntOpenHashMap<String> dimensionSeaLevelOverrides = new Object2IntOpenHashMap<>();
 

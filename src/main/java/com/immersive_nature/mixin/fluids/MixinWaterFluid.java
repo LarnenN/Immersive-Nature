@@ -138,8 +138,7 @@ public abstract class MixinWaterFluid extends FlowingFluid {
    )
    private void ff$modifySlopeDistance(LevelReader level, CallbackInfoReturnable<Integer> cir) {
       if (FiniteFluids.enableMod && FiniteFluids.isFluidAllowed(this)) {
-         // automatic performance shortens it while the server is overloaded
-         cir.setReturnValue(Mth.clamp(com.immersive_nature.fluids.AutoPerformance.waterFlowDistance(), 1, 64));
+         cir.setReturnValue(Mth.clamp(FiniteFluids.waterFlowDistance, 1, 64));
       }
    }
 

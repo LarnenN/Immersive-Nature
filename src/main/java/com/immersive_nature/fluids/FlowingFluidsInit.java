@@ -6,6 +6,5 @@ public class FlowingFluidsInit {
    public FlowingFluidsInit() {
       FlowingFluids.start();
       // fluid settings are changed in game with /immersive_nature config (ConfigCommand)
-      AutoPerformance.init();
    }
 }
