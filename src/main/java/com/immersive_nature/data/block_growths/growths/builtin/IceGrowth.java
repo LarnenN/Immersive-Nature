@@ -1,8 +1,8 @@
 package com.immersive_nature.data.block_growths.growths.builtin;
 
+import net.minecraft.world.level.block.IceBlock;
 import com.immersive_nature.blocks.IcicleBlock;
 import com.immersive_nature.data.block_growths.TickSource;
-import com.immersive_nature.mixins.accessors.IceInvoker;
 import com.immersive_nature.reg.ModBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -55,7 +55,7 @@ public class IceGrowth extends BuiltinBlockGrowth {
         }
 
         //melt ice
-        if (state.getBlock() instanceof IceInvoker ice) {
+        if (state.getBlock() instanceof IceBlock ice) {
             if (level.dimensionType().ultraWarm()) {
                 level.playSound(null, pos, SoundEvents.LAVA_EXTINGUISH, SoundSource.BLOCKS, 0.3F, 2.9F + (random.nextFloat() - random.nextFloat()) * 0.6F);
 
@@ -63,7 +63,7 @@ public class IceGrowth extends BuiltinBlockGrowth {
                 float j = pos.getY() + 0.5f;
                 float k = pos.getZ() + 0.5f;
                 level.sendParticles(ParticleTypes.LARGE_SMOKE, i, j, k, 12, 0.2D, 0.2D, 0.2D, 0);
-                ice.invokeMelt(state, level, pos);
+                ice.melt(state, level, pos);
             }
         }
     }

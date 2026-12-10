@@ -8,7 +8,7 @@ import com.immersive_nature.data.block_growths.BlockPair;
 import com.immersive_nature.data.block_growths.TickSource;
 import com.immersive_nature.data.block_growths.area_condition.AreaCondition;
 import com.immersive_nature.data.position_tests.IPositionRuleTest;
-import com.immersive_nature.mixins.accessors.RandomBlockMatchTestAccessor;
+import com.immersive_nature.mixin.accessors.RandomBlockMatchTestAccessor;
 import com.immersive_nature.util.StrOpt;
 import net.minecraft.core.*;
 import net.minecraft.core.registries.Registries;

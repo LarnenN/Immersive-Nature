@@ -14,10 +14,7 @@ loom {
         convertAccessWideners = true
         extraAccessWideners.add loom.accessWidenerPath.get().asFile.name
 
-        mixinConfig "immersive_nature-common.mixins.json"
         mixinConfig "immersive_nature.mixins.json"
-        mixinConfig "immersive_nature-snow.mixins.json"
-        mixinConfig "immersive_nature-fluids.mixins.json"
     }
 }
 

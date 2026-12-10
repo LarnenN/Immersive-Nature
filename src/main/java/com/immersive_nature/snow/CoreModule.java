@@ -31,7 +31,6 @@ import com.immersive_nature.snow.block.entity.SnowBlockEntity;
 import com.immersive_nature.snow.block.entity.SnowCoveredBlockEntity;
 import com.immersive_nature.snow.entity.FallingSnowEntity;
 import com.immersive_nature.snow.loot.NormalizeLoot;
-import com.immersive_nature.snow.mixin.BlockAccess;
 
 /** Blocks, block entities, the falling snow entity and the loot entry of the snow part (based on Snow! Real Magic). */
 public final class CoreModule {
@@ -129,8 +128,8 @@ public final class CoreModule {
 				return blockState.getValue(BlockStateProperties.LAYERS) <= Snow.mobSpawningMaxLayers &&
 						blockGetter.getBlockState(below).isValidSpawn(blockGetter, below, entityType);
 			};
-			((BlockAccess) Blocks.SNOW).getProperties().isValidSpawn(predicate);
-			((BlockAccess) TILE_BLOCK.get()).getProperties().isValidSpawn(predicate);
+			Blocks.SNOW.properties.isValidSpawn(predicate);
+			TILE_BLOCK.get().properties.isValidSpawn(predicate);
 		});
 	}
 }

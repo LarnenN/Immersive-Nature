@@ -40,7 +40,6 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import com.immersive_nature.snow.CoreModule;
 import com.immersive_nature.snow.Hooks;
 import com.immersive_nature.snow.block.entity.SnowBlockEntity;
-import com.immersive_nature.snow.mixin.BlockBehaviourAccess;
 
 public class EntitySnowLayerBlock extends SnowLayerBlock implements EntityBlock, BonemealableBlock, SnowVariant {
 	public EntitySnowLayerBlock(Block.Properties properties) {
@@ -169,7 +168,7 @@ public class EntitySnowLayerBlock extends SnowLayerBlock implements EntityBlock,
 
 		if (blockState.is(CoreModule.ENTITY_INSIDE)) {
 			try {
-				((BlockBehaviourAccess) block).callEntityInside(blockState, worldIn, pos, entityIn);
+				block.entityInside(blockState, worldIn, pos, entityIn);
 			} catch (Throwable ignored) {
 			}
 		}
