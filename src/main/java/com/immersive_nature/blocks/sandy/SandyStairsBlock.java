@@ -1,7 +1,7 @@
 package com.immersive_nature.blocks.sandy;
 
 import com.immersive_nature.blocks.ModBlockProperties;
-import net.mehvahdjukaar.moonlight.api.block.ModStairBlock;
+import com.immersive_nature.blocks.ModStairBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;

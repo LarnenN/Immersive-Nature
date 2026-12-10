@@ -10,11 +10,28 @@ import com.immersive_nature.reg.ModBlocks;
 import com.immersive_nature.reg.ModEntities;
 import com.immersive_nature.reg.ModItems;
 import com.immersive_nature.reg.ModParticles;
-import net.mehvahdjukaar.moonlight.api.client.renderer.FallingBlockRendererGeneric;
-import net.mehvahdjukaar.moonlight.api.misc.EventCalled;
-import net.mehvahdjukaar.moonlight.api.platform.ClientHelper;
-import net.mehvahdjukaar.moonlight.api.set.leaves.LeavesType;
-import net.mehvahdjukaar.moonlight.api.util.math.colors.RGBColor;
+import com.immersive_nature.client.FallingBlockRendererGeneric;
+import com.immersive_nature.dynamicpack.color.RGBColor;
+import com.immersive_nature.lib.LeavesType;
+import net.minecraft.client.renderer.ItemBlockRenderTypes;
+import net.minecraft.client.color.block.BlockColors;
+import net.minecraft.client.color.item.ItemColors;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.packs.PackType;
+import net.minecraft.server.packs.metadata.pack.PackMetadataSection;
+import net.minecraft.server.packs.repository.Pack;
+import net.minecraft.server.packs.repository.PackSource;
+import net.minecraft.world.flag.FeatureFlagSet;
+import net.minecraft.world.level.block.Block;
+import net.minecraftforge.client.event.EntityRenderersEvent;
+import net.minecraftforge.client.event.RegisterColorHandlersEvent;
+import net.minecraftforge.client.event.RegisterParticleProvidersEvent;
+import net.minecraftforge.event.AddPackFindersEvent;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.fml.ModList;
+import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
+import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+import net.minecraftforge.resource.PathPackResources;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.GlowParticle;
 import net.minecraft.client.particle.Particle;
@@ -31,114 +48,137 @@ import net.minecraft.world.level.block.state.BlockState;
 public class ImmersiveNatureClient {
 
     public static void init() {
-        ClientHelper.addClientSetup(ImmersiveNatureClient::setup);
-        ClientDynamicResourcesHandler.INSTANCE.register();
+        IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
+        modBus.addListener((FMLClientSetupEvent event) -> event.enqueueWork(ImmersiveNatureClient::setup));
+        ClientDynamicResourcesHandler.INSTANCE.register(modBus);
 
-        ClientHelper.registerOptionalTexturePack(ImmersiveNature.res("visual_waxed_iron_items"));
+        modBus.addListener(ImmersiveNatureClient::addOptionalPacks);
 
-        ClientHelper.addEntityRenderersRegistration(ImmersiveNatureClient::registerEntityRenderers);
-        ClientHelper.addBlockColorsRegistration(ImmersiveNatureClient::registerBlockColors);
-        ClientHelper.addItemColorsRegistration(ImmersiveNatureClient::registerItemColors);
-        ClientHelper.addParticleRegistration(ImmersiveNatureClient::registerParticles);
+        modBus.addListener(ImmersiveNatureClient::registerEntityRenderers);
+        modBus.addListener(ImmersiveNatureClient::registerBlockColors);
+        modBus.addListener(ImmersiveNatureClient::registerItemColors);
+        modBus.addListener(ImmersiveNatureClient::registerParticles);
+    }
+
+    private static void registerRenderType(Block block, RenderType type) {
+        ItemBlockRenderTypes.setRenderLayer(block, type);
+    }
+
+    /** the resource pack the players can turn on to see waxed iron with its own item icons */
+    private static void addOptionalPacks(AddPackFindersEvent event) {
+        if (event.getPackType() != PackType.CLIENT_RESOURCES) return;
+        String name = "visual_waxed_iron_items";
+        String id = ImmersiveNature.res(name).toString();
+        var file = ModList.get().getModFileById(ImmersiveNature.MOD_ID).getFile();
+        event.addRepositorySource(consumer -> {
+            try (PathPackResources pack = new PathPackResources(id, true, file.findResource("resourcepacks/" + name))) {
+                var metadata = java.util.Objects.requireNonNull(pack.getMetadataSection(PackMetadataSection.TYPE), "Missing pack.mcmeta for pack " + id);
+                consumer.accept(Pack.create(id, Component.literal("Visual Waxed Iron Items"), false, s -> pack,
+                        new Pack.Info(metadata.getDescription(), metadata.getPackFormat(), FeatureFlagSet.of()),
+                        PackType.CLIENT_RESOURCES, Pack.Position.TOP, false, PackSource.BUILT_IN));
+            } catch (Exception e) {
+                ImmersiveNature.LOGGER.error("Failed to add the {} resource pack", id, e);
+            }
+        });
     }
 
     public static void setup() {
 
-        ClientHelper.registerRenderType(ModBlocks.GRASSY_PERMAFROST.get(), RenderType.cutoutMipped());
-        ClientHelper.registerRenderType(ModBlocks.GRASSY_SILT.get(), RenderType.cutoutMipped());
-        ClientHelper.registerRenderType(ModBlocks.GRASSY_EARTHEN_CLAY.get(), RenderType.cutoutMipped());
-        ClientHelper.registerRenderType(ModBlocks.GRASSY_SANDY_DIRT.get(), RenderType.cutoutMipped());
-        ClientHelper.registerRenderType(ModBlocks.ROOTED_GRASS_BLOCK.get(), RenderType.cutoutMipped());
+        registerRenderType(ModBlocks.GRASSY_PERMAFROST.get(), RenderType.cutoutMipped());
+        registerRenderType(ModBlocks.GRASSY_SILT.get(), RenderType.cutoutMipped());
+        registerRenderType(ModBlocks.GRASSY_EARTHEN_CLAY.get(), RenderType.cutoutMipped());
+        registerRenderType(ModBlocks.GRASSY_SANDY_DIRT.get(), RenderType.cutoutMipped());
+        registerRenderType(ModBlocks.ROOTED_GRASS_BLOCK.get(), RenderType.cutoutMipped());
 
-        ClientHelper.registerRenderType(ModBlocks.VITRIFIED_SAND.get(), RenderType.translucent());
+        registerRenderType(ModBlocks.VITRIFIED_SAND.get(), RenderType.translucent());
 
-        ClientHelper.registerRenderType(ModBlocks.EXPOSED_IRON_DOOR.get(), RenderType.cutout());
-        ClientHelper.registerRenderType(ModBlocks.WEATHERED_IRON_DOOR.get(), RenderType.cutout());
-        ClientHelper.registerRenderType(ModBlocks.RUSTED_IRON_DOOR.get(), RenderType.cutout());
+        registerRenderType(ModBlocks.EXPOSED_IRON_DOOR.get(), RenderType.cutout());
+        registerRenderType(ModBlocks.WEATHERED_IRON_DOOR.get(), RenderType.cutout());
+        registerRenderType(ModBlocks.RUSTED_IRON_DOOR.get(), RenderType.cutout());
 
-        ClientHelper.registerRenderType(ModBlocks.EXPOSED_IRON_TRAPDOOR.get(), RenderType.cutout());
-        ClientHelper.registerRenderType(ModBlocks.WEATHERED_IRON_TRAPDOOR.get(), RenderType.cutout());
-        ClientHelper.registerRenderType(ModBlocks.RUSTED_IRON_TRAPDOOR.get(), RenderType.cutout());
+        registerRenderType(ModBlocks.EXPOSED_IRON_TRAPDOOR.get(), RenderType.cutout());
+        registerRenderType(ModBlocks.WEATHERED_IRON_TRAPDOOR.get(), RenderType.cutout());
+        registerRenderType(ModBlocks.RUSTED_IRON_TRAPDOOR.get(), RenderType.cutout());
 
-        ClientHelper.registerRenderType(ModBlocks.EXPOSED_IRON_BARS.get(), RenderType.cutoutMipped());
-        ClientHelper.registerRenderType(ModBlocks.WEATHERED_IRON_BARS.get(), RenderType.cutoutMipped());
-        ClientHelper.registerRenderType(ModBlocks.RUSTED_IRON_BARS.get(), RenderType.cutoutMipped());
+        registerRenderType(ModBlocks.EXPOSED_IRON_BARS.get(), RenderType.cutoutMipped());
+        registerRenderType(ModBlocks.WEATHERED_IRON_BARS.get(), RenderType.cutoutMipped());
+        registerRenderType(ModBlocks.RUSTED_IRON_BARS.get(), RenderType.cutoutMipped());
 
-        ClientHelper.registerRenderType(ModBlocks.WAXED_IRON_DOOR.get(), RenderType.cutout());
-        ClientHelper.registerRenderType(ModBlocks.WAXED_EXPOSED_IRON_DOOR.get(), RenderType.cutout());
-        ClientHelper.registerRenderType(ModBlocks.WAXED_WEATHERED_IRON_DOOR.get(), RenderType.cutout());
-        ClientHelper.registerRenderType(ModBlocks.WAXED_RUSTED_IRON_DOOR.get(), RenderType.cutout());
+        registerRenderType(ModBlocks.WAXED_IRON_DOOR.get(), RenderType.cutout());
+        registerRenderType(ModBlocks.WAXED_EXPOSED_IRON_DOOR.get(), RenderType.cutout());
+        registerRenderType(ModBlocks.WAXED_WEATHERED_IRON_DOOR.get(), RenderType.cutout());
+        registerRenderType(ModBlocks.WAXED_RUSTED_IRON_DOOR.get(), RenderType.cutout());
 
-        ClientHelper.registerRenderType(ModBlocks.WAXED_IRON_TRAPDOOR.get(), RenderType.cutout());
-        ClientHelper.registerRenderType(ModBlocks.WAXED_EXPOSED_IRON_TRAPDOOR.get(), RenderType.cutout());
-        ClientHelper.registerRenderType(ModBlocks.WAXED_WEATHERED_IRON_TRAPDOOR.get(), RenderType.cutout());
-        ClientHelper.registerRenderType(ModBlocks.WAXED_RUSTED_IRON_TRAPDOOR.get(), RenderType.cutout());
+        registerRenderType(ModBlocks.WAXED_IRON_TRAPDOOR.get(), RenderType.cutout());
+        registerRenderType(ModBlocks.WAXED_EXPOSED_IRON_TRAPDOOR.get(), RenderType.cutout());
+        registerRenderType(ModBlocks.WAXED_WEATHERED_IRON_TRAPDOOR.get(), RenderType.cutout());
+        registerRenderType(ModBlocks.WAXED_RUSTED_IRON_TRAPDOOR.get(), RenderType.cutout());
 
-        ClientHelper.registerRenderType(ModBlocks.WAXED_IRON_BARS.get(), RenderType.cutoutMipped());
-        ClientHelper.registerRenderType(ModBlocks.WAXED_EXPOSED_IRON_BARS.get(), RenderType.cutoutMipped());
-        ClientHelper.registerRenderType(ModBlocks.WAXED_WEATHERED_IRON_BARS.get(), RenderType.cutoutMipped());
-        ClientHelper.registerRenderType(ModBlocks.WAXED_RUSTED_IRON_BARS.get(), RenderType.cutoutMipped());
+        registerRenderType(ModBlocks.WAXED_IRON_BARS.get(), RenderType.cutoutMipped());
+        registerRenderType(ModBlocks.WAXED_EXPOSED_IRON_BARS.get(), RenderType.cutoutMipped());
+        registerRenderType(ModBlocks.WAXED_WEATHERED_IRON_BARS.get(), RenderType.cutoutMipped());
+        registerRenderType(ModBlocks.WAXED_RUSTED_IRON_BARS.get(), RenderType.cutoutMipped());
 
-        ClientHelper.registerRenderType(ModBlocks.ICICLE.get(), RenderType.cutout());
-        ClientHelper.registerRenderType(ModBlocks.FULGURITE.get(), RenderType.cutout());
+        registerRenderType(ModBlocks.ICICLE.get(), RenderType.cutout());
+        registerRenderType(ModBlocks.FULGURITE.get(), RenderType.cutout());
 
-        ModBlocks.LEAF_PILES.values().forEach(b -> ClientHelper.registerRenderType(b, RenderType.cutoutMipped()));
-        ClientHelper.registerRenderType(ModBlocks.AZALEA_FLOWER_PILE.get(), RenderType.cutoutMipped());
+        ModBlocks.LEAF_PILES.values().forEach(b -> registerRenderType(b, RenderType.cutoutMipped()));
+        registerRenderType(ModBlocks.AZALEA_FLOWER_PILE.get(), RenderType.cutoutMipped());
 
-        ClientHelper.registerRenderType(ModBlocks.WEEDS.get(), RenderType.cutoutMipped());
-        ClientHelper.registerRenderType(ModBlocks.IVY.get(), RenderType.cutoutMipped());
+        registerRenderType(ModBlocks.WEEDS.get(), RenderType.cutoutMipped());
+        registerRenderType(ModBlocks.IVY.get(), RenderType.cutoutMipped());
 
-        ClientHelper.registerRenderType(ModBlocks.MOSS.get(), RenderType.cutoutMipped());
-        ClientHelper.registerRenderType(ModBlocks.DUNE_GRASS.get(), RenderType.cutoutMipped());
-        ClientHelper.registerRenderType(ModBlocks.SOOT.get(), RenderType.translucent());
-        ClientHelper.registerRenderType(ModBlocks.FROST.get(), RenderType.translucent());
-        ClientHelper.registerRenderType(ModBlocks.FROSTY_GLASS.get(), RenderType.translucent());
-        ClientHelper.registerRenderType(ModBlocks.FROSTY_GLASS_PANE.get(), RenderType.translucent());
-        ClientHelper.registerRenderType(ModBlocks.FROSTY_GRASS.get(), RenderType.cutoutMipped());
-        ClientHelper.registerRenderType(ModBlocks.FROSTY_FERN.get(), RenderType.cutoutMipped());
-        ClientHelper.registerRenderType(ModBlocks.THIN_ICE.get(), RenderType.translucent());
-        ClientHelper.registerRenderType(ModBlocks.TINTED_GLASS_PANE.get(), RenderType.translucent());
+        registerRenderType(ModBlocks.MOSS.get(), RenderType.cutoutMipped());
+        registerRenderType(ModBlocks.DUNE_GRASS.get(), RenderType.cutoutMipped());
+        registerRenderType(ModBlocks.SOOT.get(), RenderType.translucent());
+        registerRenderType(ModBlocks.FROST.get(), RenderType.translucent());
+        registerRenderType(ModBlocks.FROSTY_GLASS.get(), RenderType.translucent());
+        registerRenderType(ModBlocks.FROSTY_GLASS_PANE.get(), RenderType.translucent());
+        registerRenderType(ModBlocks.FROSTY_GRASS.get(), RenderType.cutoutMipped());
+        registerRenderType(ModBlocks.FROSTY_FERN.get(), RenderType.cutoutMipped());
+        registerRenderType(ModBlocks.THIN_ICE.get(), RenderType.translucent());
+        registerRenderType(ModBlocks.TINTED_GLASS_PANE.get(), RenderType.translucent());
 
-        ClientHelper.registerRenderType(ModBlocks.HANGING_ROOTS_WALL.get(), RenderType.cutoutMipped());
+        registerRenderType(ModBlocks.HANGING_ROOTS_WALL.get(), RenderType.cutoutMipped());
 
         ItemProperties.register(ModItems.FLOWER_CROWN.get(), ImmersiveNature.res("supporter"),
             (stack, world, entity, s) -> FlowerCrownItem.getItemTextureIndex(stack));
     }
 
 
-    private static void registerEntityRenderers(ClientHelper.EntityRendererEvent event) {
-        event.register(ModEntities.FALLING_ICICLE.get(), FallingBlockRendererGeneric::new);
-        event.register(ModEntities.FALLING_LAYER.get(), FallingBlockRendererGeneric::new);
-        event.register(ModEntities.FALLING_PROPAGULE.get(), FallingBlockRendererGeneric::new);
+    private static void registerEntityRenderers(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerEntityRenderer(ModEntities.FALLING_ICICLE.get(), FallingBlockRendererGeneric::new);
+        event.registerEntityRenderer(ModEntities.FALLING_LAYER.get(), FallingBlockRendererGeneric::new);
+        event.registerEntityRenderer(ModEntities.FALLING_PROPAGULE.get(), FallingBlockRendererGeneric::new);
     }
 
-    private static void registerParticles(ClientHelper.ParticleEvent event) {
-        event.register(ModParticles.EMBERSPARK.get(), EmberParticle.EmberFactory::new);
-        event.register(ModParticles.SCRAPE_RUST.get(), ScrapeRustFactory::new);
-        event.register(ModParticles.MOSS.get(), NormalGravityParticle.Particle::new);
-        event.register(ModParticles.GRAVITY_AZALEA_FLOWER.get(), NormalGravityParticle.Particle::new);
+    private static void registerParticles(RegisterParticleProvidersEvent event) {
+        event.registerSpriteSet(ModParticles.EMBERSPARK.get(), EmberParticle.EmberFactory::new);
+        event.registerSpriteSet(ModParticles.SCRAPE_RUST.get(), ScrapeRustFactory::new);
+        event.registerSpriteSet(ModParticles.MOSS.get(), NormalGravityParticle.Particle::new);
+        event.registerSpriteSet(ModParticles.GRAVITY_AZALEA_FLOWER.get(), NormalGravityParticle.Particle::new);
 
-        event.register(ModParticles.AZALEA_FLOWER.get(), LeafParticle.SimpleLeafParticle::new);
-        event.register(ModParticles.FLOWER_BEE.get(), LeafParticle.SimpleLeafParticle::new);
-        event.register(ModParticles.FLOWER_JAR.get(), LeafParticle.SimpleLeafParticle::new);
-        event.register(ModParticles.FLOWER_BOB.get(), LeafParticle.SimpleLeafParticle::new);
+        event.registerSpriteSet(ModParticles.AZALEA_FLOWER.get(), LeafParticle.SimpleLeafParticle::new);
+        event.registerSpriteSet(ModParticles.FLOWER_BEE.get(), LeafParticle.SimpleLeafParticle::new);
+        event.registerSpriteSet(ModParticles.FLOWER_JAR.get(), LeafParticle.SimpleLeafParticle::new);
+        event.registerSpriteSet(ModParticles.FLOWER_BOB.get(), LeafParticle.SimpleLeafParticle::new);
 
-        event.register(ModParticles.FLOWER_ACE.get(), LeafParticle.SimpleLeafParticle::new);
-        event.register(ModParticles.FLOWER_ARO.get(), LeafParticle.SimpleLeafParticle::new);
-        event.register(ModParticles.FLOWER_BI.get(), LeafParticle.SimpleLeafParticle::new);
-        event.register(ModParticles.FLOWER_ENBY.get(), LeafParticle.SimpleLeafParticle::new);
-        event.register(ModParticles.FLOWER_GAY.get(), LeafParticle.SimpleLeafParticle::new);
-        event.register(ModParticles.FLOWER_LESBIAN.get(), LeafParticle.SimpleLeafParticle::new);
-        event.register(ModParticles.FLOWER_RAINBOW.get(), LeafParticle.SimpleLeafParticle::new);
-        event.register(ModParticles.FLOWER_TRANS.get(), LeafParticle.SimpleLeafParticle::new);
-        event.register(ModParticles.FLOWER_GENDERQUEER.get(), LeafParticle.SimpleLeafParticle::new);
-        event.register(ModParticles.FLOWER_FLUID.get(), LeafParticle.SimpleLeafParticle::new);
-        event.register(ModParticles.FLOWER_INTERSEX.get(), LeafParticle.SimpleLeafParticle::new);
-        event.register(ModParticles.FLOWER_PAN.get(), LeafParticle.SimpleLeafParticle::new);
+        event.registerSpriteSet(ModParticles.FLOWER_ACE.get(), LeafParticle.SimpleLeafParticle::new);
+        event.registerSpriteSet(ModParticles.FLOWER_ARO.get(), LeafParticle.SimpleLeafParticle::new);
+        event.registerSpriteSet(ModParticles.FLOWER_BI.get(), LeafParticle.SimpleLeafParticle::new);
+        event.registerSpriteSet(ModParticles.FLOWER_ENBY.get(), LeafParticle.SimpleLeafParticle::new);
+        event.registerSpriteSet(ModParticles.FLOWER_GAY.get(), LeafParticle.SimpleLeafParticle::new);
+        event.registerSpriteSet(ModParticles.FLOWER_LESBIAN.get(), LeafParticle.SimpleLeafParticle::new);
+        event.registerSpriteSet(ModParticles.FLOWER_RAINBOW.get(), LeafParticle.SimpleLeafParticle::new);
+        event.registerSpriteSet(ModParticles.FLOWER_TRANS.get(), LeafParticle.SimpleLeafParticle::new);
+        event.registerSpriteSet(ModParticles.FLOWER_GENDERQUEER.get(), LeafParticle.SimpleLeafParticle::new);
+        event.registerSpriteSet(ModParticles.FLOWER_FLUID.get(), LeafParticle.SimpleLeafParticle::new);
+        event.registerSpriteSet(ModParticles.FLOWER_INTERSEX.get(), LeafParticle.SimpleLeafParticle::new);
+        event.registerSpriteSet(ModParticles.FLOWER_PAN.get(), LeafParticle.SimpleLeafParticle::new);
 
-        event.register(ModParticles.FLOWER_FLAX.get(), LeafParticle.SimpleLeafParticle::new);
-        event.register(ModParticles.FLOWER_NEKOMASTER.get(), LeafParticle.SimpleLeafParticle::new);
-        event.register(ModParticles.FLOWER_AKASHII.get(), LeafParticle.SimpleLeafParticle::new);
+        event.registerSpriteSet(ModParticles.FLOWER_FLAX.get(), LeafParticle.SimpleLeafParticle::new);
+        event.registerSpriteSet(ModParticles.FLOWER_NEKOMASTER.get(), LeafParticle.SimpleLeafParticle::new);
+        event.registerSpriteSet(ModParticles.FLOWER_AKASHII.get(), LeafParticle.SimpleLeafParticle::new);
     }
 
     private static class ScrapeRustFactory extends GlowParticle.ScrapeProvider {
@@ -161,15 +201,15 @@ public class ImmersiveNatureClient {
         }
     }
 
-    @EventCalled
-    private static void registerBlockColors(ClientHelper.BlockColorEvent event) {
+    private static void registerBlockColors(RegisterColorHandlersEvent.Block event) {
+        BlockColors colors = event.getBlockColors();
         ModBlocks.LEAF_PILES.forEach((type, leafPile) ->
                 event.register((blockState, blockAndTintGetter, blockPos, i) ->
-                getLeafTypeColor(event, type, blockState, blockAndTintGetter, blockPos, i), leafPile));
+                getLeafTypeColor(colors, type, blockState, blockAndTintGetter, blockPos, i), leafPile));
 
         event.register((blockState, level, blockPos, i) -> {
                 if (i == 0) return -1;
-                return event.getColor(Blocks.GRASS_BLOCK.defaultBlockState(), level, blockPos, i);
+                return colors.getColor(Blocks.GRASS_BLOCK.defaultBlockState(), level, blockPos, i);
             },
 
             ModBlocks.GRASSY_PERMAFROST.get(),
@@ -181,8 +221,8 @@ public class ImmersiveNatureClient {
             ModBlocks.FROSTY_FERN.get());
     }
 
-    private static int getLeafTypeColor(ClientHelper.BlockColorEvent event, LeavesType type, BlockState state, BlockAndTintGetter level, BlockPos pos, int i) {
-        int original = event.getColor(type.leaves.defaultBlockState(), level, pos, i);
+    private static int getLeafTypeColor(BlockColors colors, LeavesType type, BlockState state, BlockAndTintGetter level, BlockPos pos, int i) {
+        int original = colors.getColor(type.leaves.defaultBlockState(), level, pos, i);
         int age = state.getValue(LeafPileBlock.AGE);
         // fresh piles have the colour of their leaves: no colour space mixing for them
         if (age == 0) return original;
@@ -194,9 +234,10 @@ public class ImmersiveNatureClient {
     }
 
 
-    private static void registerItemColors(ClientHelper.ItemColorEvent event) {
+    private static void registerItemColors(RegisterColorHandlersEvent.Item event) {
+        ItemColors colors = event.getItemColors();
 
-        event.register((itemStack, i) -> event.getColor(Items.GRASS_BLOCK.getDefaultInstance(), i),
+        event.register((itemStack, i) -> colors.getColor(Items.GRASS_BLOCK.getDefaultInstance(), i),
             ModBlocks.ROOTED_GRASS_BLOCK.get(),
             ModBlocks.GRASSY_SILT.get(),
             ModBlocks.GRASSY_PERMAFROST.get(),
@@ -204,7 +245,7 @@ public class ImmersiveNatureClient {
             ModBlocks.GRASSY_EARTHEN_CLAY.get());
 
         ModItems.LEAF_PILES.forEach((type, leafPile) -> {
-            event.register((itemStack, i) -> event.getColor(type.leaves.asItem().getDefaultInstance(), i), leafPile);
+            event.register((itemStack, i) -> colors.getColor(type.leaves.asItem().getDefaultInstance(), i), leafPile);
         });
 
     }

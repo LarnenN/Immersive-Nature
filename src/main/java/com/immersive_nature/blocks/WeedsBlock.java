@@ -2,7 +2,8 @@ package com.immersive_nature.blocks;
 
 import com.immersive_nature.configs.CommonConfigs;
 import com.immersive_nature.reg.ModTags;
-import net.mehvahdjukaar.moonlight.api.platform.RegHelper;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.FireBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -26,7 +27,7 @@ public class WeedsBlock extends CropBlock {
 
     public WeedsBlock(Properties settings) {
         super(settings);
-        RegHelper.registerBlockFlammability(this, FIRE_SPREAD, FLAMMABILITY);
+        ((FireBlock) Blocks.FIRE).setFlammable(this, FIRE_SPREAD, FLAMMABILITY);
     }
     public int getFireSpreadSpeed(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
         return FIRE_SPREAD;

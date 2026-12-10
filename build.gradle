@@ -42,8 +42,6 @@ dependencies {
 
     implementation 'org.jetbrains:annotations:22.0.0'
 
-    modImplementation("maven.modrinth:moonlight:${moonlight_version}-forge")
-
     // Snow! Real Magic (built into Immersive Nature, MIT, Snownee)
     modCompileOnly("maven.modrinth:jade:11.13.2+forge")
     modCompileOnly("curse.maven:serene-seasons-291874:5790653")
@@ -64,7 +62,7 @@ dependencies {
 processResources {
     inputs.property "version", project.version
     filesMatching("META-INF/mods.toml") {
-        expand "version": project.version, "moonlight_version": moonlight_version
+        expand "version": project.version
     }
 }
 

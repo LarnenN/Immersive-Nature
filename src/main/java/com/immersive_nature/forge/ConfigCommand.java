@@ -10,7 +10,6 @@ import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
-import net.mehvahdjukaar.moonlight.api.platform.configs.forge.ConfigSpecWrapper;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -172,7 +171,7 @@ public final class ConfigCommand {
     }
 
     private static ForgeConfigSpec spec() {
-        return ((ConfigSpecWrapper) CommonConfigs.SERVER_SPEC).getSpec();
+        return CommonConfigs.SERVER_SPEC.getSpec();
     }
 
     /** Every option of the config, by its path ("fluids.general.water_tick_delay"), in file order. */

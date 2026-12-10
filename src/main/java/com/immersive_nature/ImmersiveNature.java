@@ -7,16 +7,17 @@ import com.immersive_nature.data.fluid_generators.FluidGeneratorsHandler;
 import com.immersive_nature.data.fluid_generators.ModFluidGenerators;
 import com.immersive_nature.data.position_tests.ModPositionRuleTests;
 import com.immersive_nature.dynamicpack.ServerDynamicResourcesHandler;
-import com.immersive_nature.events.ModEvents;
 import com.immersive_nature.events.ModLootInjects;
 import com.immersive_nature.network.ModNetwork;
 import com.immersive_nature.reg.*;
-import net.mehvahdjukaar.moonlight.api.events.IFireConsumeBlockEvent;
-import net.mehvahdjukaar.moonlight.api.events.ILightningStruckBlockEvent;
-import net.mehvahdjukaar.moonlight.api.events.MoonlightEventsHelper;
-import net.mehvahdjukaar.moonlight.api.platform.PlatHelper;
-import net.mehvahdjukaar.moonlight.api.platform.RegHelper;
+import com.immersive_nature.lib.BlockTypes;
+import com.immersive_nature.lib.RegistryJsonReloadListener;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+import net.minecraftforge.fml.loading.FMLEnvironment;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -31,23 +32,21 @@ public class ImmersiveNature {
     }
 
     public static void commonInit() {
+        IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
         CommonConfigs.init();
-        if (PlatHelper.getPhysicalSide().isClient()) {
+        if (FMLEnvironment.dist.isClient()) {
             ClientConfigs.init();
             ImmersiveNatureClient.init();
         }
 
-        PlatHelper.addCommonSetup(ImmersiveNature::setup);
+        modBus.addListener((FMLCommonSetupEvent event) -> event.enqueueWork(ImmersiveNature::setup));
 
-        ServerDynamicResourcesHandler.INSTANCE.register();
+        // loot tables, recipes and tags of the leaf piles and barks made for other mods' trees
+        ServerDynamicResourcesHandler.INSTANCE.register(modBus);
 
+        MinecraftForge.EVENT_BUS.addListener(ModLootInjects::onLootInject);
 
-        MoonlightEventsHelper.addListener(ModEvents::onFireConsume, IFireConsumeBlockEvent.class);
-        MoonlightEventsHelper.addListener(ModEvents::onLightningHit, ILightningStruckBlockEvent.class);
-
-        RegHelper.addLootTableInjects(ModLootInjects::onLootInject);
-
-        ModCreativeTab.init();
+        ModCreativeTab.init(modBus);
 
         ModNetwork.init();
 
@@ -58,9 +57,13 @@ public class ImmersiveNature {
         ModRuleTests.init();
         ModFeatures.init();
         ModSoundEvents.init();
+        Registration.register(modBus);
+        BlockTypes.init(modBus);
 
-        PlatHelper.addServerReloadListener(BlockGrowthHandler.RELOAD_INSTANCE, res("block_growths"));
-        PlatHelper.addServerReloadListener(FluidGeneratorsHandler.RELOAD_INSTANCE, res("fluid_generators"));
+        // block_growths and fluid_generators data files
+        BlockGrowthHandler.RELOAD_INSTANCE.getClass();
+        FluidGeneratorsHandler.RELOAD_INSTANCE.getClass();
+        RegistryJsonReloadListener.init();
     }
 
     public static void setup() {

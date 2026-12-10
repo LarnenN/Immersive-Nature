@@ -5,13 +5,12 @@ import com.immersive_nature.blocks.LeafPileBlock;
 import com.immersive_nature.items.*;
 import com.immersive_nature.items.materials.FlowerCrownMaterial;
 import com.immersive_nature.items.materials.IcicleToolMaterial;
-import net.mehvahdjukaar.moonlight.api.item.WoodBasedItem;
-import net.mehvahdjukaar.moonlight.api.misc.Registrator;
-import net.mehvahdjukaar.moonlight.api.platform.RegHelper;
-import net.mehvahdjukaar.moonlight.api.set.BlockSetAPI;
-import net.mehvahdjukaar.moonlight.api.set.leaves.LeavesType;
-import net.mehvahdjukaar.moonlight.api.set.wood.WoodType;
-import net.mehvahdjukaar.moonlight.api.util.Utils;
+import com.immersive_nature.items.FuelItem;
+import net.minecraft.resources.ResourceLocation;
+import com.immersive_nature.lib.BlockTypes;
+import com.immersive_nature.lib.LeavesType;
+import com.immersive_nature.lib.WoodType;
+import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraft.world.item.*;
 import net.minecraft.world.level.block.Blocks;
 
@@ -23,13 +22,13 @@ import java.util.function.Supplier;
 public class ModItems {
 
     public static void init() {
-        BlockSetAPI.addDynamicItemRegistration(ModItems::registerLeafPilesItems, LeavesType.class);
-        BlockSetAPI.addDynamicItemRegistration(ModItems::registerBark, WoodType.class);
+        BlockTypes.addDynamicItemRegistration(BlockTypes.LEAVES, ModItems::registerLeafPilesItems);
+        BlockTypes.addDynamicItemRegistration(BlockTypes.WOOD, ModItems::registerBark);
 
     }
 
     public static <T extends Item> Supplier<T> regItem(String name, Supplier<T> itemSup) {
-        return RegHelper.registerItem(ImmersiveNature.res(name), itemSup);
+        return Registration.item(name, itemSup);
     }
 
     //helpers
@@ -109,23 +108,24 @@ public class ModItems {
         new BlockItem(Blocks.SOUL_FIRE, new Item.Properties().stacksTo(1)));
 
 
-    private static void registerBark(Registrator<Item> event, Collection<WoodType> woodTypes) {
+    private static void registerBark(java.util.function.BiConsumer<ResourceLocation, Item> event, Collection<WoodType> woodTypes) {
         for (WoodType type : woodTypes) {
             String name = !type.canBurn() ? type.getVariantId("scales", false) : type.getVariantId("bark", false);
 
-            Item item = new WoodBasedItem(new Item.Properties(), type, 200);
-            event.register(ImmersiveNature.res(name), item);
+            // burns like wood, except the bark (scales) of woods that don't burn
+            Item item = new FuelItem(new Item.Properties(), type.canBurn() ? () -> 200 : () -> 0);
+            event.accept(ImmersiveNature.res(name), item);
             BARK.put(type, item);
             type.addChild("immersive_nature:bark", item);
         }
     }
 
-    private static void registerLeafPilesItems(Registrator<Item> event, Collection<LeavesType> leavesTypes) {
+    private static void registerLeafPilesItems(java.util.function.BiConsumer<ResourceLocation, Item> event, Collection<LeavesType> leavesTypes) {
         for (LeavesType type : leavesTypes) {
             var b = ModBlocks.LEAF_PILES.get(type);
             if (b == null) continue; // leaves without a leaf pile
             BlockItem i = new LeafPileBlockItem(b, new Item.Properties());
-            event.register(Utils.getID(b), i);
+            event.accept(ForgeRegistries.BLOCKS.getKey(b), i);
             LEAF_PILES.put(type, i);
         }
     }

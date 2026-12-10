@@ -1,0 +1,183 @@
+// Ported from Moonlight Lib's ILightable by MehVahdJukaar (https://github.com/MehVahdJukaar/Moonlight), GPL-3.0.
+package com.immersive_nature.lib;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.TagKey;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.TraceableEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.entity.projectile.ThrownPotion;
+import net.minecraft.world.item.*;
+import net.minecraft.world.item.alchemy.PotionUtils;
+import net.minecraft.world.item.alchemy.Potions;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.pattern.BlockInWorld;
+import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraftforge.event.ForgeEventFactory;
+import org.jetbrains.annotations.Nullable;
+
+/** Blocks that can be lit and put out: flint and steel, fire charges, burning arrows, water bottles, shovels. */
+public interface Lightable {
+
+    TagKey<Item> FLINT_AND_STEELS = TagKey.create(Registries.ITEM, new ResourceLocation("forge", "tools/flint_and_steel"));
+
+    default boolean isLitUp(BlockState state, BlockGetter level, BlockPos pos) {
+        return isLitUp(state);
+    }
+
+    default void setLitUp(BlockState state, LevelAccessor world, BlockPos pos, boolean lit) {
+        world.setBlock(pos, toggleLitState(state, lit), 3);
+    }
+
+    default boolean isLitUp(BlockState state) {
+        return false;
+    }
+
+    default BlockState toggleLitState(BlockState state, boolean lit) {
+        return state;
+    }
+
+    default boolean lightUp(@Nullable Entity player, BlockState state, BlockPos pos, LevelAccessor world, FireSourceType fireSourceType) {
+        if (!isLitUp(state, world, pos)) {
+            if (!world.isClientSide()) {
+                this.setLitUp(state, world, pos, true);
+                playLightUpSound(world, pos, fireSourceType);
+            }
+            world.gameEvent(player, GameEvent.BLOCK_CHANGE, pos);
+            return true;
+        }
+        return false;
+    }
+
+    default boolean extinguish(@Nullable Entity player, BlockState state, BlockPos pos, LevelAccessor world) {
+        if (this.isLitUp(state, world, pos)) {
+            if (!world.isClientSide()) {
+                playExtinguishSound(world, pos);
+                this.setLitUp(state, world, pos, false);
+            } else {
+                spawnSmokeParticles(state, pos, world);
+            }
+            world.gameEvent(player, GameEvent.BLOCK_CHANGE, pos);
+            return true;
+        }
+        return false;
+    }
+
+    default boolean interactWithEntity(Level level, BlockState state, Entity projectile, BlockPos pos) {
+        if (projectile.isOnFire()) {
+            Entity owner = projectile instanceof TraceableEntity te ? te.getOwner() : null;
+            if (owner == null || owner instanceof Player || ForgeEventFactory.getMobGriefingEvent(level, owner)) {
+                return lightUp(projectile, state, pos, level, FireSourceType.FLAMING_ARROW);
+            }
+        }
+        return false;
+    }
+
+    /** a water bottle thrown at it puts it out; true when the state changed */
+    default boolean interactWithProjectile(Level level, BlockState state, Projectile projectile, BlockPos pos) {
+        if (projectile instanceof ThrownPotion potion && PotionUtils.getPotion(potion.getItem()) == Potions.WATER) {
+            Entity entity = projectile.getOwner();
+            boolean flag = entity == null || entity instanceof Player || ForgeEventFactory.getMobGriefingEvent(level, entity);
+            return flag && extinguish(projectile, state, pos, level);
+        }
+        return false;
+    }
+
+    /** call on use */
+    default InteractionResult interactWithPlayer(BlockState state, Level level, BlockPos pos, Player player, InteractionHand handIn) {
+        ItemStack stack = player.getItemInHand(handIn);
+        if (mayPerformBlockAction(player, pos, stack)) {
+            if (!this.isLitUp(state, level, pos)) {
+                Item item = stack.getItem();
+                if (item instanceof FlintAndSteelItem || stack.is(FLINT_AND_STEELS)) {
+                    if (lightUp(player, state, pos, level, FireSourceType.FLINT_AND_STEEL)) {
+                        stack.hurtAndBreak(1, player, (playerIn) -> playerIn.broadcastBreakEvent(handIn));
+                        return InteractionResult.sidedSuccess(level.isClientSide);
+                    }
+                } else if (item instanceof FireChargeItem) {
+                    if (lightUp(player, state, pos, level, FireSourceType.FIRE_CHANGE)) {
+                        stack.hurtAndBreak(1, player, (playerIn) -> playerIn.broadcastBreakEvent(handIn));
+                        if (!player.isCreative()) stack.shrink(1);
+                        return InteractionResult.sidedSuccess(level.isClientSide);
+                    }
+                }
+            } else if (this.canBeExtinguishedBy(stack)) {
+                if (extinguish(player, state, pos, level)) {
+                    if (!(stack.getItem() instanceof BrushItem)) {
+                        return InteractionResult.sidedSuccess(level.isClientSide);
+                    }
+                }
+            }
+        }
+        return InteractionResult.PASS;
+    }
+
+    default boolean canBeExtinguishedBy(ItemStack item) {
+        return item.getItem() instanceof ShovelItem || item.getItem() instanceof BrushItem;
+    }
+
+    default void playLightUpSound(LevelAccessor world, BlockPos pos, FireSourceType type) {
+        type.play(world, pos);
+    }
+
+    default void playExtinguishSound(LevelAccessor world, BlockPos pos) {
+        world.playSound(null, pos, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.5F, 1.5F);
+    }
+
+    default void spawnSmokeParticles(BlockState state, BlockPos pos, LevelAccessor world) {
+        RandomSource random = world.getRandom();
+        for (int i = 0; i < 10; ++i) {
+            world.addParticle(ParticleTypes.SMOKE, pos.getX() + 0.25f + random.nextFloat() * 0.5f, pos.getY() + 0.35f + random.nextFloat() * 0.5f, pos.getZ() + 0.25f + random.nextFloat() * 0.5f, 0, 0.005, 0);
+        }
+    }
+
+    /**
+     * May this player change the block here with this item? Like vanilla items do it: not in spectator mode, and in
+     * adventure mode only with an item allowed on this block.
+     */
+    static boolean mayPerformBlockAction(Player player, BlockPos pos, ItemStack stack) {
+        GameType gameMode;
+        if (player instanceof ServerPlayer sp) {
+            gameMode = sp.gameMode.getGameModeForPlayer();
+        } else if (player.isSpectator()) {
+            gameMode = GameType.SPECTATOR;
+        } else if (player.isCreative()) {
+            gameMode = GameType.CREATIVE;
+        } else {
+            gameMode = player.getAbilities().mayBuild ? GameType.SURVIVAL : GameType.ADVENTURE;
+        }
+        // this only checks the adventure mode CanDestroy tag
+        boolean result = !player.blockActionRestricted(player.level(), pos, gameMode);
+        if (!result && gameMode == GameType.ADVENTURE && !stack.isEmpty() && stack.hasAdventureModePlaceTagForBlock(
+                player.level().registryAccess().registryOrThrow(Registries.BLOCK), new BlockInWorld(player.level(), pos, false))) {
+            return true;
+        }
+        return result;
+    }
+
+    @FunctionalInterface
+    interface FireSourceType {
+        FireSourceType FLINT_AND_STEEL = (level, pos) ->
+                level.playSound(null, pos, SoundEvents.FLINTANDSTEEL_USE, SoundSource.BLOCKS, 1.0F, level.getRandom().nextFloat() * 0.4F + 0.8F);
+        FireSourceType FIRE_CHANGE = (level, pos) ->
+                level.playSound(null, pos, SoundEvents.FIRECHARGE_USE, SoundSource.BLOCKS, 1.0F, (level.getRandom().nextFloat() - level.getRandom().nextFloat()) * 0.2F + 1.0F);
+        FireSourceType FLAMING_ARROW = (level, pos) ->
+                level.playSound(null, pos, SoundEvents.FIRECHARGE_USE, SoundSource.BLOCKS, 0.5F, 1.4F);
+
+        void play(LevelAccessor level, BlockPos pos);
+    }
+}

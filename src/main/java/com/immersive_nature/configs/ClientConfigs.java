@@ -2,15 +2,13 @@ package com.immersive_nature.configs;
 
 import com.immersive_nature.ImmersiveNature;
 import com.immersive_nature.forge.PlatformConfigs;
-import net.mehvahdjukaar.moonlight.api.platform.configs.ConfigBuilder;
-import net.mehvahdjukaar.moonlight.api.platform.configs.ConfigSpec;
-import net.mehvahdjukaar.moonlight.api.platform.configs.ConfigType;
+import net.minecraftforge.fml.config.ModConfig;
 
 import java.util.function.Supplier;
 
 public class ClientConfigs {
 
-    public static ConfigSpec CLIENT_SPEC;
+    public static ConfigFile CLIENT_SPEC;
 
 
     //client configs
@@ -24,7 +22,7 @@ public class ClientConfigs {
     public static Supplier<Double> STORMY_FALLING_LEAF_PARTICLE_RATE;
 
     public static void init() {
-        ConfigBuilder builder = ConfigBuilder.create(ImmersiveNature.res("client"), ConfigType.CLIENT);
+        ConfigBuilder builder = ConfigBuilder.create(ImmersiveNature.res("client"), ModConfig.Type.CLIENT);
 
         builder.push("general");
         LEAF_DECAY_PARTICLES = builder.define("leaves_decay_particles", true);

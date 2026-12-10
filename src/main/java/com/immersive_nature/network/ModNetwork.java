@@ -43,6 +43,12 @@ public final class ModNetwork {
                 .decoder(SLavaSmokeEffectPacket::read)
                 .consumerMainThread((msg, ctx) -> ClientPacketHandlers.lavaSmoke(msg))
                 .add();
+        // the common config file of the server, for the players
+        CHANNEL.messageBuilder(com.immersive_nature.configs.ConfigFile.SyncConfigPacket.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(com.immersive_nature.configs.ConfigFile.SyncConfigPacket::write)
+                .decoder(com.immersive_nature.configs.ConfigFile.SyncConfigPacket::read)
+                .consumerMainThread((msg, ctx) -> msg.handle())
+                .add();
         // the water and lava settings of the server, for the players
         CHANNEL.messageBuilder(FFConfigPacket.class, id++, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(FFConfigPacket::encoder)

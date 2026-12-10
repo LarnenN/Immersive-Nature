@@ -10,7 +10,6 @@ import com.immersive_nature.data.block_growths.area_condition.AreaCondition;
 import com.immersive_nature.data.position_tests.IPositionRuleTest;
 import com.immersive_nature.mixins.accessors.RandomBlockMatchTestAccessor;
 import com.immersive_nature.util.StrOpt;
-import net.mehvahdjukaar.moonlight.api.platform.PlatHelper;
 import net.minecraft.core.*;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
@@ -207,7 +206,7 @@ public class ConfigurableBlockGrowth implements IBlockGrowth {
                 //they all need to be true
                 if (!positionTest.test(biome, pos, level)) return false;
             }
-            return PlatHelper.isAreaLoaded(level, pos, maxRange);
+            return level.isAreaLoaded(pos, maxRange);
         }
         return false;
     }

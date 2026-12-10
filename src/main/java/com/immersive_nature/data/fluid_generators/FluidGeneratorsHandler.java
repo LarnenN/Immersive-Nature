@@ -7,8 +7,7 @@ import com.google.gson.JsonElement;
 import com.mojang.serialization.JsonOps;
 import com.immersive_nature.ImmersiveNature;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
-import net.mehvahdjukaar.moonlight.api.misc.RegistryAccessJsonReloadListener;
-import net.mehvahdjukaar.moonlight.api.platform.PlatHelper;
+import com.immersive_nature.lib.RegistryJsonReloadListener;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.RegistryAccess;
@@ -22,7 +21,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
 
-public class FluidGeneratorsHandler extends RegistryAccessJsonReloadListener {
+public class FluidGeneratorsHandler extends RegistryJsonReloadListener {
 
     public static final ImmutableList<Direction> POSSIBLE_FLOW_DIRECTIONS = ImmutableList.of(
             Direction.DOWN, Direction.SOUTH, Direction.NORTH, Direction.EAST, Direction.WEST
@@ -163,7 +162,7 @@ public class FluidGeneratorsHandler extends RegistryAccessJsonReloadListener {
         // border all of these are in the fluid's own (loaded) chunk, so the loaded check is only needed near the border
         int x = pos.getX() & 15, z = pos.getZ() & 15;
         boolean inside = x >= 2 && x <= 13 && z >= 2 && z <= 13;
-        if (!inside && !PlatHelper.isAreaLoaded(level, pos, 2)) return null;
+        if (!inside && !level.isAreaLoaded(pos, 2)) return null;
         BlockState[] neighborCache = cache != null ? cache : new BlockState[6];
         for (var generator : list) {
             var res = generator.tryGenerating(possibleFlowDir, pos, level, neighborCache);

@@ -1,7 +1,7 @@
 package com.immersive_nature.items;
 
 import com.immersive_nature.blocks.frosted.Frosty;
-import net.mehvahdjukaar.moonlight.api.client.util.ParticleUtil;
+import com.immersive_nature.util.ParticleUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerPlayer;

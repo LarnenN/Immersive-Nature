@@ -3,7 +3,6 @@ package com.immersive_nature.reg;
 import com.mojang.serialization.Codec;
 import com.immersive_nature.ImmersiveNature;
 import com.immersive_nature.data.rule_tests.*;
-import net.mehvahdjukaar.moonlight.api.platform.RegHelper;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.levelgen.structure.templatesystem.RuleTest;
 import net.minecraft.world.level.levelgen.structure.templatesystem.RuleTestType;
@@ -29,6 +28,6 @@ public class ModRuleTests {
 
 
     private static <P extends RuleTest> Supplier<RuleTestType<P>> register(String name, Codec<P> codec) {
-        return RegHelper.register(ImmersiveNature.res(name), () -> () -> codec, Registries.RULE_TEST);
+        return Registration.register(name, () -> () -> codec, Registries.RULE_TEST);
     }
 }

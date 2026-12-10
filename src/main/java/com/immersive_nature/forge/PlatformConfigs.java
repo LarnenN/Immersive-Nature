@@ -12,8 +12,8 @@ import com.immersive_nature.snow.SnowCommonConfig;
 import com.immersive_nature.snow.client.SnowClientConfig;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
-import net.mehvahdjukaar.moonlight.api.platform.configs.ConfigBuilder;
-import net.mehvahdjukaar.moonlight.api.platform.configs.forge.ConfigSpecWrapper;
+import com.immersive_nature.configs.ConfigBuilder;
+import com.immersive_nature.configs.ConfigFile;
 import net.minecraftforge.common.ForgeConfigSpec;
 
 import java.util.ArrayList;
@@ -191,14 +191,14 @@ public final class PlatformConfigs {
         Map<List<String>, Object> changed = new HashMap<>();
         for (FluidEntry<?> e : FLUIDS) e.collect(c, changed);
         try {
-            writeInOrder((ConfigSpecWrapper) CommonConfigs.SERVER_SPEC, changed);
+            writeInOrder(CommonConfigs.SERVER_SPEC, changed);
         } catch (Exception e) {
             ImmersiveNature.LOGGER.error("Failed to save the fluids settings", e);
         }
     }
 
     /** Writes the config file with its sections and comments in the usual order. */
-    private static void writeInOrder(ConfigSpecWrapper wrapper, Map<List<String>, Object> changed) {
+    private static void writeInOrder(ConfigFile wrapper, Map<List<String>, Object> changed) {
         ForgeConfigSpec spec = wrapper.getSpec();
         try (CommentedFileConfig out = CommentedFileConfig.builder(wrapper.getFullPath()).preserveInsertionOrder().sync().build()) {
             spec.correct(out); // every entry with its comment, in order

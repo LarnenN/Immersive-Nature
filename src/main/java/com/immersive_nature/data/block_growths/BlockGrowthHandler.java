@@ -16,7 +16,7 @@ import com.immersive_nature.data.block_growths.growths.builtin.BuiltinBlockGrowt
 import com.immersive_nature.data.block_growths.growths.builtin.LeavesGrowth;
 import com.immersive_nature.data.block_growths.growths.builtin.NoOpBlockGrowth;
 import net.minecraft.world.level.block.LeavesBlock;
-import net.mehvahdjukaar.moonlight.api.misc.RegistryAccessJsonReloadListener;
+import com.immersive_nature.lib.RegistryJsonReloadListener;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.RegistryAccess;
@@ -33,7 +33,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import java.util.*;
 import java.util.function.Supplier;
 
-public class BlockGrowthHandler extends RegistryAccessJsonReloadListener {
+public class BlockGrowthHandler extends RegistryJsonReloadListener {
 
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
 

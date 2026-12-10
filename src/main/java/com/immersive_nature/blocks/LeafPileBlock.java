@@ -5,8 +5,8 @@ import com.immersive_nature.entities.FallingLayerEntity;
 import com.immersive_nature.reg.ModBlocks;
 import com.immersive_nature.reg.ModTags;
 import com.immersive_nature.util.WeatheringHelper;
-import net.mehvahdjukaar.moonlight.api.platform.RegHelper;
-import net.mehvahdjukaar.moonlight.api.set.leaves.LeavesType;
+import com.immersive_nature.lib.LeavesType;
+import net.minecraft.world.level.block.FireBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -71,7 +71,7 @@ public class LeafPileBlock extends LayerBlock implements BonemealableBlock {
         String name = leafType.id.getPath();
         this.canBeBonemealed = name.contains("flower");
         this.hasThorns = name.equals("spruce");
-        RegHelper.registerBlockFlammability(this, FIRE_SPREAD, FLAMMABILITY);
+        ((FireBlock) Blocks.FIRE).setFlammable(this, FIRE_SPREAD, FLAMMABILITY);
     }
 
     @Override
