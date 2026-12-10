@@ -53,6 +53,8 @@ public class ImmersiveNatureForge {
         MinecraftForge.EVENT_BUS.addListener(LegacyIdRemapper::onMissingMappings);
 
         com.immersive_nature.forge.rainwater.RainWater.init();
+        // water bottles put fire out, punching fire hurts, burning arrows light fires
+        com.immersive_nature.events.FireEvents.init();
         // /immersive_nature config: every option of the config file, changed in game
         ConfigCommand.init();
 

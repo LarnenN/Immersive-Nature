@@ -17,6 +17,8 @@ public class BuiltinGrowthsRegistry {
         register("campfire_soot", CampfireSootGrowth::new);
         register("fire_soot", FireSootGrowth::new);
         register("furnace_soot", FurnaceSootGrowth::new);
+        register("ignite_nearby", IgniteGrowth::nearby);
+        register("ignite_touching", IgniteGrowth::touching);
         register("ice_icicle_and_melt", IceGrowth::new);
         register("leaf_piles_from_leaves", LeavesGrowth::new);
         register("icicle_from_snow", SnowIcicleGrowth::new);
