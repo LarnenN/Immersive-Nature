@@ -13,6 +13,7 @@ Forge 1.20.1 mod that makes the world feel alive: weathering, falling leaves, as
 | [Better Burning](https://www.curseforge.com/minecraft/mc-mods/better-burning) | Darkhax | LGPL-2.1 | idea only: water bottles put fire out, punching fire hurts (`events/FireEvents`) |
 | [Fire Arrows Ignite Fire](https://www.curseforge.com/minecraft/mc-mods/fire-arrows-ignite-fire) | Mars | MIT | idea only: burning arrows light fire where they hit (`events/FireEvents`) |
 | [Ignition](https://www.curseforge.com/minecraft/mc-mods/ignition) | Mrbysco | MIT | idea only: torches, campfires, furnaces and candles set flammable blocks on fire (`IgniteGrowth`) |
+| [Unlit Campfire](https://www.curseforge.com/minecraft/mc-mods/unlit-campfire) | Cech12 | MIT | idea only: campfires are placed unlit and burn fuel (`blocks/campfire/CampfireFuel`) |
 | [Snow! Real Magic](https://github.com/Snownee/SnowRealMagic) | Snownee | MIT | whole mod, merged into mod id `immersive_nature` (`com.immersive_nature.snow`) |
 | [Flowing Fluids](https://github.com/Traben-0/flowing_fluids) | Traben | LGPL-3.0 | whole mod 1.0.8, merged into mod id `immersive_nature` (`com.immersive_nature.fluids`) |
 

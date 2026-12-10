@@ -19,7 +19,6 @@ public final class Overgrowth {
         ITransformationHandler.HANDLERS.add(new SpiderWebs());
         ITransformationHandler.HANDLERS.add(new DegradeFarmland());
         ITransformationHandler.HANDLERS.add(new LavaDry());
-        ITransformationHandler.HANDLERS.add(new NightCampfire());
         ITransformationHandler.HANDLERS.add(new UndoPath());
         ITransformationHandler.HANDLERS.add(new MudDry());
         ITransformationHandler.HANDLERS.add(new NyliumSpread());

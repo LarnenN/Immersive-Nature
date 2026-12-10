@@ -129,7 +129,6 @@ public class CommonConfigs {
     public static ForgeConfigSpec.IntValue OVERGROWTH_FARMLAND;
     public static ForgeConfigSpec.IntValue OVERGROWTH_LAVA;
     public static ForgeConfigSpec.IntValue OVERGROWTH_MUD;
-    public static ForgeConfigSpec.IntValue OVERGROWTH_CAMPFIRES;
     public static ForgeConfigSpec.IntValue OVERGROWTH_SPIDER_WEBS;
     public static ForgeConfigSpec.IntValue OVERGROWTH_PATHS;
     public static ForgeConfigSpec.IntValue OVERGROWTH_ANIMALS;
@@ -368,7 +367,6 @@ public class CommonConfigs {
         OVERGROWTH_FARMLAND = rate(b, "farmland_degradation", "Farmland slowly degrades", 16);
         OVERGROWTH_LAVA = rate(b, "lava_drying", "Small pools of lava cool into cobblestone", 17);
         OVERGROWTH_MUD = rate(b, "mud_drying", "Mud away from water dries into dirt when it doesn't rain", 7);
-        OVERGROWTH_CAMPFIRES = rate(b, "campfires_go_out", "Campfires go out over time unless they stand on a hay bale", 11);
         OVERGROWTH_SPIDER_WEBS = rate(b, "spider_webs", "Cobwebs appear around planks and stone bricks", 15);
         OVERGROWTH_PATHS = rate(b, "path_decay", "Dirt paths turn back into dirt", 29);
         OVERGROWTH_ANIMALS = rate(b, "entity_spawning", "Farm animals (cows, sheep, chickens, pigs) appear on grass over time", 10);

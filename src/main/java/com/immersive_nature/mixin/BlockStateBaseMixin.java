@@ -6,6 +6,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.BlockGetter;
+import com.immersive_nature.blocks.campfire.CampfireFuel;
 import net.minecraft.world.level.block.AbstractFurnaceBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.CampfireBlock;
@@ -32,6 +33,11 @@ public abstract class BlockStateBaseMixin {
     @Final
     @Mutable
     private boolean isRandomlyTicking;
+
+    @Shadow
+    @Final
+    @Mutable
+    private int lightEmission;
 
     @Shadow
     public abstract Block getBlock();
@@ -65,6 +71,12 @@ public abstract class BlockStateBaseMixin {
         if (fireSource && !isRandomlyTicking) {
             immersiveNature$onlyIgnites = true;
             isRandomlyTicking = true;
+        }
+
+        // campfire fuel: a lit campfire running out of fuel gets darker
+        BlockState state = asState();
+        if (block instanceof CampfireBlock && state.hasProperty(CampfireFuel.FLAME) && state.getValue(CampfireBlock.LIT)) {
+            lightEmission = CampfireFuel.lightFor(lightEmission, state.getValue(CampfireFuel.FLAME));
         }
     }
 
