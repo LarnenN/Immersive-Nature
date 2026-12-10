@@ -307,5 +307,7 @@
   "immersive_nature.command.config.set": "%s agora é %s",
   "item.immersive_nature.mangrove_bark": "Casca de mangue",
   "item.immersive_nature.cherry_bark": "Casca de cerejeira",
-  "item.immersive_nature.bamboo_bark": "Casca de bambu"
+  "item.immersive_nature.bamboo_bark": "Casca de bambu",
+  "jade.immersive_nature.campfire_fuel": "Combustível: %s",
+  "config.jade.plugin_immersive_nature.campfire_fuel": "Combustível da fogueira"
 }
