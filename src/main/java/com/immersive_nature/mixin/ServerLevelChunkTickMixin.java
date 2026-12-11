@@ -121,8 +121,21 @@ public abstract class ServerLevelChunkTickMixin implements TickingChunk.Holder {
     private void immersiveNature$snowWeather(LevelChunk chunk, int randomTickSpeed, CallbackInfo ci) {
         ServerLevel level = (ServerLevel) (Object) this;
         long t = Stats.start();
+        com.immersive_nature.snow.memory.SnowMemory.onLiveChunk(level, chunk);
         CommonProxy.weatherTick(level, () -> WorldTickHandler.tick(level, chunk));
         Stats.end(Stats.Part.SNOW_WEATHER, t);
+    }
+
+    /** Snow memory: ice made by vanilla freezing is remembered, so the warm season can melt it again. */
+    @com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation(method = "tickChunk",
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/biome/Biome;shouldFreeze(Lnet/minecraft/world/level/LevelReader;Lnet/minecraft/core/BlockPos;)Z"))
+    private boolean immersiveNature$trackIce(net.minecraft.world.level.biome.Biome biome, net.minecraft.world.level.LevelReader level, BlockPos pos,
+                                             com.llamalad7.mixinextras.injector.wrapoperation.Operation<Boolean> original) {
+        boolean freeze = original.call(biome, level, pos);
+        if (freeze) {
+            com.immersive_nature.snow.memory.SnowMemory.trackIce((ServerLevel) (Object) this, pos);
+        }
+        return freeze;
     }
 
     @Inject(method = "tickChunk",

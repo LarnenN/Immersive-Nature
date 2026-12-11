@@ -65,15 +65,16 @@ public class CommonProxy {
 		}
 	}
 
-	public static boolean snowAccumulationNow(Level level) {
-		if (!level.isRaining()) {
+	public static boolean snowAccumulationNow(Level level, BlockPos pos) {
+		// Immersive Nature: Weather2 snowstorms count as snowfall too
+		if (!com.immersive_nature.util.NatureWeather.precipitatesAt(level, pos)) {
 			return false;
 		}
 		if (Snow.snowAccumulationDuringSnowfall) {
 			return true;
 		}
 		// there is no thundering in winter in Serene Seasons
-		if (Snow.snowAccumulationDuringSnowstorm && (level.isThundering() || sereneseasons)) {
+		if (Snow.snowAccumulationDuringSnowstorm && (com.immersive_nature.util.NatureWeather.isBlizzardAt(level, pos) || sereneseasons)) {
 			return true;
 		}
 		return false;
@@ -150,6 +151,10 @@ public class CommonProxy {
 
 	public static boolean coldEnoughToSnow(LevelReader level, BlockPos pos, Holder<Biome> biome) {
 		if (sereneseasons) {
+			// Immersive Nature: in the warm season snow never piles up, it melts
+			if (level instanceof Level l && SereneSeasonsCompat.isWarmSeasonAt(l, biome)) {
+				return false;
+			}
 			return SereneSeasonsCompat.coldEnoughToSnow(level, pos, biome);
 		}
 		return biome.value().coldEnoughToSnow(pos);

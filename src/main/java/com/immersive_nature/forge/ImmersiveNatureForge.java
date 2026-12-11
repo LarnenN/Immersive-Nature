@@ -28,6 +28,7 @@ public class ImmersiveNatureForge {
         // snow (based on Snow! Real Magic) and fluids (based on Flowing Fluids)
         com.immersive_nature.snow.CoreModule.register(FMLJavaModLoadingContext.get().getModEventBus());
         new com.immersive_nature.snow.util.CommonProxy();
+        com.immersive_nature.snow.memory.SnowMemory.init(FMLJavaModLoadingContext.get().getModEventBus());
         new com.immersive_nature.fluids.FlowingFluidsInit();
         com.immersive_nature.forge.overgrowth.Overgrowth.init();
         com.immersive_nature.integrations.forge.Weather2Compat.init();
