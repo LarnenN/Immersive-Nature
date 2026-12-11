@@ -19,6 +19,7 @@ public class ModPositionRuleTests {
         b.put(NandTest.TYPE.name(), NandTest.TYPE);
         b.put(AndTest.TYPE.name(), AndTest.TYPE);
         b.put(IsDayTest.TYPE.name(), IsDayTest.TYPE);
+        b.put(ColdTest.TYPE.name(), ColdTest.TYPE);
         b.put(HeightTest.TYPE.name(), HeightTest.TYPE);
         b.put(EntityTest.TYPE.name(), EntityTest.TYPE);
         b.put(LightTest.TYPE.name(), LightTest.TYPE);

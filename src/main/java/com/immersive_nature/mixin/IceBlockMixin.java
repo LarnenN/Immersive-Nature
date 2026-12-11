@@ -27,7 +27,7 @@ public abstract class IceBlockMixin extends Block {
 
     @Unique
     private boolean canMelt(BlockState state, Level level, BlockPos pos) {
-        return level.dimensionType().ultraWarm() || (!com.immersive_nature.util.TickingChunk.biome(level, pos).value().coldEnoughToSnow(pos) && level.isDay()) ||
+        return level.dimensionType().ultraWarm() || (!com.immersive_nature.seasons.Climate.isCold(level, pos) && level.isDay()) ||
                 (level.getBrightness(LightLayer.BLOCK, pos) > 11 - state.getLightBlock(level, pos));
 
     }

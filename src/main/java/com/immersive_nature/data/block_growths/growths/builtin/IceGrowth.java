@@ -44,7 +44,7 @@ public class IceGrowth extends BuiltinBlockGrowth {
             if (level.getBlockState(icePos).is(Blocks.AIR)) {
                 Biome biome = b.get().value();
                 //to form we need hot weather in a cold biome or water above & cold biome
-                if (biome.coldEnoughToSnow(pos)) {
+                if (com.immersive_nature.seasons.Climate.isCold(level, pos, b.get())) {
                     if (level.getFluidState(pos.above()).is(FluidTags.WATER) || (level.isDay() && !level.isRaining() && !level.isThundering())) {
                         level.setBlockAndUpdate(icePos, ModBlocks.ICICLE.get().defaultBlockState()
                                 .setValue(BlockStateProperties.VERTICAL_DIRECTION, Direction.DOWN)

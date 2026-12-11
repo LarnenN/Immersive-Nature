@@ -107,13 +107,16 @@ public abstract class MixinWaterFluid extends FlowingFluid {
     * neither does water inside waterlogged blocks.
     */
    private boolean ff$tryEvaporate(Level level, BlockPos blockPos, int amount, float chance, com.immersive_nature.fluids.FFLazyLookup at) {
-      if (chance >= FiniteFluids.evaporationChanceV2 || at.isInfBiome()) return false;
+      // Immersive Nature: how fast water evaporates depends on the temperature in the current season (Climate):
+      // the roll is first checked against the hottest speed, the temperature is only looked up when it could pass
+      if (chance >= FiniteFluids.evaporationChanceV2 * com.immersive_nature.seasons.Climate.MAX_EVAPORATION || at.isInfBiome()) return false;
       if (!(level.getBlockState(blockPos).getBlock() instanceof net.minecraft.world.level.block.LiquidBlock)) return false;
       BlockPos above = blockPos.above();
       // nothing at all above it (no roof, glass or leaves) and no rain falling on it
       if (!level.getBlockState(above).isAir()
          || level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, above.getX(), above.getZ()) > above.getY()
          || level.isRainingAt(above)) return false;
+      if (chance >= FiniteFluids.evaporationChanceV2 * com.immersive_nature.seasons.Climate.evaporation(level, blockPos)) return false;
       level.setBlockAndUpdate(blockPos, amount <= 1 ? Blocks.AIR.defaultBlockState() : FFFluidUtils.getBlockForFluidByAmount(this, amount - 1));
       return true;
    }

@@ -36,7 +36,7 @@ public class SnowGrowth extends BuiltinBlockGrowth {
         if (com.immersive_nature.util.NatureWeather.isBlizzardAt(level, pos)) chance *= com.immersive_nature.configs.CommonConfigs.STORM_WEATHERING_MULTIPLIER.get().floatValue();
         if (!(chance >= 1 || level.random.nextFloat() < chance)) return;
 
-        if (TemperatureManager.snowGrowthCanGrowSnowyBlock(pos, biome)) {
+        if (TemperatureManager.snowGrowthCanGrowSnowyBlock(level, pos, biome)) {
             var snowyBlock = Snowy.getSnowy(state);
             if (snowyBlock.isPresent() && level.getBrightness(LightLayer.BLOCK, pos.above()) <= 11) {
                 level.setBlockAndUpdate(pos, snowyBlock.get());

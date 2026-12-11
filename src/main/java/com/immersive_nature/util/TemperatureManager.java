@@ -10,14 +10,13 @@ import java.util.function.Supplier;
 
 public class TemperatureManager {
 
-    public static boolean snowGrowthCanGrowSnowyBlock(BlockPos pos, Supplier<Holder<Biome>> biome) {
-        return biome.get().value().coldEnoughToSnow(pos);
+    public static boolean snowGrowthCanGrowSnowyBlock(Level level, BlockPos pos, Supplier<Holder<Biome>> biome) {
+        return com.immersive_nature.seasons.Climate.isCold(level, pos, biome.get());
     }
 
     public static boolean canSnowMelt(BlockPos pos, Level level) {
-        //warmEnoughToRain should be sufficient to turn back snowy blocks for season mods and works as intended where snow should melt if it rains.
-        Holder<Biome> biome = com.immersive_nature.util.TickingChunk.biome(level, pos);
-        return biome.value().warmEnoughToRain(pos);
+        // Immersive Nature: warm by the season (Serene Seasons), not by the plain biome temperature
+        return !com.immersive_nature.seasons.Climate.isCold(level, pos);
     }
 
     public static boolean hasSandstorm(ServerLevel level, BlockPos pos) {
