@@ -132,6 +132,7 @@ public class CommonConfigs {
     public static final Supplier<Integer> SOUL_CAMPFIRE_FUEL_PER_ITEM;
     public static final Supplier<Integer> SOUL_CAMPFIRE_MAX_FUEL;
     public static final Supplier<Boolean> CAMPFIRE_COUNT_SLEEP;
+    public static final Supplier<Boolean> SEASONS_FOLLOW_WORLD_TIME;
     public static final Supplier<Boolean> IGNITE_NEARBY;
     public static final Supplier<Boolean> IGNITE_CANDLES;
     public static final Supplier<Boolean> FIRE_ARROWS;
@@ -281,6 +282,11 @@ public class CommonConfigs {
             SOUL_CAMPFIRE_MAX_FUEL = builder.comment("Most ticks of fuel a soul campfire can hold").define("soul_campfire_max_fuel", 8000, 1, 1000000);
             CAMPFIRE_COUNT_SLEEP = builder.comment("Lit campfires also burn the time skipped by sleeping").define("count_sleep", true);
             builder.pop();
+        builder.pop();
+
+        builder.comment("Seasons (Serene Seasons)").push("seasons");
+        SEASONS_FOLLOW_WORLD_TIME = builder.comment("The season follows the time of the world: sleeping or /time set moves the season too. Commands: /immersive_nature season info | sync | set <time> | start <time>")
+                .define("follow_world_time", true);
         builder.pop();
 
         builder.push("ice");
