@@ -69,6 +69,8 @@ public class ModFarmlandBlock extends FarmBlock {
         if (!isNearWater(serverLevel, blockPos) && !serverLevel.isRainingAt(blockPos.above())) {
             if (i > 0) {
                 serverLevel.setBlock(blockPos, blockState.setValue(MOISTURE, i - 1), 2);
+                // Immersive Nature: dries out faster in summer
+                com.immersive_nature.seasons.SeasonalGrowth.dryFarmlandMore(blockState, serverLevel, blockPos);
             } else if (!isUnderCrops(serverLevel, blockPos)) {
                 turnToDirt(null, blockState, serverLevel, blockPos);
             }

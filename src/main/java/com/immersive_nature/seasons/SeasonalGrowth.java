@@ -1,7 +1,11 @@
 package com.immersive_nature.seasons;
 
 import com.immersive_nature.configs.CommonConfigs;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.block.FarmBlock;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
 import sereneseasons.api.season.Season;
@@ -44,5 +48,24 @@ public final class SeasonalGrowth {
             return 1;
         }
         return SeasonHelper.getSeasonState(level).getSeason() == Season.AUTUMN ? CommonConfigs.AUTUMN_LEAF_FALL.get().floatValue() : 1;
+    }
+
+    /** After a random tick that dried the farmland by a level, dry it some more in summer. */
+    public static void dryFarmlandMore(BlockState before, ServerLevel level, BlockPos pos) {
+        BlockState now = level.getBlockState(pos);
+        if (!(now.getBlock() instanceof FarmBlock) || now.getBlock() != before.getBlock()
+                || now.getValue(FarmBlock.MOISTURE) >= before.getValue(FarmBlock.MOISTURE)) {
+            return;
+        }
+        float extra = Climate.farmlandDrying(level, pos) - 1;
+        int moisture = now.getValue(FarmBlock.MOISTURE);
+        int steps = (int) extra;
+        if (level.random.nextFloat() < extra - steps) {
+            steps++;
+        }
+        int dried = Math.max(0, moisture - steps);
+        if (dried != moisture) {
+            level.setBlock(pos, now.setValue(FarmBlock.MOISTURE, dried), 2);
+        }
     }
 }

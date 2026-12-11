@@ -137,6 +137,9 @@ public class CommonConfigs {
     public static final Supplier<Double> SUMMER_PLANT_GROWTH;
     public static final Supplier<Double> TROPICAL_WET_SEASON_PLANT_GROWTH;
     public static final Supplier<Double> AUTUMN_LEAF_FALL;
+    public static final Supplier<Double> SUMMER_EVAPORATION;
+    public static final Supplier<Double> WINTER_EVAPORATION;
+    public static final Supplier<Double> SUMMER_FARMLAND_DRYING;
     public static final Supplier<Boolean> IGNITE_NEARBY;
     public static final Supplier<Boolean> IGNITE_CANDLES;
     public static final Supplier<Boolean> FIRE_ARROWS;
@@ -297,6 +300,12 @@ public class CommonConfigs {
                 .define("tropical_wet_season_plant_growth", 2.0, 0, 100);
         AUTUMN_LEAF_FALL = builder.comment("In autumn leaves fall into leaf piles this many times more often (biomes with seasons, not tropical ones). 1 = no change")
                 .define("autumn_leaf_fall", 3.0, 0, 100);
+        SUMMER_EVAPORATION = builder.comment("In summer water evaporates this many times faster (in tropical biomes: in the dry season). 1 = no change")
+                .define("summer_evaporation", 2.0, 0, 100);
+        WINTER_EVAPORATION = builder.comment("In winter water evaporates this many times as fast: below 1 = slower, 0 = not at all. Where it is cold enough, water freezes instead")
+                .define("winter_evaporation", 0.25, 0, 100);
+        SUMMER_FARMLAND_DRYING = builder.comment("In summer farmland away from water dries out this many times faster (in tropical biomes: in the dry season). 1 = no change")
+                .define("summer_farmland_drying", 2.0, 1, 100);
         builder.pop();
 
         builder.push("ice");

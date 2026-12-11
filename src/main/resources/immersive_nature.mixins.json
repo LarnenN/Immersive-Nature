@@ -24,6 +24,7 @@
     "EatBlockGoalMixin",
     "FireBlockMixin",
     "IceBlockMixin",
+    "FarmBlockDryingMixin",
     "LeavesMixin",
     "LiquidBlockMixin",
     "MudBlockHitboxMixin",
