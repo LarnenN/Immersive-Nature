@@ -27,7 +27,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * Campfires burn fuel (idea from Unlit Campfire by Cech12, MIT).
  * A campfire placed by a player starts unlit with some fuel (config "campfires", 6000 ticks by default); every burnable
  * item thrown in adds more (500), up to a limit (20000). Campfire and soul campfire have their own numbers. A lit campfire
- * uses 1 tick of fuel per tick, 2 in the rain, and also the time skipped by sleeping. Over its last 1000 ticks it slowly
+ * uses 1 tick of fuel per tick, 2 in the rain (config), and also the time skipped by sleeping. Over its last 1000 ticks it slowly
  * gets darker, and with no fuel left it turns into a layer of ash; the food on it burns too. Campfires that were not
  * placed by a player (villages and other structures, old worlds, commands) have no fuel count and never go out.
  */
@@ -106,8 +106,14 @@ public final class CampfireFuel {
         Holder holder = (Holder) campfire;
         int fuel = holder.immersiveNature$getFuel();
         if (fuel < 0 || !state.hasProperty(FLAME)) return true;
-        // the rain makes it burn twice as fast
-        fuel -= level.isRainingAt(pos.above()) ? 2 : 1;
+        // the rain makes it burn faster (config campfires.rain_fuel_multiplier, 2 = twice as fast)
+        if (level.isRainingAt(pos.above())) {
+            double m = CommonConfigs.CAMPFIRE_RAIN_FUEL.get();
+            int whole = (int) m;
+            fuel -= whole + (level.random.nextDouble() < m - whole ? 1 : 0);
+        } else {
+            fuel -= 1;
+        }
         // the time skipped by sleeping
         long skipped = SLEEP_SKIPPED.getOrDefault(level.dimension(), 0L);
         long burnt = holder.immersiveNature$getSleepBurnt();

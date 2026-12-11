@@ -23,6 +23,10 @@
     {
       "type": "day_test",
       "day": false
+    },
+    {
+      "type": "warm_test",
+      "warm": false
     }
   ],
   "growth_chance": 0.02,

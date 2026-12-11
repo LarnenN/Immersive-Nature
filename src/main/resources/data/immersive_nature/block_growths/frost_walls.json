@@ -1,0 +1,129 @@
+{
+  "area_condition": {
+    "type": "generate_if_not_too_many",
+    "radiusX": 2,
+    "radiusY": 2,
+    "radiusZ": 2,
+    "requiredAmount": 6,
+    "must_not_have": {
+      "predicate_type": "minecraft:tag_match",
+      "tag": "immersive_nature:magma_source"
+    }
+  },
+  "position_predicates": [
+    {
+      "type": "cold_test",
+      "cold": true,
+      "outside_snowy_chance": 0.25
+    },
+    {
+      "type": "day_test",
+      "day": false
+    },
+    {
+      "type": "warm_test",
+      "warm": false
+    }
+  ],
+  "growth_chance": 0.02,
+  "growth_for_face": [
+    {
+      "direction": "north",
+      "weight": 1,
+      "growth": [
+        {
+          "data": {
+            "block": {
+              "Name": "immersive_nature:frost",
+              "Properties": {
+                "natural": "true",
+                "south": "true"
+              }
+            }
+          },
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "direction": "south",
+      "weight": 1,
+      "growth": [
+        {
+          "data": {
+            "block": {
+              "Name": "immersive_nature:frost",
+              "Properties": {
+                "natural": "true",
+                "north": "true"
+              }
+            }
+          },
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "direction": "east",
+      "weight": 1,
+      "growth": [
+        {
+          "data": {
+            "block": {
+              "Name": "immersive_nature:frost",
+              "Properties": {
+                "natural": "true",
+                "west": "true"
+              }
+            }
+          },
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "direction": "west",
+      "weight": 1,
+      "growth": [
+        {
+          "data": {
+            "block": {
+              "Name": "immersive_nature:frost",
+              "Properties": {
+                "natural": "true",
+                "east": "true"
+              }
+            }
+          },
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "direction": "down",
+      "weight": 1,
+      "growth": [
+        {
+          "data": {
+            "block": {
+              "Name": "immersive_nature:frost",
+              "Properties": {
+                "natural": "true",
+                "up": "true"
+              }
+            }
+          },
+          "weight": 1
+        }
+      ]
+    }
+  ],
+  "owners": "#immersive_nature:frost_surfaces",
+  "replacing_target": {
+    "predicate_type": "immersive_nature:block_set_match",
+    "blocks": [
+      "minecraft:air"
+    ],
+    "probability": 0.5
+  }
+}

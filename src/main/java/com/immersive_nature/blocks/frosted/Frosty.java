@@ -65,10 +65,31 @@ public interface Frosty {
     BooleanProperty NATURAL = ModBlockProperties.NATURAL;
 
     default void tryUnFrost(BlockState state, ServerLevel level, BlockPos pos) {
-        if (state.getValue(NATURAL)) {
-            if (level.dimensionType().ultraWarm() || level.isRaining() || level.isDay() || (level.getBrightness(LightLayer.BLOCK, pos) > 7 - state.getLightBlock(level, pos))) {
+        if (!state.getValue(NATURAL)) {
+            return;
+        }
+        // heat, the Nether and rain falling on it melt it right away
+        if (level.dimensionType().ultraWarm() || level.isRainingAt(pos) || level.isRainingAt(pos.above())
+                || level.getBrightness(LightLayer.BLOCK, pos) > 7 - state.getLightBlock(level, pos)) {
+            level.setBlockAndUpdate(pos, getUnfrosty(state).get());
+            return;
+        }
+        if (!level.isDay()) {
+            return;
+        }
+        // Immersive Nature: in the day it melts through the morning, a little after sunrise and all of it by noon,
+        // so mornings are white and days are not. Where it is cold enough to snow (winter) it stays in the shade
+        // and indoors; there only the midday sun melts some of it.
+        long time = level.getDayTime() % 24000; // 0 = sunrise, 6000 = noon, 12000 = sunset
+        if (com.immersive_nature.seasons.Climate.isCold(level, pos)) {
+            if (time >= 6000 && time < 12000 && level.canSeeSky(pos) && level.random.nextFloat() < 0.25f) {
                 level.setBlockAndUpdate(pos, getUnfrosty(state).get());
             }
+            return;
+        }
+        float chance = time >= 18000 ? 0.1f : time < 6000 ? Math.max(0.1f, time / 6000f) : 1;
+        if (level.random.nextFloat() < chance) {
+            level.setBlockAndUpdate(pos, getUnfrosty(state).get());
         }
     }
 
