@@ -258,7 +258,7 @@ public class DynamicTreesCompat {
    }
 
    /**
-    * A Dynamic Trees branch burned by fire: with the chance for its size (config charring.dynamic_trees) it becomes a
+    * A Dynamic Trees branch burned by fire: with the chance for its size (config fire.charring.dynamic_trees) it becomes a
     * charred branch of the same thickness. Returns that state, or null if it burns away. Fire burns a block in two ways
     * (removes it, or replaces it with fire), so this is used for both.
     */

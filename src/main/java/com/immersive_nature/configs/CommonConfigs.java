@@ -132,6 +132,11 @@ public class CommonConfigs {
     public static final Supplier<Integer> SOUL_CAMPFIRE_FUEL_PER_ITEM;
     public static final Supplier<Integer> SOUL_CAMPFIRE_MAX_FUEL;
     public static final Supplier<Boolean> CAMPFIRE_COUNT_SLEEP;
+    public static final Supplier<Boolean> IGNITE_NEARBY;
+    public static final Supplier<Boolean> IGNITE_CANDLES;
+    public static final Supplier<Boolean> FIRE_ARROWS;
+    public static final Supplier<Boolean> WATER_BOTTLE_EXTINGUISHES;
+    public static final Supplier<Double> PUNCH_FIRE_DAMAGE;
 
     // overgrowth: how often each change is tried (0 = off)
     public static ForgeConfigSpec.IntValue OVERGROWTH_GLOBAL_SPEED;
@@ -175,8 +180,6 @@ public class CommonConfigs {
         LEAF_PILES_REACH = builder.define("reach", 12, 1, 256);
         LEAF_PILE_MAX_HEIGHT = builder.define("max_pile_height", 3, 1, 8);
         LEAF_PILES_BLACKLIST = builder.comment("leaves that wont spawn leaf piles").define("leaf_piles_blacklist", List.of());
-        LEAF_PILE_FIRES = builder.comment("A burning leaf pile sets this many fires on free spots right around it (0 = off)")
-                .define("leaf_pile_fires", 2, 0, 26);
         builder.pop();
 
         builder.push("mossy_blocks");
@@ -190,7 +193,6 @@ public class CommonConfigs {
         WATER_EROSION_MOSS = builder.comment("Cobblestone and stone bricks next to flowing water slowly turn mossy")
                 .define("moss_near_water", true);
         MOSS_SHEARING = builder.define("moss_shearing", true);
-        MOSS_BURNING = builder.define("moss_burning", true);
         builder.pop();
 
         builder.push("cracked_blocks");
@@ -224,30 +226,61 @@ public class CommonConfigs {
                 .define("generic_bark", "immersive_nature:oak_bark");
         builder.pop();
 
-        builder.push("charring");
-        FIRE_CHARS_WOOD_CHANCE = builder.define("fire_chars_wood", 0.6, 0, 1);
-        ASH_SPAWN_CHANCE = builder.comment("Chance for a pile of ash to be left when fire burns a block that has no charred variant")
-                .define("ash_spawn", 0.3, 0, 1);
-        SMOLDERING_LOG_FIRES = builder.comment("A log or Dynamic Trees branch that chars into a smoldering one sets fire next to itself on this many different sides (0 = off)")
-                .define("smoldering_log_fires", 3, 0, 6);
-        WATER_EXTINGUISHES = builder.comment("Water that flows onto or next to smoldering charred blocks, smoldering Dynamic Trees branches or fire puts them out right away (flowing water, puddles, rain water, buckets). Without it they only go out slowly on random ticks")
-                .define("water_extinguishes", true);
-        builder.comment("Dynamic Trees branches: every burning branch chars, thin or thick")
-                .push("dynamic_trees");
-        DT_SMOLDERING_CHANCE = builder.comment("Chance that a branch that just charred keeps smoldering (glows and gives off embers, like a smoldering charred log). Rain and water put it out, fire next to it or a flint and steel light it again")
-                .define("smoldering_chance", 0.5, 0, 1);
-        builder.pop();
-        builder.pop();
 
-        builder.push("soot");
-        FURNACE_SOOT_CHANCE = builder.comment("Chance per random tick that a lit furnace, smoker or blast furnace leaves soot in the smoke above its opening. 0 = off")
-                .define("furnace_soot", 0.3, 0, 1);
-        SOOT_RADIUS = builder.comment("Campfires and furnaces leave soot on walls and ceilings inside a circle of this radius around the smoke")
-                .define("soot_radius", 2, 0, 8);
-        SOOT_HEIGHT = builder.comment("...and up to this many blocks above the campfire or the furnace opening (the smoke stops at the first ceiling). Signal campfires reach up to 23 blocks")
-                .define("soot_height", 10, 1, 32);
-        SOOT_MULTIPLIER = builder.comment("How much soot campfires, furnaces and fire leave: 1 = the base amount, 4 = four times as much. (Soot on the walls next to fire is the data-driven growth soot_fire.json; its chance already includes the default 4)")
-                .define("soot_multiplier", 4.0, 0, 64);
+
+        builder.comment("Fire: what it burns and leaves behind, what lights it and what puts it out").push("fire");
+            builder.push("charring");
+            FIRE_CHARS_WOOD_CHANCE = builder.define("fire_chars_wood", 0.6, 0, 1);
+            MOSS_BURNING = builder.comment("Flint and steel burns the moss off mossy blocks").define("moss_burning", true);
+            ASH_SPAWN_CHANCE = builder.comment("Chance for a pile of ash to be left when fire burns a block that has no charred variant")
+                    .define("ash_spawn", 0.3, 0, 1);
+            SMOLDERING_LOG_FIRES = builder.comment("A log or Dynamic Trees branch that chars into a smoldering one sets fire next to itself on this many different sides (0 = off)")
+                    .define("smoldering_log_fires", 3, 0, 6);
+            WATER_EXTINGUISHES = builder.comment("Water that flows onto or next to smoldering charred blocks, smoldering Dynamic Trees branches or fire puts them out right away (flowing water, puddles, rain water, buckets). Without it they only go out slowly on random ticks")
+                    .define("water_extinguishes", true);
+            builder.comment("Dynamic Trees branches: every burning branch chars, thin or thick")
+                    .push("dynamic_trees");
+            DT_SMOLDERING_CHANCE = builder.comment("Chance that a branch that just charred keeps smoldering (glows and gives off embers, like a smoldering charred log). Rain and water put it out, fire next to it or a flint and steel light it again")
+                    .define("smoldering_chance", 0.5, 0, 1);
+            builder.pop();
+            builder.pop();
+            builder.push("soot");
+            FURNACE_SOOT_CHANCE = builder.comment("Chance per random tick that a lit furnace, smoker or blast furnace leaves soot in the smoke above its opening. 0 = off")
+                    .define("furnace_soot", 0.3, 0, 1);
+            SOOT_RADIUS = builder.comment("Campfires and furnaces leave soot on walls and ceilings inside a circle of this radius around the smoke")
+                    .define("soot_radius", 2, 0, 8);
+            SOOT_HEIGHT = builder.comment("...and up to this many blocks above the campfire or the furnace opening (the smoke stops at the first ceiling). Signal campfires reach up to 23 blocks")
+                    .define("soot_height", 10, 1, 32);
+            SOOT_MULTIPLIER = builder.comment("How much soot campfires, furnaces and fire leave: 1 = the base amount, 4 = four times as much. (Soot on the walls next to fire is the data-driven growth soot_fire.json; its chance already includes the default 4)")
+                    .define("soot_multiplier", 4.0, 0, 64);
+            builder.pop();
+            builder.push("spreading");
+            LEAF_PILE_FIRES = builder.comment("A burning leaf pile sets this many fires on free spots right around it (0 = off)")
+                    .define("leaf_pile_fires", 2, 0, 26);
+            IGNITE_NEARBY = builder.comment("Lit torches, campfires, furnaces, smokers and blast furnaces set flammable blocks up to 2 blocks away on fire (on random ticks, only with doFireTick)")
+                    .define("torches_campfires_furnaces", true);
+            IGNITE_CANDLES = builder.comment("Lit candles set the 6 blocks they touch on fire, if those can burn")
+                    .define("candles", true);
+            FIRE_ARROWS = builder.comment("A burning arrow lights fire where it hits, burning away grass and ferns there (block tag immersive_nature:burned_by_fire_arrows)")
+                    .define("fire_arrows", true);
+            builder.pop();
+            builder.push("putting_out");
+            WATER_BOTTLE_EXTINGUISHES = builder.comment("A water bottle used on fire puts it out and becomes an empty bottle")
+                    .define("water_bottle", true);
+            PUNCH_FIRE_DAMAGE = builder.comment("Damage for putting fire out with the hand (1 = half a heart, 0 = none)")
+                    .define("punch_damage", 1.0, 0, 20);
+            builder.pop();
+            builder.comment("Campfires burn fuel. A campfire placed by a player starts unlit; right-click it with a burnable item to add fuel (one item at a time). "
+                    + "A lit campfire uses 1 tick of fuel per tick, 2 in the rain, gets darker over its last 1000 ticks and turns into ash with no fuel left. "
+                    + "Campfires of villages and other structures never go out").push("campfires");
+            CAMPFIRE_START_FUEL = builder.comment("Ticks of fuel a placed campfire starts with (20 ticks = 1 second)").define("campfire_start_fuel", 4000, 1, 1000000);
+            CAMPFIRE_FUEL_PER_ITEM = builder.comment("Ticks of fuel one burnable item adds to a campfire").define("campfire_fuel_per_item", 500, 1, 1000000);
+            CAMPFIRE_MAX_FUEL = builder.comment("Most ticks of fuel a campfire can hold").define("campfire_max_fuel", 8000, 1, 1000000);
+            SOUL_CAMPFIRE_START_FUEL = builder.comment("Ticks of fuel a placed soul campfire starts with").define("soul_campfire_start_fuel", 4000, 1, 1000000);
+            SOUL_CAMPFIRE_FUEL_PER_ITEM = builder.comment("Ticks of fuel one burnable item adds to a soul campfire").define("soul_campfire_fuel_per_item", 500, 1, 1000000);
+            SOUL_CAMPFIRE_MAX_FUEL = builder.comment("Most ticks of fuel a soul campfire can hold").define("soul_campfire_max_fuel", 8000, 1, 1000000);
+            CAMPFIRE_COUNT_SLEEP = builder.comment("Lit campfires also burn the time skipped by sleeping").define("count_sleep", true);
+            builder.pop();
         builder.pop();
 
         builder.push("ice");
@@ -347,17 +380,6 @@ public class CommonConfigs {
         builder.pop();
         builder.pop();
 
-        builder.comment("Campfires burn fuel. A campfire placed by a player starts unlit; right-click it with a burnable item to add fuel (one item at a time). "
-                + "A lit campfire uses 1 tick of fuel per tick, 2 in the rain, gets darker over its last 1000 ticks and turns into ash with no fuel left. "
-                + "Campfires of villages and other structures never go out").push("campfires");
-        CAMPFIRE_START_FUEL = builder.comment("Ticks of fuel a placed campfire starts with (20 ticks = 1 second)").define("campfire_start_fuel", 4000, 1, 1000000);
-        CAMPFIRE_FUEL_PER_ITEM = builder.comment("Ticks of fuel one burnable item adds to a campfire").define("campfire_fuel_per_item", 500, 1, 1000000);
-        CAMPFIRE_MAX_FUEL = builder.comment("Most ticks of fuel a campfire can hold").define("campfire_max_fuel", 8000, 1, 1000000);
-        SOUL_CAMPFIRE_START_FUEL = builder.comment("Ticks of fuel a placed soul campfire starts with").define("soul_campfire_start_fuel", 4000, 1, 1000000);
-        SOUL_CAMPFIRE_FUEL_PER_ITEM = builder.comment("Ticks of fuel one burnable item adds to a soul campfire").define("soul_campfire_fuel_per_item", 500, 1, 1000000);
-        SOUL_CAMPFIRE_MAX_FUEL = builder.comment("Most ticks of fuel a soul campfire can hold").define("soul_campfire_max_fuel", 8000, 1, 1000000);
-        CAMPFIRE_COUNT_SLEEP = builder.comment("Lit campfires also burn the time skipped by sleeping").define("count_sleep", true);
-        builder.pop();
 
         addOvergrowth(builder);
         addSnow(builder);

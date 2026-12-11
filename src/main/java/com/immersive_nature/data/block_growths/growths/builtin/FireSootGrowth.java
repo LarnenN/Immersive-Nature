@@ -34,7 +34,7 @@ public class FireSootGrowth extends BuiltinBlockGrowth {
     }
 
     /**
-     * How many times to try to leave soot this tick: on average chance x charring.soot_multiplier
+     * How many times to try to leave soot this tick: on average chance x fire.soot.soot_multiplier
      * (the whole part every time, the rest as a chance).
      */
     public static int sootAttempts(net.minecraft.util.RandomSource random, double chance) {

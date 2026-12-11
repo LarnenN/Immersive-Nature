@@ -39,7 +39,6 @@
     "ThrownPotionMixin",
     "LevelMixin",
     "Weather2SandMixin",
-    "BlockEntityLegacyIdMixin",
     "DTRootyBlockMixin",
     "DTBranchBlockMixin",
     "DTCharredRotMixin",
