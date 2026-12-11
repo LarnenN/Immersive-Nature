@@ -405,7 +405,7 @@ public final class Hooks {
 		}
 
 		boolean accumulate = false;
-		if (layers < Snow.snowAccumulationMaxLayers && !meltByBrightness && CommonProxy.coldEnoughToSnow(
+		if (!meltByBrightness && CommonProxy.coldEnoughToSnow(
 				level,
 				pos,
 				biome)) {
@@ -419,10 +419,6 @@ public final class Hooks {
 						pos,
 						state,
 						(w, p) -> {
-							if (Snow.snowAccumulationMaxLayers < 9 &&
-									w.getBlockState(p.below()).getBlock() instanceof SnowLayerBlock) {
-								return false;
-							}
 							// Immersive Nature: no snow piles up next to heat (it would melt right away)
 							if (w.getBrightness(LightLayer.BLOCK, p) > Snow.snowPersistMaxLightLevel) {
 								return false;

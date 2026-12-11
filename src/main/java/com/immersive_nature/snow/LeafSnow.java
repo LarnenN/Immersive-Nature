@@ -84,7 +84,7 @@ public final class LeafSnow {
 	 * @return true if the tick was handled here
 	 */
 	public static boolean snowTick(ServerLevel level, BlockPos pos) {
-		if (!level.isRaining() || Snow.snowAccumulationMaxLayers <= 0) {
+		if (!level.isRaining()) {
 			return false;
 		}
 		BlockPos target = null;

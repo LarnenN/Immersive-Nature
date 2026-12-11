@@ -136,11 +136,8 @@ public class WorldTickHandler {
 			SnowMemory.trackIce(level, pos);
 			return;
 		}
-		if (Snow.snowAccumulationMaxLayers <= 0) {
-			return;
-		}
 		// Immersive Nature: snowfall adds one layer on top of the snow already lying here (layers don't count in the
-		// heightmap, so climb up to the top of the snow); with no limit (9) a full layer gets a new one on top
+		// heightmap, so climb up to the top of the snow); there is no limit: a full layer gets a new one on top
 		MutableBlockPos top = pos.mutable().move(Direction.UP);
 		BlockState topState = level.getBlockState(top);
 		if (topState.getBlock() instanceof SnowVariant topSnow && topSnow.layers(topState, level, top) > 0) {
@@ -153,9 +150,6 @@ public class WorldTickHandler {
 				} else {
 					break;
 				}
-			}
-			if (layers >= Snow.snowAccumulationMaxLayers) {
-				return;
 			}
 			if (layers >= 8) {
 				top.move(Direction.UP);
@@ -173,9 +167,6 @@ public class WorldTickHandler {
 			return;
 		}
 		if (!Hooks.canContainState(state)) {
-			if (Snow.snowAccumulationMaxLayers < 9 && state.getBlock() instanceof SnowVariant) {
-				return;
-			}
 			state = level.getBlockState(pos.move(Direction.UP));
 			if (!state.isAir() && !Hooks.canContainState(state)) {
 				return;
