@@ -137,6 +137,7 @@ public final class ConfigCommand {
     private static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal("immersive_nature")
                 .requires(ConfigCommand::allowed)
+                .then(com.immersive_nature.seasons.SeasonCommands.build())
                 .then(Commands.literal("stats")
                         .executes(ctx -> startStats(ctx.getSource(), 30))
                         .then(Commands.argument("seconds", IntegerArgumentType.integer(5, 600))

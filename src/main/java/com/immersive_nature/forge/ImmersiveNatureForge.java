@@ -52,6 +52,8 @@ public class ImmersiveNatureForge {
         com.immersive_nature.forge.rainwater.RainWater.init();
         // water bottles put fire out, punching fire hurts, burning arrows light fires
         com.immersive_nature.events.FireEvents.init();
+        // the season follows the time of the world (Serene Seasons)
+        com.immersive_nature.seasons.SeasonClock.init();
         // /immersive_nature config: every option of the config file, changed in game
         ConfigCommand.init();
 

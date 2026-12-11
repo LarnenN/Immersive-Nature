@@ -86,7 +86,9 @@
     "fluids.create.MixinHosePulley",
     "fluids.create.MixinPipe",
     "fluids.create.MixinWaterWheel",
-    "fluids.sodium.MixinFluidRenderer2"
+    "fluids.sodium.MixinFluidRenderer2",
+    "sereneseasons.CommandGetSeasonMixin",
+    "sereneseasons.CommandSetSeasonMixin"
   ],
   "client": [
     "ClientLanguageMixin",

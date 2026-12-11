@@ -14,6 +14,7 @@ Forge 1.20.1 mod that makes the world feel alive: weathering, falling leaves, as
 | [Fire Arrows Ignite Fire](https://www.curseforge.com/minecraft/mc-mods/fire-arrows-ignite-fire) | Mars | MIT | idea only: burning arrows light fire where they hit (`events/FireEvents`) |
 | [Ignition](https://www.curseforge.com/minecraft/mc-mods/ignition) | Mrbysco | MIT | idea only: torches, campfires, furnaces and candles set flammable blocks on fire (`IgniteGrowth`) |
 | [Unlit Campfire](https://www.curseforge.com/minecraft/mc-mods/unlit-campfire) | Cech12 | MIT | idea only: campfires are placed unlit and burn fuel (`blocks/campfire/CampfireFuel`) |
+| [Serene Seasons Fix](https://www.curseforge.com/minecraft/mc-mods/serene-seasons-fix) | Oros | MIT | idea only: the season follows the world time, seasons only in whitelisted dimensions, season time commands (`seasons/`) |
 | [Snow! Real Magic](https://github.com/Snownee/SnowRealMagic) | Snownee | MIT | whole mod, merged into mod id `immersive_nature` (`com.immersive_nature.snow`) |
 | [Flowing Fluids](https://github.com/Traben-0/flowing_fluids) | Traben | LGPL-3.0 | whole mod 1.0.8, merged into mod id `immersive_nature` (`com.immersive_nature.fluids`) |
 
@@ -23,7 +24,7 @@ and desire paths (grass wearing down where you walk), an idea from
 [Desire Paths](https://www.curseforge.com/minecraft/mc-mods/desire-path) by Insane96MCP (`forge/desirepaths`).
 
 Optional compatibility (no code copied): Dynamic Trees.
-No other mods are required: everything the mod needs is built in.
+Required: [Serene Seasons](https://www.curseforge.com/minecraft/mc-mods/serene-seasons) 9.1.0.3 or newer (and its GlitchCore).
 
 ## License
 GPL-3.0-or-later, including all original code (see `LICENSE`). Original licenses of the included mods are in `licenses/`.
