@@ -93,6 +93,12 @@ public final class DesirePaths {
 
     private static final Map<Level, Wear> WEAR = new WeakHashMap<>();
 
+    /** Someone walked on this block within the last desire_paths.forget_after_minutes. */
+    public static boolean recentlyWalked(Level level, BlockPos pos) {
+        Wear w = WEAR.get(level);
+        return w != null && w.lastTouched.containsKey(pos.asLong());
+    }
+
     private static Wear wear(Level level) {
         Wear w = WEAR.computeIfAbsent(level, l -> new Wear());
         long time = level.getGameTime();
@@ -195,6 +201,12 @@ public final class DesirePaths {
                 BlockState result = null;
                 int needed;
                 Step step = builtinStep(ground);
+                if (ground.is(Blocks.DIRT_PATH)) {
+                    // a dirt path that is walked on doesn't turn back into dirt (path_decay growth)
+                    if (wear == null) wear = wear(level);
+                    wear.lastTouched.put(pos.asLong(), level.getGameTime());
+                    continue;
+                }
                 if (step != null) {
                     if (step.result() == null || step.needed() <= 0) continue; // turned off
                     result = step.result();

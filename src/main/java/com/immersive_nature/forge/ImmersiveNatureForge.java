@@ -30,7 +30,6 @@ public class ImmersiveNatureForge {
         new com.immersive_nature.snow.util.CommonProxy();
         com.immersive_nature.snow.memory.SnowMemory.init(FMLJavaModLoadingContext.get().getModEventBus());
         new com.immersive_nature.fluids.FlowingFluidsInit();
-        com.immersive_nature.forge.overgrowth.Overgrowth.init();
         com.immersive_nature.integrations.forge.Weather2Compat.init();
         com.immersive_nature.forge.desirepaths.DesirePaths.init();
 

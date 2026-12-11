@@ -71,6 +71,25 @@ public final class Climate {
         return SeasonHelper.getSeasonState(level).getSeason();
     }
 
+    /**
+     * Whether still water here may freeze: lakes, ponds and puddles freeze all over, oceans and rivers only along
+     * their shores (water with a block beside it that is neither water nor ice).
+     */
+    public static boolean mayFreezeHere(LevelReader level, BlockPos pos, Holder<Biome> biome) {
+        if (!biome.is(net.minecraft.tags.BiomeTags.IS_OCEAN) && !biome.is(net.minecraft.tags.BiomeTags.IS_RIVER)) {
+            return true;
+        }
+        for (net.minecraft.core.Direction d : net.minecraft.core.Direction.Plane.HORIZONTAL) {
+            BlockPos p = pos.relative(d);
+            // ice counts as water here, so the ice stays a rim along the shore instead of creeping over the whole sea
+            if (level.hasChunkAt(p) && !level.getFluidState(p).is(net.minecraft.tags.FluidTags.WATER)
+                    && !(level.getBlockState(p).getBlock() instanceof net.minecraft.world.level.block.IceBlock)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /** Cold enough for snow and frost here in the current season. */
     public static boolean isCold(LevelReader level, BlockPos pos, Holder<Biome> biome) {
         if (level instanceof Level l && l.dimensionType().ultraWarm()) {

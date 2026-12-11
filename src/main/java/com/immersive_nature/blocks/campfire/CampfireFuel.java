@@ -25,8 +25,8 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Campfires burn fuel (idea from Unlit Campfire by Cech12, MIT).
- * A campfire placed by a player starts unlit with some fuel (config "campfires", 4000 ticks by default); every burnable
- * item thrown in adds more (500), up to a limit (8000). Campfire and soul campfire have their own numbers. A lit campfire
+ * A campfire placed by a player starts unlit with some fuel (config "campfires", 6000 ticks by default); every burnable
+ * item thrown in adds more (500), up to a limit (20000). Campfire and soul campfire have their own numbers. A lit campfire
  * uses 1 tick of fuel per tick, 2 in the rain, and also the time skipped by sleeping. Over its last 1000 ticks it slowly
  * gets darker, and with no fuel left it turns into a layer of ash; the food on it burns too. Campfires that were not
  * placed by a player (villages and other structures, old worlds, commands) have no fuel count and never go out.

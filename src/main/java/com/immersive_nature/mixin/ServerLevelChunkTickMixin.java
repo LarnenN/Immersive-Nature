@@ -1,11 +1,8 @@
-// The Overgrowth part is ported from Overgrowth by ldtteam (https://github.com/ldtteam/Overgrowth), GPL-3.0, and the
-// snow weather part from Snow! Real Magic by Snownee (https://github.com/Snownee/SnowRealMagic); modified for Immersive Nature.
+// The snow weather part is from Snow! Real Magic by Snownee (https://github.com/Snownee/SnowRealMagic); modified for Immersive Nature.
 package com.immersive_nature.mixin;
 
 import com.immersive_nature.configs.CommonConfigs;
 import com.immersive_nature.data.block_growths.BlockGrowthHandler;
-import com.immersive_nature.forge.overgrowth.Overgrowth;
-import com.immersive_nature.forge.overgrowth.handlers.ITransformationHandler;
 import com.immersive_nature.snow.WorldTickHandler;
 import com.immersive_nature.snow.util.CommonProxy;
 import com.immersive_nature.util.Stats;
@@ -31,7 +28,7 @@ import org.spongepowered.asm.mixin.injection.callback.LocalCapture;
 /**
  * Everything Immersive Nature does in a chunk's tick (ServerLevel.tickChunk), in one place and in this order:
  * <ol>
- *     <li>start: remember the chunk (TickingChunk) and run Overgrowth's changes;</li>
+ *     <li>start: remember the chunk (TickingChunk);</li>
  *     <li>where vanilla picks a column for snow and ice: the snow weather (Snow! Real Magic);</li>
  *     <li>after each block's own random tick: block growths (moss, cracks, rust...);</li>
  *     <li>end: the growths of the topmost blocks under the sky, then forget the chunk.</li>
@@ -45,10 +42,6 @@ public abstract class ServerLevelChunkTickMixin implements TickingChunk.Holder {
     /** The chunk whose random ticks run right now (see TickingChunk), null outside of tickChunk. */
     @Unique
     private LevelChunk immersiveNature$tickingChunk;
-
-    /** Overgrowth's moving random value for picking blocks. */
-    @Unique
-    private int immersiveNature$overgrowthRand = RandomSource.create().nextInt();
 
     @Override
     public LevelChunk immersiveNature$tickingChunk() {
@@ -80,9 +73,6 @@ public abstract class ServerLevelChunkTickMixin implements TickingChunk.Holder {
     private void immersiveNature$chunkTickStart(LevelChunk chunk, int randomTickSpeed, CallbackInfo ci) {
         this.immersiveNature$chunkTickStart = Stats.start();
         this.immersiveNature$tickingChunk = chunk;
-        long t = Stats.start();
-        this.immersiveNature$overgrowth(chunk, randomTickSpeed);
-        Stats.end(Stats.Part.OVERGROWTH, t);
     }
 
     /** When this chunk tick started, for /immersive_nature stats (0 when not measuring). */
@@ -132,6 +122,10 @@ public abstract class ServerLevelChunkTickMixin implements TickingChunk.Holder {
     private boolean immersiveNature$trackIce(net.minecraft.world.level.biome.Biome biome, net.minecraft.world.level.LevelReader level, BlockPos pos,
                                              com.llamalad7.mixinextras.injector.wrapoperation.Operation<Boolean> original) {
         boolean freeze = original.call(biome, level, pos);
+        // oceans and rivers keep only a rim of ice along their shores, instead of the ice creeping over them
+        if (freeze && !com.immersive_nature.seasons.Climate.mayFreezeHere(level, pos, TickingChunk.biome(level, pos))) {
+            freeze = false;
+        }
         if (freeze) {
             com.immersive_nature.snow.memory.SnowMemory.trackIce((ServerLevel) (Object) this, pos);
         }
@@ -165,53 +159,5 @@ public abstract class ServerLevelChunkTickMixin implements TickingChunk.Holder {
         p.pop();
         this.immersiveNature$tickingChunk = null;
         Stats.end(Stats.Part.CHUNK_RANDOM_TICKS, this.immersiveNature$chunkTickStart);
-    }
-
-    // ---------------------------------------------------------------- Overgrowth
-
-    @Unique
-    private void immersiveNature$overgrowth(LevelChunk chunk, int k) {
-        int configValue = CommonConfigs.OVERGROWTH_GLOBAL_SPEED.get();
-        // 0 turns Overgrowth off (Random.nextInt(0) would throw and crash the server tick)
-        if (configValue <= 0) return;
-        final net.minecraft.world.level.Level level = chunk.getLevel();
-        final long gameTime = level.getGameTime();
-        final RandomSource random = level.getRandom();
-        if (k <= 0 || gameTime != 0 && random.nextInt(configValue) != 1) {
-            return;
-        }
-
-        LevelChunkSection[] chunkSections = chunk.getSections();
-        for (int sectionId = 0; sectionId < chunkSections.length; sectionId++) {
-            LevelChunkSection levelchunksection = chunkSections[sectionId];
-            // no Overgrowth handler works on air, so skip sections that are only air (the sky)
-            if (levelchunksection.hasOnlyAir()) continue;
-
-            for (int times = 0; times < k; times++) {
-                if (random.nextInt(configValue) == 1) {
-                    final BlockPos randomPos = this.immersiveNature$overgrowthRandomPos();
-                    // read once; read again only after a handler changed something
-                    BlockState randomState = levelchunksection.getBlockState(randomPos.getX(), randomPos.getY(), randomPos.getZ());
-                    for (ITransformationHandler handler : ITransformationHandler.HANDLERS) {
-                        if (handler.transforms(randomState) && handler.ready(gameTime + times, chunk)) {
-                            try {
-                                handler.transformBlock(randomPos, chunk, sectionId, randomState);
-                            } catch (final Exception ex) {
-                                Overgrowth.LOGGER.warn("Oopsy", ex);
-                            }
-                            randomState = levelchunksection.getBlockState(randomPos.getX(), randomPos.getY(), randomPos.getZ());
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    /** A pseudo-random block position inside a section, like vanilla's. */
-    @Unique
-    private BlockPos immersiveNature$overgrowthRandomPos() {
-        this.immersiveNature$overgrowthRand = this.immersiveNature$overgrowthRand * 3 + 1013904223;
-        int i = this.immersiveNature$overgrowthRand >> 2;
-        return new BlockPos((i & 15), (i >> 16 & 15), (i >> 8 & 15));
     }
 }

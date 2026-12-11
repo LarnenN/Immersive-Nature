@@ -395,7 +395,8 @@ public final class SnowMemory extends SavedData {
                     }
                     addLayers(level, x, z, p, Math.min(to - layers, to - from));
                 } else if (layers > to) {
-                    removeLayers(level, x, z, p, Math.min(layers - to, from - to));
+                    // melting brings the column down to the depth around, also the snow that fell there meanwhile
+                    removeLayers(level, x, z, p, layers - to);
                 }
             }
         }

@@ -143,7 +143,8 @@ public class WorldTickHandler {
 		BlockState state = level.getBlockState(pos);
 		// Immersive Nature: during snowfall still water freezes all over, not only at its edges
 		if (Snow.freezeDuringSnowfall && state.is(Blocks.WATER)
-				&& com.immersive_nature.util.TickingChunk.biome(level, pos).value().shouldFreeze(level, pos, false)) {
+				&& com.immersive_nature.util.TickingChunk.biome(level, pos).value().shouldFreeze(level, pos, false)
+				&& com.immersive_nature.seasons.Climate.mayFreezeHere(level, pos, com.immersive_nature.util.TickingChunk.biome(level, pos))) {
 			level.setBlockAndUpdate(pos, Blocks.ICE.defaultBlockState());
 			SnowMemory.trackIce(level, pos);
 			return;

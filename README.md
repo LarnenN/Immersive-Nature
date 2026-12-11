@@ -7,7 +7,7 @@ Forge 1.20.1 mod that makes the world feel alive: weathering, falling leaves, as
 |---|---|---|---|
 | [Immersive Weathering](https://github.com/Silversmith-Mods/Immersive-Weathering) | Ordana, MehVahdJukaar, Keybounce | LGPL-3.0 | base of the mod |
 | [Water Erosion](https://github.com/13rac1/Minecraft-Water-Erosion) | 13rac1 | GPL-3.0 | water erosion (`erosion` package) |
-| [Overgrowth](https://github.com/ldtteam/Overgrowth) | ldtteam | GPL-3.0 (per its mods.toml) | world decay/overgrowth handlers (`forge/overgrowth`) |
+| [Overgrowth](https://github.com/ldtteam/Overgrowth) | ldtteam | GPL-3.0 (per its mods.toml) | ideas only: its world decay/overgrowth mechanics were rewritten as our own block growths |
 | [Moonlight Lib](https://github.com/MehVahdJukaar/Moonlight) | MehVahdJukaar | GPL-3.0 | parts ported so the mod no longer needs it: wood and leaves type detection (`lib`), generated data and textures (`dynamicpack`), config file loading (`configs`), the falling block entity and renderer |
 | [Kiwi](https://github.com/Snownee/Kiwi) | Snownee | MIT | the block entity sync base class of the snow blocks (`snow/block/entity/SyncedBlockEntity`) |
 | [Better Burning](https://www.curseforge.com/minecraft/mc-mods/better-burning) | Darkhax | LGPL-2.1 | idea only: water bottles put fire out, punching fire hurts (`events/FireEvents`) |

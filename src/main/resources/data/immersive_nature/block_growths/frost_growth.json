@@ -13,7 +13,8 @@
   "position_predicates": [
     {
       "type": "cold_test",
-      "cold": true
+      "cold": true,
+      "outside_snowy_chance": 0.25
     },
     {
       "type": "day_test",
