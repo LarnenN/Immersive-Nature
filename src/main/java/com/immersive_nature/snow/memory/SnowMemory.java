@@ -208,7 +208,7 @@ public final class SnowMemory extends SavedData {
             depth += (weather + randomTicks) * (level.isThundering() ? Snow.blizzardMultiplier : 1);
         } else if (warm || Snow.snowNeverMelt) {
             if (!Snow.snowNeverMelt) {
-                depth = Math.max(0, depth - weather - randomTicks);
+                depth = Math.max(0, depth - (weather + randomTicks) * com.immersive_nature.seasons.Climate.snowMeltSeason(level));
             }
         } else if (Snow.snowNaturalMelt && depth > 1) {
             depth = Math.max(1, depth - randomTicks);

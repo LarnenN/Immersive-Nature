@@ -1,6 +1,14 @@
 {
-  "tick_sources": ["snow"],
+  "tick_sources": [
+    "snow"
+  ],
   "growth_chance": 0.08,
+  "position_predicates": [
+    {
+      "type": "warm_test",
+      "warm": false
+    }
+  ],
   "target_self": true,
   "area_condition": {
     "must_have": {

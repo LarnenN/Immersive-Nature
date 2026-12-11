@@ -47,6 +47,14 @@ public class WorldTickHandler {
 		} else if (NatureWeather.isBlizzardAt(level, pos)) {
 			amount = Snow.blizzardMultiplier;
 		}
+		// Immersive Nature: the biome decides how much snow falls (wetter = more) and how fast it melts (warmer,
+		// spring and summer = faster), config climate
+		{
+			BlockPos at = pos.below();
+			Holder<Biome> b = com.immersive_nature.util.TickingChunk.biome(level, at);
+			boolean cold = CommonProxy.coldEnoughToSnow(level, at, b) || weather2Snowstorm;
+			amount *= cold ? com.immersive_nature.seasons.Climate.snowfall(b) : com.immersive_nature.seasons.Climate.snowMelt(level, at, b);
+		}
 		int times = (int) amount;
 		if (level.random.nextFloat() < amount - times) {
 			times++;

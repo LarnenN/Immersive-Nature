@@ -50,6 +50,55 @@ public final class SeasonalGrowth {
         return SeasonHelper.getSeasonState(level).getSeason() == Season.AUTUMN ? CommonConfigs.AUTUMN_LEAF_FALL.get().floatValue() : 1;
     }
 
+    private static volatile java.util.List<String> worldChangesFrom;
+    private static volatile java.util.Map<String, float[]> worldChanges = java.util.Map.of();
+
+    private static java.util.Map<String, float[]> worldChanges() {
+        java.util.List<String> list = CommonConfigs.SEASONAL_WORLD_CHANGES.get();
+        if (list != worldChangesFrom) {
+            java.util.Map<String, float[]> map = new java.util.HashMap<>();
+            for (String entry : list) {
+                int eq = entry.indexOf('=');
+                String[] parts = eq < 0 ? new String[0] : entry.substring(eq + 1).split(",");
+                if (parts.length != 4) {
+                    com.immersive_nature.ImmersiveNature.LOGGER.warn("Immersive Nature config: '{}' is not name=spring,summer,autumn,winter", entry);
+                    continue;
+                }
+                try {
+                    float[] v = new float[4];
+                    for (int i = 0; i < 4; i++) {
+                        v[i] = Math.max(0, Float.parseFloat(parts[i].trim()));
+                    }
+                    map.put(entry.substring(0, eq).trim(), v);
+                } catch (NumberFormatException e) {
+                    com.immersive_nature.ImmersiveNature.LOGGER.warn("Immersive Nature config: '{}' has a value that is not a number", entry);
+                }
+            }
+            worldChanges = map;
+            worldChangesFrom = list;
+        }
+        return worldChanges;
+    }
+
+    /** The largest speed of this world change in any season (1 if not listed). */
+    public static float worldChangeMax(String name) {
+        float[] v = worldChanges().get(name);
+        if (v == null) {
+            return 1;
+        }
+        return Math.max(Math.max(v[0], v[1]), Math.max(v[2], v[3]));
+    }
+
+    /** How many times as often this world change (path_decay, mud_drying...) happens here in the current season. */
+    public static float worldChange(Level level, Holder<Biome> biome, String name) {
+        float[] v = worldChanges().get(name);
+        if (v == null) {
+            return 1;
+        }
+        Season season = Climate.season(level, biome);
+        return season == null ? 1 : v[season.ordinal()];
+    }
+
     /** After a random tick that dried the farmland by a level, dry it some more in summer. */
     public static void dryFarmlandMore(BlockState before, ServerLevel level, BlockPos pos) {
         BlockState now = level.getBlockState(pos);

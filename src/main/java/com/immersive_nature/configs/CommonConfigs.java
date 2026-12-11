@@ -140,6 +140,18 @@ public class CommonConfigs {
     public static final Supplier<Double> SUMMER_EVAPORATION;
     public static final Supplier<Double> WINTER_EVAPORATION;
     public static final Supplier<Double> SUMMER_FARMLAND_DRYING;
+    public static final Supplier<List<String>> SEASONAL_WORLD_CHANGES;
+    public static final Supplier<Double> EVAPORATION_TEMPERATURE_EFFECT;
+    public static final Supplier<Double> PRECIPITATION_DOWNFALL_EFFECT;
+    public static final Supplier<Double> SNOW_MELT_SPEED;
+    public static final Supplier<Double> SNOW_MELT_TEMPERATURE_EFFECT;
+    public static final Supplier<Double> SPRING_SNOW_MELT;
+    public static final Supplier<Double> SUMMER_SNOW_MELT;
+    public static final Supplier<List<String>> BIOME_EVAPORATION;
+    public static final Supplier<List<String>> BIOME_RAIN;
+    public static final Supplier<List<String>> BIOME_SNOWFALL;
+    public static final Supplier<List<String>> BIOME_SNOW_MELT;
+    public static final Supplier<Double> CAMPFIRE_RAIN_FUEL;
     public static final Supplier<Boolean> IGNITE_NEARBY;
     public static final Supplier<Boolean> IGNITE_CANDLES;
     public static final Supplier<Boolean> FIRE_ARROWS;
@@ -279,6 +291,8 @@ public class CommonConfigs {
             SOUL_CAMPFIRE_FUEL_PER_ITEM = builder.comment("Ticks of fuel one burnable item adds to a soul campfire").define("soul_campfire_fuel_per_item", 500, 1, 1000000);
             SOUL_CAMPFIRE_MAX_FUEL = builder.comment("Most ticks of fuel a soul campfire can hold").define("soul_campfire_max_fuel", 20000, 1, 1000000);
             CAMPFIRE_COUNT_SLEEP = builder.comment("Lit campfires also burn the time skipped by sleeping").define("count_sleep", true);
+            CAMPFIRE_RAIN_FUEL = builder.comment("A campfire under the open sky burns its fuel this many times as fast while it rains on it. 1 = rain changes nothing")
+                    .define("rain_fuel_multiplier", 2.0, 1, 100);
             builder.pop();
         builder.pop();
 
@@ -297,6 +311,41 @@ public class CommonConfigs {
                 .define("winter_evaporation", 0.25, 0, 100);
         SUMMER_FARMLAND_DRYING = builder.comment("In summer farmland away from water dries out this many times faster (in tropical biomes: in the dry season). 1 = no change")
                 .define("summer_farmland_drying", 2.0, 1, 100);
+        SEASONAL_WORLD_CHANGES = builder.comment("How often the slow world changes happen in each season, as \"name=spring,summer,autumn,winter\" (1 = normal, 0 = never; "
+                        + "tropical biomes: dry season = summer, wet season = spring). Names: path_decay, mud_drying, spider_webs, farm_animals, farmland_decay, lava_cooling, nylium_spread. Not listed = the same all year")
+                .define("seasonal_world_changes", List.of(
+                        "path_decay=1.5,1.5,1,0",
+                        "mud_drying=1,2,1,0",
+                        "spider_webs=1,1,2,1",
+                        "farm_animals=2,1,1,0",
+                        "farmland_decay=1,1,1,0"));
+        builder.pop();
+
+        builder.comment("Climate: how the biome changes evaporation, rain, snowfall and snow melting. Biome lists take \"biome_id=value\" or \"#biome_tag=value\" "
+                + "(the first that fits wins) and replace the value worked out from the biome's temperature or wetness; the season still counts").push("climate");
+        EVAPORATION_TEMPERATURE_EFFECT = builder.comment("How much the temperature changes evaporation: speed x (1 + (temperature - 0.8) x this), from x0.25 to x3. "
+                        + "Temperature is the biome's in the current season: plains 0.8 = x1, desert 2.0 = x2.2, taiga 0.25 = x0.45. 0 = the same everywhere")
+                .define("evaporation_temperature_effect", 1.0, 0, 10);
+        BIOME_EVAPORATION = builder.comment("Evaporation speed of these biomes (instead of the one from temperature)")
+                .define("biome_evaporation", List.of("minecraft:desert=2.0", "#minecraft:is_badlands=1.8", "minecraft:swamp=0.6", "minecraft:mangrove_swamp=0.6"));
+        PRECIPITATION_DOWNFALL_EFFECT = builder.comment("How much the wetness of the biome (its downfall) changes rain water and snowfall: x (1 + (downfall / 0.4 - 1) x this), from x0.25 to x4. "
+                        + "Plains = x1, forests and taigas = x1.5, jungles and swamps = x1.6. 0 = the same everywhere")
+                .define("precipitation_downfall_effect", 0.5, 0, 10);
+        BIOME_RAIN = builder.comment("How much rain water falls in these biomes (instead of the one from wetness), e.g. \"minecraft:swamp=2.0\"")
+                .define("biome_rain", List.<String>of());
+        BIOME_SNOWFALL = builder.comment("How much snow falls in these biomes (instead of the one from wetness), e.g. \"minecraft:grove=2.0\"")
+                .define("biome_snowfall", List.<String>of());
+        SNOW_MELT_SPEED = builder.comment("How fast snow melts where it is warm enough, compared with the old speed (1 = old)")
+                .define("snow_melt_speed", 1.5, 0, 100);
+        SNOW_MELT_TEMPERATURE_EFFECT = builder.comment("How much the temperature changes snow melting: x (1 + (temperature - 0.15) x this), from x0.25 to x6. "
+                        + "Just above freezing (0.2) = x1.1, plains in spring (0.5) = x1.7, desert = x4.7. 0 = the same everywhere")
+                .define("snow_melt_temperature_effect", 2.0, 0, 20);
+        SPRING_SNOW_MELT = builder.comment("In spring snow melts this many times faster (on top of the above)")
+                .define("spring_snow_melt", 1.5, 0, 100);
+        SUMMER_SNOW_MELT = builder.comment("In summer snow melts this many times faster (on top of the above)")
+                .define("summer_snow_melt", 2.0, 0, 100);
+        BIOME_SNOW_MELT = builder.comment("How fast snow melts in these biomes (instead of the one from temperature), e.g. \"minecraft:frozen_peaks=0.3\"")
+                .define("biome_snow_melt", List.<String>of());
         builder.pop();
 
         builder.push("ice");

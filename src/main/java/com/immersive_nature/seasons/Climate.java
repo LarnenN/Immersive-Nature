@@ -30,25 +30,115 @@ public final class Climate {
         return SeasonHooks.getBiomeTemperature(level, biome, pos);
     }
 
-    /** The largest evaporation speed of the year (config), to check a roll before looking anything up. */
+    private static final BiomeValues BIOME_EVAPORATION = new BiomeValues(CommonConfigs.BIOME_EVAPORATION);
+    private static final BiomeValues BIOME_RAIN = new BiomeValues(CommonConfigs.BIOME_RAIN);
+    private static final BiomeValues BIOME_SNOWFALL = new BiomeValues(CommonConfigs.BIOME_SNOWFALL);
+    private static final BiomeValues BIOME_SNOW_MELT = new BiomeValues(CommonConfigs.BIOME_SNOW_MELT);
+
+    /** After /reload: biome tags may have changed. */
+    public static void clearBiomeCaches() {
+        BIOME_EVAPORATION.clearCache();
+        BIOME_RAIN.clearCache();
+        BIOME_SNOWFALL.clearCache();
+        BIOME_SNOW_MELT.clearCache();
+    }
+
+    private static float max(float a, float listMax) {
+        return Float.isNaN(listMax) ? a : Math.max(a, listMax);
+    }
+
+    /** The largest evaporation speed there can be (config), to check a roll before looking anything up. */
     public static float maxEvaporation() {
-        return Math.max(1, Math.max(CommonConfigs.SUMMER_EVAPORATION.get().floatValue(), CommonConfigs.WINTER_EVAPORATION.get().floatValue()));
+        float season = Math.max(1, Math.max(CommonConfigs.SUMMER_EVAPORATION.get().floatValue(), CommonConfigs.WINTER_EVAPORATION.get().floatValue()));
+        return season * max(3, BIOME_EVAPORATION.max());
     }
 
     /**
-     * How many times faster than normal water evaporates here now: faster in summer, slower in winter (config);
-     * in tropical biomes the dry season counts as summer. Nothing where it is cold enough to freeze.
+     * How many times faster than normal water evaporates here now: the biome (hotter = faster, or the biome list)
+     * times the season: faster in summer, slower in winter (config); in tropical biomes the dry season counts as
+     * summer. Nothing where it is cold enough to freeze.
      */
     public static float evaporation(Level level, BlockPos pos) {
         Holder<Biome> biome = com.immersive_nature.util.TickingChunk.biome(level, pos);
         if (isCold(level, pos, biome)) {
             return 0;
         }
+        float speed = BIOME_EVAPORATION.get(biome);
+        if (Float.isNaN(speed)) {
+            float effect = CommonConfigs.EVAPORATION_TEMPERATURE_EFFECT.get().floatValue();
+            speed = effect == 0 ? 1 : net.minecraft.util.Mth.clamp(1 + (temperature(level, pos, biome) - 0.8f) * effect, 0.25f, 3);
+        }
         Season season = season(level, biome);
         if (season == Season.SUMMER) {
-            return CommonConfigs.SUMMER_EVAPORATION.get().floatValue();
+            return speed * CommonConfigs.SUMMER_EVAPORATION.get().floatValue();
         }
-        return season == Season.WINTER ? CommonConfigs.WINTER_EVAPORATION.get().floatValue() : 1;
+        return season == Season.WINTER ? speed * CommonConfigs.WINTER_EVAPORATION.get().floatValue() : speed;
+    }
+
+    /** How wet the biome is: x (1 + (downfall / 0.4 - 1) x effect), from x0.25 to x4. */
+    private static float wetness(Holder<Biome> biome) {
+        float effect = CommonConfigs.PRECIPITATION_DOWNFALL_EFFECT.get().floatValue();
+        if (effect == 0) {
+            return 1;
+        }
+        float downfall = biome.value().getModifiedClimateSettings().downfall();
+        return net.minecraft.util.Mth.clamp(1 + (downfall / 0.4f - 1) * effect, 0.25f, 4);
+    }
+
+    private static float maxWetness() {
+        float effect = CommonConfigs.PRECIPITATION_DOWNFALL_EFFECT.get().floatValue();
+        return net.minecraft.util.Mth.clamp(1 + 1.5f * effect, 1, 4);
+    }
+
+    /** How many times as much rain water falls here as normal (the biome's wetness or the biome list). */
+    public static float rainfall(Holder<Biome> biome) {
+        float v = BIOME_RAIN.get(biome);
+        return Float.isNaN(v) ? wetness(biome) : v;
+    }
+
+    public static float maxRainfall() {
+        return max(maxWetness(), BIOME_RAIN.max());
+    }
+
+    /** How many times as much snow falls here as normal (the biome's wetness or the biome list). */
+    public static float snowfall(Holder<Biome> biome) {
+        float v = BIOME_SNOWFALL.get(biome);
+        return Float.isNaN(v) ? wetness(biome) : v;
+    }
+
+    /**
+     * How many times as fast as before snow melts here now: the config speed, the temperature (warmer = faster) or
+     * the biome list, and the season (faster in spring and summer).
+     */
+    public static float snowMelt(Level level, BlockPos pos, Holder<Biome> biome) {
+        float speed = BIOME_SNOW_MELT.get(biome);
+        if (Float.isNaN(speed)) {
+            float effect = CommonConfigs.SNOW_MELT_TEMPERATURE_EFFECT.get().floatValue();
+            speed = CommonConfigs.SNOW_MELT_SPEED.get().floatValue()
+                    * (effect == 0 ? 1 : net.minecraft.util.Mth.clamp(1 + (temperature(level, pos, biome) - 0.15f) * effect, 0.25f, 6));
+        }
+        Season season = season(level, biome);
+        if (season == Season.SPRING) {
+            speed *= CommonConfigs.SPRING_SNOW_MELT.get().floatValue();
+        } else if (season == Season.SUMMER) {
+            speed *= CommonConfigs.SUMMER_SNOW_MELT.get().floatValue();
+        }
+        return speed;
+    }
+
+    /** The season part of snow melting for the whole world (the snow memory of unloaded chunks). */
+    public static float snowMeltSeason(Level level) {
+        if (!ModConfig.seasons.isDimensionWhitelisted(level.dimension())) {
+            return CommonConfigs.SNOW_MELT_SPEED.get().floatValue();
+        }
+        Season season = SeasonHelper.getSeasonState(level).getSeason();
+        float speed = CommonConfigs.SNOW_MELT_SPEED.get().floatValue();
+        if (season == Season.SPRING) {
+            speed *= CommonConfigs.SPRING_SNOW_MELT.get().floatValue();
+        } else if (season == Season.SUMMER) {
+            speed *= CommonConfigs.SUMMER_SNOW_MELT.get().floatValue();
+        }
+        return speed;
     }
 
     /** How many times faster farmland dries out here now: faster in summer (config). */
@@ -80,14 +170,45 @@ public final class Climate {
             return true;
         }
         for (net.minecraft.core.Direction d : net.minecraft.core.Direction.Plane.HORIZONTAL) {
-            BlockPos p = pos.relative(d);
-            // ice counts as water here, so the ice stays a rim along the shore instead of creeping over the whole sea
-            if (level.hasChunkAt(p) && !level.getFluidState(p).is(net.minecraft.tags.FluidTags.WATER)
-                    && !(level.getBlockState(p).getBlock() instanceof net.minecraft.world.level.block.IceBlock)) {
+            if (isShore(level, pos.relative(d))) {
                 return true;
             }
         }
+        // the rim grows wider as the winter goes on: 2 blocks in mid winter, 3 in late winter
+        int reach = shoreIceReach(level, biome);
+        if (reach < 2) {
+            return false;
+        }
+        BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+        for (int r = 2; r <= reach; r++) {
+            for (int dx = -r; dx <= r; dx++) {
+                for (int dz = -r; dz <= r; dz++) {
+                    if (Math.max(Math.abs(dx), Math.abs(dz)) != r) {
+                        continue;
+                    }
+                    if (isShore(level, p.setWithOffset(pos, dx, 0, dz))) {
+                        return true;
+                    }
+                }
+            }
+        }
         return false;
+    }
+
+    /** Land next to the sea: neither water nor ice (ice counts as water, so the rim doesn't creep over the whole sea). */
+    private static boolean isShore(LevelReader level, BlockPos p) {
+        return level.hasChunkAt(p) && !level.getFluidState(p).is(net.minecraft.tags.FluidTags.WATER)
+                && !(level.getBlockState(p).getBlock() instanceof net.minecraft.world.level.block.IceBlock);
+    }
+
+    /** How far from the shore oceans and rivers freeze now: 1 block, 2 in mid winter, 3 in late winter. */
+    private static int shoreIceReach(LevelReader level, Holder<Biome> biome) {
+        // (Serene Seasons leaves oceans and rivers out of its seasons, but the calendar still counts for this rim)
+        if (!(level instanceof Level l) || !ModConfig.seasons.isDimensionWhitelisted(l.dimension()) || biome.is(ModTags.Biomes.TROPICAL_BIOMES)) {
+            return 1;
+        }
+        Season.SubSeason s = SeasonHelper.getSeasonState(l).getSubSeason();
+        return s == Season.SubSeason.LATE_WINTER ? 3 : s == Season.SubSeason.MID_WINTER ? 2 : 1;
     }
 
     /** Cold enough for snow and frost here in the current season. */

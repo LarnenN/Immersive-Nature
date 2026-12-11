@@ -45,10 +45,12 @@ public class WorldChangeGrowth extends BuiltinBlockGrowth {
     private static final EntityType<?>[] ANIMALS = {EntityType.COW, EntityType.SHEEP, EntityType.CHICKEN, EntityType.PIG};
 
     private final Kind kind;
+    private final String seasonName;
 
     private WorldChangeGrowth(String name, @Nullable HolderSet<Block> owners, List<TickSource> sources, float chance, Kind kind) {
         super(name, owners, sources, chance);
         this.kind = kind;
+        this.seasonName = kind.name().toLowerCase(java.util.Locale.ROOT);
     }
 
     public static void registerAll() {
@@ -60,7 +62,10 @@ public class WorldChangeGrowth extends BuiltinBlockGrowth {
 
     @Override
     public void tryGrowing(BlockPos pos, BlockState state, ServerLevel level, Supplier<Holder<Biome>> biome) {
-        if (level.random.nextFloat() >= growthChance) return;
+        // the season makes it more or less often (config seasons.seasonal_world_changes)
+        float roll = level.random.nextFloat();
+        if (roll >= growthChance * com.immersive_nature.seasons.SeasonalGrowth.worldChangeMax(seasonName)) return;
+        if (roll >= growthChance * com.immersive_nature.seasons.SeasonalGrowth.worldChange(level, biome.get(), seasonName)) return;
         switch (kind) {
             case SPIDER_WEBS -> spiderWebs(level, pos);
             case FARMLAND_DECAY -> farmlandDecay(level, pos, state);

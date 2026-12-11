@@ -49,6 +49,7 @@ public class ImmersiveNatureForge {
             }
         }
 
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener((net.minecraftforge.event.TagsUpdatedEvent e) -> com.immersive_nature.seasons.Climate.clearBiomeCaches());
         com.immersive_nature.forge.rainwater.RainWater.init();
         // water bottles put fire out, punching fire hurts, burning arrows light fires
         com.immersive_nature.events.FireEvents.init();
