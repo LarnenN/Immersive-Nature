@@ -206,9 +206,6 @@ public final class SnowMemory extends SavedData {
         float old = depth;
         if (snowing) {
             depth += (weather + randomTicks) * (level.isThundering() ? Snow.blizzardMultiplier : 1);
-            if (Snow.snowAccumulationMaxLayers < 9) {
-                depth = Math.min(depth, Snow.snowAccumulationMaxLayers);
-            }
         } else if (warm || Snow.snowNeverMelt) {
             if (!Snow.snowNeverMelt) {
                 depth = Math.max(0, depth - weather - randomTicks);

@@ -447,7 +447,6 @@ public class CommonConfigs {
         b.push("accumulation");
         bool(b, "during_snowfall", "Snow piles up during normal snowfall", Snow.snowAccumulationDuringSnowfall, v -> Snow.snowAccumulationDuringSnowfall = v);
         bool(b, "during_snowstorm", "Snow piles up during thunderstorms", Snow.snowAccumulationDuringSnowstorm, v -> Snow.snowAccumulationDuringSnowstorm = v);
-        integer(b, "max_layers", "The most layers snow piles up to. 9 = no limit", Snow.snowAccumulationMaxLayers, 0, 9, v -> Snow.snowAccumulationMaxLayers = v);
         Supplier<WarmBiomeMelt> melt = b.comment("What melts in warm biomes under the open sky (e.g. snow piled up by Weather2 snowstorms outside cold biomes). OFF = nothing, SNOW = snow layers (snowy stones under them thaw afterwards), SNOW_AND_ICE = snow and ice")
                 .define("melt_in_warm_biomes", Snow.snowAndIceMeltInWarmBiomes ? WarmBiomeMelt.SNOW_AND_ICE
                         : Snow.snowMeltInWarmBiomes ? WarmBiomeMelt.SNOW : WarmBiomeMelt.OFF);
@@ -587,7 +586,6 @@ public class CommonConfigs {
         public static boolean retainOriginalBlocks = false;
         public static boolean snowAccumulationDuringSnowfall = true;
         public static boolean snowAccumulationDuringSnowstorm = true;
-        public static int snowAccumulationMaxLayers = 9;
         public static boolean snowAndIceMeltInWarmBiomes = false;
         /** Immersive Nature: snow (not ice) melts in warm biomes, e.g. snow left by Weather2 snowstorms outside cold biomes. */
         public static boolean snowMeltInWarmBiomes = true;

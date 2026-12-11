@@ -113,9 +113,6 @@ public class CommonProxy {
 			return true;
 		}
 		if (layers <= 1) {
-			if (Snow.snowAccumulationMaxLayers < 9) {
-				return false;
-			}
 			if (!(level.getBlockState(pos.below()).getBlock() instanceof SnowLayerBlock)) {
 				return false;
 			}
