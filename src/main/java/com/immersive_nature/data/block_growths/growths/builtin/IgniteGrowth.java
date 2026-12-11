@@ -1,5 +1,6 @@
 package com.immersive_nature.data.block_growths.growths.builtin;
 
+import com.immersive_nature.configs.CommonConfigs;
 import com.immersive_nature.data.block_growths.TickSource;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -45,6 +46,7 @@ public class IgniteGrowth extends BuiltinBlockGrowth {
     @Override
     public void tryGrowing(BlockPos pos, BlockState state, ServerLevel level, Supplier<Holder<Biome>> biome) {
         RandomSource random = level.random;
+        if (!(touchingOnly ? CommonConfigs.IGNITE_CANDLES : CommonConfigs.IGNITE_NEARBY).get()) return;
         if (random.nextFloat() >= growthChance) return;
         // campfires, furnaces and candles burn only while lit
         if (state.hasProperty(BlockStateProperties.LIT) && !state.getValue(BlockStateProperties.LIT)) return;

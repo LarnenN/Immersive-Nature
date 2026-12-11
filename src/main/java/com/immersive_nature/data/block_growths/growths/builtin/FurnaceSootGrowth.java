@@ -17,7 +17,7 @@ import java.util.function.Supplier;
 
 /**
  * Lit furnaces, smokers and blast furnaces leave soot where their smoke goes: on walls and ceilings
- * in a circle around the smoke rising from the opening (config charring.soot_radius / soot_height).
+ * in a circle around the smoke rising from the opening (config fire.soot.soot_radius / soot_height).
  */
 public class FurnaceSootGrowth extends BuiltinBlockGrowth {
 

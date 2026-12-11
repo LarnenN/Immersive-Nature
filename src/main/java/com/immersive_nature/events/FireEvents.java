@@ -1,6 +1,7 @@
 package com.immersive_nature.events;
 
 import com.immersive_nature.blocks.campfire.CampfireFuel;
+import com.immersive_nature.configs.CommonConfigs;
 import com.immersive_nature.reg.ModTags;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -51,6 +52,7 @@ public final class FireEvents {
 
     /** A water bottle used on fire puts it out and becomes an empty bottle. */
     private static void onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
+        if (!CommonConfigs.WATER_BOTTLE_EXTINGUISHES.get()) return;
         ItemStack stack = event.getItemStack();
         if (!stack.is(Items.POTION) || PotionUtils.getPotion(stack) != Potions.WATER) return;
         Player player = event.getEntity();
@@ -73,16 +75,18 @@ public final class FireEvents {
         event.setCancellationResult(InteractionResult.sidedSuccess(level.isClientSide));
     }
 
-    /** Putting fire out with a punch costs 1 health point (fire resistance protects, as from any fire). */
+    /** Putting fire out with a punch hurts (1 health point by default) (fire resistance protects, as from any fire). */
     private static void onBlockBreak(BlockEvent.BreakEvent event) {
         if (!(event.getState().getBlock() instanceof BaseFireBlock)) return;
         Player player = event.getPlayer();
         if (player == null || player.isCreative() || player.isSpectator()) return;
-        player.hurt(player.damageSources().inFire(), 1.0F);
+        float damage = CommonConfigs.PUNCH_FIRE_DAMAGE.get().floatValue();
+        if (damage > 0) player.hurt(player.damageSources().inFire(), damage);
     }
 
     /** A burning arrow sets the side of the block it hits on fire, burning away grass in the way. */
     private static void onProjectileImpact(ProjectileImpactEvent event) {
+        if (!CommonConfigs.FIRE_ARROWS.get()) return;
         if (!(event.getProjectile() instanceof AbstractArrow arrow) || !arrow.isOnFire()) return;
         if (!(arrow.level() instanceof ServerLevel level)) return;
         if (!(event.getRayTraceResult() instanceof BlockHitResult hit) || hit.getType() == HitResult.Type.MISS) return;
