@@ -7,7 +7,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
-import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SnowLayerBlock;
@@ -16,36 +15,98 @@ import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.Heightmap;
 import com.immersive_nature.snow.block.SnowVariant;
 import com.immersive_nature.snow.util.CommonProxy;
+import com.immersive_nature.snow.compat.sereneseasons.SereneSeasonsCompat;
+import com.immersive_nature.snow.memory.SnowMemory;
+import com.immersive_nature.util.NatureWeather;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.DirectionalPlaceContext;
 
 public class WorldTickHandler {
 
 	// See ServerLevel.tickChunk
 	public static void tick(ServerLevel level, LevelChunk chunk) {
-		int x = chunk.getPos().getMinBlockX();
-		int y = chunk.getPos().getMinBlockZ();
-		MutableBlockPos pos = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, level.getBlockRandomPos(x, 0, y, 15)).mutable();
-
-		if (!level.isAreaLoaded(pos, 1)) // Forge: check area to avoid loading neighbors in unloaded chunks
-		{
-			return;
+		ChunkPos cp = chunk.getPos();
+		// Immersive Nature: no snowfall in a chunk whose neighbours are not loaded (snow can drift into them)
+		for (int dx = -1; dx <= 1; dx++) {
+			for (int dz = -1; dz <= 1; dz++) {
+				if ((dx != 0 || dz != 0) && level.getChunkSource().getChunkNow(cp.x + dx, cp.z + dz) == null) {
+					return;
+				}
+			}
 		}
+		int x = cp.getMinBlockX();
+		int z = cp.getMinBlockZ();
+		MutableBlockPos pos = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, level.getBlockRandomPos(x, 0, z, 15)).mutable();
+		// Immersive Nature: in a blizzard (a thunderstorm while it snows, or a Weather2 snowstorm) more snow falls
+		int times = NatureWeather.isBlizzardAt(level, pos) ? Snow.blizzardMultiplier : 1;
+		for (int i = 0; i < times; i++) {
+			if (i > 0) {
+				pos = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, level.getBlockRandomPos(x, 0, z, 15)).mutable();
+			}
+			column(level, pos);
+		}
+	}
 
+	private static void column(ServerLevel level, MutableBlockPos pos) {
 		pos.move(Direction.DOWN);
 		Holder<Biome> biomeHolder = com.immersive_nature.util.TickingChunk.biome(level, pos);
 		boolean coldEnoughToSnow = CommonProxy.coldEnoughToSnow(level, pos, biomeHolder);
 		if (coldEnoughToSnow) {
+			if (Snow.drift) {
+				drift(level, pos);
+			}
 			doSnow(level, pos);
 		} else {
-			doMelt(level, pos);
+			doMelt(level, pos, biomeHolder);
 		}
 	}
 
-	private static void doMelt(ServerLevel level, MutableBlockPos pos) {
+	/**
+	 * Immersive Nature: the wind blows the snow sideways, also under roofs and overhangs: 50% it lands straight down,
+	 * 25% one block away, 15% two and 10% three. Moves pos to the block the snow lands on; a wall in the way, a drop
+	 * of more than 4 blocks or a warm spot keep it where it is.
+	 */
+	private static void drift(ServerLevel level, MutableBlockPos pos) {
+		float r = level.random.nextFloat();
+		int d = r < 0.5f ? 0 : r < 0.75f ? 1 : r < 0.9f ? 2 : 3;
+		if (d == 0) {
+			return;
+		}
+		Direction dir = Direction.Plane.HORIZONTAL.getRandomDirection(level.random);
+		MutableBlockPos p = pos.mutable().move(Direction.UP);
+		for (int i = 0; i < d; i++) {
+			p.move(dir);
+			BlockState s = level.getBlockState(p);
+			if (s.blocksMotion() || !s.getFluidState().isEmpty()) {
+				return;
+			}
+		}
+		for (int i = 0; i < 5; i++) {
+			p.move(Direction.DOWN);
+			BlockState s = level.getBlockState(p);
+			if (s.blocksMotion() || !s.getFluidState().isEmpty()) {
+				if (CommonProxy.coldEnoughToSnow(level, p, com.immersive_nature.util.TickingChunk.biome(level, p))) {
+					pos.set(p);
+				}
+				return;
+			}
+		}
+	}
+
+	private static void doMelt(ServerLevel level, MutableBlockPos pos, Holder<Biome> biome) {
+		// Immersive Nature: in the warm season the frozen water thaws, the topmost first
+		if (SereneSeasonsCompat.isWarmSeasonAt(level, biome) && level.random.nextInt(4) == 0) {
+			SnowMemory.meltTopIce(level, pos);
+		}
 		BlockState state = level.getBlockState(pos);
 		if (state.getBlock() instanceof IceBlock ice) {
-			Holder<Biome> biome = com.immersive_nature.util.TickingChunk.biome(level, pos);
 			if (CommonProxy.snowAndIceMeltInWarmBiomes(level.dimension(), biome) && !CommonProxy.coldEnoughToSnow(level, pos, biome)) {
-				ice.melt(state, level, pos);
+				// in a cold biome only the warm season makes it warm: there only frozen water thaws, not glaciers or placed ice
+				if (!SereneSeasonsCompat.coldEnoughToSnow(level, pos, biome) || SnowMemory.isTrackedIce(level, pos)) {
+					ice.melt(state, level, pos);
+				}
 			}
 			return;
 		}
@@ -63,11 +124,52 @@ public class WorldTickHandler {
 		if (LeafSnow.snowTick(level, pos)) {
 			return;
 		}
-		if (!level.isRaining()) {
+		// Immersive Nature: Weather2 snowstorms snow too
+		if (!NatureWeather.precipitatesAt(level, pos)) {
 			return;
 		}
 		BlockState state = level.getBlockState(pos);
+		// Immersive Nature: during snowfall still water freezes all over, not only at its edges
+		if (Snow.freezeDuringSnowfall && state.is(Blocks.WATER)
+				&& com.immersive_nature.util.TickingChunk.biome(level, pos).value().shouldFreeze(level, pos, false)) {
+			level.setBlockAndUpdate(pos, Blocks.ICE.defaultBlockState());
+			SnowMemory.trackIce(level, pos);
+			return;
+		}
 		if (Snow.snowAccumulationMaxLayers <= 0) {
+			return;
+		}
+		// Immersive Nature: snowfall adds one layer on top of the snow already lying here (layers don't count in the
+		// heightmap, so climb up to the top of the snow); with no limit (9) a full layer gets a new one on top
+		MutableBlockPos top = pos.mutable().move(Direction.UP);
+		BlockState topState = level.getBlockState(top);
+		if (topState.getBlock() instanceof SnowVariant topSnow && topSnow.layers(topState, level, top) > 0) {
+			int layers = topSnow.layers(topState, level, top);
+			while (layers >= 8) {
+				BlockState up = level.getBlockState(top.above());
+				if (up.getBlock() instanceof SnowVariant upSnow && upSnow.layers(up, level, top.above()) > 0) {
+					top.move(Direction.UP);
+					layers = upSnow.layers(up, level, top);
+				} else {
+					break;
+				}
+			}
+			if (layers >= Snow.snowAccumulationMaxLayers) {
+				return;
+			}
+			if (layers >= 8) {
+				top.move(Direction.UP);
+				if (!level.getBlockState(top).isAir()) {
+					return;
+				}
+			}
+			if (level.getBlockState(top.below()).is(CoreModule.CANNOT_ACCUMULATE_ON)) {
+				return;
+			}
+			BlockPos at = top.immutable();
+			if (Hooks.placeLayersOn(level, at, 1, false, new DirectionalPlaceContext(level, at, Direction.UP, ItemStack.EMPTY, Direction.DOWN), false, Snow.placeSnowOnBlockNaturally)) {
+				SnowMemory.checkHeat(level, at);
+			}
 			return;
 		}
 		if (!Hooks.canContainState(state)) {
@@ -83,10 +185,9 @@ public class WorldTickHandler {
 		if (state.isAir() && !Hooks.canSnowSurvive(Blocks.SNOW.defaultBlockState(), level, pos)) {
 			return;
 		}
-		if (level.getBrightness(LightLayer.BLOCK, pos.move(Direction.UP)) > Snow.snowSpawnMaxLightLevel) {
-			return;
-		}
-		Hooks.convert(level, pos.move(Direction.DOWN), state, 1, 3, Snow.placeSnowOnBlockNaturally);
+		// Immersive Nature: snow also falls next to heat (torches, campfires, lava...), but melts again (SnowMemory.checkHeat)
+		Hooks.convert(level, pos, state, 1, 3, Snow.placeSnowOnBlockNaturally);
+		SnowMemory.checkHeat(level, pos);
 
 		for (int i = 0; i < 5; i++) {
 			if (state.is(BlockTags.SLABS) || state.is(BlockTags.STAIRS)) {
@@ -98,11 +199,11 @@ public class WorldTickHandler {
 			}
 			if (Hooks.canSnowSurvive(Blocks.SNOW.defaultBlockState(), level, pos)) {
 				pos.move(Direction.UP);
-				if (level.getBlockState(pos).getBlock() instanceof SnowLayerBlock || level.getBrightness(LightLayer.BLOCK, pos) >
-						Snow.snowSpawnMaxLightLevel) {
+				if (level.getBlockState(pos).getBlock() instanceof SnowLayerBlock) {
 					break;
 				}
 				Hooks.convert(level, pos.move(Direction.DOWN), state, 1, 3, Snow.placeSnowOnBlockNaturally);
+				SnowMemory.checkHeat(level, pos);
 			}
 		}
 	}

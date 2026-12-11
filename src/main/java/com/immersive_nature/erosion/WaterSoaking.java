@@ -15,6 +15,7 @@ import net.minecraft.world.level.block.state.BlockState;
 /**
  * Immersive Nature: water standing on soil slowly soaks into it.
  * Grass under water turns into coarse dirt, dirt into mud (configurable).
+ * Only shallow water soaks in: 5 water levels of 8 or less by default (config water_soaking.max_water_levels).
  * With Flowing Fluids each soak uses up one water level, so puddles dry into the ground.
  */
 public final class WaterSoaking {
@@ -28,6 +29,10 @@ public final class WaterSoaking {
 
     public static void tick(BlockState water, ServerLevel level, BlockPos pos, RandomSource random) {
         if (!CommonConfigs.WATER_SOAKING.get()) return;
+        // only shallow water soaks in (level 0 = 8 water levels, level n = 8 - n, 8+ = falling water = full)
+        int lvl = water.getValue(LiquidBlock.LEVEL);
+        int amount = lvl >= 8 ? 8 : 8 - lvl;
+        if (amount > CommonConfigs.WATER_SOAKING_MAX_LEVELS.get()) return;
 
         BlockPos belowPos = pos.below();
         BlockState below = com.immersive_nature.util.TickingChunk.state(level, belowPos);
@@ -57,7 +62,6 @@ public final class WaterSoaking {
         level.setBlock(belowPos, newState, Block.UPDATE_ALL);
 
         if (FLOWING_FLUIDS && CommonConfigs.WATER_SOAKING_CONSUME.get()) {
-            int lvl = water.getValue(LiquidBlock.LEVEL);
             if (lvl >= 8) return; // falling water, it keeps coming
             if (lvl == 7) {
                 level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);

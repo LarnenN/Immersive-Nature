@@ -32,6 +32,7 @@ public class CommonConfigs {
     public static final Supplier<Boolean> RAIN_WATER_FLOODS;
     public static final Supplier<Boolean> RAIN_WATER_OTHER_DIMENSIONS;
     public static final Supplier<Boolean> WATER_SOAKING;
+    public static final Supplier<Integer> WATER_SOAKING_MAX_LEVELS;
     public static final Supplier<Boolean> WATER_SOAKING_CONSUME;
     public static final Supplier<Boolean> WATER_SOAKING_GRASS_DIES_COARSE;
     public static final Supplier<List<String>> WATER_SOAKING_TRANSFORMATIONS;
@@ -310,6 +311,8 @@ public class CommonConfigs {
         builder.push("water_soaking");
         WATER_SOAKING = builder.comment("Water standing on soil slowly soaks into it and changes the block below")
                 .define("enabled", true);
+        WATER_SOAKING_MAX_LEVELS = builder.comment("Only water this shallow soaks into the ground: at most this many water levels of 8 (8 = any water, also full blocks)")
+                .define("max_water_levels", 5, 1, 8);
         WATER_SOAKING_CONSUME = builder.comment("Soaking uses up one water level (only with Flowing Fluids, so puddles slowly dry into the ground)")
                 .define("consume_water", true);
         WATER_SOAKING_GRASS_DIES_COARSE = builder.comment("Grass that dies under a full block of water picks its result from the rules below too (by their chances) instead of always dirt")
@@ -429,8 +432,7 @@ public class CommonConfigs {
         bool(b, "always_replaceable", "Snow can be replaced by any block, no matter how many layers it has", Snow.snowAlwaysReplaceable, v -> Snow.snowAlwaysReplaceable = v);
         bool(b, "thinner_bounding_box", "The collision box of snow is halved", Snow.thinnerBoundingBox, v -> Snow.thinnerBoundingBox = v);
         bool(b, "never_melt", "Snow never melts", Snow.snowNeverMelt, v -> Snow.snowNeverMelt = v);
-        integer(b, "spawn_max_light_level", "Snow falling from the sky only stays where the block light is at most this", Snow.snowSpawnMaxLightLevel, 0, 15, v -> Snow.snowSpawnMaxLightLevel = v);
-        integer(b, "persist_max_light_level", "Snow melts where the block light is above this", Snow.snowPersistMaxLightLevel, 0, 15, v -> Snow.snowPersistMaxLightLevel = v);
+        integer(b, "persist_max_light_level", "Heat: snow melts where the block light is above this (torches, campfires, lava...). Snow still falls there, but melts again within a few seconds", Snow.snowPersistMaxLightLevel, 0, 15, v -> Snow.snowPersistMaxLightLevel = v);
         bool(b, "reduce_fall_damage", "Snow reduces fall damage", Snow.snowReduceFallDamage, v -> Snow.snowReduceFallDamage = v);
         bool(b, "sustain_grass", "Grass blocks don't turn into dirt under more than one snow layer", Snow.sustainGrassIfLayerMoreThanOne, v -> Snow.sustainGrassIfLayerMoreThanOne = v);
         bool(b, "sneak_snowball", "Crouch and right-click snow to take a snowball", Snow.sneakSnowball, v -> Snow.sneakSnowball = v);
@@ -456,6 +458,13 @@ public class CommonConfigs {
         bool(b, "natural_melting", "Snow thicker than one layer slowly melts down", Snow.snowNaturalMelt, v -> Snow.snowNaturalMelt = v);
         bool(b, "winter_only", "With a seasons mod, snow piles up only in winter", Snow.accumulationWinterOnly, v -> Snow.accumulationWinterOnly = v);
         integer(b, "weather_tick_slowness", "How slowly rain and snow tick. 16 = default, higher = slower", Snow.weatherTickSlowness, 1, 1000, v -> Snow.weatherTickSlowness = v);
+        bool(b, "drift", "Wind blows falling snow up to 3 blocks sideways, also under roofs and overhangs (50% straight down, 25% 1 block, 15% 2 blocks, 10% 3 blocks)", Snow.drift, v -> Snow.drift = v);
+        integer(b, "blizzard_multiplier", "In a blizzard (a thunderstorm while it snows, or a Weather2 snowstorm) snow falls this many times faster", Snow.blizzardMultiplier, 1, 16, v -> Snow.blizzardMultiplier = v);
+        bool(b, "freeze_water_during_snowfall", "During snowfall the whole surface of still water in cold biomes freezes, not only its edges", Snow.freezeDuringSnowfall, v -> Snow.freezeDuringSnowfall = v);
+        bool(b, "warm_season_melting", "With Serene Seasons: from late spring to early autumn all snow and the ice made by freezing melts, also in cold biomes, and no new snow piles up", Snow.warmSeasonMelting, v -> Snow.warmSeasonMelting = v);
+        b.pop();
+        b.push("memory");
+        bool(b, "enabled", "Snow memory: the world remembers how much snow lies on the ground. Chunks that were not loaded (or too far from players for snowfall) get the snow that fell or melted meanwhile when they load, so every chunk matches the snow around players. Spots a player cleared are not filled again by the same snowfall", Snow.memoryEnabled, v -> Snow.memoryEnabled = v);
         b.pop();
         b.pop();
     }
@@ -566,7 +575,6 @@ public class CommonConfigs {
         public static boolean snowAlwaysReplaceable = true;
         public static boolean thinnerBoundingBox = true;
         public static boolean snowNeverMelt = false;
-        public static int snowSpawnMaxLightLevel = 9;
         public static int snowPersistMaxLightLevel = 11;
         public static boolean snowReduceFallDamage = true;
         public static boolean sustainGrassIfLayerMoreThanOne = true;
@@ -579,7 +587,7 @@ public class CommonConfigs {
         public static boolean retainOriginalBlocks = false;
         public static boolean snowAccumulationDuringSnowfall = true;
         public static boolean snowAccumulationDuringSnowstorm = true;
-        public static int snowAccumulationMaxLayers = 8;
+        public static int snowAccumulationMaxLayers = 9;
         public static boolean snowAndIceMeltInWarmBiomes = false;
         /** Immersive Nature: snow (not ice) melts in warm biomes, e.g. snow left by Weather2 snowstorms outside cold biomes. */
         public static boolean snowMeltInWarmBiomes = true;
@@ -587,6 +595,11 @@ public class CommonConfigs {
 
         public static boolean accumulationWinterOnly = false;
         public static int weatherTickSlowness = 16;
+        public static boolean drift = true;
+        public static int blizzardMultiplier = 3;
+        public static boolean freezeDuringSnowfall = true;
+        public static boolean warmSeasonMelting = true;
+        public static boolean memoryEnabled = true;
 
         public static boolean canPlaceSnowInBlock() {
         return placeSnowOnBlock && !retainOriginalBlocks;

@@ -405,11 +405,11 @@ public final class Hooks {
 		}
 
 		boolean accumulate = false;
-		if (layers < Snow.snowAccumulationMaxLayers && !meltByBrightness && level.isRaining() && CommonProxy.coldEnoughToSnow(
+		if (layers < Snow.snowAccumulationMaxLayers && !meltByBrightness && CommonProxy.coldEnoughToSnow(
 				level,
 				pos,
 				biome)) {
-			accumulate = CommonProxy.snowAccumulationNow(level);
+			accumulate = CommonProxy.snowAccumulationNow(level, pos);
 		}
 
 		if (accumulate) {
@@ -423,8 +423,8 @@ public final class Hooks {
 									w.getBlockState(p.below()).getBlock() instanceof SnowLayerBlock) {
 								return false;
 							}
-							if (Snow.snowSpawnMaxLightLevel < 15 && w.getBrightness(LightLayer.BLOCK, p) >
-									Snow.snowSpawnMaxLightLevel) {
+							// Immersive Nature: no snow piles up next to heat (it would melt right away)
+							if (w.getBrightness(LightLayer.BLOCK, p) > Snow.snowPersistMaxLightLevel) {
 								return false;
 							}
 							return CommonProxy.coldEnoughToSnow(w, p, com.immersive_nature.util.TickingChunk.biome(w, p));

@@ -17,7 +17,26 @@ import sereneseasons.season.SeasonHooks;
 
 public class SereneSeasonsCompat {
 
+	/**
+	 * Immersive Nature: the warm part of the year (late spring, summer, early autumn). Then all snow melts and the ice
+	 * made by freezing thaws, also in cold biomes, and no snow piles up (config snow.accumulation.warm_season_melting).
+	 */
+	public static boolean isWarmSeason(Level level) {
+		if (!Snow.warmSeasonMelting || !ModConfig.seasons.isDimensionWhitelisted(level.dimension())) {
+			return false;
+		}
+		Season.SubSeason s = SeasonHelper.getSeasonState(level).getSubSeason();
+		return s == Season.SubSeason.LATE_SPRING || s.getSeason() == Season.SUMMER || s == Season.SubSeason.EARLY_AUTUMN;
+	}
+
+	public static boolean isWarmSeasonAt(Level level, Holder<Biome> biome) {
+		return isWarmSeason(level) && !biome.is(ModTags.Biomes.BLACKLISTED_BIOMES);
+	}
+
 	public static boolean shouldMelt(Level level, BlockPos pos, Holder<Biome> biome) {
+		if (isWarmSeasonAt(level, biome)) {
+			return true;
+		}
 		if (!snowAndIceMeltInWarmBiomes(level.dimension(), biome)) {
 			return false;
 		}
@@ -63,8 +82,8 @@ public class SereneSeasonsCompat {
 			return;
 		}
 		Season.SubSeason subSeason = SeasonHelper.getSeasonState(level).getSubSeason();
-		// we assume that winter is always snowy
-		if (subSeason.getSeason() == Season.WINTER) {
+		// we assume that winter is always snowy; in the warm season everything melts, so it ticks as often as winter
+		if (subSeason.getSeason() == Season.WINTER || isWarmSeason(level)) {
 			if (level.random.nextInt(Snow.weatherTickSlowness) == 0) {
 				action.run();
 			}
