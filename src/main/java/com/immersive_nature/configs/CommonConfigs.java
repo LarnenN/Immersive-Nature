@@ -134,6 +134,9 @@ public class CommonConfigs {
     public static final Supplier<Integer> SOUL_CAMPFIRE_MAX_FUEL;
     public static final Supplier<Boolean> CAMPFIRE_COUNT_SLEEP;
     public static final Supplier<Boolean> SEASONS_FOLLOW_WORLD_TIME;
+    public static final Supplier<Double> SUMMER_PLANT_GROWTH;
+    public static final Supplier<Double> TROPICAL_WET_SEASON_PLANT_GROWTH;
+    public static final Supplier<Double> AUTUMN_LEAF_FALL;
     public static final Supplier<Boolean> IGNITE_NEARBY;
     public static final Supplier<Boolean> IGNITE_CANDLES;
     public static final Supplier<Boolean> FIRE_ARROWS;
@@ -288,6 +291,12 @@ public class CommonConfigs {
         builder.comment("Seasons (Serene Seasons)").push("seasons");
         SEASONS_FOLLOW_WORLD_TIME = builder.comment("The season follows the time of the world: sleeping or /time set moves the season too. Commands: /immersive_nature season info | sync | set <time> | start <time>")
                 .define("follow_world_time", true);
+        SUMMER_PLANT_GROWTH = builder.comment("From late spring to early autumn grass, ferns, flowers and other plants on grass grow this many times faster in biomes with seasons where snow can fall. 1 = no change")
+                .define("summer_plant_growth", 2.0, 0, 100);
+        TROPICAL_WET_SEASON_PLANT_GROWTH = builder.comment("In tropical biomes (jungles, savannas, deserts, badlands, mangrove swamps...) plants on grass grow this many times faster in the wet season. 1 = no change")
+                .define("tropical_wet_season_plant_growth", 2.0, 0, 100);
+        AUTUMN_LEAF_FALL = builder.comment("In autumn leaves fall into leaf piles this many times more often (biomes with seasons, not tropical ones). 1 = no change")
+                .define("autumn_leaf_fall", 3.0, 0, 100);
         builder.pop();
 
         builder.push("ice");
@@ -458,7 +467,10 @@ public class CommonConfigs {
         bool(b, "winter_only", "With a seasons mod, snow piles up only in winter", Snow.accumulationWinterOnly, v -> Snow.accumulationWinterOnly = v);
         integer(b, "weather_tick_slowness", "How slowly rain and snow tick. 16 = default, higher = slower", Snow.weatherTickSlowness, 1, 1000, v -> Snow.weatherTickSlowness = v);
         bool(b, "drift", "Wind blows falling snow up to 3 blocks sideways, also under roofs and overhangs (50% straight down, 25% 1 block, 15% 2 blocks, 10% 3 blocks)", Snow.drift, v -> Snow.drift = v);
-        integer(b, "blizzard_multiplier", "In a blizzard (a thunderstorm while it snows, or a Weather2 snowstorm) snow falls this many times faster", Snow.blizzardMultiplier, 1, 16, v -> Snow.blizzardMultiplier = v);
+        integer(b, "blizzard_multiplier", "In a thunderstorm while it snows, snow falls this many times faster", Snow.blizzardMultiplier, 1, 16, v -> Snow.blizzardMultiplier = v);
+        Supplier<Double> w2snow = b.comment("How much snow falls in a Weather2 snowstorm, compared with normal snowfall: 1 = the same, 3 = three times as much, 0.5 = half. 0 = Immersive Nature adds no snow there (Weather2's own snow still falls). Also snows outside cold biomes; that snow melts there afterwards")
+                .define("weather2_snowstorm_snow", (double) Snow.weather2SnowstormSnow, 0, 16);
+        BAKE.add(() -> Snow.weather2SnowstormSnow = w2snow.get().floatValue());
         bool(b, "freeze_water_during_snowfall", "During snowfall the whole surface of still water in cold biomes freezes, not only its edges", Snow.freezeDuringSnowfall, v -> Snow.freezeDuringSnowfall = v);
         bool(b, "warm_season_melting", "With Serene Seasons: from late spring to early autumn all snow and the ice made by freezing melts, also in cold biomes, and no new snow piles up", Snow.warmSeasonMelting, v -> Snow.warmSeasonMelting = v);
         b.pop();
@@ -595,6 +607,7 @@ public class CommonConfigs {
         public static int weatherTickSlowness = 16;
         public static boolean drift = true;
         public static int blizzardMultiplier = 3;
+        public static float weather2SnowstormSnow = 3;
         public static boolean freezeDuringSnowfall = true;
         public static boolean warmSeasonMelting = true;
         public static boolean memoryEnabled = true;

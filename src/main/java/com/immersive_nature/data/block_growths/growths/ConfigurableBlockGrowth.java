@@ -200,8 +200,16 @@ public class ConfigurableBlockGrowth implements IBlockGrowth {
     private boolean canGrow(BlockPos pos, Level level, Supplier<Holder<Biome>> biome) {
         if (this.growthChance == 0) return false;
         float chance = this.growthChance;
-        if (immersiveNature$isPlantGrowth()) chance *= CommonConfigs.PLANT_GROWTH_MULTIPLIER.get().floatValue();
-        if (level.random.nextFloat() < chance) {
+        float roll = level.random.nextFloat();
+        if (immersiveNature$isPlantGrowth()) {
+            chance *= CommonConfigs.PLANT_GROWTH_MULTIPLIER.get().floatValue();
+            // Immersive Nature: plants grow faster in summer (in the wet season in tropical biomes); the season is
+            // only looked up when the roll could succeed with the largest of these speeds
+            float most = Math.max(1, Math.max(CommonConfigs.SUMMER_PLANT_GROWTH.get().floatValue(), CommonConfigs.TROPICAL_WET_SEASON_PLANT_GROWTH.get().floatValue()));
+            if (roll >= chance * most) return false;
+            chance *= com.immersive_nature.seasons.SeasonalGrowth.plantGrowth(level, biome.get());
+        }
+        if (roll < chance) {
             for (IPositionRuleTest positionTest : this.positionTests) {
                 //they all need to be true
                 if (!positionTest.test(biome, pos, level)) return false;

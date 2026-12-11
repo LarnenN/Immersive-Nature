@@ -39,20 +39,32 @@ public class WorldTickHandler {
 		int x = cp.getMinBlockX();
 		int z = cp.getMinBlockZ();
 		MutableBlockPos pos = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, level.getBlockRandomPos(x, 0, z, 15)).mutable();
-		// Immersive Nature: in a blizzard (a thunderstorm while it snows, or a Weather2 snowstorm) more snow falls
-		int times = NatureWeather.isBlizzardAt(level, pos) ? Snow.blizzardMultiplier : 1;
+		// Immersive Nature: in a Weather2 snowstorm and in a thunderstorm while it snows more snow falls (config)
+		boolean weather2Snowstorm = NatureWeather.extraSnowstormAt.test(level, pos);
+		float amount = 1;
+		if (weather2Snowstorm) {
+			amount = level.isRaining() ? Math.max(1, Snow.weather2SnowstormSnow) : Snow.weather2SnowstormSnow;
+		} else if (NatureWeather.isBlizzardAt(level, pos)) {
+			amount = Snow.blizzardMultiplier;
+		}
+		int times = (int) amount;
+		if (level.random.nextFloat() < amount - times) {
+			times++;
+		}
 		for (int i = 0; i < times; i++) {
 			if (i > 0) {
 				pos = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, level.getBlockRandomPos(x, 0, z, 15)).mutable();
 			}
-			column(level, pos);
+			column(level, pos, weather2Snowstorm);
 		}
 	}
 
-	private static void column(ServerLevel level, MutableBlockPos pos) {
+	private static void column(ServerLevel level, MutableBlockPos pos, boolean weather2Snowstorm) {
 		pos.move(Direction.DOWN);
 		Holder<Biome> biomeHolder = com.immersive_nature.util.TickingChunk.biome(level, pos);
-		boolean coldEnoughToSnow = CommonProxy.coldEnoughToSnow(level, pos, biomeHolder);
+		// a Weather2 snowstorm snows also outside cold biomes (that snow melts again there afterwards)
+		boolean coldEnoughToSnow = CommonProxy.coldEnoughToSnow(level, pos, biomeHolder)
+				|| (weather2Snowstorm && NatureWeather.extraSnowstormAt.test(level, pos));
 		if (coldEnoughToSnow) {
 			if (Snow.drift) {
 				drift(level, pos);
@@ -125,7 +137,7 @@ public class WorldTickHandler {
 			return;
 		}
 		// Immersive Nature: Weather2 snowstorms snow too
-		if (!NatureWeather.precipitatesAt(level, pos)) {
+		if (!NatureWeather.snowsAt(level, pos)) {
 			return;
 		}
 		BlockState state = level.getBlockState(pos);
