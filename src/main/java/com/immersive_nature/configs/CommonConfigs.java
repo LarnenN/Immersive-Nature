@@ -644,10 +644,10 @@ public class CommonConfigs {
         public static LiquidHeight fullLiquidHeight = LiquidHeight.REGULAR;
         public static float farmlandDrainWaterChance = 0.01F;
         public static WaterLogFlowMode waterLogFlowMode = WaterLogFlowMode.IN_FROM_TOP_ELSE_OUT;
-        public static int waterFlowDistance = 16;
+        public static int waterFlowDistance = 4;
         public static int lavaFlowDistance = 2;
         public static int lavaNetherFlowDistance = 4;
-        public static int waterTickDelay = 4;
+        public static int waterTickDelay = 16;
         public static int lavaTickDelay = 15;
         public static int lavaNetherTickDelay = 5;
         public static int randomTickLevelingDistance = 32;
@@ -667,7 +667,7 @@ public class CommonConfigs {
         public static float displacementDepthMultiplier = 1.0F;
         public static DisplacementSounds displacementSounds = DisplacementSounds.BOTH;
         public static float flowSoundChance = 0.15F;
-        public static int tickDelaySpread = 0;
+        public static int tickDelaySpread = 8;
         public static CreateWaterWheelMode create_waterWheelMode = CreateWaterWheelMode.REQUIRE_FLOW_OR_RIVER;
         public static boolean create_infinitePipes = false;
         public static int create_waterWheelFlowMaxTickInterval = 80;
