@@ -543,6 +543,11 @@ public class ModEvents {
      */
     @org.jetbrains.annotations.Nullable
     public static BlockState charInsteadOfFire(ServerLevel level, BlockPos pos, BlockState state) {
+        // a shell of a thick Dynamic Trees trunk: the trunk chars, the shell stays
+        if (com.immersive_nature.integrations.DynamicTreesCompat.isTrunkShell(state)
+                && com.immersive_nature.integrations.DynamicTreesCompat.burnShell(level, pos, state)) {
+            return state;
+        }
         BlockState branch = com.immersive_nature.integrations.DynamicTreesCompat.tryCharBranch(level, pos, state);
         if (branch != null) return branch;
         BlockState charred = WeatheringHelper.getCharredState(state);
@@ -557,6 +562,12 @@ public class ModEvents {
         if (level instanceof ServerLevel serverLevel) {
 
             var state = event.getState();
+            // a shell of a thick Dynamic Trees trunk: the trunk chars, the shell stays
+            if (com.immersive_nature.integrations.DynamicTreesCompat.isTrunkShell(state)
+                    && com.immersive_nature.integrations.DynamicTreesCompat.burnShell(serverLevel, event.getPos(), state)) {
+                event.setFinalState(state);
+                return;
+            }
             double charChance = CommonConfigs.FIRE_CHARS_WOOD_CHANCE.get();
             // Dynamic Trees: a burning branch turns into a charred branch of the same thickness
             BlockState charredBranch = com.immersive_nature.integrations.DynamicTreesCompat.getCharredBranch(state);

@@ -58,6 +58,8 @@ public class ImmersiveNatureClient {
         modBus.addListener(ImmersiveNatureClient::registerBlockColors);
         modBus.addListener(ImmersiveNatureClient::registerItemColors);
         modBus.addListener(ImmersiveNatureClient::registerParticles);
+        // fire on thick Dynamic Trees trunks sits on the bark
+        modBus.addListener(com.immersive_nature.client.TrunkFireModel::register);
         // after leaving a server, the player's own config is used again
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(
                 (net.minecraftforge.client.event.ClientPlayerNetworkEvent.LoggingOut event) -> com.immersive_nature.configs.ConfigFile.restoreLocal());

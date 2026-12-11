@@ -1,0 +1,10 @@
+{
+  "builtin": "farmland_decay",
+  "tick_sources": [
+    "block_tick"
+  ],
+  "owners": [
+    "minecraft:farmland"
+  ],
+  "growth_chance": 9.8e-06
+}

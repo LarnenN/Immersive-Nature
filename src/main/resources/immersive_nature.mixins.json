@@ -41,6 +41,7 @@
     "LevelMixin",
     "Weather2SandMixin",
     "DTRootyBlockMixin",
+    "DTTrunkShellMixin",
     "DTBranchBlockMixin",
     "DTCharredRotMixin",
     "FluidInteractionRegistryMixin",

@@ -146,15 +146,6 @@ public class CommonConfigs {
     public static final Supplier<Boolean> WATER_BOTTLE_EXTINGUISHES;
     public static final Supplier<Double> PUNCH_FIRE_DAMAGE;
 
-    // overgrowth: how often each change is tried (0 = off)
-    public static ForgeConfigSpec.IntValue OVERGROWTH_GLOBAL_SPEED;
-    public static ForgeConfigSpec.IntValue OVERGROWTH_FARMLAND;
-    public static ForgeConfigSpec.IntValue OVERGROWTH_LAVA;
-    public static ForgeConfigSpec.IntValue OVERGROWTH_MUD;
-    public static ForgeConfigSpec.IntValue OVERGROWTH_SPIDER_WEBS;
-    public static ForgeConfigSpec.IntValue OVERGROWTH_PATHS;
-    public static ForgeConfigSpec.IntValue OVERGROWTH_ANIMALS;
-    public static ForgeConfigSpec.IntValue OVERGROWTH_NYLIUM;
 
 
     /** Copies (filled while the spec is built, so declared before it): the values read in hot code into the Snow and FiniteFluids fields. */
@@ -281,12 +272,12 @@ public class CommonConfigs {
             builder.comment("Campfires burn fuel. A campfire placed by a player starts unlit; right-click it with a burnable item to add fuel (one item at a time). "
                     + "A lit campfire uses 1 tick of fuel per tick, 2 in the rain, gets darker over its last 1000 ticks and turns into ash with no fuel left. "
                     + "Campfires of villages and other structures never go out").push("campfires");
-            CAMPFIRE_START_FUEL = builder.comment("Ticks of fuel a placed campfire starts with (20 ticks = 1 second)").define("campfire_start_fuel", 4000, 1, 1000000);
+            CAMPFIRE_START_FUEL = builder.comment("Ticks of fuel a placed campfire starts with (20 ticks = 1 second)").define("campfire_start_fuel", 6000, 1, 1000000);
             CAMPFIRE_FUEL_PER_ITEM = builder.comment("Ticks of fuel one burnable item adds to a campfire").define("campfire_fuel_per_item", 500, 1, 1000000);
-            CAMPFIRE_MAX_FUEL = builder.comment("Most ticks of fuel a campfire can hold").define("campfire_max_fuel", 8000, 1, 1000000);
-            SOUL_CAMPFIRE_START_FUEL = builder.comment("Ticks of fuel a placed soul campfire starts with").define("soul_campfire_start_fuel", 4000, 1, 1000000);
+            CAMPFIRE_MAX_FUEL = builder.comment("Most ticks of fuel a campfire can hold").define("campfire_max_fuel", 20000, 1, 1000000);
+            SOUL_CAMPFIRE_START_FUEL = builder.comment("Ticks of fuel a placed soul campfire starts with").define("soul_campfire_start_fuel", 6000, 1, 1000000);
             SOUL_CAMPFIRE_FUEL_PER_ITEM = builder.comment("Ticks of fuel one burnable item adds to a soul campfire").define("soul_campfire_fuel_per_item", 500, 1, 1000000);
-            SOUL_CAMPFIRE_MAX_FUEL = builder.comment("Most ticks of fuel a soul campfire can hold").define("soul_campfire_max_fuel", 8000, 1, 1000000);
+            SOUL_CAMPFIRE_MAX_FUEL = builder.comment("Most ticks of fuel a soul campfire can hold").define("soul_campfire_max_fuel", 20000, 1, 1000000);
             CAMPFIRE_COUNT_SLEEP = builder.comment("Lit campfires also burn the time skipped by sleeping").define("count_sleep", true);
             builder.pop();
         builder.pop();
@@ -298,10 +289,10 @@ public class CommonConfigs {
                 .define("summer_plant_growth", 2.0, 0, 100);
         TROPICAL_WET_SEASON_PLANT_GROWTH = builder.comment("In tropical biomes (jungles, savannas, deserts, badlands, mangrove swamps...) plants on grass grow this many times faster in the wet season. 1 = no change")
                 .define("tropical_wet_season_plant_growth", 2.0, 0, 100);
-        AUTUMN_LEAF_FALL = builder.comment("In autumn leaves fall into leaf piles this many times more often (biomes with seasons, not tropical ones). 1 = no change")
-                .define("autumn_leaf_fall", 3.0, 0, 100);
+        AUTUMN_LEAF_FALL = builder.comment("In autumn leaves fall into leaf piles this many times as often (biomes with seasons, not tropical ones). 1 = no change")
+                .define("autumn_leaf_fall", 1.5, 0, 100);
         SUMMER_EVAPORATION = builder.comment("In summer water evaporates this many times faster (in tropical biomes: in the dry season). 1 = no change")
-                .define("summer_evaporation", 2.0, 0, 100);
+                .define("summer_evaporation", 1.5, 0, 100);
         WINTER_EVAPORATION = builder.comment("In winter water evaporates this many times as fast: below 1 = slower, 0 = not at all. Where it is cold enough, water freezes instead")
                 .define("winter_evaporation", 0.25, 0, 100);
         SUMMER_FARMLAND_DRYING = builder.comment("In summer farmland away from water dries out this many times faster (in tropical biomes: in the dry season). 1 = no change")
@@ -408,7 +399,6 @@ public class CommonConfigs {
         builder.pop();
 
 
-        addOvergrowth(builder);
         addSnow(builder);
         addFluids(builder);
         builder.onChange(CommonConfigs::bake);
@@ -418,31 +408,14 @@ public class CommonConfigs {
         bake();
     }
 
-    // ---------------------------------------------------------------- overgrowth, snow and fluids
+    // ---------------------------------------------------------------- snow and fluids
     // Snow and fluids are read many times per tick, so their values are copied into plain fields
-    // (Snow, FiniteFluids) every time the config loads or changes. Overgrowth reads its values directly.
+    // (Snow, FiniteFluids) every time the config loads or changes.
 
     public static void bake() {
         BAKE.forEach(Runnable::run);
     }
 
-    private static ForgeConfigSpec.IntValue rate(ConfigBuilder b, String key, String comment, int def) {
-        return b.comment(comment).define(key, def, 0, 1000);
-    }
-
-    private static void addOvergrowth(ConfigBuilder b) {
-        b.comment("Overgrowth: slow changes of the world around you. Each number is how often that change is tried; 0 turns it off")
-                .push("overgrowth");
-        OVERGROWTH_GLOBAL_SPEED = rate(b, "global_speed", "How often the changes below are tried in general. 0 turns all of them off", 80);
-        OVERGROWTH_FARMLAND = rate(b, "farmland_degradation", "Farmland slowly degrades", 16);
-        OVERGROWTH_LAVA = rate(b, "lava_drying", "Small pools of lava cool into cobblestone", 17);
-        OVERGROWTH_MUD = rate(b, "mud_drying", "Mud away from water dries into dirt when it doesn't rain", 7);
-        OVERGROWTH_SPIDER_WEBS = rate(b, "spider_webs", "Cobwebs appear around planks and stone bricks", 15);
-        OVERGROWTH_PATHS = rate(b, "path_decay", "Dirt paths turn back into dirt", 29);
-        OVERGROWTH_ANIMALS = rate(b, "entity_spawning", "Farm animals (cows, sheep, chickens, pigs) appear on grass over time", 10);
-        OVERGROWTH_NYLIUM = rate(b, "nylium_spread", "Nylium spreads over netherrack", 24);
-        b.pop();
-    }
 
     private static void addSnow(ConfigBuilder b) {
         b.comment("Snow: snow layers that cover plants, slabs, stairs, fences and leaves, fall like sand and pile up during snowfall")

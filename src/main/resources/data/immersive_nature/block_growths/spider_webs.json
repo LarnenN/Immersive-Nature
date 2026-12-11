@@ -1,0 +1,8 @@
+{
+  "builtin": "spider_webs",
+  "tick_sources": [
+    "block_tick"
+  ],
+  "owners": "#immersive_nature:spider_web_walls",
+  "growth_chance": 1.04e-05
+}

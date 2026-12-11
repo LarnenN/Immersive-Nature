@@ -130,7 +130,10 @@ public abstract class MixinWaterFluid extends FlowingFluid {
       net.minecraft.world.level.block.state.BlockState up = level.getBlockState(above);
       if (!up.getFluidState().isEmpty() || up.getBlock() instanceof net.minecraft.world.level.block.IceBlock) return false;
       if (level.getBrightness(net.minecraft.world.level.LightLayer.BLOCK, blockPos) >= 10) return false;
-      if (!com.immersive_nature.seasons.Climate.isCold(level, blockPos)) return false;
+      var biome = com.immersive_nature.util.TickingChunk.biome(level, blockPos);
+      if (!com.immersive_nature.seasons.Climate.isCold(level, blockPos, biome)) return false;
+      // oceans and rivers freeze only along their edges
+      if (!com.immersive_nature.seasons.Climate.mayFreezeHere(level, blockPos, biome)) return false;
       level.setBlockAndUpdate(blockPos, Blocks.ICE.defaultBlockState());
       if (level instanceof net.minecraft.server.level.ServerLevel sl) {
          com.immersive_nature.snow.memory.SnowMemory.trackIce(sl, blockPos);

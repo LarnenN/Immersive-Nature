@@ -1,0 +1,10 @@
+{
+  "builtin": "nylium_spread",
+  "tick_sources": [
+    "block_tick"
+  ],
+  "owners": [
+    "minecraft:netherrack"
+  ],
+  "growth_chance": 6.5e-06
+}

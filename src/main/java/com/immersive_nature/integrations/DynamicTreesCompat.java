@@ -99,6 +99,87 @@ public class DynamicTreesCompat {
       }
    };
 
+   /** True for the shell blocks around a thick Dynamic Trees trunk. */
+   public static boolean isTrunkShell(BlockState state) {
+      return LOADED && TRUNK_SHELL.get(state.getBlock().getClass());
+   }
+
+   private static volatile Method getMuse;
+   private static volatile java.lang.reflect.Field musePos;
+   private static volatile Method museRadius;
+
+   /** The muse (core) of a trunk shell, or null: TrunkShellBlock.getMuse(level, state, pos). */
+   @Nullable
+   private static Object shellMuse(BlockGetter level, BlockPos pos, BlockState state) {
+      if (!isTrunkShell(state)) return null;
+      try {
+         Method m = getMuse;
+         if (m == null) {
+            m = state.getBlock().getClass().getMethod("getMuse", BlockGetter.class, BlockState.class, BlockPos.class);
+            getMuse = m;
+         }
+         return m.invoke(state.getBlock(), level, state, pos);
+      } catch (ReflectiveOperationException | RuntimeException e) {
+         return null;
+      }
+   }
+
+   /** The position of the thick trunk a shell block belongs to, or null. */
+   @Nullable
+   public static BlockPos trunkCore(BlockGetter level, BlockPos shellPos, BlockState shell) {
+      Object muse = shellMuse(level, shellPos, shell);
+      if (muse == null) return null;
+      try {
+         java.lang.reflect.Field f = musePos;
+         if (f == null) {
+            f = muse.getClass().getField("pos");
+            musePos = f;
+         }
+         return (BlockPos) f.get(muse);
+      } catch (ReflectiveOperationException | RuntimeException e) {
+         return null;
+      }
+   }
+
+   /** Radius in pixels (9-24) of the thick trunk a shell block belongs to, or 0. */
+   public static int trunkRadius(BlockGetter level, BlockPos shellPos, BlockState shell) {
+      Object muse = shellMuse(level, shellPos, shell);
+      if (muse == null) return 0;
+      try {
+         Method m = museRadius;
+         if (m == null) {
+            m = muse.getClass().getMethod("getRadius");
+            museRadius = m;
+         }
+         return (Integer) m.invoke(muse);
+      } catch (ReflectiveOperationException | RuntimeException e) {
+         return 0;
+      }
+   }
+
+   /**
+    * Fire burns a shell block of a thick trunk: the trunk itself (its core) chars instead and the shell stays, so the
+    * trunk keeps its shape. Returns false if the shell has no trunk.
+    */
+   public static boolean burnShell(ServerLevel level, BlockPos shellPos, BlockState shell) {
+      BlockPos core = trunkCore(level, shellPos, shell);
+      if (core == null) return false;
+      BlockState coreState = level.getBlockState(core);
+      BlockState charred = tryCharBranch(level, core, coreState);
+      if (charred != null && level.setBlock(core, charred, 3)) {
+         com.immersive_nature.events.ModEvents.afterBurn(level, core, coreState, charred);
+      }
+      return true;
+   }
+
+   /** Flammability of a shell block: that of its trunk (0 when the trunk is charred or missing). */
+   public static int shellFlammability(BlockGetter level, BlockPos shellPos, BlockState shell, net.minecraft.core.Direction face, boolean spreadSpeed) {
+      BlockPos core = trunkCore(level, shellPos, shell);
+      if (core == null) return 0;
+      BlockState coreState = level.getBlockState(core);
+      return spreadSpeed ? coreState.getFireSpreadSpeed(level, core, face) : coreState.getFlammability(level, core, face);
+   }
+
    /** A branch thinner than a full block: falling piles (ash, sand) pass through it. */
    private static boolean isThinBranch(BlockGetter level, BlockPos pos, BlockState state) {
       return BRANCH.get(state.getBlock().getClass())

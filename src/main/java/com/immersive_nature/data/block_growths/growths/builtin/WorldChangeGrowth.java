@@ -1,0 +1,174 @@
+package com.immersive_nature.data.block_growths.growths.builtin;
+
+import com.immersive_nature.data.block_growths.TickSource;
+import com.immersive_nature.forge.desirepaths.DesirePaths;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
+import net.minecraft.core.HolderSet;
+import net.minecraft.core.SectionPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.CropBlock;
+import net.minecraft.world.level.block.FarmBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.entity.EntitySection;
+import net.minecraft.world.level.entity.EntitySectionStorage;
+import net.minecraft.world.level.entity.LevelEntityGetterAdapter;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.List;
+import java.util.function.Supplier;
+
+/**
+ * Slow changes of the world, as block growths (ideas from Overgrowth by ldtteam, GPL-3.0, rewritten as growths).
+ * How often each happens is its growth_chance per random tick; turn one off with general.block_growth_blacklist.
+ * <ul>
+ *     <li>spider_webs: cobwebs in the corners of rooms built of planks and stone bricks;</li>
+ *     <li>farmland_decay: farmland nobody tends turns back into dirt, its crops wither;</li>
+ *     <li>lava_cooling: small pools of lava cool into cobblestone;</li>
+ *     <li>path_decay: dirt paths nobody walks on turn back into dirt (desire paths remember where people walk);</li>
+ *     <li>mud_drying: mud away from water dries into dirt when it doesn't rain on it;</li>
+ *     <li>nylium_spread: nylium spreads over netherrack next to it;</li>
+ *     <li>farm_animals: cows, sheep, chickens or pigs now and then appear on grass far from any other mob.</li>
+ * </ul>
+ */
+public class WorldChangeGrowth extends BuiltinBlockGrowth {
+
+    private enum Kind { SPIDER_WEBS, FARMLAND_DECAY, LAVA_COOLING, PATH_DECAY, MUD_DRYING, NYLIUM_SPREAD, FARM_ANIMALS }
+
+    private static final Direction[] DIRECTIONS = Direction.values();
+    private static final EntityType<?>[] ANIMALS = {EntityType.COW, EntityType.SHEEP, EntityType.CHICKEN, EntityType.PIG};
+
+    private final Kind kind;
+
+    private WorldChangeGrowth(String name, @Nullable HolderSet<Block> owners, List<TickSource> sources, float chance, Kind kind) {
+        super(name, owners, sources, chance);
+        this.kind = kind;
+    }
+
+    public static void registerAll() {
+        for (Kind kind : Kind.values()) {
+            String name = kind.name().toLowerCase(java.util.Locale.ROOT);
+            BuiltinGrowthsRegistry.register(name, (n, owners, sources, chance) -> new WorldChangeGrowth(n, owners, sources, chance, kind));
+        }
+    }
+
+    @Override
+    public void tryGrowing(BlockPos pos, BlockState state, ServerLevel level, Supplier<Holder<Biome>> biome) {
+        if (level.random.nextFloat() >= growthChance) return;
+        switch (kind) {
+            case SPIDER_WEBS -> spiderWebs(level, pos);
+            case FARMLAND_DECAY -> farmlandDecay(level, pos, state);
+            case LAVA_COOLING -> lavaCooling(level, pos);
+            case PATH_DECAY -> {
+                if (!DesirePaths.recentlyWalked(level, pos)) level.setBlockAndUpdate(pos, Blocks.DIRT.defaultBlockState());
+            }
+            case MUD_DRYING -> mudDrying(level, pos);
+            case NYLIUM_SPREAD -> nyliumSpread(level, pos);
+            case FARM_ANIMALS -> farmAnimals(level, pos);
+        }
+    }
+
+    /** A cobweb in the air next to the block, in a corner (a full block beside or above it) and above a drop of 4+ blocks of air. */
+    private static void spiderWebs(ServerLevel level, BlockPos pos) {
+        for (Direction direction : DIRECTIONS) {
+            BlockPos air = pos.relative(direction);
+            if (!level.isLoaded(air) || !level.getBlockState(air).isAir()) continue;
+            for (Direction other : DIRECTIONS) {
+                if (other == direction.getOpposite() || other == Direction.DOWN) continue;
+                BlockPos wall = air.relative(other);
+                if (!level.isLoaded(wall) || !level.getBlockState(wall).isCollisionShapeFullBlock(level, wall)) continue;
+                for (int i = 0; i <= 3; i++) {
+                    BlockPos below = air.below(i);
+                    if (!level.isLoaded(below) || !level.getBlockState(below).isAir()) return;
+                }
+                level.setBlock(air, Blocks.COBWEB.defaultBlockState(), Block.UPDATE_ALL_IMMEDIATE);
+                return;
+            }
+        }
+    }
+
+    private static void farmlandDecay(ServerLevel level, BlockPos pos, BlockState state) {
+        BlockPos above = pos.above();
+        BlockState up = level.getBlockState(above);
+        if (up.isAir() || level.random.nextInt(100) < 1) {
+            FarmBlock.turnToDirt(null, state, level, pos);
+        } else if (up.getBlock() instanceof CropBlock) {
+            if (level.random.nextInt(100) < 10) {
+                level.destroyBlock(above, true);
+            } else {
+                level.setBlock(above, up.getBlock().defaultBlockState(), Block.UPDATE_ALL);
+            }
+        }
+    }
+
+    /** Lava with fewer than 5 lava or netherrack neighbours: a small pool. */
+    private static void lavaCooling(ServerLevel level, BlockPos pos) {
+        if (countAround(level, pos, Blocks.LAVA, Blocks.NETHERRACK) < 5) {
+            level.setBlock(pos, Blocks.COBBLESTONE.defaultBlockState(), Block.UPDATE_ALL_IMMEDIATE);
+        }
+    }
+
+    private static void mudDrying(ServerLevel level, BlockPos pos) {
+        if (level.isRainingAt(pos.above())) return;
+        if (countAround(level, pos, Blocks.WATER, Blocks.MUD) < 5) {
+            level.setBlock(pos, Blocks.DIRT.defaultBlockState(), Block.UPDATE_ALL_IMMEDIATE);
+        }
+    }
+
+    private static int countAround(ServerLevel level, BlockPos pos, Block a, Block b) {
+        int count = 0;
+        for (Direction direction : DIRECTIONS) {
+            BlockPos p = pos.relative(direction);
+            if (!level.isLoaded(p)) {
+                count++; // unknown counts as surrounded
+                continue;
+            }
+            BlockState s = level.getBlockState(p);
+            if (s.is(a) || s.is(b)) count++;
+        }
+        return count;
+    }
+
+    private static void nyliumSpread(ServerLevel level, BlockPos pos) {
+        if (level.getBlockState(pos.above()).isSolid()) return;
+        for (Direction direction : Direction.Plane.HORIZONTAL) {
+            BlockPos p = pos.relative(direction);
+            if (!level.isLoaded(p)) continue;
+            BlockState s = level.getBlockState(p);
+            if (s.is(Blocks.CRIMSON_NYLIUM) || s.is(Blocks.WARPED_NYLIUM)) {
+                level.setBlock(pos, s, Block.UPDATE_ALL_IMMEDIATE);
+                return;
+            }
+        }
+    }
+
+    /** Two farm animals of one kind, only where no entity at all is within 3 chunks around and 4 sections up or down. */
+    private static void farmAnimals(ServerLevel level, BlockPos pos) {
+        SectionPos center = SectionPos.of(pos);
+        if (!level.isNaturalSpawningAllowed(center.chunk())) return;
+        if (!level.getBlockState(pos.above()).isAir() || !level.getBlockState(pos.above(2)).isAir()) return;
+        EntitySectionStorage<Entity> storage = ((LevelEntityGetterAdapter<Entity>) level.entityManager.getEntityGetter()).sectionStorage;
+        for (int x = center.x() - 3; x <= center.x() + 3; x++) {
+            for (int z = center.z() - 3; z <= center.z() + 3; z++) {
+                for (int y = center.y() - 4; y <= center.y() + 4; y++) {
+                    EntitySection<Entity> section = storage.getSection(SectionPos.asLong(x, y, z));
+                    if (section != null && !section.isEmpty()) return;
+                }
+            }
+        }
+        EntityType<?> type = ANIMALS[level.random.nextInt(ANIMALS.length)];
+        BlockPos at = pos.above();
+        for (int i = 0; i < 2; i++) {
+            Entity entity = type.create(level);
+            if (entity == null) return;
+            entity.setPos(at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
+            level.addFreshEntity(entity);
+        }
+    }
+}

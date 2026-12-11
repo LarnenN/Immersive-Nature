@@ -1,0 +1,10 @@
+{
+  "builtin": "farm_animals",
+  "tick_sources": [
+    "block_tick"
+  ],
+  "owners": [
+    "minecraft:grass_block"
+  ],
+  "growth_chance": 1.56e-05
+}

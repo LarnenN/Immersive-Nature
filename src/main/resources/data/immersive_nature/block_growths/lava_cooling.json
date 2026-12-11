@@ -1,0 +1,10 @@
+{
+  "builtin": "lava_cooling",
+  "tick_sources": [
+    "block_tick"
+  ],
+  "owners": [
+    "minecraft:lava"
+  ],
+  "growth_chance": 9.2e-06
+}

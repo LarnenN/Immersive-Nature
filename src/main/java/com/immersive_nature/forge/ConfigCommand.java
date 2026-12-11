@@ -91,7 +91,6 @@ public final class ConfigCommand {
             case EROSION -> "erosion";
             case GROWTHS -> "growths";
             case SKY_GROWTHS -> "sky growths";
-            case OVERGROWTH -> "overgrowth";
             case SNOW_WEATHER -> "snow weather";
             case RAIN_WATER -> "rain water";
             case DESIRE_PATHS -> "desire paths";

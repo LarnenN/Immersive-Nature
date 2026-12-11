@@ -16,7 +16,6 @@ public final class Stats {
         EROSION,
         GROWTHS,
         SKY_GROWTHS,
-        OVERGROWTH,
         SNOW_WEATHER,
         RAIN_WATER,
         DESIRE_PATHS;

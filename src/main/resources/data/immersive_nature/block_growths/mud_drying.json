@@ -1,0 +1,10 @@
+{
+  "builtin": "mud_drying",
+  "tick_sources": [
+    "block_tick"
+  ],
+  "owners": [
+    "minecraft:mud"
+  ],
+  "growth_chance": 2.2e-05
+}
