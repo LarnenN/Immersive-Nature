@@ -43,7 +43,7 @@ public final class NatureWeather {
 
     /** A blizzard: a thunderstorm while it snows here, or a Weather2 snowstorm. Snow covers blocks faster then. */
     public static boolean isBlizzardAt(Level level, net.minecraft.core.BlockPos pos) {
-        return extraSnowstormAt.test(level, pos) || (level.isThundering() && com.immersive_nature.util.TickingChunk.biome(level, pos).value().coldEnoughToSnow(pos));
+        return extraSnowstormAt.test(level, pos) || (level.isThundering() && com.immersive_nature.seasons.Climate.isCold(level, pos));
     }
 
     /** Vanilla rain or snow, or a weather mod storm over this column (biome decides rain or snow). */

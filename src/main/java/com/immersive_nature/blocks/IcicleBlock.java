@@ -115,7 +115,7 @@ public class IcicleBlock extends PointedDripstoneBlock implements EntityBlock {
             if (!(f > 0.12F)) {
                 var optional = getFluidAboveStalactite(level, pos, state);
                 if (optional.filter(fluid -> (isValidDripFluid(fluid) ||
-                        (!com.immersive_nature.util.TickingChunk.biome(level, pos).value().coldEnoughToSnow(pos) && f < 0.02f))).isPresent()) {
+                        (!com.immersive_nature.seasons.Climate.isCold(level, pos) && f < 0.02f))).isPresent()) {
                     spawnDripParticle(level, pos, state, optional.get());
                 }
             }
@@ -137,8 +137,8 @@ public class IcicleBlock extends PointedDripstoneBlock implements EntityBlock {
         if (random.nextFloat() < 0.2F && isIcicleTip(state, level, pos)) {
             growStalactiteOrStalagmiteIfPossible(state, level, pos, random);
         }
-        var biome = com.immersive_nature.util.TickingChunk.biome(level, pos);
-        if ((level.getBrightness(LightLayer.BLOCK, pos) > 13 - state.getLightBlock(level, pos)) || (level.dimension() == Level.NETHER) || (!biome.is(ModTags.ICY) && level.isDay() && !level.isRaining())) {
+        // Immersive Nature: icicles melt on warm days, warm by the season (Serene Seasons), not by a list of biomes
+        if ((level.getBrightness(LightLayer.BLOCK, pos) > 13 - state.getLightBlock(level, pos)) || (level.dimension() == Level.NETHER) || (level.isDay() && !level.isRaining() && !com.immersive_nature.seasons.Climate.isCold(level, pos))) {
             level.removeBlock(pos, false);
         }
     }

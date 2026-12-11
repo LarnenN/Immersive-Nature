@@ -42,13 +42,8 @@ record TemperatureMatchTest(float max, float min, boolean useLocalPos) implement
     @Override
     public boolean test(Supplier<Holder<Biome>> biome, BlockPos pos, Level level) {
         float temp;
-        if (level.dimensionType().ultraWarm()) {
-            temp = 3;
-        } else if (useLocalPos) {
-            temp = biome.get().value().getTemperature(pos);
-        } else {
-            temp = biome.get().value().getBaseTemperature();
-        }
+        // Immersive Nature: the temperature in the current season (Serene Seasons)
+        temp = com.immersive_nature.seasons.Climate.temperature(level, pos, biome.get());
         return temp >= min && temp <= max;
     }
 }

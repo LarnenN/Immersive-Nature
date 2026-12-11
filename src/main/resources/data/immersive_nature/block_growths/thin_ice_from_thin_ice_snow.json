@@ -13,8 +13,8 @@
   "growth_chance": 0.1,
   "position_predicates": [
     {
-      "biomes": "#immersive_nature:icy",
-      "type": "biome_match"
+      "type": "cold_test",
+      "cold": true
     },
     {
       "type": "block_test",

@@ -86,7 +86,7 @@ public class ThinIceBlock extends IceBlock implements LiquidBlockContainer {
     }
 
     public boolean canExpand(Level level, BlockPos pos){
-        return level.getBlockState(pos).is(ModTags.ICE) && com.immersive_nature.util.TickingChunk.biome(level, pos).value().coldEnoughToSnow(pos);
+        return level.getBlockState(pos).is(ModTags.ICE) && com.immersive_nature.seasons.Climate.isCold(level, pos);
     }
 
     @Override
@@ -97,7 +97,7 @@ public class ThinIceBlock extends IceBlock implements LiquidBlockContainer {
         }
 
         // thin ice melts in the Nether, on warm (not freezing) days without rain, and where it is too bright
-        boolean warmDay = !level.isRaining() && level.isDay() && !com.immersive_nature.util.TickingChunk.biome(level, pos).value().coldEnoughToSnow(pos);
+        boolean warmDay = !level.isRaining() && level.isDay() && !com.immersive_nature.seasons.Climate.isCold(level, pos);
         if (level.dimensionType().ultraWarm() || warmDay || !isDimEnoughToForm(state, level, pos)) {
             level.setBlockAndUpdate(pos, Blocks.WATER.defaultBlockState());
         }
