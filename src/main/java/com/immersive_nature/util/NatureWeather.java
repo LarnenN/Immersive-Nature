@@ -51,6 +51,11 @@ public final class NatureWeather {
         return level.isRaining() || extraPrecipitationAt.test(level, pos);
     }
 
+    /** Vanilla rain or snow, a weather mod storm or a weather mod snowstorm over this column. */
+    public static boolean snowsAt(Level level, net.minecraft.core.BlockPos pos) {
+        return precipitatesAt(level, pos) || extraSnowstormAt.test(level, pos);
+    }
+
     /** How much rain water falls on this column: 1 under vanilla rain, the storm's config value under a weather mod storm (the larger one if both), 0 if dry. */
     public static double rainWaterAt(Level level, net.minecraft.core.BlockPos pos) {
         double m = level.isRaining() ? 1 : 0;

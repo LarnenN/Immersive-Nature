@@ -67,7 +67,7 @@ public class CommonProxy {
 
 	public static boolean snowAccumulationNow(Level level, BlockPos pos) {
 		// Immersive Nature: Weather2 snowstorms count as snowfall too
-		if (!com.immersive_nature.util.NatureWeather.precipitatesAt(level, pos)) {
+		if (!com.immersive_nature.util.NatureWeather.snowsAt(level, pos)) {
 			return false;
 		}
 		if (Snow.snowAccumulationDuringSnowfall) {

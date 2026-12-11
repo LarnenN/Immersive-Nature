@@ -35,7 +35,12 @@ public class LeavesGrowth extends BuiltinBlockGrowth {
 
     @Override
     public void tryGrowing(BlockPos pos, BlockState state, ServerLevel level, Supplier<Holder<Biome>> biome) {
-        if (!(growthChance == 1 || level.random.nextFloat() < growthChance)) return;
+        // Immersive Nature: leaves fall more often in autumn
+        if (growthChance < 1) {
+            float roll = level.random.nextFloat();
+            if (roll >= growthChance * Math.max(1, CommonConfigs.AUTUMN_LEAF_FALL.get().floatValue())) return;
+            if (roll >= growthChance * com.immersive_nature.seasons.SeasonalGrowth.leafFall(level, biome.get())) return;
+        }
 
         RandomSource random = level.random;
 
