@@ -1,5 +1,72 @@
 # Immersive Nature changelog
 
+## 1.9.0
+### Required
+- Serene Seasons 9.1.0.3 or newer is now required. Serene Seasons Fix is marked incompatible (its season clock is built in).
+- Kiwi and Moonlight Lib are no longer needed: the parts of them the mod used are now its own code.
+
+### Added
+#### Seasons
+- The season follows the world time: sleeping and `/time set` move the season too (`seasons.follow_world_time`). With `doSeasonCycle` off, or with nobody online when seasons don't progress offline, the season stays put.
+- Seasons and `/season` work only in the dimensions Serene Seasons allows.
+- `/immersive_nature season info | sync | set <time> | start <time>`.
+- Everything that depends on warmth now uses the temperature of the current season from Serene Seasons instead of the plain biome temperature: ice melting by day, icicles (growing, melting, dripping), thin ice, ice growth, snowy blocks and blizzards in thunderstorms.
+- Frost no longer needs one of the icy biomes: it forms on cold nights anywhere, for example in plains in winter.
+- From late spring to early autumn plants on grass grow faster: twice as fast by default (`seasons.summer_plant_growth`). In tropical biomes this happens in the wet season (`seasons.tropical_wet_season_plant_growth`).
+- In autumn leaves fall into leaf piles 3 times more often (`seasons.autumn_leaf_fall`). Leaf piles take the seasonal leaf colour from Serene Seasons.
+- Water evaporates twice as fast in summer (`seasons.summer_evaporation`) and 4 times slower in winter (`seasons.winter_evaporation`). It doesn't evaporate where it is cold enough to freeze. In tropical biomes the dry season counts as summer.
+- Farmland away from water dries out twice as fast in summer (`seasons.summer_farmland_drying`).
+- In the cold the top layer of water freezes also where it has no open sky: under roofs, under leaves, in caves. Ice doesn't grow down through the water under it.
+- From late spring to early autumn all snow melts, also in cold biomes, and so does the ice made by freezing water. Glaciers and ice you placed stay in cold biomes (`snow.accumulation.warm_season_melting`).
+
+#### Snow
+- Snow piles up without a limit: each snowfall tick adds one layer, also on top of old snow, and a full layer gets a new one on top. How deep it gets depends on how long it snows.
+- Wind blows falling snow up to 3 blocks sideways, also under roofs and overhangs: 50% falls straight down, 25% lands 1 block away, 15% 2 blocks, 10% 3 blocks (`snow.accumulation.drift`).
+- Snow also falls next to heat (torches, campfires, lava), but melts again within a few seconds.
+- No snow falls in a chunk whose neighbouring chunks are not loaded.
+- During snowfall still water freezes all over, not only at its edges (`snow.accumulation.freeze_water_during_snowfall`).
+- Blizzards: in a thunderstorm while it snows, snow falls 3 times faster (`snow.accumulation.blizzard_multiplier`).
+- Weather2: its snowstorms count as snowfall, also outside cold biomes (that snow melts again there later). How much snow they bring is set by `snow.accumulation.weather2_snowstorm_snow` (3 by default, 0 = none from Immersive Nature).
+- Snow memory (`snow.memory.enabled`): the world remembers how much snow lies on the ground. Chunks far from players, and chunks loaded later, get the snow that fell or melted meanwhile, so the whole world matches the snow around the players. If the snow is gone around the players, newly loaded chunks get none, however long ago the snowfall was. Spots a player cleared during a snowfall are not filled again by the same snowfall. Ice made by freezing is remembered so it can melt in spring, the top layer first.
+- `/immersive_nature snow info | depth <layers>` shows and sets the snow depth.
+
+#### Fire
+- A water bottle used on fire puts it out and becomes an empty bottle (`fire.putting_out.water_bottle`).
+- Putting out fire with your hand costs 1 health point (`fire.putting_out.punch_damage`).
+- A burning arrow sets fire where it hits and burns away grass and ferns there (`fire.spreading.fire_arrows`).
+- Lit torches, campfires and furnaces set flammable blocks up to 2 blocks away on fire; lit candles only the blocks they touch (`fire.spreading.torches_campfires_furnaces`, `fire.spreading.candles`; only with `doFireTick`).
+- Campfires burn fuel. A campfire placed by a player is unlit and has 4000 ticks of fuel. Right-clicking it with a burnable item adds 500 ticks, up to 8000. In the rain it burns twice as fast. Over its last 1000 ticks it slowly gets darker, and with no fuel left it turns into a layer of ash; the food on it burns with it. A lit campfire also burns the time skipped by sleeping. Put out with a shovel it keeps its fuel. Campfires from structures, old worlds and commands never go out. The values are in `fire.campfires`, separately for soul campfires.
+- Jade shows how long a campfire still burns.
+
+#### Water
+- Water soaks into the ground only when it has at most 5 of 8 levels (`water_soaking.max_water_levels`).
+
+### Changed
+- Lighter default water physics: water looks 4 blocks for a way down (`water_flow_distance`, was 16) and makes a flow step every 16 ticks (`water_tick_delay`, was 4), plus up to 8 random ticks (`tick_delay_spread`, was 0) so water doesn't move all at once. In a fresh test world the server tick went from 55 ms to about 18 ms. Existing config files keep their old values.
+- The old Overgrowth rule "campfires go out over time" is replaced by campfire fuel.
+
+### Removed
+- Automatic fluid performance and the `fluids.performance` section (water always uses `water_flow_distance`).
+- Old block ids from Immersive Weathering and Snow! Real Magic are no longer converted when an old world is loaded.
+- Config options `snow.accumulation.max_layers` (snow has no limit now), `snow.accumulation.spawn_max_light_level` (heat melts snow instead) and `campfires_go_out`.
+
+### Fixed
+- Heavy leaf pile textures keep their real colours (red and blue were swapped).
+- In single player and on LAN the host's config is no longer replaced by a copy in memory, so `/immersive_nature config` saves again. After leaving a server you play with your own config again.
+
+### Config
+- One section `fire` with `charring`, `soot`, `spreading`, `putting_out` and `campfires` (charring, soot, campfires, leaf pile fires and moss burning moved there).
+- New options in `seasons`, `snow.accumulation`, `snow.memory` and `water_soaking` (see above).
+
+### Code cleanup
+- One Gradle project for Forge instead of common + forge; Architectury and Fabric leftovers removed.
+- One config inside: snow, fluids and Overgrowth read the Immersive Nature config directly.
+- All mixins in one list, one mixin per Minecraft class; one network channel for all packets.
+- Snow blocks register through Forge (same ids).
+
+### Credits
+- Ideas, no code taken: Better Burning, Fire Arrows Ignite Fire, Ignition, Unlit Campfire, Serene Seasons Fix, Serene Seasons Plus.
+
 ## 1.8.0
 ### Added
 - `/immersive_nature config`: every option of the config file (fluids, snow and all the others) can be read and changed in game. Without arguments it lists the sections; `/immersive_nature config <section>` lists its options with their values; `/immersive_nature config <option>` shows the value, the default, what is allowed and the description; `/immersive_nature config <option> <value>` changes it (`default` puts the default back, lists are written as `a,b,c`). The change is checked, written into the config file and applied at once, also for the players online. For operators and the owner of a single player world.
