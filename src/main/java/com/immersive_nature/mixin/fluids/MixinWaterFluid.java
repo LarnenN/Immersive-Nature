@@ -47,6 +47,9 @@ public abstract class MixinWaterFluid extends FlowingFluid {
             // Immersive Nature: a full water block with water above it (inside a lake, river or ocean) cannot
             // evaporate, so skip the biome and weather lookups for it (most water random ticks)
             if (amount == 8 && !com.immersive_nature.util.TickingChunk.fluid(level, blockPos.above()).isEmpty()) return;
+            // Immersive Nature: in the cold (Serene Seasons) the top layer of water freezes, also under roofs, leaves
+            // and in caves; ice doesn't grow down through the water below it
+            if (this.ff$tryFreeze(level, blockPos, amount)) return;
             if (!FlowingFluids.TWILIGHT_FOREST
                || amount != 1
                || !"twilightforest:twilight_portal".equals(BuiltInRegistries.BLOCK.getKey(level.getBlockState(blockPos).getBlock()).toString())) {
@@ -107,9 +110,9 @@ public abstract class MixinWaterFluid extends FlowingFluid {
     * neither does water inside waterlogged blocks.
     */
    private boolean ff$tryEvaporate(Level level, BlockPos blockPos, int amount, float chance, com.immersive_nature.fluids.FFLazyLookup at) {
-      // Immersive Nature: how fast water evaporates depends on the temperature in the current season (Climate):
-      // the roll is first checked against the hottest speed, the temperature is only looked up when it could pass
-      if (chance >= FiniteFluids.evaporationChanceV2 * com.immersive_nature.seasons.Climate.MAX_EVAPORATION || at.isInfBiome()) return false;
+      // Immersive Nature: water evaporates faster in summer and slower in winter (Climate, config seasons): the roll
+      // is first checked against the fastest speed, the season is only looked up when it could pass
+      if (chance >= FiniteFluids.evaporationChanceV2 * com.immersive_nature.seasons.Climate.maxEvaporation() || at.isInfBiome()) return false;
       if (!(level.getBlockState(blockPos).getBlock() instanceof net.minecraft.world.level.block.LiquidBlock)) return false;
       BlockPos above = blockPos.above();
       // nothing at all above it (no roof, glass or leaves) and no rain falling on it
@@ -120,6 +123,21 @@ public abstract class MixinWaterFluid extends FlowingFluid {
       level.setBlockAndUpdate(blockPos, amount <= 1 ? Blocks.AIR.defaultBlockState() : FFFluidUtils.getBlockForFluidByAmount(this, amount - 1));
       return true;
    }
+   private boolean ff$tryFreeze(Level level, BlockPos blockPos, int amount) {
+      if (amount < FiniteFluids.minWaterLevelForIce || level.random.nextInt(4) != 0) return false;
+      if (!(level.getBlockState(blockPos).getBlock() instanceof net.minecraft.world.level.block.LiquidBlock)) return false;
+      BlockPos above = blockPos.above();
+      net.minecraft.world.level.block.state.BlockState up = level.getBlockState(above);
+      if (!up.getFluidState().isEmpty() || up.getBlock() instanceof net.minecraft.world.level.block.IceBlock) return false;
+      if (level.getBrightness(net.minecraft.world.level.LightLayer.BLOCK, blockPos) >= 10) return false;
+      if (!com.immersive_nature.seasons.Climate.isCold(level, blockPos)) return false;
+      level.setBlockAndUpdate(blockPos, Blocks.ICE.defaultBlockState());
+      if (level instanceof net.minecraft.server.level.ServerLevel sl) {
+         com.immersive_nature.snow.memory.SnowMemory.trackIce(sl, blockPos);
+      }
+      return true;
+   }
+
    private boolean ff$tryEvaporateNether(Level level, BlockPos blockPos, int amount, float chance) {
       if (chance < FiniteFluids.evaporationNetherChance && com.immersive_nature.util.TickingChunk.biome(level, blockPos).is(BiomeTags.IS_NETHER)) {
          if (amount == 1) {

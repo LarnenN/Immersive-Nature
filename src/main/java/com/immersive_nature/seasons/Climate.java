@@ -5,6 +5,11 @@ import net.minecraft.core.Holder;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.biome.Biome;
+import com.immersive_nature.configs.CommonConfigs;
+import sereneseasons.api.season.Season;
+import sereneseasons.api.season.SeasonHelper;
+import sereneseasons.init.ModConfig;
+import sereneseasons.init.ModTags;
 import sereneseasons.season.SeasonHooks;
 
 /**
@@ -25,16 +30,45 @@ public final class Climate {
         return SeasonHooks.getBiomeTemperature(level, biome, pos);
     }
 
-    /** The most evaporation speeds up in the heat. */
-    public static final float MAX_EVAPORATION = 2.5f;
+    /** The largest evaporation speed of the year (config), to check a roll before looking anything up. */
+    public static float maxEvaporation() {
+        return Math.max(1, Math.max(CommonConfigs.SUMMER_EVAPORATION.get().floatValue(), CommonConfigs.WINTER_EVAPORATION.get().floatValue()));
+    }
 
     /**
-     * How many times faster than normal water evaporates here now (normal = plains in spring, temperature 0.8):
-     * nothing where it is cold enough to snow, faster in the heat, at most {@link #MAX_EVAPORATION}.
+     * How many times faster than normal water evaporates here now: faster in summer, slower in winter (config);
+     * in tropical biomes the dry season counts as summer. Nothing where it is cold enough to freeze.
      */
     public static float evaporation(Level level, BlockPos pos) {
-        float t = temperature(level, pos, com.immersive_nature.util.TickingChunk.biome(level, pos));
-        return Math.max(0, Math.min(MAX_EVAPORATION, (t - 0.15f) / 0.65f));
+        Holder<Biome> biome = com.immersive_nature.util.TickingChunk.biome(level, pos);
+        if (isCold(level, pos, biome)) {
+            return 0;
+        }
+        Season season = season(level, biome);
+        if (season == Season.SUMMER) {
+            return CommonConfigs.SUMMER_EVAPORATION.get().floatValue();
+        }
+        return season == Season.WINTER ? CommonConfigs.WINTER_EVAPORATION.get().floatValue() : 1;
+    }
+
+    /** How many times faster farmland dries out here now: faster in summer (config). */
+    public static float farmlandDrying(Level level, BlockPos pos) {
+        return season(level, com.immersive_nature.util.TickingChunk.biome(level, pos)) == Season.SUMMER
+                ? CommonConfigs.SUMMER_FARMLAND_DRYING.get().floatValue() : 1;
+    }
+
+    /** The season here; tropical biomes: dry season = summer, wet season = spring. Null without seasons. */
+    @org.jetbrains.annotations.Nullable
+    public static Season season(Level level, Holder<Biome> biome) {
+        if (!ModConfig.seasons.isDimensionWhitelisted(level.dimension()) || biome.is(ModTags.Biomes.BLACKLISTED_BIOMES)) {
+            return null;
+        }
+        if (biome.is(ModTags.Biomes.TROPICAL_BIOMES)) {
+            Season.TropicalSeason t = SeasonHelper.getSeasonState(level).getTropicalSeason();
+            return t == Season.TropicalSeason.EARLY_DRY || t == Season.TropicalSeason.MID_DRY || t == Season.TropicalSeason.LATE_DRY
+                    ? Season.SUMMER : Season.SPRING;
+        }
+        return SeasonHelper.getSeasonState(level).getSeason();
     }
 
     /** Cold enough for snow and frost here in the current season. */
