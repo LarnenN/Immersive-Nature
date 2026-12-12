@@ -25,7 +25,6 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import com.immersive_nature.fluids.FFFluidUtils;
-import com.immersive_nature.fluids.FlowingFluids;
 
 @Mixin({BreedGoal.class})
 public class MixinEntityBreeding {

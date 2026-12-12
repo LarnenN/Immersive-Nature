@@ -14,7 +14,6 @@ import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.spongepowered.asm.mixin.Mixin;
 import com.immersive_nature.fluids.FFFluidUtils;
-import com.immersive_nature.fluids.FlowingFluids;
 
 @Mixin({KelpPlantBlock.class})
 public abstract class MixinKelpPlantBlock extends GrowingPlantBodyBlock {

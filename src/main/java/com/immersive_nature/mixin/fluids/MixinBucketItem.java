@@ -40,7 +40,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import com.immersive_nature.fluids.FFBucketItem;
 import com.immersive_nature.fluids.FFFluidUtils;
-import com.immersive_nature.fluids.FlowingFluids;
 
 @Mixin({BucketItem.class})
 public abstract class MixinBucketItem extends Item implements FFBucketItem {

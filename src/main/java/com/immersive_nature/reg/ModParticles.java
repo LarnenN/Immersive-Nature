@@ -1,6 +1,5 @@
 package com.immersive_nature.reg;
 
-import com.immersive_nature.ImmersiveNature;
 import net.minecraft.core.particles.SimpleParticleType;
 
 import java.util.function.Supplier;

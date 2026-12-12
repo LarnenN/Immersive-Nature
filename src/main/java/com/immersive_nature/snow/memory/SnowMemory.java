@@ -4,8 +4,7 @@ import com.immersive_nature.ImmersiveNature;
 import com.immersive_nature.configs.CommonConfigs.Snow;
 import com.immersive_nature.snow.Hooks;
 import com.immersive_nature.snow.block.SnowVariant;
-import com.immersive_nature.snow.compat.sereneseasons.SereneSeasonsCompat;
-import com.immersive_nature.snow.util.CommonProxy;
+import com.immersive_nature.snow.SnowRules;
 import it.unimi.dsi.fastutil.longs.Long2LongOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongArrayList;
 import it.unimi.dsi.fastutil.longs.LongLinkedOpenHashSet;
@@ -180,7 +179,7 @@ public final class SnowMemory extends SavedData {
 
     private void tick(ServerLevel level) {
         long time = level.getGameTime();
-        boolean warm = SereneSeasonsCompat.isWarmSeason(level);
+        boolean warm = SnowRules.isWarmSeason(level);
         if (warm) {
             warmTicks++;
         }
@@ -266,7 +265,7 @@ public final class SnowMemory extends SavedData {
         int z = chunk.getPos().getMinBlockZ() + level.random.nextInt(16);
         MutableBlockPos p = new MutableBlockPos();
         int layers = snowColumn(level, x, z, p);
-        if (layers >= 0 && CommonProxy.coldEnoughToSnow(level, p, com.immersive_nature.util.TickingChunk.biome(level, p))) {
+        if (layers >= 0 && SnowRules.coldEnoughToSnow(level, p, com.immersive_nature.util.TickingChunk.biome(level, p))) {
             sampleSum += layers;
             sampleCount++;
         }
@@ -390,14 +389,14 @@ public final class SnowMemory extends SavedData {
                         continue;
                     }
                     Holder<Biome> biome = level.getBiome(p);
-                    if (!CommonProxy.coldEnoughToSnow(level, p, biome)) {
+                    if (!SnowRules.coldEnoughToSnow(level, p, biome)) {
                         continue;
                     }
                     addLayers(level, x, z, p, Math.min(to - layers, to - from));
                 } else if (layers > to) {
                     // melting brings the column down to the depth around, also the snow that fell there meanwhile;
                     // where it is still cold (Serene Seasons) the snow stays
-                    if (CommonProxy.coldEnoughToSnow(level, p, level.getBiome(p))) {
+                    if (SnowRules.coldEnoughToSnow(level, p, level.getBiome(p))) {
                         continue;
                     }
                     removeLayers(level, x, z, p, layers - to);
@@ -513,12 +512,6 @@ public final class SnowMemory extends SavedData {
         if (state.getBlock() instanceof IceBlock ice) {
             ice.melt(state, level, pos);
         }
-    }
-
-    public static boolean isTrackedIce(ServerLevel level, BlockPos pos) {
-        LevelChunk chunk = level.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4);
-        ChunkSnow data = chunk == null ? null : ChunkSnow.get(chunk);
-        return data != null && data.ice.contains(pos.asLong());
     }
 
     // ---- heat ----

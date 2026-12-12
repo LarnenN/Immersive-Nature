@@ -1,7 +1,6 @@
 package com.immersive_nature.seasons;
 
 import com.immersive_nature.configs.CommonConfigs;
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;

@@ -1,5 +1,8 @@
 package com.immersive_nature.snow;
 
+import com.immersive_nature.ImmersiveNature;
+import com.immersive_nature.reg.ModTags;
+import com.immersive_nature.reg.ModSnow;
 import com.immersive_nature.configs.CommonConfigs.Snow;
 import java.util.Map;
 import java.util.function.BiPredicate;
@@ -56,8 +59,8 @@ import com.immersive_nature.util.Registered;
 import com.immersive_nature.snow.block.SnowFenceBlock;
 import com.immersive_nature.snow.block.SnowVariant;
 import com.immersive_nature.snow.block.entity.SnowBlockEntity;
-import com.immersive_nature.snow.network.SSnowLandEffectPacket;
-import com.immersive_nature.snow.util.CommonProxy;
+import com.immersive_nature.network.SSnowLandEffectPacket;
+import com.immersive_nature.snow.SnowRules;
 
 public final class Hooks {
 	private Hooks() {
@@ -67,7 +70,7 @@ public final class Hooks {
 		BlockPos blockPos2 = blockPos.above();
 		// Immersive Nature: read straight from the chunk being random-ticked when it is in it (TickingChunk), same block
 		BlockState blockState2 = com.immersive_nature.util.TickingChunk.state(level, blockPos2);
-		if (blockState2.is(CoreModule.SNOWY_SETTING)) {
+		if (blockState2.is(ModTags.SNOWY_SETTING)) {
 			if (blockState2.getBlock() instanceof SnowVariant snowVariant) {
 				return Snow.sustainGrassIfLayerMoreThanOne || snowVariant.layers(blockState2, level, blockPos2) <= 1;
 			}
@@ -159,28 +162,28 @@ public final class Hooks {
 			return false;
 		}
 		Block block = state.getBlock();
-		if (state.is(CoreModule.NOT_CONTAINABLES)) {
+		if (state.is(ModTags.NOT_CONTAINABLES)) {
 			return false;
 		}
-		if (state.is(CoreModule.CONTAINABLES) || block instanceof TallGrassBlock || block instanceof DoublePlantBlock ||
+		if (state.is(ModTags.CONTAINABLES) || block instanceof TallGrassBlock || block instanceof DoublePlantBlock ||
 				block instanceof FlowerBlock || block instanceof SaplingBlock || block instanceof MushroomBlock ||
 				block instanceof SweetBerryBushBlock) {
 			return true;
 		}
 		if (block instanceof FenceBlock) {
-			return hasAllProperties(state, CoreModule.FENCE.defaultBlockState());
+			return hasAllProperties(state, ModSnow.FENCE.defaultBlockState());
 		}
 		if (block instanceof FenceGateBlock) {
-			return hasAllProperties(state, CoreModule.FENCE_GATE.defaultBlockState());
+			return hasAllProperties(state, ModSnow.FENCE_GATE.defaultBlockState());
 		}
 		if (block instanceof WallBlock) {
-			return hasAllProperties(state, CoreModule.WALL.defaultBlockState());
+			return hasAllProperties(state, ModSnow.WALL.defaultBlockState());
 		}
 		if (block instanceof SlabBlock && state.getValue(SlabBlock.TYPE) == SlabType.BOTTOM) {
 			return true;
 		}
 		if (block instanceof StairBlock && state.getValue(StairBlock.HALF) == Half.BOTTOM) {
-			return hasAllProperties(state, CoreModule.STAIRS.defaultBlockState());
+			return hasAllProperties(state, ModSnow.STAIRS.defaultBlockState());
 		}
 		return false;
 	}
@@ -197,10 +200,10 @@ public final class Hooks {
 			return false;
 		}
 		Block block = state.getBlock();
-		if (state.is(CoreModule.CONTAINABLES) || block instanceof TallGrassBlock || block instanceof DoublePlantBlock ||
+		if (state.is(ModTags.CONTAINABLES) || block instanceof TallGrassBlock || block instanceof DoublePlantBlock ||
 				block instanceof FlowerBlock || block instanceof SaplingBlock || block instanceof MushroomBlock ||
 				block instanceof SweetBerryBushBlock) {
-			level.setBlock(pos, CoreModule.TILE_BLOCK.defaultBlockState().setValue(SnowLayerBlock.LAYERS, layers), flags);
+			level.setBlock(pos, ModSnow.TILE_BLOCK.defaultBlockState().setValue(SnowLayerBlock.LAYERS, layers), flags);
 			if (level.getBlockEntity(pos) instanceof SnowBlockEntity snowBlockEntity) {
 				snowBlockEntity.setContainedState(state);
 			}
@@ -209,27 +212,27 @@ public final class Hooks {
 
 		BlockPos posDown = pos.below();
 		BlockState stateDown = level.getBlockState(posDown);
-		if (block instanceof StairBlock && !CoreModule.STAIRS.is(state)) {
-			BlockState newState = CoreModule.STAIRS.defaultBlockState();
+		if (block instanceof StairBlock && !ModSnow.STAIRS.is(state)) {
+			BlockState newState = ModSnow.STAIRS.defaultBlockState();
 			newState = copyProperties(state, newState);
 			level.setBlock(pos, newState, flags);
-		} else if (block instanceof SlabBlock && !CoreModule.SLAB.is(state) && state.getValue(SlabBlock.TYPE) == SlabType.BOTTOM) {
+		} else if (block instanceof SlabBlock && !ModSnow.SLAB.is(state) && state.getValue(SlabBlock.TYPE) == SlabType.BOTTOM) {
 			// can't copy properties as this doesn't extend vanilla slabs
-			level.setBlock(pos, CoreModule.SLAB.defaultBlockState(), flags);
+			level.setBlock(pos, ModSnow.SLAB.defaultBlockState(), flags);
 		} else if (block instanceof FenceBlock && block.getClass() != SnowFenceBlock.class) {
 			Registered<Block> newBlock =
-					state.is(BlockTags.WOODEN_FENCES) || state.getSoundType() == SoundType.WOOD ? CoreModule.FENCE : CoreModule.FENCE2;
+					state.is(BlockTags.WOODEN_FENCES) || state.getSoundType() == SoundType.WOOD ? ModSnow.FENCE : ModSnow.FENCE2;
 			BlockState newState = newBlock.defaultBlockState();
 			newState = copyProperties(state, newState).setValue(SnowVariant.OPTIONAL_LAYERS, layers);
 			newState = newState.updateShape(Direction.DOWN, stateDown, level, pos, posDown);
 			level.setBlock(pos, newState, flags);
-		} else if (block instanceof FenceGateBlock && !CoreModule.FENCE_GATE.is(state)) {
-			BlockState newState = CoreModule.FENCE_GATE.defaultBlockState();
+		} else if (block instanceof FenceGateBlock && !ModSnow.FENCE_GATE.is(state)) {
+			BlockState newState = ModSnow.FENCE_GATE.defaultBlockState();
 			newState = copyProperties(state, newState).setValue(SnowVariant.OPTIONAL_LAYERS, layers);
 			newState = newState.updateShape(Direction.DOWN, stateDown, level, pos, posDown);
 			level.setBlock(pos, newState, flags);
-		} else if (block instanceof WallBlock && !CoreModule.WALL.is(state)) {
-			BlockState newState = CoreModule.WALL.defaultBlockState();
+		} else if (block instanceof WallBlock && !ModSnow.WALL.is(state)) {
+			BlockState newState = ModSnow.WALL.defaultBlockState();
 			newState = copyProperties(state, newState).setValue(SnowVariant.OPTIONAL_LAYERS, layers);
 			newState = newState.updateShape(Direction.DOWN, stateDown, level, pos, posDown);
 			level.setBlock(pos, newState, flags);
@@ -330,11 +333,11 @@ public final class Hooks {
 	public static void placeNormalSnow(LevelAccessor level, BlockPos pos, int layers, int flags) {
 		BlockState stateBelow = level.getBlockState(pos.below());
 		Block block = Snow.fancySnowOnUpperSlab && stateBelow.getBlock() instanceof SlabBlock ?
-				CoreModule.TILE_BLOCK.get() :
+				ModSnow.TILE_BLOCK.get() :
 				Blocks.SNOW;
 		stateBelow = block.defaultBlockState().setValue(SnowLayerBlock.LAYERS, Mth.clamp(layers, 1, 8));
 		level.setBlock(pos, stateBelow, flags);
-		if (CoreModule.TILE_BLOCK.is(block)) {
+		if (ModSnow.TILE_BLOCK.is(block)) {
 			setPlacedBy(level, pos, stateBelow);
 		}
 	}
@@ -362,9 +365,6 @@ public final class Hooks {
 	}
 
 	public static void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random, float chance) {
-		if (CommonProxy.terraforged) {
-			return;
-		}
 		// Immersive Nature: rain melts snow. While rain (not snow) falls on it, every random tick takes one layer off,
 		// so thin snow is gone within a minute or two and a full stack within a rain. This is the only rain rule for
 		// snow (the old Immersive Weathering one removed the whole stack and fought with this tick).
@@ -392,28 +392,28 @@ public final class Hooks {
 				if (upState.getBlock() instanceof SnowVariant s && s.layers(upState, level, above) > 0) {
 					return;
 				}
-				meltByBrightness = CommonProxy.blockLightEnoughToMelt(level, above);
+				meltByBrightness = SnowRules.blockLightEnoughToMelt(level, above);
 			} else {
-				meltByBrightness = CommonProxy.blockLightEnoughToMelt(level, pos);
+				meltByBrightness = SnowRules.blockLightEnoughToMelt(level, pos);
 			}
-			meltByTemperature = CommonProxy.shouldMeltByTemperature(level, pos, biome, layers);
+			meltByTemperature = SnowRules.shouldMeltByTemperature(level, pos, biome, layers);
 		}
 
 		boolean melt = meltByTemperature || meltByBrightness;
-		if (!melt && Snow.accumulationWinterOnly && !CommonProxy.isWinter(level, pos, biome)) {
+		if (!melt && Snow.accumulationWinterOnly && !SnowRules.isWinter(level, pos, biome)) {
 			return;
 		}
 
 		boolean accumulate = false;
-		if (!meltByBrightness && CommonProxy.coldEnoughToSnow(
+		if (!meltByBrightness && SnowRules.coldEnoughToSnow(
 				level,
 				pos,
 				biome)) {
-			accumulate = CommonProxy.snowAccumulationNow(level, pos);
+			accumulate = SnowRules.snowAccumulationNow(level, pos);
 		}
 
 		if (accumulate) {
-			if (!level.getBlockState(pos.below()).is(CoreModule.CANNOT_ACCUMULATE_ON)) {
+			if (!level.getBlockState(pos.below()).is(ModTags.CANNOT_ACCUMULATE_ON)) {
 				accumulate(
 						level,
 						pos,
@@ -423,7 +423,7 @@ public final class Hooks {
 							if (w.getBrightness(LightLayer.BLOCK, p) > Snow.snowPersistMaxLightLevel) {
 								return false;
 							}
-							return CommonProxy.coldEnoughToSnow(w, p, com.immersive_nature.util.TickingChunk.biome(w, p));
+							return SnowRules.coldEnoughToSnow(w, p, com.immersive_nature.util.TickingChunk.biome(w, p));
 						},
 						true);
 			}
@@ -469,7 +469,7 @@ public final class Hooks {
 					if (l >= snowVariant.maxLayers(state, level, pos2)) {
 						continue;
 					}
-					if (level.getBlockState(pos2.move(Direction.DOWN)).is(CoreModule.CANNOT_ACCUMULATE_ON)) {
+					if (level.getBlockState(pos2.move(Direction.DOWN)).is(ModTags.CANNOT_ACCUMULATE_ON)) {
 						continue;
 					}
 					pos2.move(Direction.UP);
@@ -511,7 +511,7 @@ public final class Hooks {
 	}
 
 	public static boolean isSnowySetting(BlockState state) {
-		if (state.is(CoreModule.SNOWY_SETTING)) {
+		if (state.is(ModTags.SNOWY_SETTING)) {
 			return !state.hasProperty(SnowVariant.OPTIONAL_LAYERS) || state.getValue(SnowVariant.OPTIONAL_LAYERS) != 0;
 		}
 		return false;
@@ -539,20 +539,20 @@ public final class Hooks {
 		}
 		ItemStack stack = context.getItemInHand();
 		CompoundTag tag = BlockItem.getBlockEntityData(stack);
-		if (tag != null && ((SnowRealMagic.MODID + ":snow_layer").equals(tag.getString("id")) || "snowrealmagic:snow".equals(tag.getString("id")))) {
-			return CoreModule.TILE_BLOCK.defaultBlockState();
+		if (tag != null && ((ImmersiveNature.MOD_ID + ":snow_layer").equals(tag.getString("id")) || "snowrealmagic:snow".equals(tag.getString("id")))) {
+			return ModSnow.TILE_BLOCK.defaultBlockState();
 		}
 		if (Snow.fancySnowOnUpperSlab) {
 			BlockState stateBelow = context.getLevel().getBlockState(context.getClickedPos().below());
 			if (stateBelow.getBlock() instanceof SlabBlock) {
-				return CoreModule.TILE_BLOCK.defaultBlockState();
+				return ModSnow.TILE_BLOCK.defaultBlockState();
 			}
 		}
 		return Blocks.SNOW.defaultBlockState();
 	}
 
 	public static boolean isFallable(BlockState blockState) {
-		return (blockState.is(Blocks.SNOW) || CoreModule.TILE_BLOCK.is(blockState));
+		return (blockState.is(Blocks.SNOW) || ModSnow.TILE_BLOCK.is(blockState));
 	}
 
 	// Immersive Nature: only Snow! Real Magic's own blocks count as snow layers

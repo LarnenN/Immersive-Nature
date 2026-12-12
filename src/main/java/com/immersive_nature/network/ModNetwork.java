@@ -1,8 +1,8 @@
 package com.immersive_nature.network;
 
 import com.immersive_nature.ImmersiveNature;
-import com.immersive_nature.snow.network.SLavaSmokeEffectPacket;
-import com.immersive_nature.snow.network.SSnowLandEffectPacket;
+import com.immersive_nature.network.SLavaSmokeEffectPacket;
+import com.immersive_nature.network.SSnowLandEffectPacket;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;

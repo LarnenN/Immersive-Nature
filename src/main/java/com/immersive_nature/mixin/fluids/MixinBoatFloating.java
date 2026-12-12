@@ -13,7 +13,6 @@ import net.minecraft.world.entity.vehicle.Boat.Status;
 import net.minecraft.world.phys.AABB;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
-import com.immersive_nature.fluids.FlowingFluids;
 
 @Mixin({Boat.class})
 public abstract class MixinBoatFloating extends Entity {

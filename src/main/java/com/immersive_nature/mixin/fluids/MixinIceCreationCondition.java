@@ -10,7 +10,6 @@ import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
-import com.immersive_nature.fluids.FlowingFluids;
 
 @Mixin({Biome.class})
 public class MixinIceCreationCondition {

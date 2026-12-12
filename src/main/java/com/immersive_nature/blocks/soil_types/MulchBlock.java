@@ -101,7 +101,8 @@ public class MulchBlock extends Block implements SimpleWaterloggedBlock {
             wet = true;
          }
 
-         if (biome.is(ModTags.HOT)) {
+         // hot by the Serene Seasons temperature (deserts, savannas, badlands...)
+         if (com.immersive_nature.seasons.Climate.isHot(level, pos, biome)) {
             hot = true;
          }
 

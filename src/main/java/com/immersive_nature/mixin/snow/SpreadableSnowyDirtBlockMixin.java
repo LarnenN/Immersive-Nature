@@ -16,7 +16,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SnowyDirtBlock;
 import net.minecraft.world.level.block.SpreadingSnowyDirtBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import com.immersive_nature.snow.CoreModule;
+import com.immersive_nature.reg.ModTags;
 import com.immersive_nature.snow.Hooks;
 import com.immersive_nature.erosion.WaterSoaking;
 import com.immersive_nature.util.WeatheringHelper;
@@ -55,7 +55,7 @@ public abstract class SpreadableSnowyDirtBlockMixin {
 					}
 					if (result != null && canPropagate(blockstate, level, blockPos2)) {
 						if (result.hasProperty(SnowyDirtBlock.SNOWY)) {
-							result = result.setValue(SnowyDirtBlock.SNOWY, level.getBlockState(blockPos2.above()).is(CoreModule.SNOWY_SETTING));
+							result = result.setValue(SnowyDirtBlock.SNOWY, level.getBlockState(blockPos2.above()).is(ModTags.SNOWY_SETTING));
 						}
 						level.setBlockAndUpdate(blockPos2, result);
 					}

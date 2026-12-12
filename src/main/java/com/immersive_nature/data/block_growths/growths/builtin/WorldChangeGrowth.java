@@ -1,7 +1,7 @@
 package com.immersive_nature.data.block_growths.growths.builtin;
 
 import com.immersive_nature.data.block_growths.TickSource;
-import com.immersive_nature.forge.desirepaths.DesirePaths;
+import com.immersive_nature.desirepaths.DesirePaths;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
@@ -13,7 +13,6 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.FarmBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.entity.EntitySection;

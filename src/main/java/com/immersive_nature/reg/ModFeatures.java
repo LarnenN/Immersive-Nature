@@ -1,6 +1,5 @@
 package com.immersive_nature.reg;
 
-import com.immersive_nature.ImmersiveNature;
 import com.immersive_nature.features.IcicleClusterFeature;
 import com.immersive_nature.features.IcicleClusterFeatureConfig;
 import net.minecraft.world.level.levelgen.feature.Feature;

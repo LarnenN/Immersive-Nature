@@ -7,17 +7,18 @@ mutable field net/minecraft/world/item/HoneycombItem WAX_OFF_BY_BLOCK Ljava/util
 
 accessible field net/minecraft/world/level/block/state/BlockBehaviour$Properties isRandomlyTicking Z
 
-accessible method net/minecraft/world/level/biome/Biome getTemperature (Lnet/minecraft/core/BlockPos;)F
 accessible method net/minecraft/world/level/block/IceBlock melt (Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;)V
 accessible field net/minecraft/world/level/block/state/BlockBehaviour properties Lnet/minecraft/world/level/block/state/BlockBehaviour$Properties;
 
 accessible method net/minecraft/world/level/block/SpreadingSnowyDirtBlock canPropagate (Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/LevelReader;Lnet/minecraft/core/BlockPos;)Z
 accessible method net/minecraft/world/level/block/SpreadingSnowyDirtBlock canBeGrass (Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/LevelReader;Lnet/minecraft/core/BlockPos;)Z
+# rain water goes through the chunks the server holds
+accessible method net/minecraft/server/level/ChunkMap getChunks ()Ljava/lang/Iterable;
+# block growths: the probability of a random block match that targets the block itself
+accessible field net/minecraft/world/level/levelgen/structure/templatesystem/RandomBlockMatchTest probability F
+
 # farm_animals growth (entity spawning)
-accessible field net/minecraft/server/level/ChunkMap visibleChunkMap Lit/unimi/dsi/fastutil/longs/Long2ObjectLinkedOpenHashMap;
 accessible field net/minecraft/server/level/ServerLevel entityManager Lnet/minecraft/world/level/entity/PersistentEntitySectionManager;
-accessible field net/minecraft/util/ClassInstanceMultiMap byClass Ljava/util/Map;
-accessible field net/minecraft/world/level/entity/EntitySection storage Lnet/minecraft/util/ClassInstanceMultiMap;
 accessible field net/minecraft/world/level/entity/LevelEntityGetterAdapter sectionStorage Lnet/minecraft/world/level/entity/EntitySectionStorage;
 
 # Snow! Real Magic

@@ -30,7 +30,6 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.At.Shift;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import com.immersive_nature.fluids.FFBucketItem;
-import com.immersive_nature.fluids.FlowingFluids;
 
 @Mixin({Bootstrap.class})
 public abstract class MixinCauldronInteraction {

@@ -30,17 +30,8 @@ public class XYZColor extends BaseColor<XYZColor> {
         return v3;
     }
 
-    public XYZColor withX(float x) {
-        return new XYZColor(x, y(), z(), alpha());
-    }
 
-    public XYZColor withY(float y) {
-        return new XYZColor(x(), y, z(), alpha());
-    }
 
-    public XYZColor withZ(float z) {
-        return new XYZColor(x(), y(), z, alpha());
-    }
 
     public XYZColor withAlpha(float alpha) {
         return new XYZColor(x(), y(), z(), alpha);

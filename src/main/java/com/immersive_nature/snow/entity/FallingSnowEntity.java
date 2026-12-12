@@ -32,10 +32,10 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Half;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
-import com.immersive_nature.snow.CoreModule;
+import com.immersive_nature.reg.ModSnow;
 import com.immersive_nature.snow.Hooks;
-import com.immersive_nature.snow.network.SLavaSmokeEffectPacket;
-import com.immersive_nature.snow.util.CommonProxy;
+import com.immersive_nature.network.SLavaSmokeEffectPacket;
+import com.immersive_nature.snow.SnowRules;
 
 // FallingBlockEntity
 public class FallingSnowEntity extends Entity {
@@ -50,7 +50,7 @@ public class FallingSnowEntity extends Entity {
 	private int layers;
 
 	public FallingSnowEntity(Level worldIn) {
-		this(CoreModule.ENTITY.get(), worldIn);
+		this(ModSnow.ENTITY.get(), worldIn);
 	}
 
 	public FallingSnowEntity(EntityType<? extends FallingSnowEntity> type, Level worldIn) {
@@ -93,7 +93,7 @@ public class FallingSnowEntity extends Entity {
 					prevPos = pos;
 					BlockState state = level.getBlockState(pos);
 					// falling snow that lands in water just melts in it (the fluid check below)
-					if (CommonProxy.isHot(state.getFluidState(), level, pos)) {
+					if (SnowRules.isHot(state.getFluidState(), level, pos)) {
 						SLavaSmokeEffectPacket.send((ServerLevel) level, pos.above());
 						discard();
 						return;
@@ -197,7 +197,7 @@ public class FallingSnowEntity extends Entity {
 	@Override
 	@NotNull
 	public Packet<ClientGamePacketListener> getAddEntityPacket() {
-		return CommonProxy.getAddEntityPacket(this);
+		return SnowRules.getAddEntityPacket(this);
 	}
 
 	@Override

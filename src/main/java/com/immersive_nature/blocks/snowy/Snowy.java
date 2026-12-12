@@ -4,7 +4,6 @@ import com.google.common.base.Suppliers;
 import com.google.common.collect.BiMap;
 import com.google.common.collect.ImmutableBiMap;
 import com.immersive_nature.reg.ModBlocks;
-import com.immersive_nature.util.TemperatureManager;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -110,7 +109,7 @@ public interface Snowy {
                 return;
             }
         }
-        if (!level.getBlockState(pos.above()).is(BlockTags.SNOW) && TemperatureManager.canSnowMelt(pos, level)) {
+        if (!level.getBlockState(pos.above()).is(BlockTags.SNOW) && !com.immersive_nature.seasons.Climate.isCold(level, pos)) {
             level.setBlockAndUpdate(pos, unSnowy.get());
         }
     }

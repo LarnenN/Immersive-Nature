@@ -57,17 +57,8 @@ public class RGBColor extends BaseColor<RGBColor> {
         return v3;
     }
 
-    public RGBColor withRed(float red) {
-        return new RGBColor(red, green(), blue(), alpha());
-    }
 
-    public RGBColor withGreen(float green) {
-        return new RGBColor(red(), green, blue(), alpha());
-    }
 
-    public RGBColor withBlue(float blue) {
-        return new RGBColor(red(), green(), blue, alpha());
-    }
 
     public RGBColor withAlpha(float alpha) {
         return new RGBColor(red(), green(), blue(), alpha);

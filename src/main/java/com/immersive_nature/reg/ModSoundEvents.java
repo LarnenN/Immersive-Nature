@@ -1,7 +1,5 @@
 package com.immersive_nature.reg;
 
-import com.immersive_nature.ImmersiveNature;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import org.jetbrains.annotations.NotNull;
 

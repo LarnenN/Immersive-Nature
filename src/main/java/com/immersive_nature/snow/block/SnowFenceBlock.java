@@ -16,7 +16,7 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import com.immersive_nature.snow.CoreModule;
+import com.immersive_nature.reg.ModSnow;
 import com.immersive_nature.snow.Hooks;
 import com.immersive_nature.snow.block.entity.SnowCoveredBlockEntity;
 
@@ -64,10 +64,10 @@ public class SnowFenceBlock extends FenceBlock implements WaterLoggableSnowVaria
 
 	@Override
 	public String getDescriptionId() {
-		if (CoreModule.FENCE.is(this)) {
+		if (ModSnow.FENCE.is(this)) {
 			return super.getDescriptionId();
 		} else {
-			return CoreModule.FENCE.get().getDescriptionId();
+			return ModSnow.FENCE.get().getDescriptionId();
 		}
 	}
 

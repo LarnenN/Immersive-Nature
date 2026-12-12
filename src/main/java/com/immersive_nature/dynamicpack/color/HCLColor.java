@@ -4,7 +4,6 @@ package com.immersive_nature.dynamicpack.color;
 import net.minecraft.util.Mth;
 
 import java.util.Arrays;
-import java.util.stream.Stream;
 
 //Polar LAB
 public class HCLColor extends BaseColor<HCLColor> {
@@ -34,13 +33,7 @@ public class HCLColor extends BaseColor<HCLColor> {
         return v3;
     }
 
-    public HCLColor withHue(float hue) {
-        return new HCLColor(hue, chroma(), luminance(), alpha());
-    }
 
-    public HCLColor withChroma(float chroma) {
-        return new HCLColor(hue(), chroma, luminance(), alpha());
-    }
 
     public HCLColor withLuminance(float luminance) {
         return new HCLColor(hue(), chroma(), luminance, alpha());

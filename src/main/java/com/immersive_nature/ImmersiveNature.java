@@ -2,25 +2,47 @@ package com.immersive_nature;
 
 import com.immersive_nature.configs.ClientConfigs;
 import com.immersive_nature.configs.CommonConfigs;
+import com.immersive_nature.configs.ConfigCommand;
 import com.immersive_nature.data.block_growths.BlockGrowthHandler;
 import com.immersive_nature.data.fluid_generators.FluidGeneratorsHandler;
 import com.immersive_nature.data.fluid_generators.ModFluidGenerators;
 import com.immersive_nature.data.position_tests.ModPositionRuleTests;
+import com.immersive_nature.desirepaths.DesirePaths;
 import com.immersive_nature.dynamicpack.ServerDynamicResourcesHandler;
+import com.immersive_nature.events.FireEvents;
+import com.immersive_nature.events.InteractionEvents;
 import com.immersive_nature.events.ModLootInjects;
-import com.immersive_nature.network.ModNetwork;
-import com.immersive_nature.reg.*;
+import com.immersive_nature.fluids.FlowingFluidsInit;
+import com.immersive_nature.fluids.RainWater;
+import com.immersive_nature.integrations.DynamicSeedLootModifier;
+import com.immersive_nature.integrations.Weather2Compat;
 import com.immersive_nature.lib.BlockTypes;
 import com.immersive_nature.lib.RegistryJsonReloadListener;
+import com.immersive_nature.network.ModNetwork;
+import com.immersive_nature.reg.*;
+import com.immersive_nature.seasons.Climate;
+import com.immersive_nature.seasons.SeasonClock;
+import com.immersive_nature.seasons.SeasonalAnimals;
+import com.immersive_nature.snow.SnowRules;
+import com.immersive_nature.snow.memory.SnowMemory;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.TagsUpdatedEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.fml.ModList;
+import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import net.minecraftforge.fml.loading.FMLEnvironment;
+import net.minecraftforge.registries.ForgeRegistries;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+/**
+ * Immersive Nature: the one place everything starts from. Authors of the mods it grew from: MehVahdJukaar, Ordana,
+ * Keybounce (Immersive Weathering), Snownee (Snow! Real Magic), Traben (Flowing Fluids) and the others in ATTRIBUTIONS.
+ */
+@Mod(ImmersiveNature.MOD_ID)
 public class ImmersiveNature {
 
     public static final String MOD_ID = "immersive_nature";
@@ -31,7 +53,7 @@ public class ImmersiveNature {
         return new ResourceLocation(MOD_ID, name);
     }
 
-    public static void commonInit() {
+    public ImmersiveNature() {
         IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
         CommonConfigs.init();
         if (FMLEnvironment.dist.isClient()) {
@@ -50,6 +72,7 @@ public class ImmersiveNature {
 
         ModNetwork.init();
 
+        // everything registered goes through Registration: these classes queue their entries when they load
         ModBlocks.init();
         ModItems.init();
         ModEntities.init();
@@ -57,6 +80,11 @@ public class ImmersiveNature {
         ModRuleTests.init();
         ModFeatures.init();
         ModSoundEvents.init();
+        ModSnow.init();
+        // Dynamic Trees: seeds from leaf piles
+        Registration.<com.mojang.serialization.Codec<? extends net.minecraftforge.common.loot.IGlobalLootModifier>,
+                com.mojang.serialization.Codec<DynamicSeedLootModifier>>register(
+                "dynamic_tree_seeds", DynamicSeedLootModifier.CODEC, ForgeRegistries.Keys.GLOBAL_LOOT_MODIFIER_SERIALIZERS);
         Registration.register(modBus);
         BlockTypes.init(modBus);
 
@@ -64,13 +92,41 @@ public class ImmersiveNature {
         BlockGrowthHandler.RELOAD_INSTANCE.getClass();
         FluidGeneratorsHandler.RELOAD_INSTANCE.getClass();
         RegistryJsonReloadListener.init();
+
+        // snow (based on Snow! Real Magic) and fluids (based on Flowing Fluids)
+        SnowRules.init();
+        SnowMemory.init(modBus);
+        new FlowingFluidsInit();
+        Weather2Compat.init();
+        DesirePaths.init();
+
+        // right clicks on blocks, axe stripping (bark), the hanging roots item
+        InteractionEvents.init(modBus);
+        // Dynamic Trees: our soils and charred trees
+        if (ModList.get().isLoaded("dynamictrees")) {
+            try {
+                Class.forName("com.ferreusveritas.dynamictrees.api.registry.RegistryHandler").getMethod("setup", String.class).invoke(null, MOD_ID);
+            } catch (Throwable e) {
+                LOGGER.error("Failed to register Immersive Nature soils with Dynamic Trees", e);
+            }
+        }
+
+        SeasonalAnimals.init();
+        MinecraftForge.EVENT_BUS.addListener((TagsUpdatedEvent e) -> Climate.clearBiomeCaches());
+        RainWater.init();
+        // water bottles put fire out, punching fire hurts, burning arrows light fires
+        FireEvents.init();
+        // the season follows the time of the world (Serene Seasons)
+        SeasonClock.init();
+        // /immersive_nature config: every option of the config file, changed in game
+        ConfigCommand.init();
     }
 
-    public static void setup() {
+    private static void setup() {
         ModPositionRuleTests.register();
         ModFluidGenerators.register();
         ModCompostable.register();
         ModWaxables.register();
+        ModSnow.setup();
     }
-
 }

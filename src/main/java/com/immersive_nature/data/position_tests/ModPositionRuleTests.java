@@ -13,17 +13,9 @@ public class ModPositionRuleTests {
     static {
         var b = new HashMap<String , IPositionRuleTest.Type<?>>();
 
-        b.put(TemperatureMatchTest.TYPE.name(), TemperatureMatchTest.TYPE);
-        b.put(PosRandomTest.TYPE.name(), PosRandomTest.TYPE);
-        b.put(OrTest.TYPE.name(), OrTest.TYPE);
-        b.put(NandTest.TYPE.name(), NandTest.TYPE);
-        b.put(AndTest.TYPE.name(), AndTest.TYPE);
         b.put(IsDayTest.TYPE.name(), IsDayTest.TYPE);
         b.put(ColdTest.TYPE.name(), ColdTest.TYPE);
         b.put(WarmTest.TYPE.name(), WarmTest.TYPE);
-        b.put(HeightTest.TYPE.name(), HeightTest.TYPE);
-        b.put(EntityTest.TYPE.name(), EntityTest.TYPE);
-        b.put(LightTest.TYPE.name(), LightTest.TYPE);
         b.put(BiomeSetMatchTest.TYPE.name(), BiomeSetMatchTest.TYPE);
         b.put(BlockTest.TYPE.name(), BlockTest.TYPE);
 

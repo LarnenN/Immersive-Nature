@@ -1,6 +1,5 @@
 package com.immersive_nature.reg;
 
-import com.immersive_nature.ImmersiveNature;
 import com.immersive_nature.entities.FallingIcicleEntity;
 import com.immersive_nature.entities.FallingLayerEntity;
 import com.immersive_nature.entities.FallingPropaguleEntity;

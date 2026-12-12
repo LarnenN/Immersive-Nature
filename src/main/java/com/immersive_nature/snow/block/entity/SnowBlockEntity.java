@@ -12,7 +12,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraftforge.client.model.data.ModelData;
 import net.minecraftforge.client.model.data.ModelProperty;
-import com.immersive_nature.snow.CoreModule;
+import com.immersive_nature.reg.ModSnow;
 import com.immersive_nature.snow.block.SnowVariant;
 
 public class SnowBlockEntity extends SyncedBlockEntity {
@@ -34,7 +34,7 @@ public class SnowBlockEntity extends SyncedBlockEntity {
 	protected ModelData modelData;
 
 	public SnowBlockEntity(BlockPos pos, BlockState state) {
-		this(CoreModule.TILE.get(), pos, state);
+		this(ModSnow.TILE.get(), pos, state);
 	}
 
 	public SnowBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {

@@ -5,7 +5,6 @@ import com.immersive_nature.blocks.sandy.Sandy;
 import com.immersive_nature.data.block_growths.TickSource;
 import com.immersive_nature.reg.ModBlocks;
 import com.immersive_nature.reg.ModTags;
-import com.immersive_nature.util.TemperatureManager;
 import com.immersive_nature.util.WeatheringHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -42,7 +41,7 @@ public class SandGrowth extends BuiltinBlockGrowth {
         if (com.immersive_nature.util.NatureWeather.isStrongSandstormAt(level, pos)) chance *= com.immersive_nature.configs.CommonConfigs.STORM_WEATHERING_MULTIPLIER.get().floatValue();
         if (!(chance >= 1 || level.random.nextFloat() < chance)) return;
 
-        if (TemperatureManager.hasSandstorm(level, pos)) {
+        if (com.immersive_nature.util.NatureWeather.isSandstormAt(level, pos)) {
             var sandyBlock = Sandy.getSandy(state);
 
             RandomSource random = level.random;

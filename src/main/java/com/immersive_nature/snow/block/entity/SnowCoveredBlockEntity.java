@@ -11,14 +11,14 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import com.immersive_nature.snow.CoreModule;
+import com.immersive_nature.reg.ModSnow;
 import com.immersive_nature.snow.Hooks;
 import com.immersive_nature.snow.block.WatcherSnowVariant;
 
 public class SnowCoveredBlockEntity extends SnowBlockEntity {
 
 	public SnowCoveredBlockEntity(BlockPos pos, BlockState state) {
-		super(CoreModule.TEXTURE_TILE.get(), pos, state);
+		super(ModSnow.TEXTURE_TILE.get(), pos, state);
 		options.renderOverlay = true; // stairs does not implement WatcherSnowVariant
 	}
 
