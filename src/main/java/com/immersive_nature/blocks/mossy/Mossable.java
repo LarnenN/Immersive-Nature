@@ -112,8 +112,17 @@ public interface Mossable extends Weatherable {
     /** Immersive Nature: moss doesn't grow in the frost (config seasons.cold_plant_growth); only looked up after a successful roll. */
     static boolean mossStopsInCold(ServerLevel level, BlockPos pos, RandomSource random) {
         float f = CommonConfigs.COLD_PLANT_GROWTH.get().floatValue();
-        if (f >= 1 || !com.immersive_nature.seasons.Climate.isCold(level, pos)) return false;
+        // not in caves and other places no daylight reaches
+        if (f >= 1 || level.getBrightness(net.minecraft.world.level.LightLayer.SKY, pos) == 0 && noSkyAround(level, pos)
+                || !com.immersive_nature.seasons.Climate.isCold(level, pos)) return false;
         return random.nextFloat() >= f;
+    }
+
+    private static boolean noSkyAround(ServerLevel level, BlockPos pos) {
+        for (Direction d : Direction.values()) {
+            if (level.getBrightness(net.minecraft.world.level.LightLayer.SKY, pos.relative(d)) > 0) return false;
+        }
+        return true;
     }
 
     static float mossChance(float base, ServerLevel level, BlockPos pos) {

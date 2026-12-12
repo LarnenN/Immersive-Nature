@@ -131,6 +131,10 @@ public final class Climate {
      * (summer or the tropical dry season faster, winter slower).
      */
     public static float fireSpeed(Level level, BlockPos pos) {
+        // only in the worlds with seasons (not in the Nether: its "hot" biomes would make every fire there race)
+        if (!ModConfig.seasons.isDimensionWhitelisted(level.dimension())) {
+            return 1;
+        }
         Holder<Biome> biome = com.immersive_nature.util.TickingChunk.biome(level, pos);
         float effect = CommonConfigs.FIRE_TEMPERATURE_EFFECT.get().floatValue();
         float speed = effect == 0 ? 1 : net.minecraft.util.Mth.clamp(1 + (temperature(level, pos, biome) - 0.8f) * effect, 0.5f, 2);
