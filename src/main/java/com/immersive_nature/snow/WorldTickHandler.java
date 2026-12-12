@@ -116,17 +116,15 @@ public class WorldTickHandler {
 	}
 
 	private static void doMelt(ServerLevel level, MutableBlockPos pos, Holder<Biome> biome) {
-		// Immersive Nature: in the warm season the frozen water thaws, the topmost first
-		if (SereneSeasonsCompat.isWarmSeasonAt(level, biome) && level.random.nextInt(4) == 0) {
+		// Immersive Nature: where Serene Seasons makes it too warm for snow, the frozen water thaws, the topmost first
+		boolean warm = CommonProxy.snowAndIceMeltInWarmBiomes(level.dimension(), biome) && !CommonProxy.coldEnoughToSnow(level, pos, biome);
+		if (warm && level.random.nextInt(4) == 0) {
 			SnowMemory.meltTopIce(level, pos);
 		}
 		BlockState state = level.getBlockState(pos);
 		if (state.getBlock() instanceof IceBlock ice) {
-			if (CommonProxy.snowAndIceMeltInWarmBiomes(level.dimension(), biome) && !CommonProxy.coldEnoughToSnow(level, pos, biome)) {
-				// in a cold biome only the warm season makes it warm: there only frozen water thaws, not glaciers or placed ice
-				if (!SereneSeasonsCompat.coldEnoughToSnow(level, pos, biome) || SnowMemory.isTrackedIce(level, pos)) {
-					ice.melt(state, level, pos);
-				}
+			if (warm) {
+				ice.melt(state, level, pos);
 			}
 			return;
 		}

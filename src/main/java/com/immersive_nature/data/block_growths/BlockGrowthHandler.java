@@ -136,9 +136,8 @@ public class BlockGrowthHandler extends RegistryJsonReloadListener {
 
                 TickSource source = TickSource.CLEAR_SKY;
                 if (isRaining && com.immersive_nature.util.NatureWeather.precipitatesAt(level, targetPos)) {
-                    Biome biome = com.immersive_nature.util.TickingChunk.biome(level, targetPos).value();
-                    Biome.Precipitation precipitation = biome.getPrecipitationAt(targetPos);
-                    source = precipitation == Biome.Precipitation.SNOW ? TickSource.SNOW : TickSource.RAIN;
+                    // snow or rain by the Serene Seasons temperature of the current season
+                    source = com.immersive_nature.seasons.Climate.isCold(level, targetPos) ? TickSource.SNOW : TickSource.RAIN;
                 } else if (isRaining && com.immersive_nature.util.NatureWeather.extraSnowstormAt.test(level, targetPos)) {
                     source = TickSource.SNOW; // Weather2 snowstorm
                 } else if (isRaining && com.immersive_nature.util.NatureWeather.extraSandstormAt.test(level, targetPos)) {

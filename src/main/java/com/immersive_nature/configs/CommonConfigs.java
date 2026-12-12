@@ -503,7 +503,6 @@ public class CommonConfigs {
                 .define("weather2_snowstorm_snow", (double) Snow.weather2SnowstormSnow, 0, 16);
         BAKE.add(() -> Snow.weather2SnowstormSnow = w2snow.get().floatValue());
         bool(b, "freeze_water_during_snowfall", "During snowfall the whole surface of still water in cold biomes freezes, not only its edges", Snow.freezeDuringSnowfall, v -> Snow.freezeDuringSnowfall = v);
-        bool(b, "warm_season_melting", "With Serene Seasons: from late spring to early autumn all snow and the ice made by freezing melts, also in cold biomes, and no new snow piles up", Snow.warmSeasonMelting, v -> Snow.warmSeasonMelting = v);
         b.pop();
         b.push("memory");
         bool(b, "enabled", "Snow memory: the world remembers how much snow lies on the ground. Chunks that were not loaded (or too far from players for snowfall) get the snow that fell or melted meanwhile when they load, so every chunk matches the snow around players. Spots a player cleared are not filled again by the same snowfall", Snow.memoryEnabled, v -> Snow.memoryEnabled = v);
@@ -640,7 +639,6 @@ public class CommonConfigs {
         public static int blizzardMultiplier = 3;
         public static float weather2SnowstormSnow = 3;
         public static boolean freezeDuringSnowfall = true;
-        public static boolean warmSeasonMelting = true;
         public static boolean memoryEnabled = true;
 
         public static boolean canPlaceSnowInBlock() {
