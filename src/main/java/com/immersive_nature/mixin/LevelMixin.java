@@ -36,7 +36,9 @@ public abstract class LevelMixin implements FFFlowListenerLevel {
         if (!(self instanceof ServerLevel level) || !Weather2Compat.stormRainsAt(level, pos)) return;
         if (!level.canSeeSky(pos)) return;
         if (level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, pos).getY() > pos.getY()) return;
-        if (com.immersive_nature.util.TickingChunk.biome(level, pos).value().getPrecipitationAt(pos) == Biome.Precipitation.RAIN) cir.setReturnValue(true);
+        // rain, not snow, by the Serene Seasons temperature of the current season
+        net.minecraft.core.Holder<Biome> biome = com.immersive_nature.util.TickingChunk.biome(level, pos);
+        if (biome.value().hasPrecipitation() && !com.immersive_nature.seasons.Climate.isCold(level, pos, biome)) cir.setReturnValue(true);
     }
 
     // water arriving at a block (WaterTouches)

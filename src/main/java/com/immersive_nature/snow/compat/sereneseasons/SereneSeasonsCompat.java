@@ -18,34 +18,22 @@ import sereneseasons.season.SeasonHooks;
 public class SereneSeasonsCompat {
 
 	/**
-	 * Immersive Nature: the warm part of the year (late spring, summer, early autumn). Then all snow melts and the ice
-	 * made by freezing thaws, also in cold biomes, and no snow piles up (config snow.accumulation.warm_season_melting).
+	 * Immersive Nature: whether the world counts as warm for the snow memory of unloaded chunks: a temperate biome
+	 * (plains, 0.8) with the Serene Seasons temperature change of the current sub-season is too warm for snow.
+	 * Cold biomes keep their snow anyway: the memory never melts a column that is still cold.
 	 */
 	public static boolean isWarmSeason(Level level) {
-		if (!Snow.warmSeasonMelting || !ModConfig.seasons.isDimensionWhitelisted(level.dimension())) {
+		if (!ModConfig.seasons.isDimensionWhitelisted(level.dimension())) {
 			return false;
 		}
 		Season.SubSeason s = SeasonHelper.getSeasonState(level).getSubSeason();
-		return s == Season.SubSeason.LATE_SPRING || s.getSeason() == Season.SUMMER || s == Season.SubSeason.EARLY_AUTUMN;
+		SeasonsConfig.SeasonProperties p = ModConfig.seasons.getSeasonProperties(s);
+		return p == null || 0.8f + p.biomeTempAdjustment() >= 0.15f;
 	}
 
-	public static boolean isWarmSeasonAt(Level level, Holder<Biome> biome) {
-		return isWarmSeason(level) && !biome.is(ModTags.Biomes.BLACKLISTED_BIOMES);
-	}
-
+	/** Snow and ice melt wherever Serene Seasons says it is too warm for snow now (the biome in the current season). */
 	public static boolean shouldMelt(Level level, BlockPos pos, Holder<Biome> biome) {
-		if (isWarmSeasonAt(level, biome)) {
-			return true;
-		}
-		if (!snowAndIceMeltInWarmBiomes(level.dimension(), biome)) {
-			return false;
-		}
-		Season.SubSeason subSeason = SeasonHelper.getSeasonState(level).getSubSeason();
-		SeasonsConfig.SeasonProperties meltInfo = ModConfig.seasons.getSeasonProperties(subSeason);
-		if (meltInfo == null) {
-			return false;
-		}
-		return meltInfo.meltChance() > 0 && meltInfo.meltRolls() > 0 && !coldEnoughToSnow(level, pos, biome);
+		return snowAndIceMeltInWarmBiomes(level.dimension(), biome) && !coldEnoughToSnow(level, pos, biome);
 	}
 
 	public static boolean snowAndIceMeltInWarmBiomes(ResourceKey<Level> dimension, Holder<Biome> biome) {
@@ -61,8 +49,9 @@ public class SereneSeasonsCompat {
 		return true;
 	}
 
+	/** Cold enough for snow here in the current season: the same answer as everywhere else in the mod (Climate). */
 	public static boolean coldEnoughToSnow(LevelReader level, BlockPos pos, Holder<Biome> biome) {
-		return SeasonHooks.getPrecipitationAtTickIceAndSnowHook(level, biome.value(), pos) == Biome.Precipitation.SNOW;
+		return com.immersive_nature.seasons.Climate.isCold(level, pos, biome);
 	}
 
 	public static boolean isWinter(Level level, BlockPos pos, Holder<Biome> biome) {
@@ -82,8 +71,9 @@ public class SereneSeasonsCompat {
 			return;
 		}
 		Season.SubSeason subSeason = SeasonHelper.getSeasonState(level).getSubSeason();
-		// we assume that winter is always snowy; in the warm season everything melts, so it ticks as often as winter
-		if (subSeason.getSeason() == Season.WINTER || isWarmSeason(level)) {
+		// we assume that winter is always snowy, so it ticks as often as it can; in the other seasons Serene Seasons'
+		// melt settings decide how often
+		if (subSeason.getSeason() == Season.WINTER) {
 			if (level.random.nextInt(Snow.weatherTickSlowness) == 0) {
 				action.run();
 			}

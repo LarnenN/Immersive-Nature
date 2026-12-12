@@ -395,7 +395,11 @@ public final class SnowMemory extends SavedData {
                     }
                     addLayers(level, x, z, p, Math.min(to - layers, to - from));
                 } else if (layers > to) {
-                    // melting brings the column down to the depth around, also the snow that fell there meanwhile
+                    // melting brings the column down to the depth around, also the snow that fell there meanwhile;
+                    // where it is still cold (Serene Seasons) the snow stays
+                    if (CommonProxy.coldEnoughToSnow(level, p, level.getBiome(p))) {
+                        continue;
+                    }
                     removeLayers(level, x, z, p, layers - to);
                 }
             }

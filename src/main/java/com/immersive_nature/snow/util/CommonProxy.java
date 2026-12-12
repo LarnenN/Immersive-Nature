@@ -147,14 +147,8 @@ public class CommonProxy {
 	}
 
 	public static boolean coldEnoughToSnow(LevelReader level, BlockPos pos, Holder<Biome> biome) {
-		if (sereneseasons) {
-			// Immersive Nature: in the warm season snow never piles up, it melts
-			if (level instanceof Level l && SereneSeasonsCompat.isWarmSeasonAt(l, biome)) {
-				return false;
-			}
-			return SereneSeasonsCompat.coldEnoughToSnow(level, pos, biome);
-		}
-		return biome.value().coldEnoughToSnow(pos);
+		// Immersive Nature: always the Serene Seasons temperature of the current season (Climate)
+		return com.immersive_nature.seasons.Climate.isCold(level, pos, biome);
 	}
 
 	public static boolean isWinter(Level level, BlockPos pos, Holder<Biome> biome) {

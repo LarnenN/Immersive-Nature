@@ -45,7 +45,7 @@ public final class SnowCommands {
             sb.append(String.format(", measured around players %.2f", m.average));
         }
         sb.append("\nSnowfall #").append(m.stormId).append(m.storming ? " is falling (since " + (level.getGameTime() - m.stormStart) / 20 + " s)" : " is over");
-        sb.append(", warm season: ").append(SereneSeasonsCompat.isWarmSeason(level) ? "yes" : "no");
+        sb.append(", too warm for snow on plains: ").append(SereneSeasonsCompat.isWarmSeason(level) ? "yes" : "no");
         sb.append(", loaded chunks: ").append(m.loadedChunks(level));
         int n = 0;
         for (var it = m.storms.descendingIterator(); it.hasNext() && n < 3; n++) {
