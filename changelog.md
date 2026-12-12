@@ -1,5 +1,61 @@
 # Immersive Nature changelog
 
+## 2.0.0
+### Added
+#### Seasons and climate
+- Climate by biome (config section `climate`): evaporation follows the biome temperature, rain water and snowfall follow the biome wetness, snow melts by temperature and season. Per-biome lists (`biome_evaporation`, `biome_rain`, `biome_snowfall`, `biome_snow_melt`) override the values worked out from the biome, for example for deserts.
+- Melting snow leaves water: 1/8 block per layer with a chance, at the spot or at the foot of the pile (`climate.snow_meltwater`). No meltwater next to torches and other light sources.
+- Plants (grass, flowers, saplings, mushrooms, vines, moss) don't grow where it is cold enough to snow (`seasons.cold_plant_growth`). In caves they keep growing in winter.
+- Fire burns and spreads faster in summer and in hot biomes, slower in winter and in cold ones (`climate.fire_temperature_effect`, `summer_fire_speed`, `winter_fire_speed`). Snowfall puts fire out like rain (`climate.snowfall_puts_out_fire`). Outside the season dimensions (the Nether) fire is unchanged.
+- In winter cold-loving animals (rabbits, foxes, polar bears, wolves, goats) spawn more often and the others less, only from the biome's own spawn list (`seasons.cold_animals`, `winter_cold_animal_spawn`, `winter_other_animal_spawn`).
+- Seasonal speeds for path decay, mud drying, spider webs, farm animals and farmland decay (`seasons.seasonal_world_changes`).
+- Oceans and rivers freeze only along the shore: 1 block wide, 2 in mid winter, 3 in late winter. Lakes freeze fully.
+- Frost also forms on walls, ceilings and windows, but not in lit (warm) rooms. It melts through the morning and stays in the shade where it is cold enough to snow. Outside snowy biomes frost forms 4 times less often.
+
+#### World changes (instead of Overgrowth)
+- Spider webs in dark corners of rooms built of planks and stone bricks.
+- Empty farmland slowly turns back into dirt; planted farmland and its crops are left alone.
+- Small lava pools cool into cobblestone; mud away from water dries into dirt; dirt paths nobody walks on turn back into dirt; nylium spreads onto netherrack; grass spawns the animals of its biome now and then.
+
+#### Fire
+- Fire spreads to thick Dynamic Trees trunks and chars them; the fire on the trunk sides is drawn in tiles instead of one stretched texture.
+
+#### Buildings
+- Lived-in places weather slower: moss, cracks and rust on blocks lit by torches, lanterns and other light sources happen 4 times less often, and cobwebs appear only in dark rooms (config section `lit_buildings`: `weathering_multiplier`, `light_level`, `webs_need_darkness`).
+
+#### Biomes O' Plenty
+- Hand-drawn textures for thin red, orange and yellow maple leaf piles.
+
+### Changed
+- All snow, ice and weather temperature comes from Serene Seasons: snow and ice melt wherever it is too warm for snow, so cold biomes keep their snow and ice all year.
+- Campfires start with 6000 ticks of fuel and hold up to 20000 (were 4000 and 8000); how much faster they burn in the rain is set by `fire.campfires.rain_fuel_multiplier`.
+- Autumn leaf fall x1.5 (was x3), summer evaporation x1.5 (was x2).
+- Mulch uses the Serene Seasons temperature instead of a hot biome tag.
+
+### Removed
+- The Overgrowth system (its mechanics are now block growths, see above).
+- Our own warm season and `snow.accumulation.warm_season_melting` (melting follows Serene Seasons).
+- Config options that did nothing: `melt_in_warm_biomes` and the client falling leaf particle options.
+- 16 unused tags, 8 unused block growth position tests (`and`, `or`, `nand`, `height`, `entity`, `light`, `pos_random`, `temperature_range`), unused models and the Fabric Seasons compat tag.
+- The bark item for woods that can't be stripped (charred wood).
+
+### Fixed
+- Cold-loving animals never spawned in winter.
+- Snow melting in warm weather made every weather column do up to 7 times more work; now only spots with snow repeat the melting.
+- Each wood drops and repairs with its own bark again (the generic bark is only for woods without one).
+- Fulgurite drops itself when mined with a pickaxe.
+- Snowfall frosts grass and ferns again.
+- Falling icicles fall all the way and hurt what they land on (they used to shatter right away).
+- Rooted dirt and rooted grass spread only within 2 blocks of a living tree trunk (they spread everywhere).
+- Snow memory no longer melts columns that are still cold.
+- Missing names: cherry and mangrove leaf piles, cherry, bamboo and mangrove bark; Biomes O' Plenty wood names in Russian and Ukrainian.
+
+### Code cleanup
+- One entry point and one registration; the snow, fluids, desire paths, config command and compat code sorted into their own packages.
+- Mixins sorted by topic (block, plants, fire, entity, world, fluids, snow, compat, client); several merged; compat mixins are skipped when their mod is missing (no more class loading warnings).
+- Dead code, unused methods, accessors and imports removed.
+- All PNG files re-packed without metadata (pixels unchanged).
+
 ## 1.9.0
 ### Required
 - Serene Seasons 9.1.0.3 or newer is now required. Serene Seasons Fix is marked incompatible (its season clock is built in).
