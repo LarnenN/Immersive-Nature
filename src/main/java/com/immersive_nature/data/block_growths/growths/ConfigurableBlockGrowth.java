@@ -223,7 +223,9 @@ public class ConfigurableBlockGrowth implements IBlockGrowth {
                     }
                 }
             }
-            immersiveNature$stopsInCold = plant && !coldOnly;
+            // growths that only run while it snows (frost on grass and ferns in snowfall) are cold weather, not plants
+            boolean snowOnly = !this.tickSources.isEmpty() && this.tickSources.stream().allMatch(s -> s == TickSource.SNOW);
+            immersiveNature$stopsInCold = plant && !coldOnly && !snowOnly;
         }
         return immersiveNature$stopsInCold;
     }
