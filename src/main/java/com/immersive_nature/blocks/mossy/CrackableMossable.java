@@ -35,7 +35,7 @@ public interface CrackableMossable extends Mossable, Crackable {
         float roll = random.nextFloat();
         float moss = Mossable.mossChance(base, serverLevel, pos);
         float crack = Crackable.crackChance(base);
-        if (roll < Math.max(moss, crack)) {
+        if (roll < Math.max(moss, crack) && !com.immersive_nature.util.BuildingWeathering.slowed(serverLevel, pos, random)) {
             boolean isMoss = roll < moss && !Mossable.mossStopsInCold(serverLevel, pos, random) && this.getMossSpreader().getWantedWeatheringState(true, pos, serverLevel);
             Optional<BlockState> opt = Optional.empty();
             if (isMoss) {

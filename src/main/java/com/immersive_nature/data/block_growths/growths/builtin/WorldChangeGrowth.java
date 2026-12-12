@@ -85,6 +85,9 @@ public class WorldChangeGrowth extends BuiltinBlockGrowth {
                 if (other == direction.getOpposite() || other == Direction.DOWN) continue;
                 BlockPos wall = air.relative(other);
                 if (!level.isLoaded(wall) || !level.getBlockState(wall).isCollisionShapeFullBlock(level, wall)) continue;
+                // no cobwebs in lit rooms (config lit_buildings.webs_need_darkness)
+                if (com.immersive_nature.configs.CommonConfigs.WEBS_NEED_DARKNESS.get()
+                        && level.getBrightness(net.minecraft.world.level.LightLayer.BLOCK, air) >= com.immersive_nature.configs.CommonConfigs.LIT_LIGHT_LEVEL.get()) return;
                 for (int i = 0; i <= 3; i++) {
                     BlockPos below = air.below(i);
                     if (!level.isLoaded(below) || !level.getBlockState(below).isAir()) return;
