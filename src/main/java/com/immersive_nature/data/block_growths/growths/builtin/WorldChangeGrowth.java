@@ -42,8 +42,6 @@ public class WorldChangeGrowth extends BuiltinBlockGrowth {
     private enum Kind { SPIDER_WEBS, FARMLAND_DECAY, LAVA_COOLING, PATH_DECAY, MUD_DRYING, NYLIUM_SPREAD, FARM_ANIMALS }
 
     private static final Direction[] DIRECTIONS = Direction.values();
-    private static final EntityType<?>[] ANIMALS = {EntityType.COW, EntityType.SHEEP, EntityType.CHICKEN, EntityType.PIG};
-
     private final Kind kind;
     private final String seasonName;
 
@@ -167,7 +165,12 @@ public class WorldChangeGrowth extends BuiltinBlockGrowth {
                 }
             }
         }
-        EntityType<?> type = ANIMALS[level.random.nextInt(ANIMALS.length)];
+        // an animal the biome spawns anyway, by its spawn weight in the current season (in winter cold animals are
+        // more likely); none if the biome spawns no animals
+        net.minecraft.world.level.biome.MobSpawnSettings.SpawnerData data =
+                com.immersive_nature.seasons.SeasonalAnimals.pick(level, com.immersive_nature.util.TickingChunk.biome(level, pos));
+        if (data == null) return;
+        EntityType<?> type = data.type;
         BlockPos at = pos.above();
         for (int i = 0; i < 2; i++) {
             Entity entity = type.create(level);

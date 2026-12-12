@@ -36,7 +36,7 @@ public interface CrackableMossable extends Mossable, Crackable {
         float moss = Mossable.mossChance(base, serverLevel, pos);
         float crack = Crackable.crackChance(base);
         if (roll < Math.max(moss, crack)) {
-            boolean isMoss = roll < moss && this.getMossSpreader().getWantedWeatheringState(true, pos, serverLevel);
+            boolean isMoss = roll < moss && !Mossable.mossStopsInCold(serverLevel, pos, random) && this.getMossSpreader().getWantedWeatheringState(true, pos, serverLevel);
             Optional<BlockState> opt = Optional.empty();
             if (isMoss) {
                 opt = this.getNextMossy(state);

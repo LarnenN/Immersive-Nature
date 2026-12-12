@@ -109,6 +109,13 @@ public interface Mossable extends Weatherable {
     }
 
     /** Moss grows faster while it rains on the block or right next to it. */
+    /** Immersive Nature: moss doesn't grow in the frost (config seasons.cold_plant_growth); only looked up after a successful roll. */
+    static boolean mossStopsInCold(ServerLevel level, BlockPos pos, RandomSource random) {
+        float f = CommonConfigs.COLD_PLANT_GROWTH.get().floatValue();
+        if (f >= 1 || !com.immersive_nature.seasons.Climate.isCold(level, pos)) return false;
+        return random.nextFloat() >= f;
+    }
+
     static float mossChance(float base, ServerLevel level, BlockPos pos) {
         double mult = CommonConfigs.MOSS_RAIN_MULTIPLIER.get();
         if (mult <= 1 || !com.immersive_nature.util.NatureWeather.isRaining(level)) return base;
@@ -121,7 +128,7 @@ public interface Mossable extends Weatherable {
 
     @Override
     default void tryWeather(BlockState state, ServerLevel serverLevel, BlockPos pos, RandomSource random) {
-        if (random.nextFloat() < mossChance(this.getWeatherChanceSpeed(), serverLevel, pos)) {
+        if (random.nextFloat() < mossChance(this.getWeatherChanceSpeed(), serverLevel, pos) && !mossStopsInCold(serverLevel, pos, random)) {
             Optional<BlockState> opt = Optional.empty();
             if (this.getMossSpreader().getWantedWeatheringState(true, pos, serverLevel)) {
                 opt = this.getNextMossy(state);

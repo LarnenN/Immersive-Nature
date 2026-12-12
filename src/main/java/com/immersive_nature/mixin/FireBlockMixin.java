@@ -47,6 +47,21 @@ public abstract class FireBlockMixin extends BaseFireBlock {
         return original.call(level, pos, fire, flags);
     }
 
+    /** Immersive Nature: fire burns and spreads faster when it is hot (summer, hot biomes), slower when it is cold */
+    @WrapOperation(method = "tick", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/server/level/ServerLevel;scheduleTick(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/Block;I)V"))
+    private void immersiveNature$seasonalFireSpeed(ServerLevel level, BlockPos pos, net.minecraft.world.level.block.Block block, int delay, Operation<Void> original) {
+        float speed = com.immersive_nature.seasons.Climate.fireSpeed(level, pos);
+        original.call(level, pos, block, net.minecraft.util.Mth.clamp(Math.round(delay / speed), 8, 120));
+    }
+
+    /** Immersive Nature: snowfall puts fire out like rain (Serene Seasons turns the rain into snow in the cold) */
+    @WrapOperation(method = "tick", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/world/level/block/FireBlock;isNearRain(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;)Z"))
+    private boolean immersiveNature$snowPutsOutFire(FireBlock fire, Level level, BlockPos pos, Operation<Boolean> original) {
+        return original.call(fire, level, pos) || com.immersive_nature.seasons.Climate.isSnowingNear(level, pos);
+    }
+
     /** fire burnt the block away: ModEvents.onFireConsume may leave charred wood or ash instead of air */
     @WrapOperation(method = "tryCatchFire", remap = false, require = 0,
             at = @At(value = "INVOKE", remap = true,

@@ -197,6 +197,38 @@ public class ConfigurableBlockGrowth implements IBlockGrowth {
         return immersiveNature$plantGrowth;
     }
 
+    private Boolean immersiveNature$stopsInCold = null;
+
+    /** Plants: growth on grass, or growth that makes plants (bushes, flowers, saplings, mushrooms, vines, moss), not underwater ones and not cold-only growths (frost). */
+    private boolean immersiveNature$stopsInCold() {
+        if (immersiveNature$stopsInCold == null) {
+            boolean coldOnly = false;
+            for (IPositionRuleTest t : this.positionTests) {
+                if (com.immersive_nature.data.position_tests.ModPositionRuleTests.requiresCold(t)) {
+                    coldOnly = true;
+                    break;
+                }
+            }
+            boolean plant = immersiveNature$isPlantGrowth();
+            if (!plant) {
+                for (Block b : this.possibleBlocks) {
+                    if (b instanceof net.minecraft.world.level.block.LiquidBlockContainer && !(b instanceof net.minecraft.world.level.block.SaplingBlock)) {
+                        continue;
+                    }
+                    if (b instanceof net.minecraft.world.level.block.BushBlock || b instanceof net.minecraft.world.level.block.VineBlock
+                            || b instanceof net.minecraft.world.level.block.GrowingPlantBlock || b instanceof net.minecraft.world.level.block.MossBlock
+                            || b instanceof net.minecraft.world.level.block.HugeMushroomBlock || b == net.minecraft.world.level.block.Blocks.MOSS_CARPET
+                            || b instanceof com.immersive_nature.blocks.MossMultifaceBlock) {
+                        plant = true;
+                        break;
+                    }
+                }
+            }
+            immersiveNature$stopsInCold = plant && !coldOnly;
+        }
+        return immersiveNature$stopsInCold;
+    }
+
     private boolean canGrow(BlockPos pos, Level level, Supplier<Holder<Biome>> biome) {
         if (this.growthChance == 0) return false;
         float chance = this.growthChance;
@@ -208,6 +240,10 @@ public class ConfigurableBlockGrowth implements IBlockGrowth {
             float most = Math.max(1, Math.max(CommonConfigs.SUMMER_PLANT_GROWTH.get().floatValue(), CommonConfigs.TROPICAL_WET_SEASON_PLANT_GROWTH.get().floatValue()));
             if (roll >= chance * most) return false;
             chance *= com.immersive_nature.seasons.SeasonalGrowth.plantGrowth(level, biome.get());
+        }
+        // Immersive Nature: plants don't grow in the frost (config seasons.cold_plant_growth)
+        if (roll < chance && immersiveNature$stopsInCold() && com.immersive_nature.seasons.Climate.isCold(level, pos, biome.get())) {
+            chance *= CommonConfigs.COLD_PLANT_GROWTH.get().floatValue();
         }
         if (roll < chance) {
             for (IPositionRuleTest positionTest : this.positionTests) {
