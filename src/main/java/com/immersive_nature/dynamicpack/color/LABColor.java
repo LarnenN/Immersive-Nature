@@ -34,13 +34,7 @@ public class LABColor extends BaseColor<LABColor> {
         return new LABColor(luminance, a(), b(), alpha());
     }
 
-    public LABColor withA(float a) {
-        return new LABColor(luminance(), a, b(), alpha());
-    }
 
-    public LABColor withB(float b) {
-        return new LABColor(luminance(), a(), b, alpha());
-    }
 
     public LABColor withAlpha(float alpha) {
         return new LABColor(luminance(), a(), b(), alpha);

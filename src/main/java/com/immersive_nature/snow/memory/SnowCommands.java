@@ -1,6 +1,6 @@
 package com.immersive_nature.snow.memory;
 
-import com.immersive_nature.snow.compat.sereneseasons.SereneSeasonsCompat;
+import com.immersive_nature.snow.SnowRules;
 import com.mojang.brigadier.arguments.FloatArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import net.minecraft.commands.CommandSourceStack;
@@ -45,7 +45,7 @@ public final class SnowCommands {
             sb.append(String.format(", measured around players %.2f", m.average));
         }
         sb.append("\nSnowfall #").append(m.stormId).append(m.storming ? " is falling (since " + (level.getGameTime() - m.stormStart) / 20 + " s)" : " is over");
-        sb.append(", too warm for snow on plains: ").append(SereneSeasonsCompat.isWarmSeason(level) ? "yes" : "no");
+        sb.append(", too warm for snow on plains: ").append(SnowRules.isWarmSeason(level) ? "yes" : "no");
         sb.append(", loaded chunks: ").append(m.loadedChunks(level));
         int n = 0;
         for (var it = m.storms.descendingIterator(); it.hasNext() && n < 3; n++) {

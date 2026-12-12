@@ -14,7 +14,6 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import com.immersive_nature.fluids.FFFluidUtils;
-import com.immersive_nature.fluids.FlowingFluids;
 
 @Mixin({TallSeagrassBlock.class})
 public class MixinTallSeaGrassBlock {

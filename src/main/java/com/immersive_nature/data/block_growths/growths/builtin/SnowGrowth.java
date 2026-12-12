@@ -3,7 +3,6 @@ package com.immersive_nature.data.block_growths.growths.builtin;
 import com.immersive_nature.blocks.snowy.Snowy;
 import com.immersive_nature.data.block_growths.TickSource;
 import com.immersive_nature.reg.ModTags;
-import com.immersive_nature.util.TemperatureManager;
 import com.immersive_nature.util.WeatheringHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -36,7 +35,7 @@ public class SnowGrowth extends BuiltinBlockGrowth {
         if (com.immersive_nature.util.NatureWeather.isBlizzardAt(level, pos)) chance *= com.immersive_nature.configs.CommonConfigs.STORM_WEATHERING_MULTIPLIER.get().floatValue();
         if (!(chance >= 1 || level.random.nextFloat() < chance)) return;
 
-        if (TemperatureManager.snowGrowthCanGrowSnowyBlock(level, pos, biome)) {
+        if (com.immersive_nature.seasons.Climate.isCold(level, pos, biome.get())) {
             var snowyBlock = Snowy.getSnowy(state);
             if (snowyBlock.isPresent() && level.getBrightness(LightLayer.BLOCK, pos.above()) <= 11) {
                 level.setBlockAndUpdate(pos, snowyBlock.get());

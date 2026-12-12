@@ -10,7 +10,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.entity.CampfireBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
@@ -155,9 +154,5 @@ public final class CampfireFuel {
     private static void updateFlame(Level level, BlockPos pos, BlockState state, int fuel) {
         int flame = flameFor(fuel);
         if (state.getValue(FLAME) != flame) level.setBlock(pos, state.setValue(FLAME, flame), Block.UPDATE_ALL);
-    }
-
-    public static boolean isLit(BlockState state) {
-        return state.getBlock() instanceof CampfireBlock && state.getValue(CampfireBlock.LIT);
     }
 }

@@ -8,7 +8,6 @@ import com.immersive_nature.data.block_growths.BlockPair;
 import com.immersive_nature.data.block_growths.TickSource;
 import com.immersive_nature.data.block_growths.area_condition.AreaCondition;
 import com.immersive_nature.data.position_tests.IPositionRuleTest;
-import com.immersive_nature.mixin.accessors.RandomBlockMatchTestAccessor;
 import com.immersive_nature.util.StrOpt;
 import net.minecraft.core.*;
 import net.minecraft.core.registries.Registries;
@@ -280,9 +279,9 @@ public class ConfigurableBlockGrowth implements IBlockGrowth {
             BlockState target = com.immersive_nature.util.TickingChunk.state(level, targetPos);
 
             if (targetSelf || targetPredicate.test(target, seed)) {
-                if (targetSelf && targetPredicate instanceof RandomBlockMatchTestAccessor rbm) {
+                if (targetSelf && targetPredicate instanceof net.minecraft.world.level.levelgen.structure.templatesystem.RandomBlockMatchTest rbm) {
                     //hack to get a probability here for self target
-                    if ((seed.nextFloat() >= rbm.getProbability())) return;
+                    if ((seed.nextFloat() >= rbm.probability)) return;
                 }
                 var l = blockGrowths.get(dir);
                 if (l != null) {

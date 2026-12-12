@@ -3,7 +3,6 @@ package com.immersive_nature.reg;
 import com.immersive_nature.ImmersiveNature;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.tags.TagKey;
-import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
@@ -12,7 +11,6 @@ public final class ModTags {
 
     //blocks
     public static final TagKey<Block> MOSSY = registerBlockTag("mossy");
-    public static final TagKey<Block> MOSSABLE = registerBlockTag("mossable");
     public static final TagKey<Block> CRACKED = registerBlockTag("cracked");
     public static final TagKey<Block> CRACKABLE = registerBlockTag("crackable");
     public static final TagKey<Block> MOSS_SOURCE = registerBlockTag("moss_source");
@@ -20,17 +18,10 @@ public final class ModTags {
     public static final TagKey<Block> SMOKEY_BLOCKS = registerBlockTag("smokey_blocks");
     /** Plants a burning arrow burns away to light a fire in their place. */
     public static final TagKey<Block> BURNED_BY_FIRE_ARROWS = registerBlockTag("burned_by_fire_arrows");
-    public static final TagKey<Block> CHARRED_BLOCKS = registerBlockTag("charred_blocks");
-    public static final TagKey<Block> SMALL_MUSHROOMS = registerBlockTag("small_mushrooms");
-    public static final TagKey<Block> SMALL_PLANTS = registerBlockTag("small_plants");
     public static final TagKey<Block> ICE = registerBlockTag("ice");
-    public static final TagKey<Block> ASH = registerBlockTag("ash");
     public static final TagKey<Block> MAGMA_SOURCE = registerBlockTag("magma_source");
     public static final TagKey<Block> CRACK_SOURCE = registerBlockTag("crack_source");
     public static final TagKey<Block> ICICLE_REPLACEABLE_BLOCKS = registerBlockTag("icicle_replaceable_blocks");
-    public static final TagKey<Block> GRASS_GROWTH_REPLACEABLE = registerBlockTag("grass_growth_replaceable");
-    public static final TagKey<Block> WEED_REPLACEABLE = registerBlockTag("weeds_replaceable");
-    public static final TagKey<Block> GRASS_SPREAD_SOURCE = registerBlockTag("grass_spread_source");
     public static final TagKey<Block> LEAFY_LEAVES = registerBlockTag("leaves_leafy");
     public static final TagKey<Block> PINE_LEAVES = registerBlockTag("leaves_pine");
     public static final TagKey<Block> DIRT_BASE_BLOCKS = registerBlockTag("dirt_base_blocks");
@@ -50,58 +41,37 @@ public final class ModTags {
     public static final TagKey<Block> GRASSY_BLOCKS = registerBlockTag("grassy_blocks");
 
     public static final TagKey<Block> CLEAN_IRON = registerBlockTag("clean_iron");
-    public static final TagKey<Block> EXPOSED_IRON = registerBlockTag("exposed_iron");
     public static final TagKey<Block> WEATHERED_IRON = registerBlockTag("weathered_iron");
     public static final TagKey<Block> RUSTED_IRON = registerBlockTag("rusted_iron");
-    public static final TagKey<Block> RUSTABLE = registerBlockTag("rustable");
     public static final TagKey<Block> WAXED_BLOCKS = registerBlockTag("waxed_blocks");
-
-    public static final TagKey<Block> FLOWERY = registerBlockTag("flowery");
-    public static final TagKey<Block> FLOWERABLE = registerBlockTag("flowerable");
-
-    public static final TagKey<Block> DUNE_GRASS_PATCH_REPLACEABLE = registerBlockTag("dune_grass_patch_replaceable");
 
     //items
     public static final TagKey<Item> BARK = registerItemTag("bark");
-    public static final TagKey<Item> SCALES = registerItemTag("scales");
-    public static final TagKey<Item> STRIPPED_WOOD = registerItemTag("stripped_wood");
-
 
     //biomes
-    public static final TagKey<Biome> ICY = registerBiomeTag("icy");
-    public static final TagKey<Biome> HOT = registerBiomeTag("hot");
     public static final TagKey<Biome> WET = registerBiomeTag("wet");
 
-    public static final TagKey<Biome> HAS_LOAM = registerBiomeTag("has_loam");
-    public static final TagKey<Biome> HAS_SILT = registerBiomeTag("has_silt");
-    public static final TagKey<Biome> HAS_SANDY_DIRT = registerBiomeTag("has_sandy_dirt");
-    public static final TagKey<Biome> HAS_EARTHEN_CLAY = registerBiomeTag("has_earthen_clay");
-    public static final TagKey<Biome> HAS_PERMAFROST = registerBiomeTag("has_permafrost");
-
-    public static final TagKey<Biome> HAS_LAKEBED = registerBiomeTag("has_lakebed");
-    public static final TagKey<Biome> HAS_IVY = registerBiomeTag("has_ivy");
-    public static final TagKey<Biome> HAS_DUNE_GRASS = registerBiomeTag("has_dune_grass");
-    public static final TagKey<Biome> HAS_MOSS = registerBiomeTag("has_moss");
     public static final TagKey<Biome> HAS_SANDSTORM = registerBiomeTag("has_sandstorm");
 
-
     //entity type
-    /**
-     * For water permafrost and icicles. All animals with fur or that live near cold biomes
-     */
-    public static final TagKey<EntityType<?>> LIGHT_FREEZE_IMMUNE = registerEntityTag("light_freeze_immune");
-    public static final TagKey<EntityType<?>> TRAMPLES_PATHS = registerEntityTag("tramples_paths");
 
     public static final TagKey<Block> FERTILE_BLOCKS = registerBlockTag("fertile_blocks");
-    public static final TagKey<Block> VANILLA_LEAVES = registerBlockTag("vanilla_leaves");
-    public static final TagKey<Block> LEAF_PILE_REPLACEABLE = registerBlockTag("leaf_pile_replaceable");
-    public static final TagKey<Block> WEEDS_REPLACEABLE = registerBlockTag("weeds_replaceable");
     public static final TagKey<Block> BUBBLES_ASCENDING = registerBlockTag("bubbles_ascending");
     public static final TagKey<Block> BUBBLES_DESCENDING = registerBlockTag("bubbles_descending");
 
     public static final TagKey<Block> COPPER = registerBlockTag("copper");
-    public static final TagKey<Block> BARS = registerBlockTag("bars");
 
+    // snow (based on Snow! Real Magic)
+    /** blocks that get a snow-covered version (fences, stairs, slabs, gates, walls) */
+    public static final TagKey<Block> SNOWY_SETTING = registerBlockTag("snowy_setting");
+    /** plants the snow layer can hold inside */
+    public static final TagKey<Block> CONTAINABLES = registerBlockTag("containables");
+    public static final TagKey<Block> NOT_CONTAINABLES = registerBlockTag("not_containables");
+    public static final TagKey<Block> OFFSET_Y = registerBlockTag("offset_y");
+    public static final TagKey<Block> CANNOT_ACCUMULATE_ON = registerBlockTag("cannot_accumulate_on");
+    public static final TagKey<Block> ENTITY_INSIDE = registerBlockTag("entity_inside");
+    /** leaf piles that falling snow turns into snow */
+    public static final TagKey<Block> REPLACED_BY_SNOW = registerBlockTag("replaced_by_snow");
 
     private ModTags() {
     }
@@ -118,7 +88,4 @@ public final class ModTags {
         return TagKey.create(Registries.BIOME, ImmersiveNature.res(id));
     }
 
-    private static TagKey<EntityType<?>> registerEntityTag(String id) {
-        return TagKey.create(Registries.ENTITY_TYPE, ImmersiveNature.res(id));
-    }
 }

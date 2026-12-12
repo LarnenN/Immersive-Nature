@@ -94,10 +94,6 @@ public interface Crackable extends Weatherable {
     }
 
 
-    static Optional<Block> getDecreasedCrackBlock(Block block) {
-        return Optional.ofNullable(CRACK_LEVEL_DECREASES.get().get(block));
-    }
-
     static Optional<Block> getIncreasedCrackBlock(Block block) {
         return Optional.ofNullable(CRACK_LEVEL_INCREASES.get().get(block));
     }

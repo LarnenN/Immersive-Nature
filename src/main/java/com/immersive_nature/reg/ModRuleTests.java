@@ -1,7 +1,6 @@
 package com.immersive_nature.reg;
 
 import com.mojang.serialization.Codec;
-import com.immersive_nature.ImmersiveNature;
 import com.immersive_nature.data.rule_tests.*;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.levelgen.structure.templatesystem.RuleTest;

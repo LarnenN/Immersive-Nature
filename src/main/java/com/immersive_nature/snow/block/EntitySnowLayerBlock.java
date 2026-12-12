@@ -37,7 +37,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import com.immersive_nature.snow.CoreModule;
+import com.immersive_nature.reg.ModTags;
 import com.immersive_nature.snow.Hooks;
 import com.immersive_nature.snow.block.entity.SnowBlockEntity;
 
@@ -166,7 +166,7 @@ public class EntitySnowLayerBlock extends SnowLayerBlock implements EntityBlock,
 		var blockState = getRaw(state, worldIn, pos);
 		var block = blockState.getBlock();
 
-		if (blockState.is(CoreModule.ENTITY_INSIDE)) {
+		if (blockState.is(ModTags.ENTITY_INSIDE)) {
 			try {
 				block.entityInside(blockState, worldIn, pos, entityIn);
 			} catch (Throwable ignored) {

@@ -1,5 +1,6 @@
 package com.immersive_nature.snow;
 
+import com.immersive_nature.reg.ModTags;
 import net.minecraft.world.level.block.IceBlock;
 import com.immersive_nature.configs.CommonConfigs.Snow;
 import net.minecraft.core.BlockPos.MutableBlockPos;
@@ -14,8 +15,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.Heightmap;
 import com.immersive_nature.snow.block.SnowVariant;
-import com.immersive_nature.snow.util.CommonProxy;
-import com.immersive_nature.snow.compat.sereneseasons.SereneSeasonsCompat;
+import com.immersive_nature.snow.SnowRules;
 import com.immersive_nature.snow.memory.SnowMemory;
 import com.immersive_nature.util.NatureWeather;
 import net.minecraft.world.level.ChunkPos;
@@ -53,7 +53,7 @@ public class WorldTickHandler {
 			BlockPos at = pos.below();
 			Holder<Biome> b = com.immersive_nature.util.TickingChunk.biome(level, at);
 			// (melting speed is applied in doMelt, only where there is snow to melt)
-			if ((weather2Snowstorm || NatureWeather.precipitatesAt(level, at)) && (weather2Snowstorm || CommonProxy.coldEnoughToSnow(level, at, b))) {
+			if ((weather2Snowstorm || NatureWeather.precipitatesAt(level, at)) && (weather2Snowstorm || SnowRules.coldEnoughToSnow(level, at, b))) {
 				amount *= com.immersive_nature.seasons.Climate.snowfall(b);
 			}
 		}
@@ -73,7 +73,7 @@ public class WorldTickHandler {
 		pos.move(Direction.DOWN);
 		Holder<Biome> biomeHolder = com.immersive_nature.util.TickingChunk.biome(level, pos);
 		// a Weather2 snowstorm snows also outside cold biomes (that snow melts again there afterwards)
-		boolean coldEnoughToSnow = CommonProxy.coldEnoughToSnow(level, pos, biomeHolder)
+		boolean coldEnoughToSnow = SnowRules.coldEnoughToSnow(level, pos, biomeHolder)
 				|| (weather2Snowstorm && NatureWeather.extraSnowstormAt.test(level, pos));
 		if (coldEnoughToSnow) {
 			if (Snow.drift) {
@@ -109,7 +109,7 @@ public class WorldTickHandler {
 			p.move(Direction.DOWN);
 			BlockState s = level.getBlockState(p);
 			if (s.blocksMotion() || !s.getFluidState().isEmpty()) {
-				if (CommonProxy.coldEnoughToSnow(level, p, com.immersive_nature.util.TickingChunk.biome(level, p))) {
+				if (SnowRules.coldEnoughToSnow(level, p, com.immersive_nature.util.TickingChunk.biome(level, p))) {
 					pos.set(p);
 				}
 				return;
@@ -119,7 +119,7 @@ public class WorldTickHandler {
 
 	private static void doMelt(ServerLevel level, MutableBlockPos pos, Holder<Biome> biome) {
 		// Immersive Nature: where Serene Seasons makes it too warm for snow, the frozen water thaws, the topmost first
-		boolean warm = CommonProxy.snowAndIceMeltInWarmBiomes(level.dimension(), biome) && !CommonProxy.coldEnoughToSnow(level, pos, biome);
+		boolean warm = SnowRules.snowAndIceMeltInWarmBiomes(level.dimension(), biome) && !SnowRules.coldEnoughToSnow(level, pos, biome);
 		if (warm && level.random.nextInt(4) == 0) {
 			SnowMemory.meltTopIce(level, pos);
 		}
@@ -198,7 +198,7 @@ public class WorldTickHandler {
 					return;
 				}
 			}
-			if (level.getBlockState(top.below()).is(CoreModule.CANNOT_ACCUMULATE_ON)) {
+			if (level.getBlockState(top.below()).is(ModTags.CANNOT_ACCUMULATE_ON)) {
 				return;
 			}
 			BlockPos at = top.immutable();

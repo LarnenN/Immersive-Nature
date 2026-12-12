@@ -20,16 +20,12 @@ import com.immersive_nature.snow.block.SnowVariant;
  */
 public final class LeafSnow {
 	public static final float CONVERT_CHANCE = 0.5F;
-	private static TagKey<Block> tag;
 
 	private LeafSnow() {
 	}
 
 	private static TagKey<Block> tag() {
-		if (tag == null) {
-			tag = CoreModule.blockTag(SnowRealMagic.MODID, "replaced_by_snow");
-		}
-		return tag;
+		return com.immersive_nature.reg.ModTags.REPLACED_BY_SNOW;
 	}
 
 	public static boolean isLeafPile(BlockState state) {

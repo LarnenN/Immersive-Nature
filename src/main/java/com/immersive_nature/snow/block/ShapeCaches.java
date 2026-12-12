@@ -13,7 +13,7 @@ import net.minecraft.world.level.block.TallGrassBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import com.immersive_nature.snow.CoreModule;
+import com.immersive_nature.reg.ModSnow;
 
 public class ShapeCaches {
 
@@ -35,7 +35,7 @@ public class ShapeCaches {
 			SnowVariant snowVariant = (SnowVariant) state.getBlock();
 			int layers = snowVariant.layers(state, level, pos);
 			Key key;
-			if (CoreModule.TILE_BLOCK.is(state)) { // block like flowers has offset so we can't cache it
+			if (ModSnow.TILE_BLOCK.is(state)) { // block like flowers has offset so we can't cache it
 				BlockState raw = snowVariant.getRaw(state, level, pos);
 				Class<?> clazz = raw.getBlock().getClass();
 				if (!(clazz == TallGrassBlock.class || clazz == TallFlowerBlock.class)) {

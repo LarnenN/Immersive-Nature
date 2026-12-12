@@ -10,7 +10,6 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
-import net.minecraftforge.common.ForgeConfigSpec;
 import net.minecraftforge.fml.config.ModConfig;
 
 import java.util.ArrayList;
@@ -514,13 +513,6 @@ public class CommonConfigs {
         b.push("accumulation");
         bool(b, "during_snowfall", "Snow piles up during normal snowfall", Snow.snowAccumulationDuringSnowfall, v -> Snow.snowAccumulationDuringSnowfall = v);
         bool(b, "during_snowstorm", "Snow piles up during thunderstorms", Snow.snowAccumulationDuringSnowstorm, v -> Snow.snowAccumulationDuringSnowstorm = v);
-        Supplier<WarmBiomeMelt> melt = b.comment("What melts in warm biomes under the open sky (e.g. snow piled up by Weather2 snowstorms outside cold biomes). OFF = nothing, SNOW = snow layers (snowy stones under them thaw afterwards), SNOW_AND_ICE = snow and ice")
-                .define("melt_in_warm_biomes", Snow.snowAndIceMeltInWarmBiomes ? WarmBiomeMelt.SNOW_AND_ICE
-                        : Snow.snowMeltInWarmBiomes ? WarmBiomeMelt.SNOW : WarmBiomeMelt.OFF);
-        BAKE.add(() -> {
-            Snow.snowMeltInWarmBiomes = melt.get() != WarmBiomeMelt.OFF;
-            Snow.snowAndIceMeltInWarmBiomes = melt.get() == WarmBiomeMelt.SNOW_AND_ICE;
-        });
         bool(b, "natural_melting", "Snow thicker than one layer slowly melts down", Snow.snowNaturalMelt, v -> Snow.snowNaturalMelt = v);
         bool(b, "winter_only", "With a seasons mod, snow piles up only in winter", Snow.accumulationWinterOnly, v -> Snow.accumulationWinterOnly = v);
         integer(b, "weather_tick_slowness", "How slowly rain and snow tick. 16 = default, higher = slower", Snow.weatherTickSlowness, 1, 1000, v -> Snow.weatherTickSlowness = v);
@@ -655,9 +647,7 @@ public class CommonConfigs {
         public static boolean retainOriginalBlocks = false;
         public static boolean snowAccumulationDuringSnowfall = true;
         public static boolean snowAccumulationDuringSnowstorm = true;
-        public static boolean snowAndIceMeltInWarmBiomes = false;
         /** Immersive Nature: snow (not ice) melts in warm biomes, e.g. snow left by Weather2 snowstorms outside cold biomes. */
-        public static boolean snowMeltInWarmBiomes = true;
         public static boolean snowNaturalMelt = true;
 
         public static boolean accumulationWinterOnly = false;
@@ -673,7 +663,6 @@ public class CommonConfigs {
         }
     }
 
-    public enum WarmBiomeMelt { OFF, SNOW, SNOW_AND_ICE }
 
     /** The "fluids" section (finite water and lava based on Flowing Fluids). */
     public static final class FiniteFluids {

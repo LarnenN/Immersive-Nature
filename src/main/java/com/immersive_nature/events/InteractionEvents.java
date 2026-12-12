@@ -1,0 +1,91 @@
+package com.immersive_nature.events;
+
+import com.immersive_nature.items.CeilingAndWallBlockItem;
+import com.immersive_nature.reg.ModBlocks;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.entity.player.PlayerInteractEvent;
+import net.minecraftforge.eventbus.api.EventPriority;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraftforge.registries.RegisterEvent;
+
+/**
+ * What players do to blocks: right clicks on blocks (charred Dynamic Trees branches, Immersive Nature's block
+ * interactions) and axe stripping (bark), plus the vanilla hanging roots item placing wall roots too.
+ */
+public final class InteractionEvents {
+
+    private InteractionEvents() {
+    }
+
+    public static void init(IEventBus modBus) {
+        // bark drops when an axe really strips a log: lowest priority and never for a canceled event, so a click that
+        // strips nothing (claim protection, adventure mode) gives no bark (Dynamic Trees branches: DTBranchBlockMixin)
+        MinecraftForge.EVENT_BUS.addListener(EventPriority.LOWEST, InteractionEvents::onToolModification);
+        modBus.addListener(InteractionEvents::registerOverrides);
+        MinecraftForge.EVENT_BUS.addListener(EventPriority.LOW, InteractionEvents::onRightClickBlock);
+    }
+
+    /** the vanilla hanging roots item also places the wall version of hanging roots */
+    private static void registerOverrides(RegisterEvent event) {
+        //override
+        if (event.getRegistryKey() == ForgeRegistries.ITEMS.getRegistryKey())
+            event.getForgeRegistry().register(new ResourceLocation("minecraft:hanging_roots"),
+                    new CeilingAndWallBlockItem(Blocks.HANGING_ROOTS, ModBlocks.HANGING_ROOTS_WALL.get(),
+                            new Item.Properties()));
+    }
+
+
+    private static void onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
+        // like vanilla tools (axe stripping, hoe tilling...), these block changes need a player who may build:
+        // not in adventure mode
+        if (!event.getEntity().getAbilities().mayBuild) return;
+        // flint and steel / fire charge light a charred Dynamic Trees branch, extinguishing items put it out
+        var clicked = event.getLevel().getBlockState(event.getPos());
+        if (com.immersive_nature.integrations.DynamicTreesCompat.isCharredBranch(clicked.getBlock())) {
+            var lit = com.immersive_nature.integrations.DynamicTreesCompat.CHARRED_BRANCH_LIGHT.interactWithPlayer(clicked, event.getLevel(), event.getPos(), event.getEntity(), event.getHand());
+            if (lit != InteractionResult.PASS) {
+                event.setCanceled(true);
+                event.setCancellationResult(lit);
+                return;
+            }
+            // a plain right click (anything but a block to place or something that lights fire) puts a smoldering
+            // branch out
+            var held = event.getItemStack().getItem();
+            if (com.immersive_nature.integrations.DynamicTreesCompat.isSmolderingBranch(clicked.getBlock())
+                    && !(held instanceof net.minecraft.world.item.BlockItem)
+                    && !(held instanceof net.minecraft.world.item.FlintAndSteelItem)
+                    && !(held instanceof net.minecraft.world.item.FireChargeItem)) {
+                var out = com.immersive_nature.integrations.DynamicTreesCompat.withSmoldering(clicked, false);
+                if (out != null) {
+                    if (!event.getLevel().isClientSide()) {
+                        event.getLevel().setBlock(event.getPos(), out, 3);
+                        event.getLevel().levelEvent(1501, event.getPos(), 0);
+                    }
+                    event.setCanceled(true);
+                    event.setCancellationResult(InteractionResult.sidedSuccess(event.getLevel().isClientSide()));
+                    return;
+                }
+            }
+        }
+        var ret = com.immersive_nature.events.ModEvents.onBlockCLicked(event.getItemStack(),
+                event.getEntity(), event.getLevel(), event.getHand(), event.getHitVec());
+        if (ret != InteractionResult.PASS) {
+            event.setCanceled(true);
+            event.setCancellationResult(ret);
+        }
+    }
+
+    private static void onToolModification(net.minecraftforge.event.level.BlockEvent.BlockToolModificationEvent event) {
+        if (event.isSimulated() || event.getToolAction() != net.minecraftforge.common.ToolActions.AXE_STRIP) return;
+        // the final state stays the log itself when no mod changes it (the axe strips it right after the event);
+        // null means a mod stopped the stripping
+        if (event.getFinalState() == null || !(event.getLevel() instanceof net.minecraft.world.level.Level level)) return;
+        var face = event.getContext() != null ? event.getContext().getClickedFace() : net.minecraft.core.Direction.UP;
+        com.immersive_nature.events.ModEvents.onLogStripped(level, event.getPos(), event.getState(), event.getPlayer(), face);
+    }
+}

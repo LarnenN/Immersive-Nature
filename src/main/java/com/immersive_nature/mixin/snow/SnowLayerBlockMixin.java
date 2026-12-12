@@ -38,12 +38,11 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.EntityCollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import com.immersive_nature.snow.CoreModule;
+import com.immersive_nature.reg.ModSnow;
 import com.immersive_nature.snow.Hooks;
 import com.immersive_nature.snow.block.SnowVariant;
 import com.immersive_nature.snow.block.entity.SnowBlockEntity;
 import com.immersive_nature.snow.entity.FallingSnowEntity;
-import com.immersive_nature.snow.util.CommonProxy;
 
 @Mixin(value = SnowLayerBlock.class, priority = 500)
 public class SnowLayerBlockMixin extends Block implements SnowVariant {
@@ -74,7 +73,7 @@ public class SnowLayerBlockMixin extends Block implements SnowVariant {
 			CollisionContext context,
 			CallbackInfoReturnable<VoxelShape> ci) {
 		int layers = state.getValue(SnowLayerBlock.LAYERS);
-		if (CommonProxy.terraforged || !Snow.thinnerBoundingBox) {
+		if (!Snow.thinnerBoundingBox) {
 			ci.setReturnValue(SHAPE_BY_LAYER[layers - 1]);
 			return;
 		}
@@ -84,7 +83,7 @@ public class SnowLayerBlockMixin extends Block implements SnowVariant {
 		}
 		if (context instanceof EntityCollisionContext entityContext && entityContext.getEntity() != null) {
 			Entity entity = entityContext.getEntity();
-			if (entity.getType() == EntityType.FALLING_BLOCK || CoreModule.ENTITY.is(entity.getType())) {
+			if (entity.getType() == EntityType.FALLING_BLOCK || ModSnow.ENTITY.is(entity.getType())) {
 				ci.setReturnValue(SHAPE_BY_LAYER[layers - 1]);
 				return;
 			}
@@ -175,12 +174,12 @@ public class SnowLayerBlockMixin extends Block implements SnowVariant {
 			BlockState stateDown = worldIn.getBlockState(pos.below());
 			if (!(stateDown.getBlock() instanceof SnowLayerBlock) && !stateDown.hasProperty(BlockStateProperties.SNOWY)) {
 				if (state.is(Blocks.SNOW)) {
-					worldIn.setBlock(pos, Hooks.copyProperties(state, CoreModule.TILE_BLOCK.defaultBlockState()), 16 | 32);
+					worldIn.setBlock(pos, Hooks.copyProperties(state, ModSnow.TILE_BLOCK.defaultBlockState()), 16 | 32);
 				}
 				BlockEntity blockEntity = worldIn.getBlockEntity(pos);
 				if (blockEntity instanceof SnowBlockEntity) {
 					SnowBlockEntity snowTile = (SnowBlockEntity) blockEntity;
-					if (CoreModule.TILE_BLOCK.is(state) && snowTile.getContainedState().isAir()) {
+					if (ModSnow.TILE_BLOCK.is(state) && snowTile.getContainedState().isAir()) {
 						worldIn.setBlock(pos, Hooks.copyProperties(state, Blocks.SNOW.defaultBlockState()), 16 | 32);
 					} else {
 						snowTile.options.renderOverlay = !snowTile.options.renderOverlay;
@@ -222,7 +221,7 @@ public class SnowLayerBlockMixin extends Block implements SnowVariant {
 	public void fallOn(Level worldIn, BlockState state, BlockPos pos, Entity entityIn, float fallDistance) {
 		if (Snow.snowReduceFallDamage) {
 			BlockState stateBelow = worldIn.getBlockState(pos.below());
-			if (stateBelow.is(Blocks.SNOW) || CoreModule.TILE_BLOCK.is(stateBelow)) {
+			if (stateBelow.is(Blocks.SNOW) || ModSnow.TILE_BLOCK.is(stateBelow)) {
 				entityIn.causeFallDamage(fallDistance, 0.2F, worldIn.damageSources().fall());
 				return;
 			}

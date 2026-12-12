@@ -71,10 +71,6 @@ public interface Mossable extends Weatherable {
     }
 
 
-    static Optional<Block> getDecreasedMossBlock(Block block) {
-        return Optional.ofNullable(MOSS_LEVEL_DECREASES.get().get(block));
-    }
-
     static Optional<Block> getIncreasedMossBlock(Block block) {
         return Optional.ofNullable(MOSS_LEVEL_INCREASES.get().get(block));
     }

@@ -17,7 +17,6 @@ import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.At.Shift;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import com.immersive_nature.fluids.FFFluidUtils;
-import com.immersive_nature.fluids.FlowingFluids;
 
 @Mixin({BottleItem.class})
 public class MixinBottleItem {

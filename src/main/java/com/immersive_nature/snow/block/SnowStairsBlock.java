@@ -14,7 +14,7 @@ import net.minecraft.world.level.block.state.properties.Half;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import com.immersive_nature.snow.util.CommonProxy;
+import com.immersive_nature.snow.SnowRules;
 
 public class SnowStairsBlock extends StairBlock implements WaterLoggableSnowVariant {
 
@@ -51,7 +51,7 @@ public class SnowStairsBlock extends StairBlock implements WaterLoggableSnowVari
 
 	@Override
 	public void randomTick(BlockState state, ServerLevel worldIn, BlockPos pos, RandomSource random) {
-		if (Snow.retainOriginalBlocks || CommonProxy.shouldMeltInGeneral(worldIn, pos)) {
+		if (Snow.retainOriginalBlocks || SnowRules.shouldMeltInGeneral(worldIn, pos)) {
 			worldIn.setBlockAndUpdate(pos, getRaw(state, worldIn, pos));
 		}
 	}

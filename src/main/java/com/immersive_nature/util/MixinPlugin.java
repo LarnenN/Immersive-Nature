@@ -21,9 +21,34 @@ public class MixinPlugin implements IMixinConfigPlugin {
         return null;
     }
 
+    /** compat mixins (package part -> mod ids): applied only when one of the mods is installed, so no class lookup errors */
+    private static final String[][] COMPAT = {
+            {".compat.create.", "create"},
+            {".compat.dynamictrees.", "dynamictrees"},
+            {".compat.weather2.", "weather2"},
+            {".compat.sereneseasons.", "sereneseasons"},
+            {".client.embeddium.", "embeddium", "rubidium"},
+    };
+
     @Override
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
+        for (String[] compat : COMPAT) {
+            if (mixinClassName.contains(compat[0])) {
+                for (int i = 1; i < compat.length; i++) {
+                    if (isModLoaded(compat[i])) {
+                        return true;
+                    }
+                }
+                return false;
+            }
+        }
         return true;
+    }
+
+    private static boolean isModLoaded(String modId) {
+        var mods = net.minecraftforge.fml.loading.LoadingModList.get();
+        // no mod list yet (should not happen): apply, as before
+        return mods == null || mods.getModFileById(modId) != null;
     }
 
     @Override

@@ -13,7 +13,6 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.TraceableEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.projectile.ThrownPotion;
@@ -73,16 +72,6 @@ public interface Lightable {
             }
             world.gameEvent(player, GameEvent.BLOCK_CHANGE, pos);
             return true;
-        }
-        return false;
-    }
-
-    default boolean interactWithEntity(Level level, BlockState state, Entity projectile, BlockPos pos) {
-        if (projectile.isOnFire()) {
-            Entity owner = projectile instanceof TraceableEntity te ? te.getOwner() : null;
-            if (owner == null || owner instanceof Player || ForgeEventFactory.getMobGriefingEvent(level, owner)) {
-                return lightUp(projectile, state, pos, level, FireSourceType.FLAMING_ARROW);
-            }
         }
         return false;
     }

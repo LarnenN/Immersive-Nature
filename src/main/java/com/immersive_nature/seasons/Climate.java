@@ -30,6 +30,11 @@ public final class Climate {
         return SeasonHooks.getBiomeTemperature(level, biome, pos);
     }
 
+    /** Hot here now by the Serene Seasons temperature: deserts, savannas, badlands and other biomes of 1.0 and more. */
+    public static boolean isHot(Level level, BlockPos pos, Holder<Biome> biome) {
+        return temperature(level, pos, biome) >= 1.0f;
+    }
+
     private static final BiomeValues BIOME_EVAPORATION = new BiomeValues(CommonConfigs.BIOME_EVAPORATION);
     private static final BiomeValues BIOME_RAIN = new BiomeValues(CommonConfigs.BIOME_RAIN);
     private static final BiomeValues BIOME_SNOWFALL = new BiomeValues(CommonConfigs.BIOME_SNOWFALL);

@@ -18,7 +18,7 @@ import net.minecraft.world.level.storage.loot.functions.LootItemFunction;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParam;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
-import com.immersive_nature.snow.CoreModule;
+import com.immersive_nature.reg.ModSnow;
 import com.immersive_nature.snow.block.entity.SnowBlockEntity;
 
 public class NormalizeLoot extends LootPoolSingletonContainer {
@@ -55,7 +55,7 @@ public class NormalizeLoot extends LootPoolSingletonContainer {
 
 	@Override
 	public LootPoolEntryType getType() {
-		return CoreModule.NORMALIZE.get();
+		return ModSnow.NORMALIZE.get();
 	}
 
 	public static class Serializer extends LootPoolSingletonContainer.Serializer<NormalizeLoot> {
