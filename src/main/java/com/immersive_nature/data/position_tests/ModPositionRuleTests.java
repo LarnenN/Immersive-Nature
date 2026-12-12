@@ -40,4 +40,9 @@ public class ModPositionRuleTests {
         return Optional.ofNullable(TYPES.get(name));
     }
 
+
+    /** Immersive Nature: the test only lets a growth happen where it is cold (frost, icicles...). */
+    public static boolean requiresCold(IPositionRuleTest test) {
+        return test instanceof ColdTest c && c.cold();
+    }
 }

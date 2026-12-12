@@ -135,6 +135,15 @@ public class CommonConfigs {
     public static final Supplier<Boolean> CAMPFIRE_COUNT_SLEEP;
     public static final Supplier<Boolean> SEASONS_FOLLOW_WORLD_TIME;
     public static final Supplier<Double> SUMMER_PLANT_GROWTH;
+    public static final Supplier<Double> COLD_PLANT_GROWTH;
+    public static final Supplier<Double> SNOW_MELTWATER;
+    public static final Supplier<Double> FIRE_TEMPERATURE_EFFECT;
+    public static final Supplier<Double> SUMMER_FIRE_SPEED;
+    public static final Supplier<Double> WINTER_FIRE_SPEED;
+    public static final Supplier<Boolean> SNOWFALL_PUTS_OUT_FIRE;
+    public static final Supplier<List<String>> COLD_ANIMALS;
+    public static final Supplier<Double> WINTER_COLD_ANIMAL_SPAWN;
+    public static final Supplier<Double> WINTER_OTHER_ANIMAL_SPAWN;
     public static final Supplier<Double> TROPICAL_WET_SEASON_PLANT_GROWTH;
     public static final Supplier<Double> AUTUMN_LEAF_FALL;
     public static final Supplier<Double> SUMMER_EVAPORATION;
@@ -303,6 +312,14 @@ public class CommonConfigs {
                 .define("summer_plant_growth", 2.0, 0, 100);
         TROPICAL_WET_SEASON_PLANT_GROWTH = builder.comment("In tropical biomes (jungles, savannas, deserts, badlands, mangrove swamps...) plants on grass grow this many times faster in the wet season. 1 = no change")
                 .define("tropical_wet_season_plant_growth", 2.0, 0, 100);
+        COLD_PLANT_GROWTH = builder.comment("Where it is cold enough to snow (Serene Seasons), grass, flowers, ferns, saplings, mushrooms, moss and other plants grow this many times as fast. 0 = they don't grow in the frost, 1 = the cold changes nothing")
+                .define("cold_plant_growth", 0.0, 0, 100);
+        COLD_ANIMALS = builder.comment("Animals that like the cold: in winter they spawn more often, the others less often. Only animals the biome spawns anyway: nothing new appears in a biome")
+                .define("cold_animals", List.of("minecraft:rabbit", "minecraft:fox", "minecraft:polar_bear", "minecraft:wolf", "minecraft:goat"));
+        WINTER_COLD_ANIMAL_SPAWN = builder.comment("In winter the animals from cold_animals spawn this many times as often (1 = no change)")
+                .define("winter_cold_animal_spawn", 3.0, 0, 100);
+        WINTER_OTHER_ANIMAL_SPAWN = builder.comment("In winter the other animals (cows, pigs, sheep, horses...) spawn this many times as often (0.3 = about a third as often, 0 = not at all)")
+                .define("winter_other_animal_spawn", 0.3, 0, 100);
         AUTUMN_LEAF_FALL = builder.comment("In autumn leaves fall into leaf piles this many times as often (biomes with seasons, not tropical ones). 1 = no change")
                 .define("autumn_leaf_fall", 1.5, 0, 100);
         SUMMER_EVAPORATION = builder.comment("In summer water evaporates this many times faster (in tropical biomes: in the dry season). 1 = no change")
@@ -317,7 +334,7 @@ public class CommonConfigs {
                         "path_decay=1.5,1.5,1,0",
                         "mud_drying=1,2,1,0",
                         "spider_webs=1,1,2,1",
-                        "farm_animals=2,1,1,0",
+                        "farm_animals=2,1,1,1",
                         "farmland_decay=1,1,1,0"));
         builder.pop();
 
@@ -344,6 +361,16 @@ public class CommonConfigs {
                 .define("spring_snow_melt", 1.5, 0, 100);
         SUMMER_SNOW_MELT = builder.comment("In summer snow melts this many times faster (on top of the above)")
                 .define("summer_snow_melt", 2.0, 0, 100);
+        SNOW_MELTWATER = builder.comment("When a layer of snow melts, the chance that it leaves 1/8 block of water (Flowing Fluids) where the snow was or next to the pile, so melting snow makes puddles and streams. 0 = no meltwater")
+                .define("snow_meltwater", 0.2, 0, 1);
+        FIRE_TEMPERATURE_EFFECT = builder.comment("How much the temperature changes how fast fire burns and spreads: x (1 + (temperature - 0.8) x this), from x0.5 to x2. Plains = x1, desert = x1.6, snowy biomes = x0.6. 0 = the same everywhere")
+                .define("fire_temperature_effect", 0.5, 0, 10);
+        SUMMER_FIRE_SPEED = builder.comment("In summer (the dry season in tropical biomes) fire burns and spreads this many times as fast")
+                .define("summer_fire_speed", 1.5, 0.1, 10);
+        WINTER_FIRE_SPEED = builder.comment("In winter fire burns and spreads this many times as fast (0.75 = slower)")
+                .define("winter_fire_speed", 0.75, 0.1, 10);
+        SNOWFALL_PUTS_OUT_FIRE = builder.comment("Snowfall puts out fire under the open sky, like rain")
+                .define("snowfall_puts_out_fire", true);
         BIOME_SNOW_MELT = builder.comment("How fast snow melts in these biomes (instead of the one from temperature), e.g. \"minecraft:frozen_peaks=0.3\"")
                 .define("biome_snow_melt", List.<String>of());
         builder.pop();

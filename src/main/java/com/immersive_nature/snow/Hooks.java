@@ -490,6 +490,7 @@ public final class Hooks {
 				} else {
 					SnowVariant snowVariant = (SnowVariant) state.getBlock();
 					level.setBlockAndUpdate(pos2, snowVariant.decreaseLayer(state, level, pos2, false));
+					com.immersive_nature.snow.Meltwater.afterLayerMelted(level, pos2.immutable());
 				}
 				return;
 			}
@@ -505,6 +506,7 @@ public final class Hooks {
 					Snow.placeSnowOnBlockNaturally);
 		} else {
 			level.setBlockAndUpdate(pos, centerSnowVariant.decreaseLayer(centerState, level, pos, false));
+			com.immersive_nature.snow.Meltwater.afterLayerMelted(level, pos);
 		}
 	}
 

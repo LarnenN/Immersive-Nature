@@ -126,6 +126,47 @@ public final class Climate {
         return speed;
     }
 
+    /**
+     * How many times as fast fire burns and spreads here now: the temperature (hotter = faster) and the season
+     * (summer or the tropical dry season faster, winter slower).
+     */
+    public static float fireSpeed(Level level, BlockPos pos) {
+        Holder<Biome> biome = com.immersive_nature.util.TickingChunk.biome(level, pos);
+        float effect = CommonConfigs.FIRE_TEMPERATURE_EFFECT.get().floatValue();
+        float speed = effect == 0 ? 1 : net.minecraft.util.Mth.clamp(1 + (temperature(level, pos, biome) - 0.8f) * effect, 0.5f, 2);
+        Season season = season(level, biome);
+        if (season == Season.SUMMER) {
+            speed *= CommonConfigs.SUMMER_FIRE_SPEED.get().floatValue();
+        } else if (season == Season.WINTER) {
+            speed *= CommonConfigs.WINTER_FIRE_SPEED.get().floatValue();
+        }
+        return speed;
+    }
+
+    /** Snow falls on this spot or right next to it (open sky, cold enough to snow), for putting out fire. */
+    public static boolean isSnowingNear(Level level, BlockPos pos) {
+        if (!level.isRaining() || !CommonConfigs.SNOWFALL_PUTS_OUT_FIRE.get()) {
+            return false;
+        }
+        if (snowsOn(level, pos)) {
+            return true;
+        }
+        for (net.minecraft.core.Direction d : net.minecraft.core.Direction.Plane.HORIZONTAL) {
+            if (snowsOn(level, pos.relative(d))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean snowsOn(Level level, BlockPos pos) {
+        if (!level.canSeeSky(pos) || level.getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, pos).getY() > pos.getY()) {
+            return false;
+        }
+        Holder<Biome> biome = com.immersive_nature.util.TickingChunk.biome(level, pos);
+        return biome.value().hasPrecipitation() && isCold(level, pos, biome);
+    }
+
     /** The season part of snow melting for the whole world (the snow memory of unloaded chunks). */
     public static float snowMeltSeason(Level level) {
         if (!ModConfig.seasons.isDimensionWhitelisted(level.dimension())) {
