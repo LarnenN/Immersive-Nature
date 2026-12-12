@@ -110,6 +110,8 @@ public class ModItems {
 
     private static void registerBark(java.util.function.BiConsumer<ResourceLocation, Item> event, Collection<WoodType> woodTypes) {
         for (WoodType type : woodTypes) {
+            // a wood that can't be stripped (like Immersive Nature's own charred wood) has no bark to give
+            if (type.getChild("stripped_log") == null && type.getChild("stripped_wood") == null) continue;
             String name = !type.canBurn() ? type.getVariantId("scales", false) : type.getVariantId("bark", false);
 
             // burns like wood, except the bark (scales) of woods that don't burn

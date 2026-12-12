@@ -74,28 +74,31 @@ public class FallingIcicleEntity extends FallingBlockEntity {
                 this.shatter();
                 return;
             }
-            if (this.time > 2 && Math.abs(this.getY() - this.yo) < 1.0E-3) {
-                if (++this.stuckTicks >= 3) {
-                    this.shatter();
-                    return;
-                }
-            } else {
-                this.stuckTicks = 0;
-            }
             if (this.time > 600) {
                 this.shatter();
                 return;
             }
         }
         super.tick();
-        // the vanilla falling block code places the block in the same tick it lands:
-        // take that icicle block away again and shatter instead
-        if (!this.level().isClientSide && this.isRemoved() && !this.shattered) {
-            BlockPos pos = this.blockPosition();
-            if (this.level().getBlockState(pos) == this.getBlockState()) {
-                this.level().setBlock(pos, this.level().getFluidState(pos).createLegacyBlock(), 3);
-                this.shatter();
+        if (this.level().isClientSide) return;
+        if (this.isRemoved()) {
+            // the vanilla falling block code places the block in the same tick it lands:
+            // take that icicle block away again and shatter instead
+            if (!this.shattered) {
+                BlockPos pos = this.blockPosition();
+                if (this.level().getBlockState(pos) == this.getBlockState()) {
+                    this.level().setBlock(pos, this.level().getFluidState(pos).createLegacyBlock(), 3);
+                    this.shatter();
+                }
             }
+            return;
+        }
+        // stuck: it did not move down during this tick (yo is where this tick started; it is set right before
+        // the tick, so it can only be compared after the move)
+        if (this.time > 2 && Math.abs(this.getY() - this.yo) < 1.0E-3) {
+            if (++this.stuckTicks >= 3) this.shatter();
+        } else {
+            this.stuckTicks = 0;
         }
     }
 

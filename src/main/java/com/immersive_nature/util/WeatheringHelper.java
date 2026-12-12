@@ -121,6 +121,16 @@ public class WeatheringHelper {
         return state.is(DT_BRANCHES);
     }
 
+    /** The bark of a wood: its own bark item, or the generic bark (config) for woods without one. */
+    @Nullable
+    private static Item barkOf(WoodType woodType) {
+        Item own = woodType.getItemOfThis("immersive_nature:bark");
+        if (own != null) return own;
+        String s = CommonConfigs.GENERIC_BARK.get();
+        if (s.isEmpty()) return null;
+        return BuiltInRegistries.ITEM.getOptional(new ResourceLocation(s)).orElse(null);
+    }
+
     @Nullable
     public static Item getBarkToStrip(BlockState normalLog) {
         WoodType woodType = BlockTypes.getBlockTypeOf(normalLog.getBlock(), WoodType.class);
@@ -133,14 +143,7 @@ public class WeatheringHelper {
                 log = true;
             }
             if (log) {
-                String s = CommonConfigs.GENERIC_BARK.get();
-                if (!s.isEmpty()) {
-                    var bark = BuiltInRegistries.ITEM.getOptional(new ResourceLocation(s));
-                    if (bark.isPresent()) {
-                        return bark.get();
-                    }
-                }
-                return woodType.getItemOfThis("immersive_nature:bark");
+                return barkOf(woodType);
             }
         }
         return null;
@@ -156,16 +159,8 @@ public class WeatheringHelper {
                 log = woodType.getChild("wood");
             }
             if (log instanceof Block unStripped) {
-                String s = CommonConfigs.GENERIC_BARK.get();
-                if (!s.isEmpty()) {
-                    var bark = BuiltInRegistries.ITEM.getOptional(new ResourceLocation(s));
-                    if (bark.isPresent()) {
-                        return Optional.of(Pair.of(bark.get(), unStripped));
-                    }
-                } else {
-                    Item bark = woodType.getItemOfThis("immersive_nature:bark");
-                    if (bark != null) return Optional.of(Pair.of(bark, unStripped));
-                }
+                Item bark = barkOf(woodType);
+                if (bark != null) return Optional.of(Pair.of(bark, unStripped));
             }
         }
         return Optional.empty();
@@ -179,16 +174,8 @@ public class WeatheringHelper {
                 log = woodType.getChild("wood");
             }
             if (log instanceof Block unStripped) {
-                String s = CommonConfigs.GENERIC_BARK.get();
-                if (!s.isEmpty()) {
-                    var bark = BuiltInRegistries.ITEM.getOptional(new ResourceLocation(s));
-                    if (bark.isPresent()) {
-                        return Optional.of(Pair.of(bark.get(), unStripped));
-                    }
-                } else {
-                    Item bark = woodType.getItemOfThis("immersive_nature:bark");
-                    if (bark != null) return Optional.of(Pair.of(bark, unStripped));
-                }
+                Item bark = barkOf(woodType);
+                if (bark != null) return Optional.of(Pair.of(bark, unStripped));
             }
         }
         return Optional.empty();
