@@ -133,7 +133,8 @@ public interface Mossable extends Weatherable {
 
     @Override
     default void tryWeather(BlockState state, ServerLevel serverLevel, BlockPos pos, RandomSource random) {
-        if (random.nextFloat() < mossChance(this.getWeatherChanceSpeed(), serverLevel, pos) && !mossStopsInCold(serverLevel, pos, random)) {
+        if (random.nextFloat() < mossChance(this.getWeatherChanceSpeed(), serverLevel, pos) && !mossStopsInCold(serverLevel, pos, random)
+                && !com.immersive_nature.util.BuildingWeathering.slowed(serverLevel, pos, random)) {
             Optional<BlockState> opt = Optional.empty();
             if (this.getMossSpreader().getWantedWeatheringState(true, pos, serverLevel)) {
                 opt = this.getNextMossy(state);

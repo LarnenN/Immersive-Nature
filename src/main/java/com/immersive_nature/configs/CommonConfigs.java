@@ -119,6 +119,9 @@ public class CommonConfigs {
     public static final Supplier<Boolean> RUSTING;
     public static final Supplier<Integer> RUSTING_INFLUENCE_RADIUS;
     public static final Supplier<Double> RUSTING_RATE;
+    public static final Supplier<Double> LIT_WEATHERING;
+    public static final Supplier<Integer> LIT_LIGHT_LEVEL;
+    public static final Supplier<Boolean> WEBS_NEED_DARKNESS;
     public static final Supplier<Boolean> WATER_EXTINGUISHES;
     public static final Supplier<Integer> LEAF_PILE_FIRES;
     public static final Supplier<Integer> SMOLDERING_LOG_FIRES;
@@ -237,6 +240,15 @@ public class CommonConfigs {
         SPONGE_RUSTING = builder.define("sponge_rusting", true);
         SPONGE_RUST_DRYING = builder.define("sponge_rust_drying", true);
         AXE_SCRAPING = builder.define("axe_rusting", true);
+        builder.pop();
+
+        builder.comment("Lived-in places weather slower: blocks lit by torches, lanterns and other light sources (not the sun)").push("lit_buildings");
+        LIT_WEATHERING = builder.comment("Moss, cracks and rust on lit blocks happen this part as often: 1 = no change, 0.25 = four times slower, 0 = never")
+                .define("weathering_multiplier", 0.25, 0, 1);
+        LIT_LIGHT_LEVEL = builder.comment("Block light (from torches, lanterns, glowstone...) from which a place counts as lit. A torch gives 14 next to it and 7 six blocks away")
+                .define("light_level", 8, 1, 15);
+        WEBS_NEED_DARKNESS = builder.comment("Cobwebs only appear in rooms that are not lit")
+                .define("webs_need_darkness", true);
         builder.pop();
 
         builder.push("bark");

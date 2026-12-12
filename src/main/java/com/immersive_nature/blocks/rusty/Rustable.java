@@ -182,7 +182,7 @@ public interface Rustable extends ChangeOverTimeBlock<Rustable.RustLevel> {
                 }
             }
         }
-        if (canWeather) {
+        if (canWeather && !com.immersive_nature.util.BuildingWeathering.slowed(level, pos, random)) {
             applyChangeOverTime(state, level, pos, random);
         }
     }

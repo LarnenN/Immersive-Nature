@@ -119,6 +119,7 @@ public interface Crackable extends Weatherable {
         net.minecraft.core.BlockPos.MutableBlockPos m = new net.minecraft.core.BlockPos.MutableBlockPos();
         for (net.minecraft.core.Direction d : net.minecraft.core.Direction.values()) {
             if (level.getBlockState(m.setWithOffset(pos, d)).isAir()) {
+                if (com.immersive_nature.util.BuildingWeathering.slowed(level, pos, random)) return;
                 level.setBlock(pos, cracked.get(), 3);
                 return;
             }
@@ -156,7 +157,8 @@ public interface Crackable extends Weatherable {
 
     @Override
     default void tryWeather(BlockState state, ServerLevel serverLevel, BlockPos pos, RandomSource random) {
-        if (random.nextFloat() < crackChance(this.getWeatherChanceSpeed())) {
+        if (random.nextFloat() < crackChance(this.getWeatherChanceSpeed())
+                && !com.immersive_nature.util.BuildingWeathering.slowed(serverLevel, pos, random)) {
             Optional<BlockState> opt = Optional.empty();
             if (this.getCrackSpreader().getWantedWeatheringState(true, pos, serverLevel)) {
                 opt = this.getNextCracked(state);
