@@ -37,7 +37,8 @@ public final class Meltwater {
     }
 
     private static boolean tryPlace(ServerLevel level, BlockPos pos) {
-        if (!level.isLoaded(pos)) {
+        // not next to heat (torches, campfires...): the water would steam away, and it would wash torches off
+        if (!level.isLoaded(pos) || level.getBrightness(net.minecraft.world.level.LightLayer.BLOCK, pos) >= 8) {
             return false;
         }
         BlockState state = level.getBlockState(pos);

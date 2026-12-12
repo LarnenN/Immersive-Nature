@@ -242,7 +242,9 @@ public class ConfigurableBlockGrowth implements IBlockGrowth {
             chance *= com.immersive_nature.seasons.SeasonalGrowth.plantGrowth(level, biome.get());
         }
         // Immersive Nature: plants don't grow in the frost (config seasons.cold_plant_growth)
-        if (roll < chance && immersiveNature$stopsInCold() && com.immersive_nature.seasons.Climate.isCold(level, pos, biome.get())) {
+        // (not in caves and other places no daylight reaches: the frost doesn't get there)
+        if (roll < chance && immersiveNature$stopsInCold() && level.getBrightness(net.minecraft.world.level.LightLayer.SKY, pos.above()) > 0
+                && com.immersive_nature.seasons.Climate.isCold(level, pos, biome.get())) {
             chance *= CommonConfigs.COLD_PLANT_GROWTH.get().floatValue();
         }
         if (roll < chance) {

@@ -52,8 +52,10 @@ public class WorldTickHandler {
 		{
 			BlockPos at = pos.below();
 			Holder<Biome> b = com.immersive_nature.util.TickingChunk.biome(level, at);
-			boolean cold = CommonProxy.coldEnoughToSnow(level, at, b) || weather2Snowstorm;
-			amount *= cold ? com.immersive_nature.seasons.Climate.snowfall(b) : com.immersive_nature.seasons.Climate.snowMelt(level, at, b);
+			// (melting speed is applied in doMelt, only where there is snow to melt)
+			if ((weather2Snowstorm || NatureWeather.precipitatesAt(level, at)) && (weather2Snowstorm || CommonProxy.coldEnoughToSnow(level, at, b))) {
+				amount *= com.immersive_nature.seasons.Climate.snowfall(b);
+			}
 		}
 		int times = (int) amount;
 		if (level.random.nextFloat() < amount - times) {
@@ -129,11 +131,31 @@ public class WorldTickHandler {
 			return;
 		}
 		BlockState stateAbove = level.getBlockState(pos.move(Direction.UP));
-		if (stateAbove.getBlock() instanceof SnowVariant) {
-			Hooks.randomTick(stateAbove, level, pos, level.random, 1);
-		} else if (state.getBlock() instanceof SnowVariant) {
+		if (!(stateAbove.getBlock() instanceof SnowVariant)) {
 			pos.move(Direction.DOWN);
-			Hooks.randomTick(state, level, pos, level.random, 1);
+			if (!(state.getBlock() instanceof SnowVariant)) {
+				return;
+			}
+		}
+		// Immersive Nature: snow melts faster where and when it is warmer (config climate: temperature, season, biome)
+		float speed = com.immersive_nature.seasons.Climate.snowMelt(level, pos, biome);
+		int times = (int) speed;
+		if (level.random.nextFloat() < speed - times) {
+			times++;
+		}
+		BlockPos at = pos.immutable();
+		for (int i = 0; i < times; i++) {
+			BlockState s = level.getBlockState(at);
+			if (!(s.getBlock() instanceof SnowVariant)) {
+				// melted down to the block below (a stack of layers)
+				BlockState below = level.getBlockState(at.below());
+				if (!(below.getBlock() instanceof SnowVariant)) {
+					return;
+				}
+				at = at.below();
+				s = below;
+			}
+			Hooks.randomTick(s, level, at.mutable(), level.random, 1);
 		}
 	}
 
