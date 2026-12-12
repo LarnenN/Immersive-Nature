@@ -96,17 +96,10 @@ public class WorldChangeGrowth extends BuiltinBlockGrowth {
         }
     }
 
+    /** Only empty farmland turns back into dirt: anything planted on it is left alone. */
     private static void farmlandDecay(ServerLevel level, BlockPos pos, BlockState state) {
-        BlockPos above = pos.above();
-        BlockState up = level.getBlockState(above);
-        if (up.isAir() || level.random.nextInt(100) < 1) {
+        if (level.getBlockState(pos.above()).isAir()) {
             FarmBlock.turnToDirt(null, state, level, pos);
-        } else if (up.getBlock() instanceof CropBlock) {
-            if (level.random.nextInt(100) < 10) {
-                level.destroyBlock(above, true);
-            } else {
-                level.setBlock(above, up.getBlock().defaultBlockState(), Block.UPDATE_ALL);
-            }
         }
     }
 
