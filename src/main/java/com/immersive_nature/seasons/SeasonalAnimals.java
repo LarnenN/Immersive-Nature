@@ -122,6 +122,11 @@ public final class SeasonalAnimals {
     }
 
     /** A random animal the biome spawns here now (season weights and chances), or null for none this time. */
+    /** Bees stay in their hive and fly home where it is cold enough to snow (config seasons.bees_stay_home_in_cold). */
+    public static boolean beesStayHome(Level level, net.minecraft.core.BlockPos pos) {
+        return !level.isClientSide() && CommonConfigs.BEES_STAY_HOME_IN_COLD.get() && Climate.isCold(level, pos);
+    }
+
     public static MobSpawnSettings.SpawnerData pick(Level level, Holder<Biome> biome) {
         List<MobSpawnSettings.SpawnerData> list = biome.value().getMobSettings().getMobs(MobCategory.CREATURE).unwrap();
         if (Climate.season(level, biome) == Season.WINTER) {

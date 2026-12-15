@@ -10,6 +10,7 @@
     "maxShiftBy": 2
   },
   "mixins": [
+    "block.BeehiveBlockEntityMixin",
     "block.BlockMixin",
     "block.BlockStateBaseMixin",
     "block.BlocksMixin",

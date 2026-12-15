@@ -54,14 +54,15 @@ public final class Climate {
 
     /** The largest evaporation speed there can be (config), to check a roll before looking anything up. */
     public static float maxEvaporation() {
-        float season = Math.max(1, Math.max(CommonConfigs.SUMMER_EVAPORATION.get().floatValue(), CommonConfigs.WINTER_EVAPORATION.get().floatValue()));
+        float season = Math.max(1, CommonConfigs.SUMMER_EVAPORATION.get().floatValue());
         return season * max(3, BIOME_EVAPORATION.max());
     }
 
     /**
      * How many times faster than normal water evaporates here now: the biome (hotter = faster, or the biome list)
-     * times the season: faster in summer, slower in winter (config); in tropical biomes the dry season counts as
-     * summer. Nothing where it is cold enough to freeze.
+     * times the season: faster in summer (config); in tropical biomes the dry season counts as summer. Winter needs
+     * no factor of its own: the colder temperature of the season already slows it, and nothing evaporates where it
+     * is cold enough to freeze.
      */
     public static float evaporation(Level level, BlockPos pos) {
         Holder<Biome> biome = com.immersive_nature.util.TickingChunk.biome(level, pos);
@@ -73,11 +74,7 @@ public final class Climate {
             float effect = CommonConfigs.EVAPORATION_TEMPERATURE_EFFECT.get().floatValue();
             speed = effect == 0 ? 1 : net.minecraft.util.Mth.clamp(1 + (temperature(level, pos, biome) - 0.8f) * effect, 0.25f, 3);
         }
-        Season season = season(level, biome);
-        if (season == Season.SUMMER) {
-            return speed * CommonConfigs.SUMMER_EVAPORATION.get().floatValue();
-        }
-        return season == Season.WINTER ? speed * CommonConfigs.WINTER_EVAPORATION.get().floatValue() : speed;
+        return season(level, biome) == Season.SUMMER ? speed * CommonConfigs.SUMMER_EVAPORATION.get().floatValue() : speed;
     }
 
     /** How wet the biome is: x (1 + (downfall / 0.4 - 1) x effect), from x0.25 to x4. */
@@ -168,7 +165,11 @@ public final class Climate {
         return false;
     }
 
-    private static boolean snowsOn(Level level, BlockPos pos) {
+    /** Snow falls on this spot: open sky, rain or snow weather, and cold enough to snow here (Serene Seasons). */
+    public static boolean snowsOn(Level level, BlockPos pos) {
+        if (!level.isRaining()) {
+            return false;
+        }
         if (!level.canSeeSky(pos) || level.getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, pos).getY() > pos.getY()) {
             return false;
         }

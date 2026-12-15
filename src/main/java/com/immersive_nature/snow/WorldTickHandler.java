@@ -54,7 +54,7 @@ public class WorldTickHandler {
 			Holder<Biome> b = com.immersive_nature.util.TickingChunk.biome(level, at);
 			// (melting speed is applied in doMelt, only where there is snow to melt)
 			if ((weather2Snowstorm || NatureWeather.precipitatesAt(level, at)) && (weather2Snowstorm || SnowRules.coldEnoughToSnow(level, at, b))) {
-				amount *= com.immersive_nature.seasons.Climate.snowfall(b);
+				amount *= com.immersive_nature.seasons.Climate.snowfall(b) * Snow.snowfallAmount;
 			}
 		}
 		int times = (int) amount;

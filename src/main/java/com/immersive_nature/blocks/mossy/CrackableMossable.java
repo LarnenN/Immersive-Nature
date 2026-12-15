@@ -43,6 +43,10 @@ public interface CrackableMossable extends Mossable, Crackable {
             } else if (roll < crack) {
                 if (this.getCrackSpreader().getWantedWeatheringState(true, pos, serverLevel)) {
                     opt = this.getNextCracked(state);
+                } else if (roll >= moss) {
+                    // only the crack chance was hit (moss spreads slower, config mossy_blocks.spread_speed) and no
+                    // crack came: nothing changes, moss may still come later
+                    return;
                 }
             } else {
                 // only the moss chance (raised by rain) was hit and no moss came: nothing changes

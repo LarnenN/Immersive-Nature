@@ -1,0 +1,13 @@
+{
+  "builtin": "ignite_nearby",
+  "tick_sources": [
+    "block_tick"
+  ],
+  "owners": [
+    "minecraft:torch",
+    "minecraft:wall_torch",
+    "minecraft:soul_torch",
+    "minecraft:soul_wall_torch"
+  ],
+  "growth_chance": 0.05
+}

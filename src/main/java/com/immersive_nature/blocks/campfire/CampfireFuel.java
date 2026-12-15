@@ -105,8 +105,8 @@ public final class CampfireFuel {
         Holder holder = (Holder) campfire;
         int fuel = holder.immersiveNature$getFuel();
         if (fuel < 0 || !state.hasProperty(FLAME)) return true;
-        // the rain makes it burn faster (config campfires.rain_fuel_multiplier, 2 = twice as fast)
-        if (level.isRainingAt(pos.above())) {
+        // rain or snow falling on it makes it burn faster (config campfires.rain_fuel_multiplier, 2 = twice as fast)
+        if (level.isRainingAt(pos.above()) || com.immersive_nature.seasons.Climate.snowsOn(level, pos.above())) {
             double m = CommonConfigs.CAMPFIRE_RAIN_FUEL.get();
             int whole = (int) m;
             fuel -= whole + (level.random.nextDouble() < m - whole ? 1 : 0);

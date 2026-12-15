@@ -6,5 +6,5 @@
   "owners": [
     "minecraft:dirt_path"
   ],
-  "growth_chance": 5.4e-06
+  "growth_chance": 0.0005
 }

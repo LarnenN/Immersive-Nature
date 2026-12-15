@@ -31,7 +31,7 @@ import java.util.function.Supplier;
  *     <li>farmland_decay: farmland nobody tends turns back into dirt, its crops wither;</li>
  *     <li>lava_cooling: small pools of lava cool into cobblestone;</li>
  *     <li>path_decay: dirt paths nobody walks on turn back into dirt (desire paths remember where people walk);</li>
- *     <li>mud_drying: mud away from water dries into dirt when it doesn't rain on it;</li>
+ *     <li>mud_drying: mud away from water dries into dirt when it doesn't rain on it (not in swamps);</li>
  *     <li>nylium_spread: nylium spreads over netherrack next to it;</li>
  *     <li>farm_animals: cows, sheep, chickens or pigs now and then appear on grass far from any other mob.</li>
  * </ul>
@@ -76,7 +76,7 @@ public class WorldChangeGrowth extends BuiltinBlockGrowth {
         }
     }
 
-    /** A cobweb in the air next to the block, in a corner (a full block beside or above it) and above a drop of 4+ blocks of air. */
+    /** A cobweb in the air next to the block, in a corner (a full block beside or above it) with 2+ blocks of air below it: up under the ceiling of a room 3 blocks high or higher, above head height. */
     private static void spiderWebs(ServerLevel level, BlockPos pos) {
         for (Direction direction : DIRECTIONS) {
             BlockPos air = pos.relative(direction);
@@ -88,7 +88,7 @@ public class WorldChangeGrowth extends BuiltinBlockGrowth {
                 // no cobwebs in lit rooms (config lit_buildings.webs_need_darkness)
                 if (com.immersive_nature.configs.CommonConfigs.WEBS_NEED_DARKNESS.get()
                         && level.getBrightness(net.minecraft.world.level.LightLayer.BLOCK, air) >= com.immersive_nature.configs.CommonConfigs.LIT_LIGHT_LEVEL.get()) return;
-                for (int i = 0; i <= 3; i++) {
+                for (int i = 0; i <= 2; i++) {
                     BlockPos below = air.below(i);
                     if (!level.isLoaded(below) || !level.getBlockState(below).isAir()) return;
                 }
@@ -114,6 +114,8 @@ public class WorldChangeGrowth extends BuiltinBlockGrowth {
 
     private static void mudDrying(ServerLevel level, BlockPos pos) {
         if (level.isRainingAt(pos.above())) return;
+        // the mud of swamps and mangrove swamps stays wet
+        if (com.immersive_nature.util.TickingChunk.biome(level, pos).is(net.minecraftforge.common.Tags.Biomes.IS_SWAMP)) return;
         if (countAround(level, pos, Blocks.WATER, Blocks.MUD) < 5) {
             level.setBlock(pos, Blocks.DIRT.defaultBlockState(), Block.UPDATE_ALL_IMMEDIATE);
         }
