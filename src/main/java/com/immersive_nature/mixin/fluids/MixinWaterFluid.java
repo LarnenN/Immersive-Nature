@@ -105,7 +105,7 @@ public abstract class MixinWaterFluid extends FlowingFluid {
 
    @Unique
    /**
-    * Immersive Nature: water evaporates one level at a time, from puddles and full blocks alike, but only where
+    * Immersive Nature: water evaporates one level at a time, puddles faster than ponds and lakes, but only where
     * nothing is above its surface (no roof, glass or leaves) and no rain falls on it. Water in oceans, rivers and swamps doesn't evaporate, and
     * neither does water inside waterlogged blocks.
     */
@@ -119,7 +119,9 @@ public abstract class MixinWaterFluid extends FlowingFluid {
       if (!level.getBlockState(above).isAir()
          || level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, above.getX(), above.getZ()) > above.getY()
          || level.isRainingAt(above)) return false;
-      if (chance >= FiniteFluids.evaporationChanceV2 * com.immersive_nature.seasons.Climate.evaporation(level, blockPos)) return false;
+      // ponds and lakes (a full block, or water with water below it) evaporate slower than puddles (config lake_evaporation)
+      float lake = amount >= 8 || level.getFluidState(blockPos.below()).is(FluidTags.WATER) ? FiniteFluids.lakeEvaporation : 1;
+      if (chance >= FiniteFluids.evaporationChanceV2 * lake * com.immersive_nature.seasons.Climate.evaporation(level, blockPos)) return false;
       level.setBlockAndUpdate(blockPos, amount <= 1 ? Blocks.AIR.defaultBlockState() : FFFluidUtils.getBlockForFluidByAmount(this, amount - 1));
       return true;
    }

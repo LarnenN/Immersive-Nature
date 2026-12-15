@@ -50,6 +50,9 @@ public final class ConfigFile {
     private final boolean synced;
     @Nullable
     private final Runnable changeCallback;
+    /** Moves values of an older file to new defaults (see ConfigBuilder.migrate), run when the file is read. */
+    @Nullable
+    private java.util.function.Consumer<CommentedConfig> migration;
     /** The player's own config while the values of a server are in use. */
     @Nullable
     private CommentedConfig localData;
@@ -68,6 +71,10 @@ public final class ConfigFile {
         if (synced) {
             MinecraftForge.EVENT_BUS.addListener(this::onPlayerLoggedIn);
         }
+    }
+
+    void setMigration(@Nullable java.util.function.Consumer<CommentedConfig> migration) {
+        this.migration = migration;
     }
 
     public ForgeConfigSpec getSpec() {
@@ -103,6 +110,7 @@ public final class ConfigFile {
                     .writingMode(WritingMode.REPLACE)
                     .build();
             configData.load();
+            if (migration != null) migration.accept(configData);
             SET_CONFIG_DATA.invoke(modConfig, configData);
             modContainer.dispatchConfigEvent(IConfigEvent.loading(modConfig));
             modConfig.save();

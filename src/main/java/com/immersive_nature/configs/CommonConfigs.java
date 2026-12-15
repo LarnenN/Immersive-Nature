@@ -119,6 +119,9 @@ public class CommonConfigs {
     public static final Supplier<Boolean> RUSTING;
     public static final Supplier<Integer> RUSTING_INFLUENCE_RADIUS;
     public static final Supplier<Double> RUSTING_RATE;
+    public static final Supplier<Double> MOSS_SPREAD_SPEED;
+    public static final Supplier<Boolean> BEES_STAY_HOME_IN_COLD;
+    public static final Supplier<Integer> CONFIG_VERSION;
     public static final Supplier<Double> LIT_WEATHERING;
     public static final Supplier<Integer> LIT_LIGHT_LEVEL;
     public static final Supplier<Boolean> WEBS_NEED_DARKNESS;
@@ -149,7 +152,6 @@ public class CommonConfigs {
     public static final Supplier<Double> TROPICAL_WET_SEASON_PLANT_GROWTH;
     public static final Supplier<Double> AUTUMN_LEAF_FALL;
     public static final Supplier<Double> SUMMER_EVAPORATION;
-    public static final Supplier<Double> WINTER_EVAPORATION;
     public static final Supplier<Double> SUMMER_FARMLAND_DRYING;
     public static final Supplier<List<String>> SEASONAL_WORLD_CHANGES;
     public static final Supplier<Double> EVAPORATION_TEMPERATURE_EFFECT;
@@ -182,6 +184,10 @@ public class CommonConfigs {
 
         builder.setSynced();
 
+        CONFIG_VERSION = builder.comment("Version of the default values. When a newer Immersive Nature changes a default, the options of this file that still have the old default are moved to the new one once. Don't change this")
+                .define("config_version", CommonConfigs.CURRENT_CONFIG_VERSION, 1, 1000);
+        builder.migrate(CommonConfigs::migrate);
+
         builder.push("plants");
         DISABLED_GROWTHS = builder.comment("Block growths that are turned off, by the name of their json file (data/immersive_nature/block_growths). Empty = all of them work. "
                         + "Needs /reload or a restart. To turn all of them off, copy this whole list in: "
@@ -212,6 +218,8 @@ public class CommonConfigs {
         MOSS_NEEDS_AIR = builder.define("needs_air", true);
         MOSS_RAIN_MULTIPLIER = builder.comment("Moss spreads this many times faster while it rains on the block or right next to it (1 = no change)")
                 .define("rain_multiplier", 3.0, 1, 100);
+        MOSS_SPREAD_SPEED = builder.comment("How fast moss spreads onto the next block: 1 = the old Immersive Weathering speed (about half an in-game day per block), 0.2 = five times slower (about 3 days, 1 in the rain), 0 = it doesn't spread")
+                .define("spread_speed", 0.2, 0, 10);
         WATER_EROSION_MOSS = builder.comment("Cobblestone and stone bricks next to flowing water slowly turn mossy")
                 .define("moss_near_water", true);
         MOSS_SHEARING = builder.define("moss_shearing", true);
@@ -225,8 +233,8 @@ public class CommonConfigs {
         CRACK_NEEDS_AIR = builder.define("needs_air", false);
         CRACK_SPREAD_SPEED = builder.comment("How fast cracks spread from lava, fire and other cracked blocks: 1 = normal, 2 = twice as fast, 0.5 = half as fast, 0 = they don't spread")
                 .define("spread_speed", 1.0, 0, 10);
-        CRACK_NEXT_TO_AIR_MINUTES = builder.comment("Bricks, stone bricks, tiles and their stairs, slabs and walls that touch air crack on their own, on average once in this many minutes of game time. 0 = only near lava, fire and other cracks")
-                .define("crack_next_to_air_minutes", 60, 0, 100000);
+        CRACK_NEXT_TO_AIR_MINUTES = builder.comment("Bricks, stone bricks, tiles and their stairs, slabs and walls that touch air crack on their own, on average once in this many minutes of game time (1440 = 72 in-game days; 4 times longer where lit_buildings applies). 0 = only near lava, fire and other cracks")
+                .define("crack_next_to_air_minutes", 1440, 0, 100000);
         PICKAXE_CRACKING = builder.define("pickaxe_cracking", true);
         PICKAXE_CRACKING_SHIFT = builder.define("pickaxe_cracking_shift", false);
         CRACKING_DROPS_BRICK = builder.define("cracking_drops_brick", true);
@@ -235,7 +243,8 @@ public class CommonConfigs {
         builder.push("rusting");
         RUSTING = builder.define("rusting", true);
         RUSTING_INFLUENCE_RADIUS = builder.define("rusting_influence_radius", 4, 1, 8);
-        RUSTING_RATE = builder.define("rusting_rate", 0.06, 0, 1);
+        RUSTING_RATE = builder.comment("How fast iron rusts: the chance per random tick when water, rain or (clean iron only) air touches it. 0.06 = the old speed, 0.015 = four times slower")
+                .define("rusting_rate", 0.015, 0, 1);
         RUST_STREAKING = builder.define("rust_streaking", true);
         SPONGE_RUSTING = builder.define("sponge_rusting", true);
         SPONGE_RUST_DRYING = builder.define("sponge_rust_drying", true);
@@ -288,7 +297,7 @@ public class CommonConfigs {
             builder.push("spreading");
             LEAF_PILE_FIRES = builder.comment("A burning leaf pile sets this many fires on free spots right around it (0 = off)")
                     .define("leaf_pile_fires", 2, 0, 26);
-            IGNITE_NEARBY = builder.comment("Lit torches, campfires, furnaces, smokers and blast furnaces set flammable blocks up to 2 blocks away on fire (on random ticks, only with doFireTick)")
+            IGNITE_NEARBY = builder.comment("Lit campfires set flammable blocks up to 2 blocks away on fire, torches too but rarely, lit furnaces, smokers and blast furnaces only the blocks they touch (on random ticks, only with doFireTick; how often is in the block growths ignite_nearby, ignite_torches and ignite_furnaces)")
                     .define("torches_campfires_furnaces", true);
             IGNITE_CANDLES = builder.comment("Lit candles set the 6 blocks they touch on fire, if those can burn")
                     .define("candles", true);
@@ -302,7 +311,7 @@ public class CommonConfigs {
                     .define("punch_damage", 1.0, 0, 20);
             builder.pop();
             builder.comment("Campfires burn fuel. A campfire placed by a player starts unlit; right-click it with a burnable item to add fuel (one item at a time). "
-                    + "A lit campfire uses 1 tick of fuel per tick, 2 in the rain, gets darker over its last 1000 ticks and turns into ash with no fuel left. "
+                    + "A lit campfire uses 1 tick of fuel per tick, 2 in rain or snow, gets darker over its last 1000 ticks and turns into ash with no fuel left. "
                     + "Campfires of villages and other structures never go out").push("campfires");
             CAMPFIRE_START_FUEL = builder.comment("Ticks of fuel a placed campfire starts with (20 ticks = 1 second)").define("campfire_start_fuel", 6000, 1, 1000000);
             CAMPFIRE_FUEL_PER_ITEM = builder.comment("Ticks of fuel one burnable item adds to a campfire").define("campfire_fuel_per_item", 500, 1, 1000000);
@@ -311,7 +320,7 @@ public class CommonConfigs {
             SOUL_CAMPFIRE_FUEL_PER_ITEM = builder.comment("Ticks of fuel one burnable item adds to a soul campfire").define("soul_campfire_fuel_per_item", 500, 1, 1000000);
             SOUL_CAMPFIRE_MAX_FUEL = builder.comment("Most ticks of fuel a soul campfire can hold").define("soul_campfire_max_fuel", 20000, 1, 1000000);
             CAMPFIRE_COUNT_SLEEP = builder.comment("Lit campfires also burn the time skipped by sleeping").define("count_sleep", true);
-            CAMPFIRE_RAIN_FUEL = builder.comment("A campfire under the open sky burns its fuel this many times as fast while it rains on it. 1 = rain changes nothing")
+            CAMPFIRE_RAIN_FUEL = builder.comment("A campfire under the open sky burns its fuel this many times as fast while it rains or snows on it. 1 = the weather changes nothing")
                     .define("rain_fuel_multiplier", 2.0, 1, 100);
             builder.pop();
         builder.pop();
@@ -335,8 +344,6 @@ public class CommonConfigs {
                 .define("autumn_leaf_fall", 1.5, 0, 100);
         SUMMER_EVAPORATION = builder.comment("In summer water evaporates this many times faster (in tropical biomes: in the dry season). 1 = no change")
                 .define("summer_evaporation", 1.5, 0, 100);
-        WINTER_EVAPORATION = builder.comment("In winter water evaporates this many times as fast: below 1 = slower, 0 = not at all. Where it is cold enough, water freezes instead")
-                .define("winter_evaporation", 0.25, 0, 100);
         SUMMER_FARMLAND_DRYING = builder.comment("In summer farmland away from water dries out this many times faster (in tropical biomes: in the dry season). 1 = no change")
                 .define("summer_farmland_drying", 2.0, 1, 100);
         SEASONAL_WORLD_CHANGES = builder.comment("How often the slow world changes happen in each season, as \"name=spring,summer,autumn,winter\" (1 = normal, 0 = never; "
@@ -347,6 +354,8 @@ public class CommonConfigs {
                         "spider_webs=1,1,2,1",
                         "farm_animals=2,1,1,1",
                         "farmland_decay=1,1,1,0"));
+        BEES_STAY_HOME_IN_COLD = builder.comment("Bees stay in their hive where it is cold enough to snow (Serene Seasons): in winter they don't fly out, and bees that are out fly home")
+                .define("bees_stay_home_in_cold", true);
         builder.pop();
 
         builder.comment("Climate: how the biome changes evaporation, rain, snowfall and snow melting. Biome lists take \"biome_id=value\" or \"#biome_tag=value\" "
@@ -363,8 +372,8 @@ public class CommonConfigs {
                 .define("biome_rain", List.<String>of());
         BIOME_SNOWFALL = builder.comment("How much snow falls in these biomes (instead of the one from wetness), e.g. \"minecraft:grove=2.0\"")
                 .define("biome_snowfall", List.<String>of());
-        SNOW_MELT_SPEED = builder.comment("How fast snow melts where it is warm enough, compared with the old speed (1 = old)")
-                .define("snow_melt_speed", 1.5, 0, 100);
+        SNOW_MELT_SPEED = builder.comment("How fast snow melts where it is warm enough, compared with the old speed. 1 = old (a block of snow is gone within hours in early spring), 0.07 = a block of snow melts in about 5 in-game days in early spring, 2 in late spring, about a day in summer. Heat from torches, lava and fire melts snow as fast as before")
+                .define("snow_melt_speed", 0.07, 0, 100);
         SNOW_MELT_TEMPERATURE_EFFECT = builder.comment("How much the temperature changes snow melting: x (1 + (temperature - 0.15) x this), from x0.25 to x6. "
                         + "Just above freezing (0.2) = x1.1, plains in spring (0.5) = x1.7, desert = x4.7. 0 = the same everywhere")
                 .define("snow_melt_temperature_effect", 2.0, 0, 20);
@@ -378,8 +387,8 @@ public class CommonConfigs {
                 .define("fire_temperature_effect", 0.5, 0, 10);
         SUMMER_FIRE_SPEED = builder.comment("In summer (the dry season in tropical biomes) fire burns and spreads this many times as fast")
                 .define("summer_fire_speed", 1.5, 0.1, 10);
-        WINTER_FIRE_SPEED = builder.comment("In winter fire burns and spreads this many times as fast (0.75 = slower)")
-                .define("winter_fire_speed", 0.75, 0.1, 10);
+        WINTER_FIRE_SPEED = builder.comment("In winter fire burns and spreads this many times as fast (1 = no change: the cold of winter already slows fire through fire_temperature_effect)")
+                .define("winter_fire_speed", 1.0, 0.1, 10);
         SNOWFALL_PUTS_OUT_FIRE = builder.comment("Snowfall puts out fire under the open sky, like rain")
                 .define("snowfall_puts_out_fire", true);
         BIOME_SNOW_MELT = builder.comment("How fast snow melts in these biomes (instead of the one from temperature), e.g. \"minecraft:frozen_peaks=0.3\"")
@@ -415,9 +424,9 @@ public class CommonConfigs {
                 .define("drowned_grass_uses_rules", true);
         WATER_SOAKING_TRANSFORMATIONS = builder.comment("What soaks into what, as \"from,to,chance\". Chance is per random tick of the water above (0.05 = 5%). One block can have several results, e.g. grass -> dirt, coarse dirt or mud, each with its own chance. From can be a block id or a #block_tag")
                 .define("rules", List.of(
-                        "minecraft:grass_block,minecraft:dirt,0.06",
-                        "minecraft:grass_block,minecraft:coarse_dirt,0.04",
-                        "minecraft:grass_block,minecraft:mud,0.02",
+                        "minecraft:grass_block,minecraft:dirt,0.006",
+                        "minecraft:grass_block,minecraft:coarse_dirt,0.004",
+                        "minecraft:grass_block,minecraft:mud,0.002",
                         "minecraft:dirt,minecraft:mud,0.05",
                         "minecraft:coarse_dirt,minecraft:mud,0.02"));
         WET_CLAY_WATER_LEVELS = builder.comment("How many water levels wet earthen clay leaves behind when broken (0 = none, 8 = a full water block). Uses Flowing Fluids levels")
@@ -495,6 +504,54 @@ public class CommonConfigs {
         bake();
     }
 
+    // ---------------------------------------------------------------- moving old defaults to new ones
+
+    /** The version of the default values; raise it when a default changes and add the change to migrate(). */
+    private static final int CURRENT_CONFIG_VERSION = 2;
+
+    /**
+     * An options file from an older Immersive Nature: options that still have their old default get the new default,
+     * once (options someone changed keep their value). Runs while the file is read, before Forge checks it.
+     */
+    private static void migrate(com.electronwill.nightconfig.core.CommentedConfig config) {
+        Object stored = config.get("config_version");
+        int version = stored instanceof Number n ? n.intValue() : 1;
+        if (version < 2) {
+            // 2.1.0: realistic balance (slower snow melting, cracks, rust; no doubled winter slowdown of fire;
+            // grass survives a puddle)
+            replaceIfOld(config, "climate.snow_melt_speed", 1.5, 0.07);
+            replaceIfOld(config, "cracked_blocks.crack_next_to_air_minutes", 60, 1440);
+            replaceIfOld(config, "rusting.rusting_rate", 0.06, 0.015);
+            replaceIfOld(config, "climate.winter_fire_speed", 0.75, 1.0);
+            replaceIfOld(config, "water_soaking.rules", List.of(
+                    "minecraft:grass_block,minecraft:dirt,0.06",
+                    "minecraft:grass_block,minecraft:coarse_dirt,0.04",
+                    "minecraft:grass_block,minecraft:mud,0.02",
+                    "minecraft:dirt,minecraft:mud,0.05",
+                    "minecraft:coarse_dirt,minecraft:mud,0.02"), List.of(
+                    "minecraft:grass_block,minecraft:dirt,0.006",
+                    "minecraft:grass_block,minecraft:coarse_dirt,0.004",
+                    "minecraft:grass_block,minecraft:mud,0.002",
+                    "minecraft:dirt,minecraft:mud,0.05",
+                    "minecraft:coarse_dirt,minecraft:mud,0.02"));
+        }
+        if (version != CURRENT_CONFIG_VERSION) {
+            config.set("config_version", CURRENT_CONFIG_VERSION);
+        }
+    }
+
+    private static void replaceIfOld(com.electronwill.nightconfig.core.CommentedConfig config, String path, Object oldDefault, Object newDefault) {
+        Object value = config.get(path);
+        if (value == null) return;
+        boolean old = value instanceof Number n && oldDefault instanceof Number o
+                ? Math.abs(n.doubleValue() - o.doubleValue()) < 1e-9
+                : value.equals(oldDefault);
+        if (old) {
+            config.set(path, newDefault);
+            ImmersiveNature.LOGGER.info("Immersive Nature config: {} {} -> {} (new default)", path, value, newDefault);
+        }
+    }
+
     // ---------------------------------------------------------------- snow and fluids
     // Snow and fluids are read many times per tick, so their values are copied into plain fields
     // (Snow, FiniteFluids) every time the config loads or changes.
@@ -529,6 +586,9 @@ public class CommonConfigs {
         bool(b, "winter_only", "With a seasons mod, snow piles up only in winter", Snow.accumulationWinterOnly, v -> Snow.accumulationWinterOnly = v);
         integer(b, "weather_tick_slowness", "How slowly rain and snow tick. 16 = default, higher = slower", Snow.weatherTickSlowness, 1, 1000, v -> Snow.weatherTickSlowness = v);
         bool(b, "drift", "Wind blows falling snow up to 3 blocks sideways, also under roofs and overhangs (50% straight down, 25% 1 block, 15% 2 blocks, 10% 3 blocks)", Snow.drift, v -> Snow.drift = v);
+        Supplier<Double> snowfall = b.comment("How much snow falls: 1 = the old amount (a block of snow in one in-game day of snowfall on plains), 0.25 = a quarter (about two layers a day, a metre or so on plains by the end of winter). Blizzards, Weather2 snowstorms and the biome (climate) multiply this")
+                .define("snowfall_amount", (double) Snow.snowfallAmount, 0, 16);
+        BAKE.add(() -> Snow.snowfallAmount = snowfall.get().floatValue());
         integer(b, "blizzard_multiplier", "In a thunderstorm while it snows, snow falls this many times faster", Snow.blizzardMultiplier, 1, 16, v -> Snow.blizzardMultiplier = v);
         Supplier<Double> w2snow = b.comment("How much snow falls in a Weather2 snowstorm, compared with normal snowfall: 1 = the same, 3 = three times as much, 0.5 = half. 0 = Immersive Nature adds no snow there (Weather2's own snow still falls). Also snows outside cold biomes; that snow melts there afterwards")
                 .define("weather2_snowstorm_snow", (double) Snow.weather2SnowstormSnow, 0, 16);
@@ -564,7 +624,8 @@ public class CommonConfigs {
         bool(b, "fast_biome_refill_at_sea_level_only", "Oceans, rivers and swamps only refill at sea level", FiniteFluids.fastBiomeRefillAtSeaLevelOnly, v -> FiniteFluids.fastBiomeRefillAtSeaLevelOnly = v);
         decimal(b, "infinite_biome_non_consume_chance", "Chance that taking water in an ocean, river or swamp doesn't use it up", FiniteFluids.infiniteWaterBiomeNonConsumeChance, v -> FiniteFluids.infiniteWaterBiomeNonConsumeChance = v);
         decimal(b, "infinite_biome_drain_surface_chance", "Chance that taking water in those biomes lowers the surface instead", FiniteFluids.infiniteWaterBiomeDrainSurfaceChance, v -> FiniteFluids.infiniteWaterBiomeDrainSurfaceChance = v);
-        decimal(b, "evaporation_chance_per_level", "Chance per random tick that water open to the sky (and not rained on) loses one level; full blocks too, not in oceans, rivers and swamps. 0 = no evaporation", FiniteFluids.evaporationChanceV2, v -> FiniteFluids.evaporationChanceV2 = v);
+        decimal(b, "evaporation_chance_per_level", "Chance per random tick that water open to the sky (and not rained on) loses one level; not in oceans, rivers and swamps. 0 = no evaporation", FiniteFluids.evaporationChanceV2, v -> FiniteFluids.evaporationChanceV2 = v);
+        decimal(b, "lake_evaporation", "Water that is a full block or has water below it (ponds and lakes, not puddles) evaporates this many times as fast as puddles. 1 = the same, 0.05 = twenty times slower", FiniteFluids.lakeEvaporation, v -> FiniteFluids.lakeEvaporation = v);
         decimal(b, "evaporation_nether_chance", "Chance for water to evaporate in the Nether", FiniteFluids.evaporationNetherChance, v -> FiniteFluids.evaporationNetherChance = v);
         decimal(b, "farmland_drain_water_chance", "Chance for farmland to drink a nearby water level", FiniteFluids.farmlandDrainWaterChance, v -> FiniteFluids.farmlandDrainWaterChance = v);
         decimal(b, "concrete_drains_water_chance", "Chance that concrete powder uses up the water that hardens it", FiniteFluids.concreteDrainsWaterChance, v -> FiniteFluids.concreteDrainsWaterChance = v);
@@ -623,7 +684,8 @@ public class CommonConfigs {
     }
 
     private static void decimal(ConfigBuilder b, String key, String comment, float def, Consumer<Float> set) {
-        Supplier<Double> v = b.comment(comment).define(key, (double) def, 0, 1000);
+        // the float default as written (0.05, not 0.05000000074505806)
+        Supplier<Double> v = b.comment(comment).define(key, Double.parseDouble(Float.toString(def)), 0, 1000);
         BAKE.add(() -> set.accept(v.get().floatValue()));
     }
 
@@ -667,6 +729,7 @@ public class CommonConfigs {
         public static boolean drift = true;
         public static int blizzardMultiplier = 3;
         public static float weather2SnowstormSnow = 3;
+        public static float snowfallAmount = 0.25f;
         public static boolean freezeDuringSnowfall = true;
         public static boolean memoryEnabled = true;
 
@@ -687,6 +750,7 @@ public class CommonConfigs {
         public static boolean enablePistonPushing = true;
         public static float oceanRiverSwampRefillChance = 1.0F;
         public static float evaporationChanceV2 = 0.02F;
+        public static float lakeEvaporation = 0.05F;
         public static float evaporationNetherChance = 1.0F;
         public static boolean hideFlowingTexture = true;
         public static LiquidHeight fullLiquidHeight = LiquidHeight.REGULAR;

@@ -204,7 +204,7 @@ public final class SnowMemory extends SavedData {
         float weather = 1f / Snow.weatherTickSlowness / 256f;
         float old = depth;
         if (snowing) {
-            depth += (weather + randomTicks) * (level.isThundering() ? Snow.blizzardMultiplier : 1);
+            depth += (weather + randomTicks) * (level.isThundering() ? Snow.blizzardMultiplier : 1) * Snow.snowfallAmount;
         } else if (warm || Snow.snowNeverMelt) {
             if (!Snow.snowNeverMelt) {
                 depth = Math.max(0, depth - (weather + randomTicks) * com.immersive_nature.seasons.Climate.snowMeltSeason(level));

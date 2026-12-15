@@ -122,6 +122,8 @@ public interface Mossable extends Weatherable {
     }
 
     static float mossChance(float base, ServerLevel level, BlockPos pos) {
+        // config mossy_blocks.spread_speed: 1 = the old speed
+        base *= CommonConfigs.MOSS_SPREAD_SPEED.get().floatValue();
         double mult = CommonConfigs.MOSS_RAIN_MULTIPLIER.get();
         if (mult <= 1 || !com.immersive_nature.util.NatureWeather.isRaining(level)) return base;
         if (level.isRainingAt(pos.above())) return (float) (base * mult);

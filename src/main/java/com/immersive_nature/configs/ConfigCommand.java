@@ -182,6 +182,7 @@ public final class ConfigCommand {
     private static void collect(UnmodifiableConfig values, UnmodifiableConfig specs, String prefix, Map<String, Option> out) {
         for (Map.Entry<String, Object> e : values.valueMap().entrySet()) {
             String path = prefix.isEmpty() ? e.getKey() : prefix + "." + e.getKey();
+            if (path.equals("config_version")) continue; // bookkeeping of the file, not an option
             Object spec = specs.valueMap().get(e.getKey());
             if (e.getValue() instanceof ForgeConfigSpec.ConfigValue<?> v && spec instanceof ForgeConfigSpec.ValueSpec vs) {
                 out.put(path, new Option(path, (ForgeConfigSpec.ConfigValue<Object>) v, vs));

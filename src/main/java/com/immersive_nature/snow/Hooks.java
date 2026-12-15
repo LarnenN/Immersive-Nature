@@ -412,6 +412,10 @@ public final class Hooks {
 			accumulate = SnowRules.snowAccumulationNow(level, pos);
 		}
 
+		// Immersive Nature: config snow.accumulation.snowfall_amount (the weather tick uses it too)
+		if (accumulate && Snow.snowfallAmount < 1 && random.nextFloat() >= Snow.snowfallAmount) {
+			return;
+		}
 		if (accumulate) {
 			if (!level.getBlockState(pos.below()).is(ModTags.CANNOT_ACCUMULATE_ON)) {
 				accumulate(
@@ -428,6 +432,15 @@ public final class Hooks {
 						true);
 			}
 		} else if (melt) {
+			// Immersive Nature: warm weather melts snow at the climate speed (config climate.snow_melt_speed, the
+			// temperature and the season); heat from torches, fire and lava still melts it right away. The weather
+			// tick (chance 1) has applied the climate speed already (WorldTickHandler.doMelt)
+			if (!meltByBrightness && chance != 1) {
+				float speed = com.immersive_nature.seasons.Climate.snowMelt(level, pos, biome);
+				if (speed < 1 && random.nextFloat() >= speed) {
+					return;
+				}
+			}
 			accumulate(level, pos, state, (w, p) -> !(w.getBlockState(p.above()).getBlock() instanceof SnowLayerBlock), false);
 		}
 	}

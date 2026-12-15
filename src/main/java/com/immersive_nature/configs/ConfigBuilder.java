@@ -20,6 +20,7 @@ public final class ConfigBuilder {
     private final ForgeConfigSpec.Builder builder = new ForgeConfigSpec.Builder();
     private boolean synced;
     private Runnable changeCallback;
+    private java.util.function.Consumer<com.electronwill.nightconfig.core.CommentedConfig> migration;
 
     private ConfigBuilder(ResourceLocation name, ModConfig.Type type) {
         this.name = name;
@@ -100,9 +101,16 @@ public final class ConfigBuilder {
         return this;
     }
 
+    /** Called with the values read from the file, before they are checked: moves old values to new ones. */
+    public ConfigBuilder migrate(java.util.function.Consumer<com.electronwill.nightconfig.core.CommentedConfig> migration) {
+        this.migration = migration;
+        return this;
+    }
+
     public ConfigFile buildAndRegister() {
         ConfigFile file = new ConfigFile(name.getNamespace() + "-" + name.getPath() + ".toml", builder.build(), type,
                 synced, changeCallback);
+        file.setMigration(migration);
         file.register();
         return file;
     }

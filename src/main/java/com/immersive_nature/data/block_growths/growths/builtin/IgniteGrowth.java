@@ -22,8 +22,8 @@ import java.util.function.Supplier;
 /**
  * A lit fire source sets flammable blocks around it on fire (idea from Ignition by Mrbysco, MIT).
  * Each tick one block around the source is tried: if it can burn, fire appears in the air next to it.
- * "ignite_nearby" (torches, campfires, furnaces) tries blocks up to 2 blocks away; "ignite_touching" (candles) only the
- * 6 blocks the source touches.
+ * "ignite_nearby" (campfires; torches with a low growth_chance) tries blocks up to 2 blocks away; "ignite_touching"
+ * (candles; furnaces, smokers and blast furnaces with a low growth_chance) only the 6 blocks the source touches.
  */
 public class IgniteGrowth extends BuiltinBlockGrowth {
 
@@ -46,7 +46,8 @@ public class IgniteGrowth extends BuiltinBlockGrowth {
     @Override
     public void tryGrowing(BlockPos pos, BlockState state, ServerLevel level, Supplier<Holder<Biome>> biome) {
         RandomSource random = level.random;
-        if (!(touchingOnly ? CommonConfigs.IGNITE_CANDLES : CommonConfigs.IGNITE_NEARBY).get()) return;
+        // candles have their own switch; torches, campfires and furnaces share fire.spreading.torches_campfires_furnaces
+        if (!(state.is(net.minecraft.tags.BlockTags.CANDLES) ? CommonConfigs.IGNITE_CANDLES : CommonConfigs.IGNITE_NEARBY).get()) return;
         if (random.nextFloat() >= growthChance) return;
         // campfires, furnaces and candles burn only while lit
         if (state.hasProperty(BlockStateProperties.LIT) && !state.getValue(BlockStateProperties.LIT)) return;

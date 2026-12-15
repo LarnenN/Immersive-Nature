@@ -1,0 +1,12 @@
+{
+  "builtin": "ignite_touching",
+  "tick_sources": [
+    "block_tick"
+  ],
+  "owners": [
+    "minecraft:furnace",
+    "minecraft:smoker",
+    "minecraft:blast_furnace"
+  ],
+  "growth_chance": 0.02
+}
