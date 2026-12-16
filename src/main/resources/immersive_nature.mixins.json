@@ -86,6 +86,7 @@
     "snow.SpreadableSnowyDirtBlockMixin",
     "world.LevelMixin",
     "world.LightningBoltMixin",
+    "world.LootTableFilesMixin",
     "world.ServerLevelChunkTickMixin"
   ],
   "client": [
