@@ -1,40 +1,100 @@
-// Immersive Nature: re-pack the finished jar with the strongest zip compression.
-// Nothing inside changes, the jar only gets smaller.
+// Immersive Nature: re-pack the finished jar as small as possible.
+// Nothing inside changes: every file keeps its bytes, the jar only gets smaller.
+//  - each file is packed with zopfli (a slower but stronger deflate that every zip reader understands),
+//    plain best deflate is kept when it happens to be smaller, and tiny files are stored as they are
+//  - folder entries are left out: Java, Forge and the game find files without them
+import com.googlecode.pngtastic.core.processing.zopfli.Options
+import com.googlecode.pngtastic.core.processing.zopfli.Zopfli
+import java.util.zip.CRC32
 import java.util.zip.Deflater
 import java.util.zip.ZipEntry
 import java.util.zip.ZipFile
-import java.util.zip.ZipOutputStream
+
+buildscript {
+    repositories { mavenCentral() }
+    dependencies { classpath "com.github.depsypher:pngtastic:1.8" }
+}
 
 tasks.register("recompressJar") {
     dependsOn remapJar
     doLast {
         File jar = remapJar.archiveFile.get().asFile
         File tmp = new File(jar.parentFile, jar.name + ".tmp")
+
+        // read every file of the jar, in its order, without the folder entries
+        List<Map> files = []
         new ZipFile(jar).withCloseable { zin ->
-            new ZipOutputStream(new FileOutputStream(tmp)).withCloseable { zout ->
-                zout.setLevel(Deflater.BEST_COMPRESSION)
-                zin.entries().each { ZipEntry e ->
-                    ZipEntry n = new ZipEntry(e.name)
-                    n.time = e.time
-                    byte[] data = e.directory ? new byte[0] : zin.getInputStream(e).withCloseable { it.bytes }
-                    // sizes and checksum up front, so no extra data descriptor is written after every file
-                    def crc = new java.util.zip.CRC32()
-                    crc.update(data)
-                    def d = new Deflater(Deflater.BEST_COMPRESSION, true)
-                    d.setInput(data)
-                    d.finish()
-                    byte[] buf = new byte[65536]
-                    long packed = 0
-                    while (!d.finished()) packed += d.deflate(buf)
-                    d.end()
-                    n.size = data.length
-                    n.compressedSize = packed
-                    n.crc = crc.value
-                    zout.putNextEntry(n)
-                    zout.write(data)
-                    zout.closeEntry()
-                }
+            zin.entries().each { ZipEntry e ->
+                if (e.directory) return
+                files << [name: e.name, time: e.lastModifiedTime?.toMillis() ?: e.time,
+                          data: zin.getInputStream(e).withCloseable { it.bytes }]
             }
+        }
+
+        // pack the files on all cores; one zopfli instance per thread
+        def zopfli = ThreadLocal.withInitial { new Zopfli(8 * 1024 * 1024) }
+        def options = new Options(Options.OutputFormat.DEFLATE, Options.BlockSplitting.FIRST, 15)
+        files.parallelStream().forEach { Map f ->
+            byte[] data = f.data
+            def crc = new CRC32()
+            crc.update(data)
+            f.crc = crc.value
+
+            def d = new Deflater(Deflater.BEST_COMPRESSION, true)
+            d.setInput(data)
+            d.finish()
+            def best = new ByteArrayOutputStream()
+            byte[] buf = new byte[65536]
+            while (!d.finished()) best.write(buf, 0, d.deflate(buf))
+            d.end()
+            byte[] packed = best.toByteArray()
+
+            if (data.length > 0) {
+                def z = new ByteArrayOutputStream()
+                zopfli.get().compress(options, data, z)
+                if (z.size() < packed.length) packed = z.toByteArray()
+            }
+            if (packed.length < data.length) {
+                f.method = 8
+                f.packed = packed
+            } else {
+                f.method = 0
+                f.packed = data
+            }
+        }
+
+        // write the zip by hand, so the already packed bytes go in as they are
+        new DataOutputStream(new BufferedOutputStream(new FileOutputStream(tmp))).withCloseable { out ->
+            long offset = 0
+            def le16 = { int v -> out.write(v & 0xff); out.write((v >>> 8) & 0xff) }
+            def le32 = { long v -> le16((int) (v & 0xffff)); le16((int) ((v >>> 16) & 0xffff)) }
+            files.each { Map f ->
+                def c = Calendar.getInstance()
+                c.timeInMillis = f.time
+                int year = Math.max(c.get(Calendar.YEAR), 1980)
+                f.dosTime = (c.get(Calendar.HOUR_OF_DAY) << 11) | (c.get(Calendar.MINUTE) << 5) | (c.get(Calendar.SECOND) >> 1)
+                f.dosDate = ((year - 1980) << 9) | ((c.get(Calendar.MONTH) + 1) << 5) | c.get(Calendar.DAY_OF_MONTH)
+                f.nameBytes = f.name.getBytes("UTF-8")
+                f.offset = offset
+                le32(0x04034b50L); le16(f.method == 8 ? 20 : 10); le16(0x0800); le16(f.method)
+                le16(f.dosTime); le16(f.dosDate)
+                le32(f.crc); le32(f.packed.length); le32(f.data.length)
+                le16(f.nameBytes.length); le16(0)
+                out.write(f.nameBytes)
+                out.write(f.packed)
+                offset += 30 + f.nameBytes.length + f.packed.length
+            }
+            long cdStart = offset
+            files.each { Map f ->
+                le32(0x02014b50L); le16(20); le16(f.method == 8 ? 20 : 10); le16(0x0800); le16(f.method)
+                le16(f.dosTime); le16(f.dosDate)
+                le32(f.crc); le32(f.packed.length); le32(f.data.length)
+                le16(f.nameBytes.length); le16(0); le16(0); le16(0); le16(0); le32(0); le32(f.offset)
+                out.write(f.nameBytes)
+                offset += 46 + f.nameBytes.length
+            }
+            le32(0x06054b50L); le16(0); le16(0); le16(files.size()); le16(files.size())
+            le32(offset - cdStart); le32(cdStart); le16(0)
         }
         jar.delete()
         tmp.renameTo(jar)

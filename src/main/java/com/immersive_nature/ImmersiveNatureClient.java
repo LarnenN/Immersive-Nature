@@ -16,22 +16,13 @@ import com.immersive_nature.lib.LeavesType;
 import net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.minecraft.client.color.block.BlockColors;
 import net.minecraft.client.color.item.ItemColors;
-import net.minecraft.network.chat.Component;
-import net.minecraft.server.packs.PackType;
-import net.minecraft.server.packs.metadata.pack.PackMetadataSection;
-import net.minecraft.server.packs.repository.Pack;
-import net.minecraft.server.packs.repository.PackSource;
-import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.level.block.Block;
 import net.minecraftforge.client.event.EntityRenderersEvent;
 import net.minecraftforge.client.event.RegisterColorHandlersEvent;
 import net.minecraftforge.client.event.RegisterParticleProvidersEvent;
-import net.minecraftforge.event.AddPackFindersEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
-import net.minecraftforge.fml.ModList;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
-import net.minecraftforge.resource.PathPackResources;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.GlowParticle;
 import net.minecraft.client.particle.Particle;
@@ -52,7 +43,6 @@ public class ImmersiveNatureClient {
         modBus.addListener((FMLClientSetupEvent event) -> event.enqueueWork(ImmersiveNatureClient::setup));
         ClientDynamicResourcesHandler.INSTANCE.register(modBus);
 
-        modBus.addListener(ImmersiveNatureClient::addOptionalPacks);
 
         modBus.addListener(ImmersiveNatureClient::registerEntityRenderers);
         modBus.addListener(ImmersiveNatureClient::registerBlockColors);
@@ -69,24 +59,6 @@ public class ImmersiveNatureClient {
 
     private static void registerRenderType(Block block, RenderType type) {
         ItemBlockRenderTypes.setRenderLayer(block, type);
-    }
-
-    /** the resource pack the players can turn on to see waxed iron with its own item icons */
-    private static void addOptionalPacks(AddPackFindersEvent event) {
-        if (event.getPackType() != PackType.CLIENT_RESOURCES) return;
-        String name = "visual_waxed_iron_items";
-        String id = ImmersiveNature.res(name).toString();
-        var file = ModList.get().getModFileById(ImmersiveNature.MOD_ID).getFile();
-        event.addRepositorySource(consumer -> {
-            try (PathPackResources pack = new PathPackResources(id, true, file.findResource("resourcepacks/" + name))) {
-                var metadata = java.util.Objects.requireNonNull(pack.getMetadataSection(PackMetadataSection.TYPE), "Missing pack.mcmeta for pack " + id);
-                consumer.accept(Pack.create(id, Component.literal("Visual Waxed Iron Items"), false, s -> pack,
-                        new Pack.Info(metadata.getDescription(), metadata.getPackFormat(), FeatureFlagSet.of()),
-                        PackType.CLIENT_RESOURCES, Pack.Position.TOP, false, PackSource.BUILT_IN));
-            } catch (Exception e) {
-                ImmersiveNature.LOGGER.error("Failed to add the {} resource pack", id, e);
-            }
-        });
     }
 
     public static void setup() {
