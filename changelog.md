@@ -1,5 +1,41 @@
 # Immersive Nature changelog
 
+## 2.1.0
+### Added
+- Bees stay in their hives when it is cold enough to snow, the same as in rain, and fly out again when it gets warm (`seasons.bees_stay_home_in_cold`).
+- Snowfall burns campfire fuel faster, the same as rain, for campfires under the open sky.
+- Furnaces, smokers and blast furnaces can set fire to flammable blocks they touch (block growth `ignite_furnaces`).
+- New config options:
+  - `snow.accumulation.snowfall_amount`: how much snow falls. The default 0.25 gives about 2 layers per snowy day instead of a whole block.
+  - `fluids.refill_and_evaporation.lake_evaporation`: full water blocks and water over water evaporate 20 times slower than puddles, so ponds and lakes no longer dry out in one season.
+  - `mossy_blocks.spread_speed`: how fast moss spreads (default 0.2).
+- `config_version`: old config files get the new default values once. Values you changed yourself are kept.
+
+### Changed
+- Snow melts at the speed of the climate: a block of snow takes about 5 days in early spring and about 2 in late spring (it used to melt in a few hours). Torches and other heat still melt it at once (`snow_melt_speed` 1.5 -> 0.07).
+- Slower world changes: mud dries in about 11 days and never in swamps, empty farmland turns into dirt in about a season, unused paths in about a year.
+- Cracks next to air form slower (`crack_next_to_air_minutes` 60 -> 1440), iron rusts slower (`rusting_rate` 0.06 -> 0.015).
+- Grass survives a short puddle (grass rules of `water_soaking` x0.1).
+- Torches set things on fire 20 times more rarely and have their own block growth (`ignite_torches`); campfires are unchanged.
+- `winter_fire_speed` 0.75 -> 1.0: the cold of winter already slows fire.
+- Spider webs only appear in rooms at least 3 blocks high, never at head height.
+- Candles are recognised by the candles tag, so candles from other mods work too.
+- Plain loot tables (blocks that drop themselves, slabs, doors) are made in code. They are the same as before, and data packs can still replace them.
+
+### Removed
+- Cut iron and plate iron with their stairs, slabs, rust stages and waxed versions (48 blocks), their recipes and 17 recipe advancements. **In old worlds these blocks turn into air.**
+- The optional "visual waxed iron items" resource pack. Waxed blocks still have their own names, so you can tell them apart in tooltips and Jade.
+- `winter_evaporation`: the season temperature already sets evaporation.
+
+### Fixed
+- Snow melted by random ticks ignored the snow melt speed and melted about 2.5 times faster than set.
+
+### Smaller jar (2121 KB -> 1846 KB)
+- Files are packed with zopfli, a stronger deflate that every zip reader understands; folder entries are left out.
+- Smaller mod icon (480x241, looks the same in the mod list).
+- Smaller icicle sounds.
+- Unused classes removed.
+
 ## 2.0.0
 ### Added
 #### Seasons and climate
