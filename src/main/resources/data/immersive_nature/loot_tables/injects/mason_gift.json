@@ -15,14 +15,6 @@
         },
         {
           "type": "minecraft:item",
-          "name": "immersive_nature:plate_iron"
-        },
-        {
-          "type": "minecraft:item",
-          "name": "immersive_nature:cut_iron"
-        },
-        {
-          "type": "minecraft:item",
           "name": "immersive_nature:vitrified_sand"
         },
         {
