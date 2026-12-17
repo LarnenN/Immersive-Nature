@@ -31,11 +31,14 @@ import net.minecraft.world.phys.BlockHitResult;
 import java.util.Iterator;
 import java.util.Objects;
 
-public class EarthenClayFarmlandBlock extends ModFarmlandBlock {
+/**
+ * Earthen clay farmland: a soil farmland (earthen clay, clay crops, water 3 blocks away) that is wet or dry at once:
+ * rain or water nearby make it wet, a dry sunny day turns it back into clay; a bucket waters it or takes its water.
+ */
+public class EarthenClayFarmlandBlock extends SoilFarmlandBlock {
 
     public EarthenClayFarmlandBlock(Properties properties) {
-        super(properties);
-        this.registerDefaultState(this.stateDefinition.any().setValue(MOISTURE, 0));
+        super(properties, () -> ModBlocks.EARTHEN_CLAY.get(), ModTags.CLAY_SOIL_CROP, 3);
     }
 
     public BlockState getStateForPlacement(BlockPlaceContext context) {
@@ -60,43 +63,13 @@ public class EarthenClayFarmlandBlock extends ModFarmlandBlock {
         if (serverLevel.isRainingAt(blockPos.above()) || isNearWater(serverLevel, blockPos)) {
             serverLevel.setBlock(blockPos, blockState.setValue(MOISTURE, MAX_MOISTURE), 2);
         } else if (serverLevel.isDay() && !serverLevel.isRaining() && serverLevel.canSeeSky(blockPos.above())) {
-            if (!isUnderCrops(serverLevel, blockPos)) turnToDirt(blockState, serverLevel, blockPos);
+            if (!isUnderCrops(serverLevel, blockPos)) turnToSoil(blockState, serverLevel, blockPos);
         }
     }
 
-    public static boolean isNearWater(LevelReader level, BlockPos pos) {
-        Iterator var2 = BlockPos.betweenClosed(pos.offset(-3, 0, -3), pos.offset(3, 1, 3)).iterator();
-
-        BlockPos blockPos;
-        do {
-            if (!var2.hasNext()) {
-                return false;
-            }
-
-            blockPos = (BlockPos)var2.next();
-        } while(!level.getFluidState(blockPos).is(FluidTags.WATER));
-
-        return true;
-    }
-
-
+    /** Back to earthen clay: wet clay (waterlogged) if the farmland was wet. */
     @Override
-    public void fallOn(Level level, BlockState state, BlockPos pos, Entity entity, float f) {
-        if (!level.isClientSide && level.random.nextFloat() < f - 0.5F && entity instanceof LivingEntity && (entity instanceof Player || level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)) && entity.getBbWidth() * entity.getBbWidth() * entity.getBbHeight() > 0.512F) {
-            turnToDirt(state, level, pos);
-        }
-
-        super.fallOn(level, state, pos, entity, f);
-    }
-
-    @Override
-    public void tick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, RandomSource randomSource) {
-        if (!blockState.canSurvive(serverLevel, blockPos)) {
-            turnToDirt(blockState, serverLevel, blockPos);
-        }
-    }
-
-    public static void turnToDirt(BlockState state, Level level, BlockPos pos) {
+    public void turnToSoil(BlockState state, Level level, BlockPos pos) {
         if (state.getValue(MOISTURE) == 7) level.setBlockAndUpdate(pos, pushEntitiesUp(state, ModBlocks.EARTHEN_CLAY.get().defaultBlockState().setValue(BlockStateProperties.WATERLOGGED, true), level, pos));
         else level.setBlockAndUpdate(pos, pushEntitiesUp(state, ModBlocks.EARTHEN_CLAY.get().defaultBlockState(), level, pos));
     }

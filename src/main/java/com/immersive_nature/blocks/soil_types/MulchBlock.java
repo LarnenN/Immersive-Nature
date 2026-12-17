@@ -73,14 +73,7 @@ public class MulchBlock extends Block implements SimpleWaterloggedBlock {
 
    public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
       if (((Boolean)state.getValue(WATERLOGGED) || (Boolean)state.getValue(SOAKED)) && random.nextInt(25) == 1) {
-         BlockPos blockpos = pos.below();
-         BlockState blockstate = level.getBlockState(blockpos);
-         if (!blockstate.canOcclude() || !blockstate.isFaceSturdy(level, blockpos, Direction.UP)) {
-            double d0 = (double)pos.getX() + random.nextDouble();
-            double d1 = (double)pos.getY() - 0.05;
-            double d2 = (double)pos.getZ() + random.nextDouble();
-            level.addParticle(ParticleTypes.DRIPPING_WATER, d0, d1, d2, 0.0, 0.0, 0.0);
-         }
+         com.immersive_nature.util.ParticleUtil.dripFromBelow(level, pos, random);
       }
    }
 

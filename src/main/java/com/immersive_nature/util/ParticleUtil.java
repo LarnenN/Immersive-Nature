@@ -48,4 +48,14 @@ public final class ParticleUtil {
         }
         level.addParticle(particleOptions, d0, d1, d2, dx, dy, dz);
     }
+
+    /** A drop of water falling from under the block (melting ice and permafrost, wet clay and mulch), unless a full block is right under it. */
+    public static void dripFromBelow(net.minecraft.world.level.Level level, net.minecraft.core.BlockPos pos, net.minecraft.util.RandomSource random) {
+        net.minecraft.core.BlockPos below = pos.below();
+        net.minecraft.world.level.block.state.BlockState under = level.getBlockState(below);
+        if (!under.canOcclude() || !under.isFaceSturdy(level, below, net.minecraft.core.Direction.UP)) {
+            level.addParticle(net.minecraft.core.particles.ParticleTypes.DRIPPING_WATER,
+                    pos.getX() + random.nextDouble(), pos.getY() - 0.05D, pos.getZ() + random.nextDouble(), 0.0D, 0.0D, 0.0D);
+        }
+    }
 }

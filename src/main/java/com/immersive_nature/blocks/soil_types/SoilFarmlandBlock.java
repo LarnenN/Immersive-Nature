@@ -12,7 +12,17 @@ import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.block.AttachedStemBlock;
+import net.minecraft.world.level.block.BambooSaplingBlock;
+import net.minecraft.world.level.block.BambooStalkBlock;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.CropBlock;
+import net.minecraft.world.level.block.FarmBlock;
+import net.minecraft.world.level.block.FenceGateBlock;
+import net.minecraft.world.level.block.StemBlock;
+import net.minecraft.world.level.block.SweetBerryBushBlock;
+import net.minecraft.world.level.block.piston.MovingPistonBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
@@ -23,10 +33,12 @@ import java.util.function.Supplier;
  * <ul>
  *     <li>its own crops (block tag) grow ten times as fast on it when it is wet and lit;</li>
  *     <li>water this many blocks away keeps it wet (loam 6, silt 8, sand 2; vanilla farmland 4);</li>
- *     <li>dry and empty, trampled or covered, it turns back into its own soil, not into dirt.</li>
+ *     <li>dry and empty, trampled or covered, it turns back into its own soil, not into dirt;</li>
+ *     <li>in summer it dries out faster, as vanilla farmland does (config seasons.summer_farmland_drying);</li>
+ *     <li>crops, berry bushes, bamboo, fence gates and pistons may stand on it.</li>
  * </ul>
  */
-public class SoilFarmlandBlock extends ModFarmlandBlock {
+public class SoilFarmlandBlock extends FarmBlock {
     private final Supplier<? extends Block> soil;
     private final TagKey<Block> crops;
     private final int waterRange;
@@ -37,6 +49,24 @@ public class SoilFarmlandBlock extends ModFarmlandBlock {
         this.crops = crops;
         this.waterRange = waterRange;
         this.registerDefaultState(this.stateDefinition.any().setValue(MOISTURE, 0));
+    }
+
+    @Override
+    public boolean isRandomlyTicking(BlockState state) {
+        return true;
+    }
+
+    /** Something on the farmland keeps it farmland when it dries out: crops, stems, berry bushes, bamboo. */
+    public static boolean isUnderCrops(BlockGetter level, BlockPos pos) {
+        Block block = level.getBlockState(pos.above()).getBlock();
+        return block instanceof CropBlock || block instanceof StemBlock || block instanceof AttachedStemBlock || block instanceof SweetBerryBushBlock || block instanceof BambooStalkBlock || block instanceof BambooSaplingBlock;
+    }
+
+    @Override
+    public boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
+        BlockState blockState = level.getBlockState(pos.above());
+        Block block = blockState.getBlock();
+        return !blockState.isSolid() || block instanceof FenceGateBlock || block instanceof MovingPistonBlock || block instanceof SweetBerryBushBlock || block instanceof BambooStalkBlock || block instanceof BambooSaplingBlock;
     }
 
     @Override
@@ -58,6 +88,8 @@ public class SoilFarmlandBlock extends ModFarmlandBlock {
         if (!this.isNearWater(serverLevel, blockPos) && !serverLevel.isRainingAt(blockPos.above())) {
             if (i > 0) {
                 serverLevel.setBlock(blockPos, blockState.setValue(MOISTURE, i - 1), 2);
+                // dries out faster in summer, as vanilla farmland
+                com.immersive_nature.seasons.SeasonalGrowth.dryFarmlandMore(blockState, serverLevel, blockPos);
             } else if (!isUnderCrops(serverLevel, blockPos)) {
                 this.turnToSoil(blockState, serverLevel, blockPos);
             }
@@ -82,7 +114,8 @@ public class SoilFarmlandBlock extends ModFarmlandBlock {
         if (!level.isClientSide && level.random.nextFloat() < f - 0.5F && entity instanceof LivingEntity && (entity instanceof Player || level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)) && entity.getBbWidth() * entity.getBbWidth() * entity.getBbHeight() > 0.512F) {
             this.turnToSoil(state, level, pos);
         }
-        super.fallOn(level, state, pos, entity, f);
+        // (not vanilla's fallOn: that would trample it into dirt)
+        entity.causeFallDamage(f, 1.0F, level.damageSources().fall());
     }
 
     @Override

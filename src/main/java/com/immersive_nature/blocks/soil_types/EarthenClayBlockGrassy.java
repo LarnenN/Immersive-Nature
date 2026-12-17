@@ -67,25 +67,9 @@ public class EarthenClayBlockGrassy extends BaseSoilBlock implements SimpleWater
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
         if (state.getValue(WATERLOGGED)) {
             if (random.nextInt(25) == 1) {
-                BlockPos blockpos = pos.below();
-                BlockState blockstate = level.getBlockState(blockpos);
-                if (!blockstate.canOcclude() || !blockstate.isFaceSturdy(level, blockpos, Direction.UP)) {
-                    double d0 = pos.getX() + random.nextDouble();
-                    double d1 = pos.getY() - 0.05D;
-                    double d2 = pos.getZ() + random.nextDouble();
-                    level.addParticle(ParticleTypes.DRIPPING_WATER, d0, d1, d2, 0.0D, 0.0D, 0.0D);
-                }
+                com.immersive_nature.util.ParticleUtil.dripFromBelow(level, pos, random);
             }
         }
-    }
-
-    public static boolean isNearWater(LevelReader level, BlockPos pos) {
-        boolean isNear = false;
-        for (Direction dir : Direction.values()) {
-            var relativeBlock = level.getBlockState(pos.relative(dir));
-            if (level.getFluidState(pos.relative(dir)).is(FluidTags.WATER) && (!relativeBlock.is(ModBlocks.EARTHEN_CLAY.get()) && !relativeBlock.is(ModBlocks.GRASSY_EARTHEN_CLAY.get()))) isNear = true;
-        }
-        return isNear;
     }
 
     @Override
@@ -93,7 +77,7 @@ public class EarthenClayBlockGrassy extends BaseSoilBlock implements SimpleWater
         if (!canBeGrass(blockState, serverLevel, pos)) {
             serverLevel.setBlockAndUpdate(pos, ModBlocks.EARTHEN_CLAY.get().defaultBlockState());
         }
-        if (!blockState.getValue(WATERLOGGED) && serverLevel.isRainingAt(pos.above()) || isNearWater(serverLevel, pos)) {
+        if (!blockState.getValue(WATERLOGGED) && serverLevel.isRainingAt(pos.above()) || EarthenClayBlock.isNearWater(serverLevel, pos)) {
             serverLevel.setBlock(pos, blockState.setValue(WATERLOGGED, true), 2);
         } else if (blockState.getValue(WATERLOGGED) && serverLevel.dimensionType().ultraWarm()) {
             serverLevel.setBlock(pos, blockState.setValue(WATERLOGGED, false), 2);
