@@ -25,10 +25,6 @@ public final class SeasonClock {
     private SeasonClock() {
     }
 
-    public static void init() {
-        MinecraftForge.EVENT_BUS.addListener(SeasonClock::onLevelTick);
-    }
-
     public static boolean hasSeasons(Level level) {
         return SeasonNow.hasSeasons(level);
     }
@@ -67,8 +63,8 @@ public final class SeasonClock {
         apply(level, true);
     }
 
-    private static void onLevelTick(TickEvent.LevelTickEvent event) {
-        if (event.phase != TickEvent.Phase.END || !(event.level instanceof ServerLevel level)) return;
+    /** At the end of each tick of a world (NatureTick). */
+    public static void levelTick(ServerLevel level) {
         if (!CommonConfigs.SEASONS_FOLLOW_WORLD_TIME.get() || !hasSeasons(level)) return;
         boolean frozen = !level.getGameRules().getBoolean(SSGameRules.RULE_DOSEASONCYCLE)
                 || (!ModConfig.seasons.progressSeasonWhileOffline && level.getServer().getPlayerList().getPlayerCount() == 0);

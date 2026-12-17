@@ -28,12 +28,8 @@ public final class RainWater {
     private RainWater() {
     }
 
-    public static void init() {
-        MinecraftForge.EVENT_BUS.addListener(RainWater::onLevelTick);
-    }
-
-    private static void onLevelTick(TickEvent.LevelTickEvent event) {
-        if (event.phase != TickEvent.Phase.END || !(event.level instanceof ServerLevel level)) return;
+    /** At the end of each tick of a world (NatureTick). */
+    public static void levelTick(ServerLevel level) {
         if (!com.immersive_nature.util.NatureWeather.isRaining(level)) return;
         if (level.dimension() != Level.OVERWORLD && !CommonConfigs.RAIN_WATER_OTHER_DIMENSIONS.get()) return;
         // the active (block ticking) chunks; listed first, as vanilla does, so placing water cannot change the map

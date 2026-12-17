@@ -23,63 +23,11 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
 import java.util.Iterator;
 
-public class SandyFarmlandBlock extends ModFarmlandBlock implements Fallable {
+/** Sandy farmland: a soil farmland (sandy dirt, sand crops, water 2 blocks away) that falls like sand. */
+public class SandyFarmlandBlock extends SoilFarmlandBlock implements Fallable {
 
     public SandyFarmlandBlock(Properties properties) {
-        super(properties);
-        this.registerDefaultState(this.stateDefinition.any().setValue(MOISTURE, 0));
-    }
-
-    public BlockState getStateForPlacement(BlockPlaceContext context) {
-        return !this.defaultBlockState().canSurvive(context.getLevel(), context.getClickedPos()) ? ModBlocks.SANDY_DIRT.get().defaultBlockState() : super.getStateForPlacement(context);
-    }
-
-    @Override
-    public void randomTick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, RandomSource randomSource) {
-        if (serverLevel.getRawBrightness(blockPos.above(), 0) >= 9 && blockState.getValue(BlockStateProperties.MOISTURE) == 7) {
-            BlockState cropState = serverLevel.getBlockState(blockPos.above());
-            if(cropState.is(ModTags.SAND_SOIL_CROP)) {
-                for(int j = 0; j < 10; j++){
-                    cropState.randomTick(serverLevel, blockPos.above(), randomSource);
-                }
-            }
-        }
-        int i = blockState.getValue(MOISTURE);
-        if (!isNearWater(serverLevel, blockPos) && !serverLevel.isRainingAt(blockPos.above())) {
-            if (i > 0) {
-                serverLevel.setBlock(blockPos, blockState.setValue(MOISTURE, i - 1), 2);
-            } else if (!isUnderCrops(serverLevel, blockPos)) {
-                turnToDirt(blockState, serverLevel, blockPos);
-            }
-        } else if (i < MAX_MOISTURE) {
-            serverLevel.setBlock(blockPos, blockState.setValue(MOISTURE, MAX_MOISTURE), 2);
-        }
-
-    }
-
-    public static boolean isNearWater(LevelReader level, BlockPos pos) {
-        Iterator var2 = BlockPos.betweenClosed(pos.offset(-2, 0, -2), pos.offset(2, 1, 2)).iterator();
-
-        BlockPos blockPos;
-        do {
-            if (!var2.hasNext()) {
-                return false;
-            }
-
-            blockPos = (BlockPos)var2.next();
-        } while(!level.getFluidState(blockPos).is(FluidTags.WATER));
-
-        return true;
-    }
-
-
-    @Override
-    public void fallOn(Level level, BlockState state, BlockPos pos, Entity entity, float f) {
-        if (!level.isClientSide && level.random.nextFloat() < f - 0.5F && entity instanceof LivingEntity && (entity instanceof Player || level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)) && entity.getBbWidth() * entity.getBbWidth() * entity.getBbHeight() > 0.512F) {
-            turnToDirt(state, level, pos);
-        }
-
-        super.fallOn(level, state, pos, entity, f);
+        super(properties, () -> ModBlocks.SANDY_DIRT.get(), ModTags.SAND_SOIL_CROP, 2);
     }
 
     @Override
@@ -89,12 +37,8 @@ public class SandyFarmlandBlock extends ModFarmlandBlock implements Fallable {
             this.falling(fallingBlockEntity);
         }
         if (!state.canSurvive(level, pos)) {
-            turnToDirt(state, level, pos);
+            turnToSoil(state, level, pos);
         }
-    }
-
-    public static void turnToDirt(BlockState state, Level level, BlockPos pos) {
-        level.setBlockAndUpdate(pos, pushEntitiesUp(state, ModBlocks.SANDY_DIRT.get().withPropertiesOf(state), level, pos));
     }
 
     public void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {

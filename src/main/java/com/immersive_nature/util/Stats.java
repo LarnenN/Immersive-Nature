@@ -18,6 +18,8 @@ public final class Stats {
         SKY_GROWTHS,
         SNOW_WEATHER,
         RAIN_WATER,
+        SNOW_MEMORY,
+        SEASON_CLOCK,
         DESIRE_PATHS;
 
         public String key() {

@@ -5,7 +5,7 @@ import com.immersive_nature.blocks.LeafPileBlock;
 import com.immersive_nature.configs.CommonConfigs;
 import com.immersive_nature.data.block_growths.TickSource;
 import com.immersive_nature.network.ModNetwork;
-import com.immersive_nature.network.SendCustomParticlesPacket;
+import com.immersive_nature.network.EffectPacket;
 import com.immersive_nature.reg.ModBlocks;
 import com.immersive_nature.util.WeatheringHelper;
 import net.minecraft.core.BlockPos;
@@ -158,9 +158,7 @@ public class LeavesGrowth extends BuiltinBlockGrowth {
         BlockState downState = level.getBlockState(downPos);
         if (!downState.canOcclude() || !downState.isFaceSturdy(level, downPos, Direction.UP)) {
 
-            ModNetwork.sendAround(level, pos, 32,
-                    new SendCustomParticlesPacket(SendCustomParticlesPacket.EventType.DECAY_LEAVES,
-                            pos, Block.getId(state)));
+            EffectPacket.decayLeaves(level, pos, state);
         }
 
     }

@@ -20,6 +20,11 @@ public class PermafrostBlock extends FallingBlock {
 
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
+        drip(level, pos, random);
+    }
+
+    /** Melt water dripping from under the block now and then (also grassy permafrost). */
+    public static void drip(Level level, BlockPos pos, RandomSource random) {
         if (random.nextInt(25) == 1) {
             BlockPos blockpos = pos.below();
             BlockState blockstate = level.getBlockState(blockpos);
@@ -48,7 +53,8 @@ public class PermafrostBlock extends FallingBlock {
         if (canMelt(level, pos)) level.scheduleTick(pos, this, this.getDelayAfterPlace());
     }
 
-    public boolean canMelt(Level level, BlockPos pos) {
+    /** Light brighter than 11 or water next to it thaws the permafrost (also grassy permafrost). */
+    public static boolean canMelt(Level level, BlockPos pos) {
         boolean melt = false;
         for (Direction dir : Direction.values()) {
             var brightness = level.getBrightness(LightLayer.BLOCK, pos.relative(dir));
