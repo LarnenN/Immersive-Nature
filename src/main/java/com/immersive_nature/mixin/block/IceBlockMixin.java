@@ -37,14 +37,7 @@ public abstract class IceBlockMixin extends Block {
         if (random.nextInt(25) == 1) {
             if (this.canMelt(state, level, pos)) {
 
-                BlockPos blockpos = pos.below();
-                BlockState blockstate = level.getBlockState(blockpos);
-                if (!blockstate.canOcclude() || !blockstate.isFaceSturdy(level, blockpos, Direction.UP)) {
-                    double d0 = pos.getX() + random.nextDouble();
-                    double d1 = pos.getY() - 0.05D;
-                    double d2 = pos.getZ() + random.nextDouble();
-                    level.addParticle(ParticleTypes.DRIPPING_WATER, d0, d1, d2, 0.0D, 0.0D, 0.0D);
-                }
+                com.immersive_nature.util.ParticleUtil.dripFromBelow(level, pos, random);
             }
         }
     }

@@ -39,7 +39,7 @@ public class ModItems {
 
     //icicle
 
-    public static final Supplier<BlockItem> ICICLE = regItem("icicle", () -> new IcicleItem(
+    public static final Supplier<BlockItem> ICICLE = regItem("icicle", () -> new BlockItem(
             ModBlocks.ICICLE.get(), new Item.Properties()));
 
     //leaf pile
@@ -93,7 +93,7 @@ public class ModItems {
             new Item(new Item.Properties().defaultDurability(128)));
 
     public static final Supplier<Item> ICE_SICKLE = regItem("ice_sickle", () ->
-            new IceSickleItem(IcicleToolMaterial.INSTANCE, 5, -1f,
+            new SwordItem(IcicleToolMaterial.INSTANCE, 5, -1f,
                     new Item.Properties()));
 
     public static final Supplier<Item> THIN_ICE_ITEM = regItem("thin_ice", () ->
