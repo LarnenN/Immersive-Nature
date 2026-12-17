@@ -150,6 +150,8 @@ public class CommonConfigs {
     public static final Supplier<Double> WINTER_COLD_ANIMAL_SPAWN;
     public static final Supplier<Double> WINTER_OTHER_ANIMAL_SPAWN;
     public static final Supplier<Double> TROPICAL_WET_SEASON_PLANT_GROWTH;
+    public static final Supplier<List<String>> TROPICAL_BIOMES;
+    public static final Supplier<List<String>> NORMAL_SEASON_BIOMES;
     public static final Supplier<Double> AUTUMN_LEAF_FALL;
     public static final Supplier<Double> SUMMER_EVAPORATION;
     public static final Supplier<Double> SUMMER_FARMLAND_DRYING;
@@ -328,6 +330,12 @@ public class CommonConfigs {
         builder.comment("Seasons (Serene Seasons)").push("seasons");
         SEASONS_FOLLOW_WORLD_TIME = builder.comment("The season follows the time of the world: sleeping or /time set moves the season too. Commands: /immersive_nature season info | sync | set <time> | start <time>")
                 .define("follow_world_time", true);
+        TROPICAL_BIOMES = builder.comment("More tropical biomes: a wet and a dry season instead of the four seasons. Biome ids or #biome_tags, e.g. \"minecraft:plains\" or \"#minecraft:is_savanna\". "
+                        + "Added to Serene Seasons' tag sereneseasons:tropical_biomes, so Serene Seasons and other mods see it too. Takes effect after /reload or a restart")
+                .define("tropical_biomes", List.<String>of());
+        NORMAL_SEASON_BIOMES = builder.comment("Biomes with the four normal seasons even if Serene Seasons or another mod makes them tropical. Biome ids or #biome_tags. "
+                        + "Wins over tropical_biomes. Takes effect after /reload or a restart")
+                .define("normal_season_biomes", List.<String>of());
         SUMMER_PLANT_GROWTH = builder.comment("From late spring to early autumn grass, ferns, flowers and other plants on grass grow this many times faster in biomes with seasons where snow can fall. 1 = no change")
                 .define("summer_plant_growth", 2.0, 0, 100);
         TROPICAL_WET_SEASON_PLANT_GROWTH = builder.comment("In tropical biomes (jungles, savannas, deserts, badlands, mangrove swamps...) plants on grass grow this many times faster in the wet season. 1 = no change")
