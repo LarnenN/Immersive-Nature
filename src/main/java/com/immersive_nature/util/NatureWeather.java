@@ -12,6 +12,9 @@ import java.util.function.Predicate;
 public final class NatureWeather {
     /** Set by the platform when a weather mod is installed: true if one of its storms rains somewhere in the level. */
     public static Predicate<Level> extraRain = level -> false;
+    /** Set by the platform: a weather mod (Weather2) brings its own storms, so it can rain or snow without vanilla rain. */
+    public static volatile boolean weatherMod = false;
+
     /** Set by the platform: true if a weather mod storm rains or snows over this column. */
     public static java.util.function.BiPredicate<Level, net.minecraft.core.BlockPos> extraPrecipitationAt = (level, pos) -> false;
 

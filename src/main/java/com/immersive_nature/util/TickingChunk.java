@@ -29,6 +29,61 @@ public final class TickingChunk {
 
         /** The level's biome lookup, but reading the biomes of the ticked chunk straight from that chunk. */
         net.minecraft.world.level.biome.BiomeManager immersiveNature$tickBiomes();
+
+        /** The biomes looked up in this chunk tick, or null outside of it and on any other thread. */
+        @Nullable
+        Memo immersiveNature$biomeMemo();
+
+        /** The "cold enough to snow" answers of this chunk tick, or null outside of it and on any other thread. */
+        @Nullable
+        Memo immersiveNature$coldMemo();
+    }
+
+    /**
+     * The last few answers of one chunk tick, by block position: snow, growths and erosion often ask about the same
+     * block two or three times in a row (its biome, whether it is cold there). Nothing changes these answers during a
+     * chunk tick (the season moves on only after all chunks ticked), so they are the same as asking again. Emptied
+     * at the start and end of every chunk tick; only the thread ticking the chunk uses it.
+     */
+    public static final class Memo {
+        private static final int SIZE = 4;
+        private final long[] pos = new long[SIZE];
+        private final Object[] key = new Object[SIZE];
+        private final Object[] value = new Object[SIZE];
+        private int count;
+        private int next;
+
+        public void clear() {
+            for (int i = 0; i < count; i++) {
+                key[i] = null;
+                value[i] = null;
+            }
+            count = 0;
+            next = 0;
+        }
+
+        /** The answer kept for this block and key (identity), or null. */
+        @Nullable
+        public Object get(long blockPos, @Nullable Object k) {
+            for (int i = 0; i < count; i++) {
+                if (pos[i] == blockPos && key[i] == k) return value[i];
+            }
+            return null;
+        }
+
+        public void put(long blockPos, @Nullable Object k, Object v) {
+            pos[next] = blockPos;
+            key[next] = k;
+            value[next] = v;
+            next = (next + 1) & (SIZE - 1);
+            if (count < SIZE) count++;
+        }
+    }
+
+    /** The "cold enough to snow" answers of the chunk tick running on this thread, or null. */
+    @Nullable
+    public static Memo coldMemo(LevelReader level) {
+        return level instanceof Holder holder ? holder.immersiveNature$coldMemo() : null;
     }
 
     /** The chunk being ticked if pos is inside it, else null. */
@@ -66,7 +121,18 @@ public final class TickingChunk {
         if (level instanceof Holder holder) {
             LevelChunk chunk = holder.immersiveNature$tickingChunk();
             if (chunk != null) {
-                return holder.immersiveNature$tickBiomes().getBiome(pos);
+                Memo memo = holder.immersiveNature$biomeMemo();
+                if (memo == null) {
+                    return holder.immersiveNature$tickBiomes().getBiome(pos);
+                }
+                long p = pos.asLong();
+                @SuppressWarnings("unchecked")
+                net.minecraft.core.Holder<net.minecraft.world.level.biome.Biome> known = (net.minecraft.core.Holder<net.minecraft.world.level.biome.Biome>) memo.get(p, null);
+                if (known == null) {
+                    known = holder.immersiveNature$tickBiomes().getBiome(pos);
+                    memo.put(p, null, known);
+                }
+                return known;
             }
         }
         return level.getBiome(pos);

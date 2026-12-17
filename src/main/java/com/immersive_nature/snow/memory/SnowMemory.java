@@ -469,6 +469,12 @@ public final class SnowMemory extends SavedData {
     }
 
     /** 3.3: in the warm season the topmost frozen water of a chunk thaws first. */
+    /** This chunk remembers ice made by freezing water (what meltTopIce can melt). */
+    public static boolean hasRememberedIce(LevelChunk chunk) {
+        ChunkSnow data = ChunkSnow.get(chunk);
+        return data != null && !data.ice.isEmpty();
+    }
+
     public static void meltTopIce(ServerLevel level, BlockPos inChunk) {
         LevelChunk chunk = level.getChunkSource().getChunkNow(inChunk.getX() >> 4, inChunk.getZ() >> 4);
         ChunkSnow data = chunk == null ? null : ChunkSnow.get(chunk);

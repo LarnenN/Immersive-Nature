@@ -24,7 +24,7 @@ public final class SeasonalGrowth {
     }
 
     private static boolean seasonal(Level level, Holder<Biome> biome) {
-        return ModConfig.seasons.isDimensionWhitelisted(level.dimension()) && !biome.is(ModTags.Biomes.BLACKLISTED_BIOMES);
+        return SeasonNow.seasonalBiome(level.dimension(), biome, true);
     }
 
     /** How many times faster plants on grass grow here now (1 = normal). */
@@ -33,11 +33,11 @@ public final class SeasonalGrowth {
             return 1;
         }
         if (biome.is(ModTags.Biomes.TROPICAL_BIOMES)) {
-            Season.TropicalSeason t = SeasonHelper.getSeasonState(level).getTropicalSeason();
+            Season.TropicalSeason t = SeasonNow.tropicalSeason(level);
             boolean wet = t == Season.TropicalSeason.EARLY_WET || t == Season.TropicalSeason.MID_WET || t == Season.TropicalSeason.LATE_WET;
             return wet ? CommonConfigs.TROPICAL_WET_SEASON_PLANT_GROWTH.get().floatValue() : 1;
         }
-        Season.SubSeason s = SeasonHelper.getSeasonState(level).getSubSeason();
+        Season.SubSeason s = SeasonNow.subSeason(level);
         boolean warm = s == Season.SubSeason.LATE_SPRING || s.getSeason() == Season.SUMMER || s == Season.SubSeason.EARLY_AUTUMN;
         return warm ? CommonConfigs.SUMMER_PLANT_GROWTH.get().floatValue() : 1;
     }
@@ -47,7 +47,7 @@ public final class SeasonalGrowth {
         if (!seasonal(level, biome) || biome.is(ModTags.Biomes.TROPICAL_BIOMES)) {
             return 1;
         }
-        return SeasonHelper.getSeasonState(level).getSeason() == Season.AUTUMN ? CommonConfigs.AUTUMN_LEAF_FALL.get().floatValue() : 1;
+        return SeasonNow.season(level) == Season.AUTUMN ? CommonConfigs.AUTUMN_LEAF_FALL.get().floatValue() : 1;
     }
 
     private static volatile java.util.List<String> worldChangesFrom;

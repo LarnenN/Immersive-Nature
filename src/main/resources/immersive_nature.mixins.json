@@ -32,6 +32,7 @@
     "compat.sereneseasons.CommandGetSeasonMixin",
     "compat.sereneseasons.CommandSetSeasonMixin",
     "compat.sereneseasons.RandomUpdateHandlerMixin",
+    "compat.sereneseasons.SeasonHandlerMixin",
     "compat.weather2.Weather2SandMixin",
     "entity.BeeMixin",
     "entity.EatBlockGoalMixin",
@@ -88,6 +89,7 @@
     "world.LightningBoltMixin",
     "world.LootTableFilesMixin",
     "world.ServerLevelChunkTickMixin",
+    "world.ServerLevelSeasonMixin",
     "world.TagLoaderMixin"
   ],
   "client": [

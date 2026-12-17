@@ -25,6 +25,7 @@ public abstract class CommandSetSeasonMixin {
 
     @Inject(method = "setSeason", at = @At("RETURN"))
     private static void immersiveNature$restartClock(CommandSourceStack source, Level level, Season.SubSeason season, CallbackInfoReturnable<Integer> cir) {
+        com.immersive_nature.seasons.SeasonNow.changed(level);
         SeasonClock.afterSeasonSet(level);
     }
 }

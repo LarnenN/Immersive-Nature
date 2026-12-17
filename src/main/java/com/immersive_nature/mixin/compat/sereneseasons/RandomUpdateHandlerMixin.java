@@ -19,7 +19,7 @@ public abstract class RandomUpdateHandlerMixin {
 	private static void srm_onWorldTick(TickEvent.Level event, CallbackInfo ci) {
 		Level level = event.getLevel();
 		if (event.getPhase() == TickEvent.Phase.END && !level.isClientSide()) {
-			Season.SubSeason subSeason = SeasonHelper.getSeasonState(level).getSubSeason();
+			Season.SubSeason subSeason = com.immersive_nature.seasons.SeasonNow.subSeason(level);
 			adjustWeatherFrequency(level, subSeason);
 		}
 		ci.cancel();
