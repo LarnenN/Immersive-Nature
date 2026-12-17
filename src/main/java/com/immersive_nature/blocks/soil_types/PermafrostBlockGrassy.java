@@ -29,7 +29,7 @@ public class PermafrostBlockGrassy extends BaseSoilBlockFallable {
     }
 
     public void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
-        if (canMelt(level, pos)) level.scheduleTick(pos, this, this.getDelayAfterPlace());
+        if (PermafrostBlock.canMelt(level, pos)) level.scheduleTick(pos, this, this.getDelayAfterPlace());
         if (!canBeGrass(state, level, pos)) {
             level.setBlockAndUpdate(pos, ModBlocks.PERMAFROST.get().defaultBlockState());
         }
@@ -38,26 +38,7 @@ public class PermafrostBlockGrassy extends BaseSoilBlockFallable {
 
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
-        if (random.nextInt(25) == 1) {
-            BlockPos blockpos = pos.below();
-            BlockState blockstate = level.getBlockState(blockpos);
-            if (!blockstate.canOcclude() || !blockstate.isFaceSturdy(level, blockpos, Direction.UP)) {
-                double d0 = pos.getX() + random.nextDouble();
-                double d1 = pos.getY() - 0.05D;
-                double d2 = pos.getZ() + random.nextDouble();
-                level.addParticle(ParticleTypes.DRIPPING_WATER, d0, d1, d2, 0.0D, 0.0D, 0.0D);
-            }
-        }
-    }
-
-    public boolean canMelt(Level level, BlockPos pos) {
-        boolean melt = false;
-        for (Direction dir : Direction.values()) {
-            var brightness = level.getBrightness(LightLayer.BLOCK, pos.relative(dir));
-            boolean water = level.getFluidState(pos.relative(dir)).is(FluidTags.WATER);
-            if (brightness > 11 || water) melt = true;
-        }
-        return melt;
+        PermafrostBlock.drip(level, pos, random);
     }
 
     @Override

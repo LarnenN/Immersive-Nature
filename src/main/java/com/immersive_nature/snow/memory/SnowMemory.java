@@ -86,7 +86,6 @@ public final class SnowMemory extends SavedData {
         MinecraftForge.EVENT_BUS.addListener(SnowMemory::onChunkLoad);
         MinecraftForge.EVENT_BUS.addListener(SnowMemory::onChunkUnload);
         MinecraftForge.EVENT_BUS.addListener(SnowMemory::onLevelUnload);
-        MinecraftForge.EVENT_BUS.addListener(SnowMemory::onLevelTick);
         MinecraftForge.EVENT_BUS.addListener(SnowMemory::onBreak);
     }
 
@@ -168,8 +167,9 @@ public final class SnowMemory extends SavedData {
         return (short) ((pos.getX() & 15) << 4 | (pos.getZ() & 15));
     }
 
-    private static void onLevelTick(TickEvent.LevelTickEvent event) {
-        if (event.phase != TickEvent.Phase.START || !(event.level instanceof ServerLevel level) || !Snow.memoryEnabled || !hasWeather(level)) {
+    /** At the start of each tick of a world (NatureTick). */
+    public static void levelTick(ServerLevel level) {
+        if (!Snow.memoryEnabled || !hasWeather(level)) {
             return;
         }
         get(level).tick(level);

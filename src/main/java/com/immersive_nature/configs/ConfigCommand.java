@@ -52,7 +52,6 @@ public final class ConfigCommand {
 
     public static void init() {
         MinecraftForge.EVENT_BUS.addListener((RegisterCommandsEvent e) -> register(e.getDispatcher()));
-        MinecraftForge.EVENT_BUS.addListener(ConfigCommand::onServerTick);
     }
 
     // ---------------------------------------------------------------- /immersive_nature stats
@@ -93,6 +92,8 @@ public final class ConfigCommand {
             case SKY_GROWTHS -> "sky growths";
             case SNOW_WEATHER -> "snow weather";
             case RAIN_WATER -> "rain water";
+            case SNOW_MEMORY -> "snow memory";
+            case SEASON_CLOCK -> "season clock";
             case DESIRE_PATHS -> "desire paths";
         };
     }
@@ -103,9 +104,10 @@ public final class ConfigCommand {
         return String.format("%.0f", perSecond);
     }
 
-    private static void onServerTick(TickEvent.ServerTickEvent event) {
+    /** At the start and the end of each server tick (NatureTick): /immersive_nature stats measures the whole tick. */
+    public static void serverTick(boolean start) {
         if (!Stats.running()) return;
-        if (event.phase == TickEvent.Phase.START) {
+        if (start) {
             statsTickStart = System.nanoTime();
             return;
         }

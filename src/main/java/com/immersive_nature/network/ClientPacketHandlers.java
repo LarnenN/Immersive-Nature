@@ -1,8 +1,6 @@
 package com.immersive_nature.network;
 
 import com.immersive_nature.configs.ClientConfigs;
-import com.immersive_nature.network.SLavaSmokeEffectPacket;
-import com.immersive_nature.network.SSnowLandEffectPacket;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
@@ -24,14 +22,21 @@ public final class ClientPacketHandlers {
     private ClientPacketHandlers() {
     }
 
-    public static void customParticles(SendCustomParticlesPacket msg) {
+    public static void effect(EffectPacket msg) {
+        switch (msg.type()) {
+            case DECAY_LEAVES -> decayLeaves(msg.pos(), msg.data());
+            case SNOW_LAND -> snowLand(msg.pos(), msg.data() >> 8 & 0xFF, msg.data() & 0xFF);
+            case LAVA_SMOKE -> lavaSmoke(msg.pos());
+        }
+    }
+
+    private static void decayLeaves(BlockPos pos, int stateId) {
         LocalPlayer player = Minecraft.getInstance().player;
         if (player == null) return;
         ClientLevel level = (ClientLevel) player.level();
-        BlockPos pos = msg.pos();
-        if (msg.type() == SendCustomParticlesPacket.EventType.DECAY_LEAVES) {
+        {
             if (ClientConfigs.LEAF_DECAY_PARTICLES.get()) {
-                BlockState state = Block.stateById(msg.extraData());
+                BlockState state = Block.stateById(stateId);
                 var leafParticle = new BlockParticleOption(ParticleTypes.BLOCK, state);
                 int color = Minecraft.getInstance().getBlockColors().getColor(state, level, pos, 0);
 
@@ -49,12 +54,11 @@ public final class ClientPacketHandlers {
         }
     }
 
-    public static void snowLand(SSnowLandEffectPacket msg) {
+    private static void snowLand(BlockPos pos, int originLayers, int layers) {
         ClientLevel level = Minecraft.getInstance().level;
         if (level == null) return;
-        BlockPos pos = msg.pos();
-        double offsetY = msg.originLayers() / 8D;
-        int times = msg.layers() * 10;
+        double offsetY = (byte) originLayers / 8D;
+        int times = (byte) layers * 10;
         for (int i = 0; i < times; ++i) {
             double d0 = RANDOM.nextGaussian() * 0.1D;
             double d1 = RANDOM.nextGaussian() * 0.02D;
@@ -77,10 +81,9 @@ public final class ClientPacketHandlers {
                 false);
     }
 
-    public static void lavaSmoke(SLavaSmokeEffectPacket msg) {
+    private static void lavaSmoke(BlockPos pos) {
         ClientLevel level = Minecraft.getInstance().level;
         if (level == null) return;
-        BlockPos pos = msg.pos();
         for (int i = 0; i < 10; ++i) {
             double d0 = RANDOM.nextGaussian() * 0.02D;
             double d1 = RANDOM.nextGaussian() * 0.02D;

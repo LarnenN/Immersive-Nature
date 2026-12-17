@@ -332,11 +332,11 @@ public class ModBlocks {
             .sound(SoundType.NETHER_WART).lightLevel(moltenLightLevel(10)).randomTicks()));
 
     public static final Supplier<Block> SILT = regWithItem("silt", () ->
-        new SiltBlock(Properties.copy(Blocks.DIRT).strength(0.5f).sound(SoundType.MUD)));
+        new TillableSoilBlock(Properties.copy(Blocks.DIRT).strength(0.5f).sound(SoundType.MUD), () -> ModBlocks.SILTY_FARMLAND.get()));
     public static final Supplier<Block> GRASSY_SILT = regWithItem("grassy_silt", () ->
-        new SiltBlockGrassy(Properties.copy(Blocks.DIRT).strength(0.5f).sound(SoundType.MUD)));
+        new GrassySoilBlock(Properties.copy(Blocks.DIRT).strength(0.5f).sound(SoundType.MUD), () -> ModBlocks.SILT.get(), () -> ModBlocks.SILTY_FARMLAND.get()));
     public static final Supplier<Block> SILTY_FARMLAND = regWithItem("silty_farmland", () ->
-        new SiltyFarmlandBlock(Properties.copy(Blocks.DIRT).strength(0.5f).sound(SoundType.MUD)));
+        new SoilFarmlandBlock(Properties.copy(Blocks.DIRT).strength(0.5f).sound(SoundType.MUD), () -> ModBlocks.SILT.get(), ModTags.SILT_SOIL_CROP, 8));
 
     public static final Supplier<Block> SANDY_DIRT = regWithItem("sandy_dirt", () ->
         new SandyDirtBlock(Properties.copy(Blocks.DIRT).strength(0.5f).sound(SoundType.SAND)));
@@ -353,9 +353,9 @@ public class ModBlocks {
         new EarthenClayFarmlandBlock(Properties.copy(Blocks.DIRT).strength(0.5f).sound(SoundType.BASALT)));
 
     public static final Supplier<Block> LOAM = regWithItem("loam", () ->
-        new LoamBlock(Properties.copy(Blocks.DIRT).strength(0.5f).sound(SoundType.GRAVEL)));
+        new TillableSoilBlock(Properties.copy(Blocks.DIRT).strength(0.5f).sound(SoundType.GRAVEL), () -> ModBlocks.LOAMY_FARMLAND.get()));
     public static final Supplier<Block> LOAMY_FARMLAND = regWithItem("loamy_farmland", () ->
-        new LoamyFarmlandBlock(Properties.copy(Blocks.DIRT).strength(0.5f).sound(SoundType.GRAVEL)));
+        new SoilFarmlandBlock(Properties.copy(Blocks.DIRT).strength(0.5f).sound(SoundType.GRAVEL), () -> ModBlocks.LOAM.get(), ModTags.LOAM_SOIL_CROP, 6));
 
     public static final Supplier<Block> PERMAFROST = regWithItem("permafrost", () ->
         new PermafrostBlock(Properties.copy(Blocks.DIRT).strength(0.5f).sound(SoundType.CALCITE)));

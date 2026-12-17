@@ -34,7 +34,7 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import com.immersive_nature.reg.ModSnow;
 import com.immersive_nature.snow.Hooks;
-import com.immersive_nature.network.SLavaSmokeEffectPacket;
+import com.immersive_nature.network.EffectPacket;
 import com.immersive_nature.snow.SnowRules;
 
 // FallingBlockEntity
@@ -94,7 +94,7 @@ public class FallingSnowEntity extends Entity {
 					BlockState state = level.getBlockState(pos);
 					// falling snow that lands in water just melts in it (the fluid check below)
 					if (SnowRules.isHot(state.getFluidState(), level, pos)) {
-						SLavaSmokeEffectPacket.send((ServerLevel) level, pos.above());
+						EffectPacket.lavaSmoke(level, pos.above());
 						discard();
 						return;
 					}

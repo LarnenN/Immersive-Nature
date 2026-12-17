@@ -59,7 +59,7 @@ import com.immersive_nature.util.Registered;
 import com.immersive_nature.snow.block.SnowFenceBlock;
 import com.immersive_nature.snow.block.SnowVariant;
 import com.immersive_nature.snow.block.entity.SnowBlockEntity;
-import com.immersive_nature.network.SSnowLandEffectPacket;
+import com.immersive_nature.network.EffectPacket;
 import com.immersive_nature.snow.SnowRules;
 
 public final class Hooks {
@@ -308,7 +308,7 @@ public final class Hooks {
 		BlockState newState = level.getBlockState(pos);
 		Block.pushEntitiesUp(state, newState, level, pos);
 		if (fallingEffect) {
-			SSnowLandEffectPacket.send(level, pos, originLayers, layers);
+			EffectPacket.snowLand(level, pos, originLayers, layers);
 		} else if (playSound) {
 			SoundType soundtype = Blocks.SNOW.getSoundType(Blocks.SNOW.defaultBlockState());
 			level.playSound(

@@ -24,17 +24,8 @@ public class SandyDirtBlock extends FallingBlock {
     }
 
     public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
-        ItemStack stack = player.getItemInHand(hand);
-        Item item = stack.getItem();
-        if (item instanceof HoeItem) {
-            level.playSound(player, pos, SoundEvents.HOE_TILL, SoundSource.BLOCKS, 1.0f, 1.0f);
-            stack.hurtAndBreak(1, player, (l) -> l.broadcastBreakEvent(hand));
-            if (player instanceof ServerPlayer) {
-                level.setBlockAndUpdate(pos, ModBlocks.SANDY_FARMLAND.get().withPropertiesOf(state));
-                player.awardStat(Stats.ITEM_USED.get(item));
-            }
-            return InteractionResult.sidedSuccess(level.isClientSide);
-        }
+        InteractionResult tilled = SoilTilling.till(level, pos, player, hand, () -> ModBlocks.SANDY_FARMLAND.get().withPropertiesOf(state));
+        if (tilled != null) return tilled;
         return super.use(state, level, pos, player, hand, hitResult);
     }
 

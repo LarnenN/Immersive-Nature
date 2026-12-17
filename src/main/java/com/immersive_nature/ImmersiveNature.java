@@ -113,13 +113,13 @@ public class ImmersiveNature {
 
         SeasonalAnimals.init();
         MinecraftForge.EVENT_BUS.addListener((TagsUpdatedEvent e) -> Climate.clearBiomeCaches());
-        RainWater.init();
         // water bottles put fire out, punching fire hurts, burning arrows light fires
         FireEvents.init();
-        // the season follows the time of the world (Serene Seasons)
-        SeasonClock.init();
         // /immersive_nature config: every option of the config file, changed in game
         ConfigCommand.init();
+        // what the mod does in every tick of the server and of each world: snow memory, rain water, the season
+        // clock (the season follows the time of the world), the /immersive_nature stats clock
+        com.immersive_nature.events.NatureTick.init();
     }
 
     private static void setup() {

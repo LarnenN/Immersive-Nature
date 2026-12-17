@@ -1,8 +1,6 @@
 package com.immersive_nature.network;
 
 import com.immersive_nature.ImmersiveNature;
-import com.immersive_nature.network.SLavaSmokeEffectPacket;
-import com.immersive_nature.network.SSnowLandEffectPacket;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
@@ -14,7 +12,7 @@ import net.minecraftforge.network.simple.SimpleChannel;
 /** The one network channel of Immersive Nature: everything the server sends to the players. */
 public final class ModNetwork {
 
-    private static final String VERSION = "1";
+    private static final String VERSION = "2";
 
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(ImmersiveNature.res("main"),
             () -> VERSION, VERSION::equals, VERSION::equals);
@@ -24,23 +22,11 @@ public final class ModNetwork {
 
     public static void init() {
         int id = 0;
-        // leaves falling apart: particles and sound
-        CHANNEL.messageBuilder(SendCustomParticlesPacket.class, id++, NetworkDirection.PLAY_TO_CLIENT)
-                .encoder(SendCustomParticlesPacket::write)
-                .decoder(SendCustomParticlesPacket::read)
-                .consumerMainThread((msg, ctx) -> ClientPacketHandlers.customParticles(msg))
-                .add();
-        // snow landing: snowflakes and sound
-        CHANNEL.messageBuilder(SSnowLandEffectPacket.class, id++, NetworkDirection.PLAY_TO_CLIENT)
-                .encoder(SSnowLandEffectPacket::write)
-                .decoder(SSnowLandEffectPacket::read)
-                .consumerMainThread((msg, ctx) -> ClientPacketHandlers.snowLand(msg))
-                .add();
-        // falling snow melting in lava: smoke and sound
-        CHANNEL.messageBuilder(SLavaSmokeEffectPacket.class, id++, NetworkDirection.PLAY_TO_CLIENT)
-                .encoder(SLavaSmokeEffectPacket::write)
-                .decoder(SLavaSmokeEffectPacket::read)
-                .consumerMainThread((msg, ctx) -> ClientPacketHandlers.lavaSmoke(msg))
+        // effects (particles and sound): leaves falling apart, snow landing, falling snow melting in lava
+        CHANNEL.messageBuilder(EffectPacket.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(EffectPacket::write)
+                .decoder(EffectPacket::read)
+                .consumerMainThread((msg, ctx) -> ClientPacketHandlers.effect(msg))
                 .add();
         // the common config file of the server, for the players
         CHANNEL.messageBuilder(com.immersive_nature.configs.ConfigFile.SyncConfigPacket.class, id++, NetworkDirection.PLAY_TO_CLIENT)

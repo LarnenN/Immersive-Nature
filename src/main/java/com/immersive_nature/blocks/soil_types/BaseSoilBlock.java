@@ -12,6 +12,7 @@ import net.minecraft.tags.FluidTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.BonemealableBlock;
 import net.minecraft.world.level.block.SnowLayerBlock;
@@ -56,6 +57,11 @@ public class BaseSoilBlock extends SnowyDirtBlock implements BonemealableBlock {
     }
 
     public void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+        spreadGrass(this, state, level, pos, random);
+    }
+
+    /** Grass spreading from a grassy soil (self) to the soils around it; shared with BaseSoilBlockFallable. */
+    public static void spreadGrass(Block self, BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         if (level.getMaxLocalRawBrightness(pos.above()) >= 9 && canBeGrass(state, level, pos)) {
 
             for(int i = 0; i < 4; ++i) {
@@ -63,7 +69,7 @@ public class BaseSoilBlock extends SnowyDirtBlock implements BonemealableBlock {
                 BlockState s = level.getBlockState(blockPos);
                 var soil = WeatheringHelper.getGrassySoil(s);
                 if ((CommonConfigs.GRASS_OVER_MYCELIUM.get() && (s.is(Blocks.MYCELIUM))) && canPropagate(state, level, blockPos)) {
-                    level.setBlockAndUpdate(blockPos, this.defaultBlockState().setValue(BlockStateProperties.SNOWY, level.getBlockState(blockPos.above()).is(Blocks.SNOW)));
+                    level.setBlockAndUpdate(blockPos, self.defaultBlockState().setValue(BlockStateProperties.SNOWY, level.getBlockState(blockPos.above()).is(Blocks.SNOW)));
                 } else if (soil.isPresent() && canPropagate(state, level, blockPos)) {
                     if (soil.get().hasProperty(BlockStateProperties.SNOWY)) level.setBlockAndUpdate(blockPos, soil.get().setValue(BlockStateProperties.SNOWY, level.getBlockState(blockPos.above()).is(Blocks.SNOW)));
                     else level.setBlockAndUpdate(blockPos, soil.get());
@@ -82,6 +88,11 @@ public class BaseSoilBlock extends SnowyDirtBlock implements BonemealableBlock {
     }
 
     public void performBonemeal(ServerLevel level, RandomSource random, BlockPos pos, BlockState state) {
+        bonemealGrass(this, level, random, pos);
+    }
+
+    /** Bone meal on a grassy soil (self): grass and flowers around, as on a grass block; shared with BaseSoilBlockFallable. */
+    public static void bonemealGrass(Block self, ServerLevel level, RandomSource random, BlockPos pos) {
         BlockPos blockPos = pos.above();
         BlockState blockState = Blocks.GRASS.defaultBlockState();
         Optional<Holder.Reference<PlacedFeature>> optional = level.registryAccess().registryOrThrow(Registries.PLACED_FEATURE).getHolder(VegetationPlacements.GRASS_BONEMEAL);
@@ -92,7 +103,7 @@ public class BaseSoilBlock extends SnowyDirtBlock implements BonemealableBlock {
 
             for(int j = 0; j < i / 16; ++j) {
                 blockPos2 = blockPos2.offset(random.nextInt(3) - 1, (random.nextInt(3) - 1) * random.nextInt(3) / 2, random.nextInt(3) - 1);
-                if (!level.getBlockState(blockPos2.below()).is(this) || level.getBlockState(blockPos2).isCollisionShapeFullBlock(level, blockPos2)) {
+                if (!level.getBlockState(blockPos2.below()).is(self) || level.getBlockState(blockPos2).isCollisionShapeFullBlock(level, blockPos2)) {
                     continue label49;
                 }
             }
