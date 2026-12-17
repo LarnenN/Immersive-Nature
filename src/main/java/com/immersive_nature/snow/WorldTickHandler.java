@@ -28,14 +28,6 @@ public class WorldTickHandler {
 	// See ServerLevel.tickChunk
 	public static void tick(ServerLevel level, LevelChunk chunk) {
 		ChunkPos cp = chunk.getPos();
-		// Immersive Nature: no snowfall in a chunk whose neighbours are not loaded (snow can drift into them)
-		for (int dx = -1; dx <= 1; dx++) {
-			for (int dz = -1; dz <= 1; dz++) {
-				if ((dx != 0 || dz != 0) && level.getChunkSource().getChunkNow(cp.x + dx, cp.z + dz) == null) {
-					return;
-				}
-			}
-		}
 		int x = cp.getMinBlockX();
 		int z = cp.getMinBlockZ();
 		MutableBlockPos pos = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, level.getBlockRandomPos(x, 0, z, 15)).mutable();
@@ -65,17 +57,54 @@ public class WorldTickHandler {
 			if (i > 0) {
 				pos = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, level.getBlockRandomPos(x, 0, z, 15)).mutable();
 			}
-			column(level, pos, weather2Snowstorm);
+			if (!column(level, chunk, pos, weather2Snowstorm)) {
+				return;
+			}
 		}
 	}
 
-	private static void column(ServerLevel level, MutableBlockPos pos, boolean weather2Snowstorm) {
+	/** Immersive Nature: no snowfall in a chunk whose neighbours are not loaded (snow can drift into them). */
+	private static boolean neighboursLoaded(ServerLevel level, ChunkPos cp) {
+		for (int dx = -1; dx <= 1; dx++) {
+			for (int dz = -1; dz <= 1; dz++) {
+				if ((dx != 0 || dz != 0) && level.getChunkSource().getChunkNow(cp.x + dx, cp.z + dz) == null) {
+					return false;
+				}
+			}
+		}
+		return true;
+	}
+
+	/** Snow or ice that the column can melt: a snow block or layers here or just above, ice here, or remembered ice in the chunk. */
+	private static boolean hasSnowOrIce(ServerLevel level, LevelChunk chunk, BlockPos pos) {
+		BlockState state = com.immersive_nature.util.TickingChunk.state(level, pos);
+		if (state.getBlock() instanceof SnowVariant || state.getBlock() instanceof IceBlock) {
+			return true;
+		}
+		if (com.immersive_nature.util.TickingChunk.state(level, pos.above()).getBlock() instanceof SnowVariant) {
+			return true;
+		}
+		return SnowMemory.hasRememberedIce(chunk);
+	}
+
+	/** One column of the chunk; false if the rest of this chunk's weather tick is to be skipped (neighbours not loaded). */
+	private static boolean column(ServerLevel level, LevelChunk chunk, MutableBlockPos pos, boolean weather2Snowstorm) {
 		pos.move(Direction.DOWN);
+		// Immersive Nature: without snowfall (no rain, no weather mod) the cold side does nothing (leaf piles under snow,
+		// drifting and new snow all need snowfall) and the warm side only melts snow and ice: a column with neither is
+		// left before the climate is worked out (the most expensive part). Same result, mostly in summer
+		if (!NatureWeather.weatherMod && !level.isRaining() && !hasSnowOrIce(level, chunk, pos)) {
+			return true;
+		}
 		Holder<Biome> biomeHolder = com.immersive_nature.util.TickingChunk.biome(level, pos);
 		// a Weather2 snowstorm snows also outside cold biomes (that snow melts again there afterwards)
 		boolean coldEnoughToSnow = SnowRules.coldEnoughToSnow(level, pos, biomeHolder)
 				|| (weather2Snowstorm && NatureWeather.extraSnowstormAt.test(level, pos));
 		if (coldEnoughToSnow) {
+			// (melting stays inside the column: only snowfall needs the neighbours)
+			if (!neighboursLoaded(level, chunk.getPos())) {
+				return false;
+			}
 			if (Snow.drift) {
 				drift(level, pos);
 			}
@@ -83,6 +112,7 @@ public class WorldTickHandler {
 		} else {
 			doMelt(level, pos, biomeHolder);
 		}
+		return true;
 	}
 
 	/**

@@ -91,6 +91,7 @@ public final class Weather2Compat {
                     Math.max(Math.max(CommonConfigs.WEATHER2_WATER_HIGHWIND.get(), CommonConfigs.WEATHER2_WATER_HAIL.get()), CommonConfigs.WEATHER2_WATER_TORNADO.get()));
             NatureWeather.extraSandstormAt = (level, p) -> level instanceof ServerLevel sl && inside(storms(sl).sand, p);
             NatureWeather.extraSnowstormAt = (level, p) -> level instanceof ServerLevel sl && inside(storms(sl).snow, p);
+            NatureWeather.weatherMod = true;
             ImmersiveNature.LOGGER.info("Weather2 found: its storms count as rain, sandstorms make Immersive Nature sand piles");
         } catch (Throwable t) {
             ImmersiveNature.LOGGER.warn("Weather2 compat disabled, unknown Weather2 version", t);

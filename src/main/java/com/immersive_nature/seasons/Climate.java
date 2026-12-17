@@ -134,7 +134,7 @@ public final class Climate {
      */
     public static float fireSpeed(Level level, BlockPos pos) {
         // only in the worlds with seasons (not in the Nether: its "hot" biomes would make every fire there race)
-        if (!ModConfig.seasons.isDimensionWhitelisted(level.dimension())) {
+        if (!SeasonNow.hasSeasons(level)) {
             return 1;
         }
         Holder<Biome> biome = com.immersive_nature.util.TickingChunk.biome(level, pos);
@@ -179,10 +179,10 @@ public final class Climate {
 
     /** The season part of snow melting for the whole world (the snow memory of unloaded chunks). */
     public static float snowMeltSeason(Level level) {
-        if (!ModConfig.seasons.isDimensionWhitelisted(level.dimension())) {
+        if (!SeasonNow.hasSeasons(level)) {
             return CommonConfigs.SNOW_MELT_SPEED.get().floatValue();
         }
-        Season season = SeasonHelper.getSeasonState(level).getSeason();
+        Season season = SeasonNow.season(level);
         float speed = CommonConfigs.SNOW_MELT_SPEED.get().floatValue();
         if (season == Season.SPRING) {
             speed *= CommonConfigs.SPRING_SNOW_MELT.get().floatValue();
@@ -201,15 +201,15 @@ public final class Climate {
     /** The season here; tropical biomes: dry season = summer, wet season = spring. Null without seasons. */
     @org.jetbrains.annotations.Nullable
     public static Season season(Level level, Holder<Biome> biome) {
-        if (!ModConfig.seasons.isDimensionWhitelisted(level.dimension()) || biome.is(ModTags.Biomes.BLACKLISTED_BIOMES)) {
+        if (!SeasonNow.hasSeasons(level) || biome.is(ModTags.Biomes.BLACKLISTED_BIOMES)) {
             return null;
         }
         if (biome.is(ModTags.Biomes.TROPICAL_BIOMES)) {
-            Season.TropicalSeason t = SeasonHelper.getSeasonState(level).getTropicalSeason();
+            Season.TropicalSeason t = SeasonNow.tropicalSeason(level);
             return t == Season.TropicalSeason.EARLY_DRY || t == Season.TropicalSeason.MID_DRY || t == Season.TropicalSeason.LATE_DRY
                     ? Season.SUMMER : Season.SPRING;
         }
-        return SeasonHelper.getSeasonState(level).getSeason();
+        return SeasonNow.season(level);
     }
 
     /**
@@ -255,10 +255,10 @@ public final class Climate {
     /** How far from the shore oceans and rivers freeze now: 1 block, 2 in mid winter, 3 in late winter. */
     private static int shoreIceReach(LevelReader level, Holder<Biome> biome) {
         // (Serene Seasons leaves oceans and rivers out of its seasons, but the calendar still counts for this rim)
-        if (!(level instanceof Level l) || !ModConfig.seasons.isDimensionWhitelisted(l.dimension()) || biome.is(ModTags.Biomes.TROPICAL_BIOMES)) {
+        if (!(level instanceof Level l) || !SeasonNow.hasSeasons(l) || biome.is(ModTags.Biomes.TROPICAL_BIOMES)) {
             return 1;
         }
-        Season.SubSeason s = SeasonHelper.getSeasonState(l).getSubSeason();
+        Season.SubSeason s = SeasonNow.subSeason(l);
         return s == Season.SubSeason.LATE_WINTER ? 3 : s == Season.SubSeason.MID_WINTER ? 2 : 1;
     }
 
@@ -267,7 +267,19 @@ public final class Climate {
         if (level instanceof Level l && l.dimensionType().ultraWarm()) {
             return false;
         }
-        return SeasonHooks.coldEnoughToSnowSeasonal(level, biome, pos);
+        // in a chunk tick the same block is often asked about again (Serene Seasons' temperature is one of the most
+        // expensive parts of these ticks): the answer of this chunk tick is kept
+        com.immersive_nature.util.TickingChunk.Memo memo = com.immersive_nature.util.TickingChunk.coldMemo(level);
+        if (memo == null) {
+            return SeasonHooks.coldEnoughToSnowSeasonal(level, biome, pos);
+        }
+        long p = pos.asLong();
+        Object known = memo.get(p, biome);
+        if (known == null) {
+            known = SeasonHooks.coldEnoughToSnowSeasonal(level, biome, pos);
+            memo.put(p, biome, known);
+        }
+        return (Boolean) known;
     }
 
     public static boolean isCold(Level level, BlockPos pos) {

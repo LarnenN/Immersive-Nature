@@ -58,10 +58,10 @@ public final class SnowRules {
 	 * ticks, in the other seasons by the melt settings of Serene Seasons; never in dimensions without seasons.
 	 */
 	public static void weatherTick(ServerLevel level, Runnable action) {
-		if (!ModConfig.seasons.isDimensionWhitelisted(level.dimension())) {
+		if (!com.immersive_nature.seasons.SeasonNow.hasSeasons(level)) {
 			return;
 		}
-		Season.SubSeason subSeason = SeasonHelper.getSeasonState(level).getSubSeason();
+		Season.SubSeason subSeason = com.immersive_nature.seasons.SeasonNow.subSeason(level);
 		// we assume that winter is always snowy, so it ticks as often as it can
 		if (subSeason.getSeason() == Season.WINTER) {
 			if (level.random.nextInt(Snow.weatherTickSlowness) == 0) {
@@ -109,8 +109,7 @@ public final class SnowRules {
 
 	/** snow and ice can melt here at all: Serene Seasons makes snow and ice, the biome and dimension have seasons */
 	public static boolean snowAndIceMeltInWarmBiomes(ResourceKey<Level> dimension, Holder<Biome> biome) {
-		return ModConfig.seasons.generateSnowAndIce && !biome.is(ModTags.Biomes.BLACKLISTED_BIOMES)
-				&& ModConfig.seasons.isDimensionWhitelisted(dimension);
+		return ModConfig.seasons.generateSnowAndIce && com.immersive_nature.seasons.SeasonNow.seasonalBiome(dimension, biome, true);
 	}
 
 	public static boolean skyLightEnoughToMelt(Level level, BlockPos pos, int layers) {
@@ -135,12 +134,11 @@ public final class SnowRules {
 	}
 
 	public static boolean isWinter(Level level, BlockPos pos, Holder<Biome> biome) {
-		return isSeasonal(level.dimension(), biome) && SeasonHelper.getSeasonState(level).getSeason() == Season.WINTER;
+		return isSeasonal(level.dimension(), biome) && com.immersive_nature.seasons.SeasonNow.season(level) == Season.WINTER;
 	}
 
 	public static boolean isSeasonal(ResourceKey<Level> dimension, Holder<Biome> biome) {
-		return !biome.is(ModTags.Biomes.BLACKLISTED_BIOMES) && !biome.is(ModTags.Biomes.TROPICAL_BIOMES) &&
-				ModConfig.seasons.isDimensionWhitelisted(dimension);
+		return com.immersive_nature.seasons.SeasonNow.seasonalBiome(dimension, biome, false);
 	}
 
 	/**
@@ -149,10 +147,10 @@ public final class SnowRules {
 	 * anyway: the memory never melts a column that is still cold.
 	 */
 	public static boolean isWarmSeason(Level level) {
-		if (!ModConfig.seasons.isDimensionWhitelisted(level.dimension())) {
+		if (!com.immersive_nature.seasons.SeasonNow.hasSeasons(level)) {
 			return false;
 		}
-		Season.SubSeason s = SeasonHelper.getSeasonState(level).getSubSeason();
+		Season.SubSeason s = com.immersive_nature.seasons.SeasonNow.subSeason(level);
 		SeasonsConfig.SeasonProperties p = ModConfig.seasons.getSeasonProperties(s);
 		return p == null || 0.8f + p.biomeTempAdjustment() >= 0.15f;
 	}

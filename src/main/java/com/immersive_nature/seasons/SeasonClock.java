@@ -30,7 +30,7 @@ public final class SeasonClock {
     }
 
     public static boolean hasSeasons(Level level) {
-        return ModConfig.seasons.isDimensionWhitelisted(level.dimension());
+        return SeasonNow.hasSeasons(level);
     }
 
     public static int yearLength() {
@@ -93,6 +93,7 @@ public final class SeasonClock {
         if (old == target && !force) return;
         data.seasonCycleTicks = target;
         data.setDirty();
+        SeasonNow.changed(level);
         int diff = Math.abs(target - old);
         if (force || Math.min(diff, yearLength() - diff) > 20) SeasonHandler.sendSeasonUpdate(level);
     }
