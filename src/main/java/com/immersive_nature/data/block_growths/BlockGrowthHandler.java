@@ -1,5 +1,7 @@
 package com.immersive_nature.data.block_growths;
 
+import it.unimi.dsi.fastutil.floats.FloatArrayList;
+
 import com.google.common.base.Suppliers;
 import com.google.common.collect.Maps;
 import com.google.gson.Gson;
@@ -59,21 +61,53 @@ public class BlockGrowthHandler extends RegistryJsonReloadListener {
     /** The growths of one block for each tick source, cached on the block itself (see GrowthCacheHolder). */
     private static final class BlockCache {
         final int version;
+        final int bakes;
         final IBlockGrowth[][] bySource;
         final boolean conditional;
         final boolean aerialRoot;
+        /**
+         * Per tick source, the growths split in two: those that roll their own chance, and plain configured growths
+         * with small chances, for which one roll is made (see grow). rolledUpTo[i] = the sum of the highest chances of
+         * rolled[0..i].
+         */
+        final IBlockGrowth[][] ownRoll;
+        final ConfigurableBlockGrowth[][] rolled;
+        final float[][] rolledUpTo;
 
         BlockCache(int version, IBlockGrowth[][] bySource, boolean conditional, boolean aerialRoot) {
             this.version = version;
+            this.bakes = CommonConfigs.bakes;
             this.bySource = bySource;
             this.conditional = conditional;
             this.aerialRoot = aerialRoot;
+            this.ownRoll = new IBlockGrowth[bySource.length][];
+            this.rolled = new ConfigurableBlockGrowth[bySource.length][];
+            this.rolledUpTo = new float[bySource.length][];
+            for (int s = 0; s < bySource.length; s++) {
+                List<IBlockGrowth> own = new ArrayList<>();
+                List<ConfigurableBlockGrowth> one = new ArrayList<>();
+                FloatArrayList upTo = new FloatArrayList();
+                float sum = 0;
+                for (IBlockGrowth g : bySource[s]) {
+                    float bound = g instanceof ConfigurableBlockGrowth c ? c.rollBound() : -1;
+                    if (bound > 0 && sum + bound <= 1) {
+                        sum += bound;
+                        one.add((ConfigurableBlockGrowth) g);
+                        upTo.add(sum);
+                    } else {
+                        own.add(g);
+                    }
+                }
+                this.ownRoll[s] = own.toArray(NO_GROWTHS);
+                this.rolled[s] = one.toArray(new ConfigurableBlockGrowth[0]);
+                this.rolledUpTo[s] = upTo.toFloatArray();
+            }
         }
     }
 
     private static BlockCache cacheFor(Block block) {
         GrowthCacheHolder holder = (GrowthCacheHolder) block;
-        if (holder.immersiveNature$getGrowthCache() instanceof BlockCache c && c.version == cacheVersion) return c;
+        if (holder.immersiveNature$getGrowthCache() instanceof BlockCache c && c.version == cacheVersion && c.bakes == CommonConfigs.bakes) return c;
         IBlockGrowth[][] bySource = new IBlockGrowth[SOURCES.length][];
         for (TickSource source : SOURCES) {
             // same order as before: growths for every block first, then the block's own (or the leaves fallback)
@@ -98,24 +132,47 @@ public class BlockGrowthHandler extends RegistryJsonReloadListener {
     /** Called by ServerLevelChunkTickMixin for every position a chunk random tick picks (after the block's own random tick). */
     public static void onRandomTick(ServerLevel level, BlockPos pos, BlockState state) {
         BlockCache cache = cacheFor(state.getBlock());
-        IBlockGrowth[] growths = cache.bySource[TickSource.BLOCK_TICK.ordinal()];
-        if (growths.length != 0) grow(cache, growths, state, level, pos);
+        int source = TickSource.BLOCK_TICK.ordinal();
+        if (cache.bySource[source].length != 0) grow(cache, source, state, level, pos);
         if (cache.aerialRoot) com.immersive_nature.integrations.DynamicTreesCompat.onRandomTick(level, pos, state);
     }
 
     public static void tickBlock(TickSource source, BlockState state, ServerLevel level, BlockPos pos) {
         // most blocks (stone, logs, sand...) have no growths at all: one field read and they are done
         BlockCache cache = cacheFor(state.getBlock());
-        IBlockGrowth[] growths = cache.bySource[source.ordinal()];
-        if (growths.length != 0) grow(cache, growths, state, level, pos);
+        if (cache.bySource[source.ordinal()].length != 0) grow(cache, source.ordinal(), state, level, pos);
     }
 
-    private static void grow(BlockCache cache, IBlockGrowth[] growths, BlockState state, ServerLevel level, BlockPos pos) {
+    /**
+     * Immersive Nature: growths that roll their own chance try as before. For the plain configured growths with small
+     * chances (most of them: moss, frost, cracks...) one roll is made instead of one per growth: below the sum of
+     * their highest chances it picks the growth whose share it fell into, and that growth goes on with the rest of
+     * the roll, which is spread just like its own roll would be when it can succeed. So each growth happens exactly
+     * as often as before; only two of them at the same tick on the same block can't (about 1 in 10000 of the times).
+     */
+    private static void grow(BlockCache cache, int source, BlockState state, ServerLevel level, BlockPos pos) {
         if (cache.conditional && !((IConditionalGrowingBlock) state.getBlock()).canGrow(state)) return;
 
+        IBlockGrowth[] own = cache.ownRoll[source];
+        float[] upTo = cache.rolledUpTo[source];
+        int picked = -1;
+        float roll = 0;
+        if (upTo.length != 0) {
+            roll = level.random.nextFloat();
+            if (roll < upTo[upTo.length - 1]) {
+                picked = 0;
+                while (roll >= upTo[picked]) picked++;
+                if (picked > 0) roll -= upTo[picked - 1];
+            }
+        }
+        if (own.length == 0 && picked < 0) return;
+
         Supplier<Holder<Biome>> biome = Suppliers.memoize(() -> com.immersive_nature.util.TickingChunk.biome(level, pos));
-        for (IBlockGrowth config : growths) {
+        for (IBlockGrowth config : own) {
             config.tryGrowing(pos, state, level, biome);
+        }
+        if (picked >= 0) {
+            cache.rolled[source][picked].tryGrowingRolled(pos, state, level, biome, roll);
         }
     }
 

@@ -41,7 +41,8 @@ public class WorldTickHandler {
 		}
 		// Immersive Nature: the biome decides how much snow falls (wetter = more) and how fast it melts (warmer,
 		// spring and summer = faster), config climate
-		{
+		// (without rain or a weather mod nothing falls: no need to work out the biome)
+		if (weather2Snowstorm || NatureWeather.weatherMod || level.isRaining()) {
 			BlockPos at = pos.below();
 			Holder<Biome> b = com.immersive_nature.util.TickingChunk.biome(level, at);
 			// (melting speed is applied in doMelt, only where there is snow to melt)

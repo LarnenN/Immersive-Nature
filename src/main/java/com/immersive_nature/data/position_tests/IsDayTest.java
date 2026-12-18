@@ -24,6 +24,11 @@ record IsDayTest(boolean day) implements IPositionRuleTest {
     }
 
     @Override
+    public int cost() {
+        return 0; // the time of day
+    }
+
+    @Override
     public boolean test(Supplier<Holder<Biome>> biome, BlockPos pos, Level level) {
         return level.isDay() == day;
     }

@@ -11,6 +11,11 @@ import java.util.function.Supplier;
 
 public interface IPositionRuleTest {
 
+    /** How much the test works out, to run the cheap tests first (see ConfigurableBlockGrowth): 0 = almost nothing. */
+    default int cost() {
+        return 3;
+    }
+
     Codec<IPositionRuleTest> CODEC = IPositionRuleTest.Type.CODEC
             .dispatch("type", IPositionRuleTest::getType, IPositionRuleTest.Type::codec);
 

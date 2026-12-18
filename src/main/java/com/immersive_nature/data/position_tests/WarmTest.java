@@ -30,6 +30,11 @@ record WarmTest(boolean warm, int light) implements IPositionRuleTest {
     }
 
     @Override
+    public int cost() {
+        return 2; // light levels
+    }
+
+    @Override
     public boolean test(Supplier<Holder<Biome>> biome, BlockPos pos, Level level) {
         return isWarm(level, pos, light) == warm;
     }

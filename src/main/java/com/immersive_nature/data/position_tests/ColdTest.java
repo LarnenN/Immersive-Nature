@@ -30,6 +30,11 @@ record ColdTest(boolean cold, float outsideSnowyChance) implements IPositionRule
     }
 
     @Override
+    public int cost() {
+        return 4; // the biome and its temperature
+    }
+
+    @Override
     public boolean test(Supplier<Holder<Biome>> biome, BlockPos pos, Level level) {
         Holder<Biome> b = biome.get();
         boolean isCold = Climate.isCold(level, pos, b);

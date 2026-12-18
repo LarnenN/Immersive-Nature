@@ -342,6 +342,13 @@ public class CommonConfigs {
                 .define("tropical_wet_season_plant_growth", 2.0, 0, 100);
         COLD_PLANT_GROWTH = builder.comment("Where it is cold enough to snow (Serene Seasons), grass, flowers, ferns, saplings, mushrooms, moss and other plants grow this many times as fast. 0 = they don't grow in the frost, 1 = the cold changes nothing")
                 .define("cold_plant_growth", 0.0, 0, 100);
+        BAKE.add(() -> {
+            Growth.plantMultiplier = PLANT_GROWTH_MULTIPLIER.get().floatValue();
+            Growth.summer = SUMMER_PLANT_GROWTH.get().floatValue();
+            Growth.tropicalWet = TROPICAL_WET_SEASON_PLANT_GROWTH.get().floatValue();
+            Growth.cold = COLD_PLANT_GROWTH.get().floatValue();
+            Growth.mostSeasonal = Math.max(1, Math.max(Growth.summer, Growth.tropicalWet));
+        });
         COLD_ANIMALS = builder.comment("Animals that like the cold: in winter they spawn more often, the others less often. Only animals the biome spawns anyway: nothing new appears in a biome")
                 .define("cold_animals", List.of("minecraft:rabbit", "minecraft:fox", "minecraft:polar_bear", "minecraft:wolf", "minecraft:goat"));
         WINTER_COLD_ANIMAL_SPAWN = builder.comment("In winter the animals from cold_animals spawn this many times as often (1 = no change)")
@@ -350,6 +357,7 @@ public class CommonConfigs {
                 .define("winter_other_animal_spawn", 0.3, 0, 100);
         AUTUMN_LEAF_FALL = builder.comment("In autumn leaves fall into leaf piles this many times as often (biomes with seasons, not tropical ones). 1 = no change")
                 .define("autumn_leaf_fall", 1.5, 0, 100);
+        BAKE.add(() -> Growth.autumnLeafFallAtLeast1 = Math.max(1, AUTUMN_LEAF_FALL.get().floatValue()));
         SUMMER_EVAPORATION = builder.comment("In summer water evaporates this many times faster (in tropical biomes: in the dry season). 1 = no change")
                 .define("summer_evaporation", 1.5, 0, 100);
         SUMMER_FARMLAND_DRYING = builder.comment("In summer farmland away from water dries out this many times faster (in tropical biomes: in the dry season). 1 = no change")
@@ -564,8 +572,12 @@ public class CommonConfigs {
     // Snow and fluids are read many times per tick, so their values are copied into plain fields
     // (Snow, FiniteFluids) every time the config loads or changes.
 
+    /** How many times the config was baked: caches built from config values compare it to see they are out of date. */
+    public static volatile int bakes;
+
     public static void bake() {
         BAKE.forEach(Runnable::run);
+        bakes++;
     }
 
 
@@ -708,6 +720,21 @@ public class CommonConfigs {
     }
 
     // ---------------------------------------------------------------- values read in hot code
+
+    /** Plant growth speeds (general and seasons sections), read for every plant growth roll. */
+    public static final class Growth {
+        private Growth() {
+        }
+
+        public static float plantMultiplier = 1;
+        public static float summer = 2;
+        public static float tropicalWet = 2;
+        public static float cold = 0;
+        /** The fastest seasonal speed, at least 1: a roll at or above chance x this can't succeed. */
+        public static float mostSeasonal = 2;
+        /** max(1, autumn_leaf_fall): leaves can't fall more often than this many times the base chance. */
+        public static float autumnLeafFallAtLeast1 = 1;
+    }
 
     /** The "snow" section (snow based on Snow! Real Magic). */
     public static final class Snow {
