@@ -54,7 +54,7 @@ public final class Climate {
 
     /** The largest evaporation speed there can be (config), to check a roll before looking anything up. */
     public static float maxEvaporation() {
-        float season = Math.max(1, CommonConfigs.SUMMER_EVAPORATION.get().floatValue());
+        float season = Math.max(1, (float) CommonConfigs.Hot.summerEvaporation);
         return season * max(3, BIOME_EVAPORATION.max());
     }
 
@@ -71,15 +71,15 @@ public final class Climate {
         }
         float speed = BIOME_EVAPORATION.get(biome);
         if (Float.isNaN(speed)) {
-            float effect = CommonConfigs.EVAPORATION_TEMPERATURE_EFFECT.get().floatValue();
+            float effect = (float) CommonConfigs.Hot.evaporationTemperatureEffect;
             speed = effect == 0 ? 1 : net.minecraft.util.Mth.clamp(1 + (temperature(level, pos, biome) - 0.8f) * effect, 0.25f, 3);
         }
-        return season(level, biome) == Season.SUMMER ? speed * CommonConfigs.SUMMER_EVAPORATION.get().floatValue() : speed;
+        return season(level, biome) == Season.SUMMER ? speed * (float) CommonConfigs.Hot.summerEvaporation : speed;
     }
 
     /** How wet the biome is: x (1 + (downfall / 0.4 - 1) x effect), from x0.25 to x4. */
     private static float wetness(Holder<Biome> biome) {
-        float effect = CommonConfigs.PRECIPITATION_DOWNFALL_EFFECT.get().floatValue();
+        float effect = (float) CommonConfigs.Hot.precipitationDownfallEffect;
         if (effect == 0) {
             return 1;
         }
@@ -88,7 +88,7 @@ public final class Climate {
     }
 
     private static float maxWetness() {
-        float effect = CommonConfigs.PRECIPITATION_DOWNFALL_EFFECT.get().floatValue();
+        float effect = (float) CommonConfigs.Hot.precipitationDownfallEffect;
         return net.minecraft.util.Mth.clamp(1 + 1.5f * effect, 1, 4);
     }
 
@@ -115,15 +115,15 @@ public final class Climate {
     public static float snowMelt(Level level, BlockPos pos, Holder<Biome> biome) {
         float speed = BIOME_SNOW_MELT.get(biome);
         if (Float.isNaN(speed)) {
-            float effect = CommonConfigs.SNOW_MELT_TEMPERATURE_EFFECT.get().floatValue();
-            speed = CommonConfigs.SNOW_MELT_SPEED.get().floatValue()
+            float effect = (float) CommonConfigs.Hot.snowMeltTemperatureEffect;
+            speed = (float) CommonConfigs.Hot.snowMeltSpeed
                     * (effect == 0 ? 1 : net.minecraft.util.Mth.clamp(1 + (temperature(level, pos, biome) - 0.15f) * effect, 0.25f, 6));
         }
         Season season = season(level, biome);
         if (season == Season.SPRING) {
-            speed *= CommonConfigs.SPRING_SNOW_MELT.get().floatValue();
+            speed *= (float) CommonConfigs.Hot.springSnowMelt;
         } else if (season == Season.SUMMER) {
-            speed *= CommonConfigs.SUMMER_SNOW_MELT.get().floatValue();
+            speed *= (float) CommonConfigs.Hot.summerSnowMelt;
         }
         return speed;
     }
@@ -138,20 +138,20 @@ public final class Climate {
             return 1;
         }
         Holder<Biome> biome = com.immersive_nature.util.TickingChunk.biome(level, pos);
-        float effect = CommonConfigs.FIRE_TEMPERATURE_EFFECT.get().floatValue();
+        float effect = (float) CommonConfigs.Hot.fireTemperatureEffect;
         float speed = effect == 0 ? 1 : net.minecraft.util.Mth.clamp(1 + (temperature(level, pos, biome) - 0.8f) * effect, 0.5f, 2);
         Season season = season(level, biome);
         if (season == Season.SUMMER) {
-            speed *= CommonConfigs.SUMMER_FIRE_SPEED.get().floatValue();
+            speed *= (float) CommonConfigs.Hot.summerFireSpeed;
         } else if (season == Season.WINTER) {
-            speed *= CommonConfigs.WINTER_FIRE_SPEED.get().floatValue();
+            speed *= (float) CommonConfigs.Hot.winterFireSpeed;
         }
         return speed;
     }
 
     /** Snow falls on this spot or right next to it (open sky, cold enough to snow), for putting out fire. */
     public static boolean isSnowingNear(Level level, BlockPos pos) {
-        if (!level.isRaining() || !CommonConfigs.SNOWFALL_PUTS_OUT_FIRE.get()) {
+        if (!level.isRaining() || !CommonConfigs.Hot.snowfallPutsOutFire) {
             return false;
         }
         if (snowsOn(level, pos)) {
@@ -180,14 +180,14 @@ public final class Climate {
     /** The season part of snow melting for the whole world (the snow memory of unloaded chunks). */
     public static float snowMeltSeason(Level level) {
         if (!SeasonNow.hasSeasons(level)) {
-            return CommonConfigs.SNOW_MELT_SPEED.get().floatValue();
+            return (float) CommonConfigs.Hot.snowMeltSpeed;
         }
         Season season = SeasonNow.season(level);
-        float speed = CommonConfigs.SNOW_MELT_SPEED.get().floatValue();
+        float speed = (float) CommonConfigs.Hot.snowMeltSpeed;
         if (season == Season.SPRING) {
-            speed *= CommonConfigs.SPRING_SNOW_MELT.get().floatValue();
+            speed *= (float) CommonConfigs.Hot.springSnowMelt;
         } else if (season == Season.SUMMER) {
-            speed *= CommonConfigs.SUMMER_SNOW_MELT.get().floatValue();
+            speed *= (float) CommonConfigs.Hot.summerSnowMelt;
         }
         return speed;
     }
@@ -195,7 +195,7 @@ public final class Climate {
     /** How many times faster farmland dries out here now: faster in summer (config). */
     public static float farmlandDrying(Level level, BlockPos pos) {
         return season(level, com.immersive_nature.util.TickingChunk.biome(level, pos)) == Season.SUMMER
-                ? CommonConfigs.SUMMER_FARMLAND_DRYING.get().floatValue() : 1;
+                ? (float) CommonConfigs.Hot.summerFarmlandDrying : 1;
     }
 
     /** The season here; tropical biomes: dry season = summer, wet season = spring. Null without seasons. */

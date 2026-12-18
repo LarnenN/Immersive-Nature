@@ -1,5 +1,7 @@
 package com.immersive_nature.data.block_growths.growths.builtin;
 
+import com.immersive_nature.configs.CommonConfigs;
+
 import com.immersive_nature.blocks.snowy.Snowy;
 import com.immersive_nature.data.block_growths.TickSource;
 import com.immersive_nature.reg.ModTags;
@@ -32,7 +34,7 @@ public class SnowGrowth extends BuiltinBlockGrowth {
     @Override
     public void tryGrowing(BlockPos pos, BlockState state, ServerLevel level,  Supplier<Holder<Biome>> biome) {
         float chance = growthChance;
-        if (com.immersive_nature.util.NatureWeather.isBlizzardAt(level, pos)) chance *= com.immersive_nature.configs.CommonConfigs.STORM_WEATHERING_MULTIPLIER.get().floatValue();
+        if (com.immersive_nature.util.NatureWeather.isBlizzardAt(level, pos)) chance *= (float) CommonConfigs.Hot.stormWeatheringMultiplier;
         if (!(chance >= 1 || level.random.nextFloat() < chance)) return;
 
         if (com.immersive_nature.seasons.Climate.isCold(level, pos, biome.get())) {

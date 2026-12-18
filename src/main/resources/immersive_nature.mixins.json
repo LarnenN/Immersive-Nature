@@ -13,6 +13,7 @@
     "block.BeehiveBlockEntityMixin",
     "block.BlockMixin",
     "block.BlockStateBaseMixin",
+    "block.BlockStateCacheMixin",
     "block.BlocksMixin",
     "block.BubbleColumnMixin",
     "block.IceBlockMixin",

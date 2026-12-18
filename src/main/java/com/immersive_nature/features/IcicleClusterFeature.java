@@ -42,6 +42,13 @@ public class IcicleClusterFeature extends Feature<IcicleClusterFeatureConfig> {
             int j = icicleClusterFeatureConfig.radius.sample(random);
             int k = icicleClusterFeatureConfig.radius.sample(random);
 
+            // Immersive Nature: clusters go to random heights up to 256, so most are in the open air, where every column
+            // scan below finds no floor and no ceiling and nothing happens (no random numbers are used either): when all
+            // of the area is air, skip the scans. Same result, much less work
+            if (onlyAir(structureWorldAccess, blockPos, j, k, icicleClusterFeatureConfig.floorToCeilingSearchRange + 1)) {
+                return true;
+            }
+
             for (int l = -j; l <= j; ++l) {
                 for (int m = -k; m <= k; ++m) {
                     double d = this.icicleChance(j, k, l, m, icicleClusterFeatureConfig);
@@ -129,6 +136,24 @@ public class IcicleClusterFeature extends Feature<IcicleClusterFeatureConfig> {
 
             }
         }
+    }
+
+    /** True if every chunk section around pos (radiusX, radiusZ across, dy up and down) holds only air. */
+    private static boolean onlyAir(WorldGenLevel level, BlockPos pos, int radiusX, int radiusZ, int dy) {
+        int minSection = (pos.getY() - dy) >> 4;
+        int maxSection = (pos.getY() + dy) >> 4;
+        for (int cx = (pos.getX() - radiusX) >> 4; cx <= (pos.getX() + radiusX) >> 4; cx++) {
+            for (int cz = (pos.getZ() - radiusZ) >> 4; cz <= (pos.getZ() + radiusZ) >> 4; cz++) {
+                net.minecraft.world.level.chunk.ChunkAccess chunk = level.getChunk(cx, cz);
+                for (int sy = minSection; sy <= maxSection; sy++) {
+                    int index = chunk.getSectionIndexFromSectionY(sy);
+                    if (index < 0) return false; // below the world: let the scans decide
+                    if (index >= chunk.getSectionsCount()) continue; // above the world: only air
+                    if (!chunk.getSection(index).hasOnlyAir()) return false;
+                }
+            }
+        }
+        return true;
     }
 
     private boolean isLava(LevelReader level, BlockPos pos) {

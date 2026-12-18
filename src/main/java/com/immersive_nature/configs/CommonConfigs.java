@@ -517,6 +517,25 @@ public class CommonConfigs {
 
         SERVER_SPEC = builder.buildAndRegister();
         SERVER_SPEC.loadFromFile();
+        BAKE.add(() -> {
+            Hot.summerEvaporation = SUMMER_EVAPORATION.get();
+            Hot.evaporationTemperatureEffect = EVAPORATION_TEMPERATURE_EFFECT.get();
+            Hot.precipitationDownfallEffect = PRECIPITATION_DOWNFALL_EFFECT.get();
+            Hot.snowMeltTemperatureEffect = SNOW_MELT_TEMPERATURE_EFFECT.get();
+            Hot.snowMeltSpeed = SNOW_MELT_SPEED.get();
+            Hot.springSnowMelt = SPRING_SNOW_MELT.get();
+            Hot.summerSnowMelt = SUMMER_SNOW_MELT.get();
+            Hot.fireTemperatureEffect = FIRE_TEMPERATURE_EFFECT.get();
+            Hot.summerFireSpeed = SUMMER_FIRE_SPEED.get();
+            Hot.winterFireSpeed = WINTER_FIRE_SPEED.get();
+            Hot.summerFarmlandDrying = SUMMER_FARMLAND_DRYING.get();
+            Hot.leafPilesFromDecayChance = LEAF_PILES_FROM_DECAY_CHANCE.get();
+            Hot.stormWeatheringMultiplier = STORM_WEATHERING_MULTIPLIER.get();
+            Hot.leafPilesReach = LEAF_PILES_REACH.get();
+            Hot.leafPileMaxHeight = LEAF_PILE_MAX_HEIGHT.get();
+            Hot.snowfallPutsOutFire = SNOWFALL_PUTS_OUT_FIRE.get();
+            Hot.leafPilesSlow = LEAF_PILES_SLOW.get();
+        });
         bake();
     }
 
@@ -720,6 +739,30 @@ public class CommonConfigs {
     }
 
     // ---------------------------------------------------------------- values read in hot code
+
+    /** Values read on random ticks (climate, snow melt, fire, leaves, storms): filled in by every bake. */
+    public static final class Hot {
+        private Hot() {
+        }
+
+        public static double summerEvaporation;
+        public static double evaporationTemperatureEffect;
+        public static double precipitationDownfallEffect;
+        public static double snowMeltTemperatureEffect;
+        public static double snowMeltSpeed;
+        public static double springSnowMelt;
+        public static double summerSnowMelt;
+        public static double fireTemperatureEffect;
+        public static double summerFireSpeed;
+        public static double winterFireSpeed;
+        public static double summerFarmlandDrying;
+        public static double leafPilesFromDecayChance;
+        public static double stormWeatheringMultiplier;
+        public static int leafPilesReach;
+        public static int leafPileMaxHeight;
+        public static boolean snowfallPutsOutFire;
+        public static boolean leafPilesSlow;
+    }
 
     /** Plant growth speeds (general and seasons sections), read for every plant growth roll. */
     public static final class Growth {
