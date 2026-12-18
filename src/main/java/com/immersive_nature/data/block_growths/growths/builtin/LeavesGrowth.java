@@ -60,8 +60,8 @@ public class LeavesGrowth extends BuiltinBlockGrowth {
 
                 if (!level.isAreaLoaded(pos, 2)) return;
                 BlockPos targetPos = com.immersive_nature.util.SnowLeafCompat.spreadHeightmap(level, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, pos);
-                int maxFallenLeavesReach = CommonConfigs.LEAF_PILES_REACH.get();
-                int maxPileHeight = CommonConfigs.LEAF_PILE_MAX_HEIGHT.get();
+                int maxFallenLeavesReach = CommonConfigs.Hot.leafPilesReach;
+                int maxPileHeight = CommonConfigs.Hot.leafPileMaxHeight;
                 int dist = pos.getY() - targetPos.getY();
                 //calculating normally if heightmap fails
                 if (dist < 0) {
@@ -145,7 +145,7 @@ public class LeavesGrowth extends BuiltinBlockGrowth {
             ImmersiveNature.LOGGER.error("Some mod tried to call leaves random tick without passing a leaf block blockstate as expected. This should be fixed on their end. Given blockstate : {}", state);
             return;
         }
-        if (CommonConfigs.LEAF_PILES_FROM_DECAY_CHANCE.get() > level.random.nextFloat()) {
+        if (CommonConfigs.Hot.leafPilesFromDecayChance > level.random.nextFloat()) {
             Block leafPile = WeatheringHelper.getFallenLeafPile(state).orElse(null);
             if (leafPile == null) return;
             BlockState baseLeaf = leafPile.defaultBlockState();

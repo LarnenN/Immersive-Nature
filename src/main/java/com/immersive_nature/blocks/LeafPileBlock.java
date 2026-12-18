@@ -115,7 +115,7 @@ public class LeafPileBlock extends LayerBlock implements BonemealableBlock {
         int layers = this.getLayers(state);
 
         if (layers > 3) {
-            if (CommonConfigs.LEAF_PILES_SLOW.get() && entity instanceof LivingEntity && !(entity instanceof Fox || entity instanceof Bee || EnchantmentHelper.getEnchantmentLevel(Enchantments.DEPTH_STRIDER, (LivingEntity) entity) > 0)) {
+            if (CommonConfigs.Hot.leafPilesSlow && entity instanceof LivingEntity && !(entity instanceof Fox || entity instanceof Bee || EnchantmentHelper.getEnchantmentLevel(Enchantments.DEPTH_STRIDER, (LivingEntity) entity) > 0)) {
                 float stuck = COLLISIONS[Math.max(0, layers - 1)];
                 entity.makeStuckInBlock(state, new Vec3(stuck, 1, stuck));
 
@@ -254,8 +254,12 @@ public class LeafPileBlock extends LayerBlock implements BonemealableBlock {
                 else if (state.is(ModTags.PINE_LEAVES)) level.setBlockAndUpdate(pos.below(), Blocks.PODZOL.defaultBlockState());
             }
 
-            level.setBlockAndUpdate(pos, state.setValue(AGE, age + 1)
-                .setValue(LAYERS, layers <= 1 ? layers : layers - 1));
+            if (layers <= 1) {
+                // only the age changes, and nothing shows it: keep it on the server, players get the pile when it changes
+                level.setBlock(pos, state.setValue(AGE, age + 1), Block.UPDATE_KNOWN_SHAPE);
+            } else {
+                level.setBlockAndUpdate(pos, state.setValue(AGE, age + 1).setValue(LAYERS, layers - 1));
+            }
         }
     }
 

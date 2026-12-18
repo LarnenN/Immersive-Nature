@@ -8,7 +8,7 @@
       "noise_offset": 0.4
     },
     {
-      "type": "minecraft:count_on_every_layer",
+      "type": "immersive_nature:count_on_every_layer",
       "count": {
         "type": "minecraft:uniform",
         "value": {

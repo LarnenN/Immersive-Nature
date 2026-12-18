@@ -138,7 +138,8 @@ public interface Sandy {
         Optional<BlockState> unSandy = getUnSandy(state);
         Optional<BlockState> Sandy = getSandy(belowState);
         if (belowState.isAir() && state.getValue(SAND_AGE) > 0) {
-            level.setBlockAndUpdate(pos, state.setValue(SAND_AGE, getAge(state) - 1));
+            // the sand age shows nowhere: change it on the server only (players get it with the next visible change)
+            level.setBlock(pos, state.setValue(SAND_AGE, getAge(state) - 1), Block.UPDATE_KNOWN_SHAPE);
             level.setBlockAndUpdate(belowPos, ModBlocks.SAND_LAYER_BLOCK.get().defaultBlockState());
         }
         else if (belowState.is(ModTags.DOUBLE_SANDABLE) && isRandomSandyPos(pos) && Sandy.isPresent()) {

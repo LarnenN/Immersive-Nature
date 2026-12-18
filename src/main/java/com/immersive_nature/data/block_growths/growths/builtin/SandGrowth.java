@@ -1,5 +1,7 @@
 package com.immersive_nature.data.block_growths.growths.builtin;
 
+import com.immersive_nature.configs.CommonConfigs;
+
 import com.immersive_nature.blocks.ModBlockProperties;
 import com.immersive_nature.blocks.sandy.Sandy;
 import com.immersive_nature.data.block_growths.TickSource;
@@ -38,7 +40,7 @@ public class SandGrowth extends BuiltinBlockGrowth {
     @Override
     public void tryGrowing(BlockPos pos, BlockState state, ServerLevel level, Supplier<Holder<Biome>> biome) {
         float chance = growthChance;
-        if (com.immersive_nature.util.NatureWeather.isStrongSandstormAt(level, pos)) chance *= com.immersive_nature.configs.CommonConfigs.STORM_WEATHERING_MULTIPLIER.get().floatValue();
+        if (com.immersive_nature.util.NatureWeather.isStrongSandstormAt(level, pos)) chance *= (float) CommonConfigs.Hot.stormWeatheringMultiplier;
         if (!(chance >= 1 || level.random.nextFloat() < chance)) return;
 
         if (com.immersive_nature.util.NatureWeather.isSandstormAt(level, pos)) {
