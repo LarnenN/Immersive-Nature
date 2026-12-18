@@ -60,7 +60,7 @@ public class EarthenClayFarmlandBlock extends SoilFarmlandBlock {
             }
         }
         int i = blockState.getValue(MOISTURE);
-        if (serverLevel.isRainingAt(blockPos.above()) || isNearWater(serverLevel, blockPos)) {
+        if (isNearWater(serverLevel, blockPos) || serverLevel.isRainingAt(blockPos.above())) { // water first, as vanilla (it drinks some)
             serverLevel.setBlock(blockPos, blockState.setValue(MOISTURE, MAX_MOISTURE), 2);
         } else if (serverLevel.isDay() && !serverLevel.isRaining() && serverLevel.canSeeSky(blockPos.above())) {
             if (!isUnderCrops(serverLevel, blockPos)) turnToSoil(blockState, serverLevel, blockPos);

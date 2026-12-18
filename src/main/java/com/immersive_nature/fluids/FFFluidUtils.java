@@ -25,6 +25,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Blocks;
@@ -140,6 +141,21 @@ public class FFFluidUtils {
          }
 
          return levelAccessor.setBlock(pos, Blocks.AIR.defaultBlockState(), 3);
+      }
+   }
+
+   /**
+    * Immersive Nature: farmland that found water to stay wet drinks a level of it now and then (fluids:
+    * farmland_drain_water_chance) - vanilla farmland and ours (loamy, silty, sandy, earthen clay) alike.
+    */
+   public static void farmlandDrinks(LevelReader level, BlockPos waterPos) {
+      if (FiniteFluids.enableMod
+              && FiniteFluids.farmlandDrainWaterChance > 0.0F
+              && FiniteFluids.isWaterAllowed()
+              && level instanceof ServerLevel serverLevel
+              && !FiniteFluids.dontTickAtLocation(waterPos, serverLevel)
+              && serverLevel.random.nextFloat() <= FiniteFluids.farmlandDrainWaterChance) {
+         removeAmountFromFluidAtPosWithRemainder(serverLevel, waterPos.immutable(), Fluids.WATER, 1);
       }
    }
 

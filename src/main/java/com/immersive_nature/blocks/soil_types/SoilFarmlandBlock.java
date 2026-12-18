@@ -98,11 +98,15 @@ public class SoilFarmlandBlock extends FarmBlock {
         }
     }
 
-    /** Water within waterRange blocks around, on this level or one above. */
+    /**
+     * Water within waterRange blocks around, on this level or one above. Like vanilla farmland, the water found is
+     * drunk a level at a time now and then (fluids: farmland_drain_water_chance).
+     */
     public boolean isNearWater(LevelReader level, BlockPos pos) {
         int r = this.waterRange;
         for (BlockPos p : BlockPos.betweenClosed(pos.offset(-r, 0, -r), pos.offset(r, 1, r))) {
             if (level.getFluidState(p).is(FluidTags.WATER)) {
+                com.immersive_nature.fluids.FFFluidUtils.farmlandDrinks(level, p);
                 return true;
             }
         }
