@@ -75,6 +75,9 @@ public final class SnowMemory extends SavedData {
     // not saved
     private double sampleSum;
     private int sampleCount;
+    /** Columns sampled this tick (see onLiveChunk): at most SAMPLES_PER_TICK, however many chunks are near players. */
+    private int samplesThisTick;
+    private static final int SAMPLES_PER_TICK = 4;
     private final Long2LongOpenHashMap heat = new Long2LongOpenHashMap();
 
     /** Loaded chunks of each level, in the order they are visited. */
@@ -179,6 +182,7 @@ public final class SnowMemory extends SavedData {
 
     private void tick(ServerLevel level) {
         long time = level.getGameTime();
+        samplesThisTick = 0;
         boolean warm = SnowRules.isWarmSeason(level);
         if (warm) {
             warmTicks++;
@@ -255,7 +259,11 @@ public final class SnowMemory extends SavedData {
             }
         }
         data.lastLive = time;
-        if (level.random.nextInt(8) == 0) {
+        // 1 in 8 chunks, but no more than SAMPLES_PER_TICK columns per tick: with many chunks near players the cost
+        // stays the same. Chunks tick in a new random order every tick, so the samples are still spread over all of
+        // them and the average depth is the same (up to 32 chunks nothing changes at all)
+        if (m.samplesThisTick < SAMPLES_PER_TICK && level.random.nextInt(8) == 0) {
+            m.samplesThisTick++;
             m.sample(level, chunk);
         }
     }

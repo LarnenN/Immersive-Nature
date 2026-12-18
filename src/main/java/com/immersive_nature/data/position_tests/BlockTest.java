@@ -32,6 +32,11 @@ record BlockTest(Vec3i offset, RuleTest predicate) implements IPositionRuleTest 
     }
 
     @Override
+    public int cost() {
+        return 1; // one block
+    }
+
+    @Override
     public boolean test(Supplier<Holder<Biome>> biome, BlockPos pos, Level level) {
         return predicate.test(level.getBlockState(pos.offset(offset)), RandomSource.create(Mth.getSeed(pos)));
     }

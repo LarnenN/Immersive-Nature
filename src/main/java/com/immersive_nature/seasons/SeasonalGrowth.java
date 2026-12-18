@@ -35,11 +35,11 @@ public final class SeasonalGrowth {
         if (biome.is(ModTags.Biomes.TROPICAL_BIOMES)) {
             Season.TropicalSeason t = SeasonNow.tropicalSeason(level);
             boolean wet = t == Season.TropicalSeason.EARLY_WET || t == Season.TropicalSeason.MID_WET || t == Season.TropicalSeason.LATE_WET;
-            return wet ? CommonConfigs.TROPICAL_WET_SEASON_PLANT_GROWTH.get().floatValue() : 1;
+            return wet ? CommonConfigs.Growth.tropicalWet : 1;
         }
         Season.SubSeason s = SeasonNow.subSeason(level);
         boolean warm = s == Season.SubSeason.LATE_SPRING || s.getSeason() == Season.SUMMER || s == Season.SubSeason.EARLY_AUTUMN;
-        return warm ? CommonConfigs.SUMMER_PLANT_GROWTH.get().floatValue() : 1;
+        return warm ? CommonConfigs.Growth.summer : 1;
     }
 
     /** How many times more often leaves fall here now (1 = normal). */

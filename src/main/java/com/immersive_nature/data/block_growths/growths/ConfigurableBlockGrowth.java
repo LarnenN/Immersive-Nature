@@ -78,7 +78,7 @@ public class ConfigurableBlockGrowth implements IBlockGrowth {
         this.tickSources = sources;
         this.growthChance = growthChance;
         this.owners = owners.orElse(null);
-        this.positionTests = biomePredicates;
+        this.positionTests = cheapFirst(biomePredicates);
         this.targetPredicate = targetPredicate;
 
         SimpleWeightedRandomList.Builder<Direction> dirBuilder = SimpleWeightedRandomList.builder();
@@ -230,15 +230,30 @@ public class ConfigurableBlockGrowth implements IBlockGrowth {
         return immersiveNature$stopsInCold;
     }
 
-    private boolean canGrow(BlockPos pos, Level level, Supplier<Holder<Biome>> biome) {
+    /**
+     * Immersive Nature: the highest chance this growth can have with the current config (BlockGrowthHandler then
+     * makes one roll for all such growths of a block and passes it to tryGrowingRolled), or -1 if it can't be rolled
+     * that way.
+     */
+    public float rollBound() {
+        if (getClass() != ConfigurableBlockGrowth.class || this.growthChance <= 0) return -1;
+        float bound = this.growthChance;
+        if (immersiveNature$isPlantGrowth()) {
+            bound *= CommonConfigs.Growth.plantMultiplier * CommonConfigs.Growth.mostSeasonal;
+        }
+        return bound < 1 ? bound : -1;
+    }
+
+    /** preRolled: the chance roll already made by BlockGrowthHandler (below rollBound()), NaN to roll here. */
+    private boolean canGrow(BlockPos pos, Level level, Supplier<Holder<Biome>> biome, float preRolled) {
         if (this.growthChance == 0) return false;
         float chance = this.growthChance;
-        float roll = level.random.nextFloat();
+        float roll = Float.isNaN(preRolled) ? level.random.nextFloat() : preRolled;
         if (immersiveNature$isPlantGrowth()) {
-            chance *= CommonConfigs.PLANT_GROWTH_MULTIPLIER.get().floatValue();
+            chance *= CommonConfigs.Growth.plantMultiplier;
             // Immersive Nature: plants grow faster in summer (in the wet season in tropical biomes); the season is
             // only looked up when the roll could succeed with the largest of these speeds
-            float most = Math.max(1, Math.max(CommonConfigs.SUMMER_PLANT_GROWTH.get().floatValue(), CommonConfigs.TROPICAL_WET_SEASON_PLANT_GROWTH.get().floatValue()));
+            float most = CommonConfigs.Growth.mostSeasonal;
             if (roll >= chance * most) return false;
             chance *= com.immersive_nature.seasons.SeasonalGrowth.plantGrowth(level, biome.get());
         }
@@ -246,7 +261,7 @@ public class ConfigurableBlockGrowth implements IBlockGrowth {
         // (not in caves and other places no daylight reaches: the frost doesn't get there)
         if (roll < chance && immersiveNature$stopsInCold() && level.getBrightness(net.minecraft.world.level.LightLayer.SKY, pos.above()) > 0
                 && com.immersive_nature.seasons.Climate.isCold(level, pos, biome.get())) {
-            chance *= CommonConfigs.COLD_PLANT_GROWTH.get().floatValue();
+            chance *= CommonConfigs.Growth.cold;
         }
         if (roll < chance) {
             for (IPositionRuleTest positionTest : this.positionTests) {
@@ -256,6 +271,18 @@ public class ConfigurableBlockGrowth implements IBlockGrowth {
             return level.isAreaLoaded(pos, maxRange);
         }
         return false;
+    }
+
+    /**
+     * Immersive Nature: the position tests in the order cheapest first: the time of day and blocks, then light, then
+     * the biome and its temperature. All of them must pass, so the order changes only how much is worked out, e.g.
+     * frost growths (only at night) no longer look up the temperature in the daytime.
+     */
+    private static List<IPositionRuleTest> cheapFirst(List<IPositionRuleTest> tests) {
+        if (tests.size() < 2) return tests;
+        List<IPositionRuleTest> sorted = new ArrayList<>(tests);
+        sorted.sort(Comparator.comparingInt(IPositionRuleTest::cost)); // stable: equal costs keep their order
+        return Collections.unmodifiableList(sorted);
     }
 
     public float getGrowthChance() {
@@ -271,8 +298,13 @@ public class ConfigurableBlockGrowth implements IBlockGrowth {
 
     @Override
     public void tryGrowing(BlockPos pos, BlockState self, ServerLevel level, Supplier<Holder<Biome>> biome) {
+        tryGrowingRolled(pos, self, level, biome, Float.NaN);
+    }
 
-        if (this.canGrow(pos, level, biome)) {
+    /** Immersive Nature: tryGrowing with the chance roll already made (see rollBound), NaN to roll here. */
+    public void tryGrowingRolled(BlockPos pos, BlockState self, ServerLevel level, Supplier<Holder<Biome>> biome, float preRolled) {
+
+        if (this.canGrow(pos, level, biome, preRolled)) {
             Direction dir = this.growthForDirection.getRandomValue(level.random).orElse(Direction.UP);
 
             // the per-thread random of AreaTemplates, seeded the same (it is done with before the area check below uses it)
