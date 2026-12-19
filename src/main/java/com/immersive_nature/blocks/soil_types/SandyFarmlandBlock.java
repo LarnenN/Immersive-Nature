@@ -65,13 +65,11 @@ public class SandyFarmlandBlock extends SoilFarmlandBlock implements Fallable {
         if (random.nextInt(16) == 0) {
             BlockPos blockPos = pos.below();
             if (isFree(level.getBlockState(blockPos))) {
-                ParticleUtils.spawnParticleBelow(level, pos, random, new BlockParticleOption(ParticleTypes.FALLING_DUST, state));
+                // falling dust takes its color from the block it names: sandy dirt (a falling block) gives the sand color,
+                // this farmland (not one) would give the brown map color of dirt
+                ParticleUtils.spawnParticleBelow(level, pos, random, new BlockParticleOption(ParticleTypes.FALLING_DUST, ModBlocks.SANDY_DIRT.get().defaultBlockState()));
             }
         }
 
-    }
-
-    public int getDustColor(BlockState state, BlockGetter level, BlockPos pos) {
-        return -16777216;
     }
 }

@@ -333,7 +333,8 @@ public class DynamicTreesCompat {
             }
          }
          return -1; // tree unknown: plain, untinted roots instead of black ones
-      } catch (Throwable t) {
+      } catch (Exception | LinkageError t) {
+         com.immersive_nature.util.OnceLog.warn("dt:root-color", "Dynamic Trees: could not work out the color of charred roots, using the default", t);
          return null;
       }
    }
@@ -439,7 +440,8 @@ public class DynamicTreesCompat {
          var be = level.getBlockEntity(pos);
          if (be != null) be.setChanged();
          level.sendBlockUpdated(pos, rooty, rooty, 2);
-      } catch (Throwable t) {
+      } catch (Exception | LinkageError t) {
+         com.immersive_nature.util.OnceLog.warn("dt:remember-tree", "Dynamic Trees: could not mark the roots under a tree, leaving them as they are", t);
          // leave the roots as they are
       }
    }
@@ -464,7 +466,8 @@ public class DynamicTreesCompat {
          if (fertility instanceof net.minecraft.world.level.block.state.properties.IntegerProperty f && rooty.getValue(f) != 0) {
             level.setBlock(root, rooty.setValue(f, 0), 2 | 16);
          }
-      } catch (Throwable t) {
+      } catch (Exception | LinkageError t) {
+         com.immersive_nature.util.OnceLog.warn("dt:stop-growth", "Dynamic Trees: could not stop a tree from growing, it keeps growing", t);
          // growth stays as it is
       }
    }
@@ -633,7 +636,7 @@ public class DynamicTreesCompat {
             saplingReplacers = (Map<?, ?>)registry.getField("SAPLING_REPLACERS").get(null);
             getDatabase = dbs.getMethod("getDimensionalOrDefault", ResourceLocation.class);
             return true;
-         } catch (Throwable var6) {
+         } catch (Exception | LinkageError var6) {
             broken = true;
             ImmersiveNature.LOGGER.error("Failed to set up Dynamic Trees compat, saplings will stay vanilla", var6);
             return false;
@@ -666,7 +669,7 @@ public class DynamicTreesCompat {
                         level.setBlock(groundPos, ground, 3);
                      }
                   }
-               } catch (Throwable var7) {
+               } catch (Exception | LinkageError var7) {
                   broken = true;
                   ImmersiveNature.LOGGER.error("Dynamic Trees compat failed, disabling it", var7);
                   if (level.getBlockState(pos).isAir()) {
@@ -711,7 +714,7 @@ public class DynamicTreesCompat {
                if (primitiveLog.invoke(family) instanceof Optional<?> o && o.isPresent() && o.get() instanceof Block logBlock) {
                   return WeatheringHelper.getBarkToStrip(logBlock.defaultBlockState());
                }
-            } catch (Throwable var11) {
+            } catch (Exception | LinkageError var11) {
                broken = true;
                ImmersiveNature.LOGGER.error("Dynamic Trees compat failed, disabling it", var11);
             }
@@ -731,7 +734,8 @@ public class DynamicTreesCompat {
             }
 
             return leavesClass.isInstance(block);
-         } catch (Throwable var2) {
+         } catch (Exception | LinkageError var2) {
+            com.immersive_nature.util.OnceLog.warn("dt:is-leaves", "Dynamic Trees: could not check whether a block is Dynamic Trees leaves, treating it as plain", var2);
             return false;
          }
       }
@@ -750,7 +754,8 @@ public class DynamicTreesCompat {
 
                   Object sp = findSpeciesSloppy.invoke(null, n);
                   return sp == null ? nullSpecies : sp;
-               } catch (Throwable var2x) {
+               } catch (Exception | LinkageError var2x) {
+                  com.immersive_nature.util.OnceLog.warn("dt:species", "Dynamic Trees: could not look up a tree species, using none", var2x);
                   return nullSpecies;
                }
             });
@@ -766,7 +771,7 @@ public class DynamicTreesCompat {
             if (seed instanceof ItemStack) {
                return (ItemStack)seed;
             }
-         } catch (Throwable var4) {
+         } catch (Exception | LinkageError var4) {
             broken = true;
             ImmersiveNature.LOGGER.error("Dynamic Trees compat failed, disabling it", var4);
          }

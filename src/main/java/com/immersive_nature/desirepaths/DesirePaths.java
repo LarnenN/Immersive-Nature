@@ -152,8 +152,8 @@ public final class DesirePaths {
     private static final Step NONE = null;
 
     /**
-     * The built-in paths: grass block / podzol -> dirt -> coarse dirt, grassy silt -> silt,
-     * grassy sandy dirt -> sandy dirt, and sand. Null if the block is none of them.
+     * The built-in paths: grass block / podzol / loam -> dirt -> coarse dirt, grassy silt -> silt,
+     * grassy sandy dirt -> sandy dirt, grassy earthen clay -> earthen clay -> dirt, and sand. Null if the block is none of them.
      */
     @Nullable
     private static Step builtinStep(BlockState ground) {
@@ -164,6 +164,12 @@ public final class DesirePaths {
         if (block == ModBlocks.GRASSY_SILT.get()) return new Step(ModBlocks.SILT.get().defaultBlockState(), CommonConfigs.DESIRE_PATHS_WEAR.get());
         if (block == ModBlocks.GRASSY_SANDY_DIRT.get()) return new Step(ModBlocks.SANDY_DIRT.get().defaultBlockState(), CommonConfigs.DESIRE_PATHS_WEAR.get());
         if (block == ModBlocks.LOAM.get()) return new Step(Blocks.DIRT.defaultBlockState(), CommonConfigs.DESIRE_PATHS_WEAR.get());
+        if (block == ModBlocks.GRASSY_EARTHEN_CLAY.get()) return new Step(ModBlocks.EARTHEN_CLAY.get().withPropertiesOf(ground), CommonConfigs.DESIRE_PATHS_WEAR.get());
+        if (block == ModBlocks.EARTHEN_CLAY.get()) {
+            // clay holding water stays as it is: dirt can't keep the water
+            if (ground.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.WATERLOGGED)) return new Step(null, 0);
+            return new Step(Blocks.DIRT.defaultBlockState(), CommonConfigs.DESIRE_PATHS_WEAR.get());
+        }
         if (block == Blocks.SAND || block == Blocks.RED_SAND || block == ModBlocks.SAND_LAYER_BLOCK.get() || block == ModBlocks.RED_SAND_LAYER_BLOCK.get()) {
             BlockState pressed = CommonConfigs.DESIRE_PATHS_SAND.get() ? pressSand(ground) : null;
             return new Step(pressed, pressed == null ? 0 : CommonConfigs.DESIRE_PATHS_SAND_WEAR.get());

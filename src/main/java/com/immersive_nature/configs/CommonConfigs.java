@@ -465,7 +465,7 @@ public class CommonConfigs {
         builder.pop();
 
         builder.push("desire_paths");
-        DESIRE_PATHS = builder.comment("Walking over grass and podzol slowly wears it down into dirt and then coarse dirt, grassy silt and grassy sandy dirt into silt and sandy dirt, loam into dirt and then coarse dirt, and presses sand down, forming trails where people and mobs walk often")
+        DESIRE_PATHS = builder.comment("Walking over grass and podzol slowly wears it down into dirt and then coarse dirt, grassy silt and grassy sandy dirt into silt and sandy dirt, loam into dirt and then coarse dirt, grassy earthen clay into earthen clay and then dirt, and presses sand down, forming trails where people and mobs walk often")
                 .define("enabled", true);
         DESIRE_PATHS_WEAR = builder.comment("How much walking wears the ground down one step: grass block, podzol and loam into dirt, dirt into coarse dirt, grassy silt and grassy sandy dirt into silt and sandy dirt, and the extra entries in transformations below. Every block remembers how much it was walked on: each tick someone walks on it adds 1 (sprinting more, sneaking less); about 5 = one walk across a block, so 100 = about 20 walks. 0 = off (sand has its own sand_wear_to_change)")
                 .define("wear_to_change", 100, 0, 100000);
@@ -481,7 +481,7 @@ public class CommonConfigs {
                 .define("crouch_prevents", true);
         DESIRE_PATHS_BREAK_TALL_GRASS = builder.comment("Grass and ferns on top get trampled when the block below wears down")
                 .define("break_tall_grass", true);
-        DESIRE_PATHS_TRANSFORMATIONS = builder.comment("Extra blocks that wear into other blocks, as \"from,to\" (they use wear_to_change). From can be a block id or a #block_tag. Grass, podzol, dirt, grassy silt, grassy sandy dirt and sand have their own options above and below, entries for them here are ignored")
+        DESIRE_PATHS_TRANSFORMATIONS = builder.comment("Extra blocks that wear into other blocks, as \"from,to\" (they use wear_to_change). From can be a block id or a #block_tag. Grass, podzol, dirt, loam, grassy silt, grassy sandy dirt, earthen clay and sand have their own options above and below, entries for them here are ignored")
                 .define("transformations", new ArrayList<>());
         DESIRE_PATHS_SAND = builder.comment("Walking over sand piles (sand and red sand layers) presses them down: the pile loses one layer at a time")
                 .define("sand_layers", true);

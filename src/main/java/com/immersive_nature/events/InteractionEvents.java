@@ -81,11 +81,25 @@ public final class InteractionEvents {
     }
 
     private static void onToolModification(net.minecraftforge.event.level.BlockEvent.BlockToolModificationEvent event) {
+        if (event.getToolAction() == net.minecraftforge.common.ToolActions.SHOVEL_FLATTEN) {
+            flattenSoil(event);
+            return;
+        }
         if (event.isSimulated() || event.getToolAction() != net.minecraftforge.common.ToolActions.AXE_STRIP) return;
         // the final state stays the log itself when no mod changes it (the axe strips it right after the event);
         // null means a mod stopped the stripping
         if (event.getFinalState() == null || !(event.getLevel() instanceof net.minecraft.world.level.Level level)) return;
         var face = event.getContext() != null ? event.getContext().getClickedFace() : net.minecraft.core.Direction.UP;
         com.immersive_nature.events.ModEvents.onLogStripped(level, event.getPos(), event.getState(), event.getPlayer(), face);
+    }
+
+    // a shovel turns our soils (tag flattens_to_dirt_path) into a dirt path, like dirt and grass; the shovel itself
+    // checks that the block above is free, plays the sound and wears down
+    private static void flattenSoil(net.minecraftforge.event.level.BlockEvent.BlockToolModificationEvent event) {
+        var state = event.getState();
+        if (event.getFinalState() != state || !state.is(com.immersive_nature.reg.ModTags.FLATTENS_TO_DIRT_PATH)) return;
+        var waterlogged = net.minecraft.world.level.block.state.properties.BlockStateProperties.WATERLOGGED;
+        if (state.hasProperty(waterlogged) && state.getValue(waterlogged)) return;
+        event.setFinalState(net.minecraft.world.level.block.Blocks.DIRT_PATH.defaultBlockState());
     }
 }

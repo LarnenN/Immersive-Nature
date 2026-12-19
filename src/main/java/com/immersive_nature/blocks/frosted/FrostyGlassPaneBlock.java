@@ -40,9 +40,10 @@ public class FrostyGlassPaneBlock extends IronBarsBlock implements Frosty {
         if (neighborState.is(Blocks.GLASS)) return true;
         return super.skipRendering(blockState, neighborState, direction);
     }
+    // only other frosty panes: a thin pane can't cover the whole face of a glass block next to it
+    @Override
     public boolean hidesNeighborFace(BlockGetter level, BlockPos pos, BlockState state, BlockState neighborState, Direction dir) {
-        if (neighborState.is(this) || neighborState.is(Blocks.GLASS)) return true;
-        return false;
+        return neighborState.is(this);
     }
 
     @Override

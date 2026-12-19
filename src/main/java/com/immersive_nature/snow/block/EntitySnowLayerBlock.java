@@ -39,6 +39,7 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import com.immersive_nature.reg.ModTags;
 import com.immersive_nature.snow.Hooks;
+import com.immersive_nature.util.OnceLog;
 import com.immersive_nature.snow.block.entity.SnowBlockEntity;
 
 public class EntitySnowLayerBlock extends SnowLayerBlock implements EntityBlock, BonemealableBlock, SnowVariant {
@@ -169,7 +170,8 @@ public class EntitySnowLayerBlock extends SnowLayerBlock implements EntityBlock,
 		if (blockState.is(ModTags.ENTITY_INSIDE)) {
 			try {
 				block.entityInside(blockState, worldIn, pos, entityIn);
-			} catch (Throwable ignored) {
+			} catch (Exception | LinkageError e) {
+				failed("entityInside", blockState, e);
 			}
 		}
 	}
@@ -191,7 +193,8 @@ public class EntitySnowLayerBlock extends SnowLayerBlock implements EntityBlock,
 		}
 		try {
 			stateIn.randomTick(worldIn, pos, random);
-		} catch (Throwable e) {
+		} catch (Exception | LinkageError e) {
+			failed("randomTick", stateIn, e);
 			return;
 		}
 		BlockState stateNow2 = worldIn.getBlockState(pos);
@@ -203,8 +206,9 @@ public class EntitySnowLayerBlock extends SnowLayerBlock implements EntityBlock,
 	@SuppressWarnings("deprecation")
 	@Override
 	public InteractionResult use(BlockState state, Level worldIn, BlockPos pos, Player player, InteractionHand handIn, BlockHitResult hit) {
+		BlockState raw = getRaw(state, worldIn, pos);
 		try {
-			InteractionResult result = getRaw(state, worldIn, pos).use(worldIn, player, handIn, hit);
+			InteractionResult result = raw.use(worldIn, player, handIn, hit);
 			if (result.consumesAction()) {
 				BlockState stateNow = worldIn.getBlockState(pos);
 				if (!stateNow.is(this)) {
@@ -212,7 +216,8 @@ public class EntitySnowLayerBlock extends SnowLayerBlock implements EntityBlock,
 				}
 				return result;
 			}
-		} catch (Throwable ignored) {
+		} catch (Exception | LinkageError e) {
+			failed("use", raw, e);
 		}
 		return super.use(state, worldIn, pos, player, handIn, hit);
 	}
@@ -222,8 +227,8 @@ public class EntitySnowLayerBlock extends SnowLayerBlock implements EntityBlock,
 		if (worldIn.isClientSide) {
 			return;
 		}
+		BlockState contained = getRaw(state, worldIn, pos);
 		try {
-			BlockState contained = getRaw(state, worldIn, pos);
 			if (!contained.isAir() && contained.getDestroySpeed(worldIn, pos) == 0) {
 				worldIn.levelEvent(LevelEvent.PARTICLES_DESTROY_BLOCK, pos, Block.getId(contained));
 				Block.dropResources(contained, worldIn, pos, null, player, player.getMainHandItem());
@@ -231,8 +236,15 @@ public class EntitySnowLayerBlock extends SnowLayerBlock implements EntityBlock,
 				worldIn.setBlockAndUpdate(pos, Blocks.SNOW.defaultBlockState().setValue(LAYERS, layers));
 				player.getMainHandItem().mineBlock(worldIn, contained, pos, player);
 			}
-		} catch (Throwable ignored) {
+		} catch (Exception | LinkageError e) {
+			failed("attack", contained, e);
 		}
+	}
+
+	// a plant from another mod that breaks under snow is skipped, as before, but now shows up in the log once
+	private static void failed(String what, BlockState contained, Throwable e) {
+		String id = OnceLog.id(contained.getBlock());
+		OnceLog.warn(what + ":" + id, "Snow layer: " + what + " of " + id + " under the snow failed, skipping it", e);
 	}
 
 	@Override

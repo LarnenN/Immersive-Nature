@@ -75,8 +75,9 @@ public abstract class DTBranchBlockMixin {
             if (level.getBlockState(below).isFaceSturdy(level, below, net.minecraft.core.Direction.UP)) {
                 radii[down] = getRadius(state);
             }
-        } catch (ReflectiveOperationException | RuntimeException ignored) {
+        } catch (ReflectiveOperationException | RuntimeException e) {
             // another Dynamic Trees version or an addon's own connections: leave the model as Dynamic Trees made it
+            com.immersive_nature.util.OnceLog.warn("dt:charred-model", "Dynamic Trees: could not read the connections of a charred branch, leaving its model as it is", e);
         }
     }
 
