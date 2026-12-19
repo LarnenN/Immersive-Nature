@@ -136,7 +136,7 @@ public final class TickingChunk {
      */
     @Nullable
     @SuppressWarnings("unchecked")
-    private static net.minecraft.core.Holder<net.minecraft.world.level.biome.Biome> uniformBiome(Holder holder, LevelChunk chunk, BlockPos pos) {
+    private static net.minecraft.core.Holder<net.minecraft.world.level.biome.Biome> uniformBiome(net.minecraft.world.level.biome.BiomeManager biomes, LevelChunk chunk, BlockPos pos) {
         if (!(chunk instanceof BiomeSections sections) || pos.getX() >> 4 != chunk.getPos().x || pos.getZ() >> 4 != chunk.getPos().z) {
             return null;
         }
@@ -149,8 +149,13 @@ public final class TickingChunk {
         }
         Object one = known[index];
         if (one == null) {
-            one = findUniform(holder.immersiveNature$tickBiomes(), chunk, index);
+            one = findUniform(biomes, chunk, index);
             known[index] = one;
+        }
+        if (one instanceof Object[] cells) {
+            // a section across a biome border: per 4x4x4 cell, its biome if the 3x3x3 cells around it are all that biome
+            // (a block's 8 candidate cells always lie among them)
+            one = cells[((pos.getX() >> 2) & 3) << 4 | ((pos.getY() >> 2) & 3) << 2 | ((pos.getZ() >> 2) & 3)];
         }
         return one == MIXED ? null : (net.minecraft.core.Holder<net.minecraft.world.level.biome.Biome>) one;
     }
@@ -159,15 +164,51 @@ public final class TickingChunk {
         int qx = chunk.getPos().x << 2;
         int qz = chunk.getPos().z << 2;
         int qy = chunk.getSectionYFromSectionIndex(index) << 2;
-        net.minecraft.core.Holder<net.minecraft.world.level.biome.Biome> first = biomes.getNoiseBiomeAtQuart(qx - 1, qy - 1, qz - 1);
-        for (int x = qx - 1; x <= qx + 4; x++) {
-            for (int y = qy - 1; y <= qy + 4; y++) {
-                for (int z = qz - 1; z <= qz + 4; z++) {
-                    if (biomes.getNoiseBiomeAtQuart(x, y, z) != first) return MIXED;
+        Object[][][] grid = new Object[6][6][6];
+        boolean same = true;
+        Object first = null;
+        for (int x = 0; x < 6; x++) {
+            for (int y = 0; y < 6; y++) {
+                for (int z = 0; z < 6; z++) {
+                    Object b = biomes.getNoiseBiomeAtQuart(qx - 1 + x, qy - 1 + y, qz - 1 + z);
+                    grid[x][y][z] = b;
+                    if (first == null) first = b;
+                    else if (b != first) same = false;
                 }
             }
         }
-        return first;
+        if (same) return first;
+        Object[] cells = new Object[64];
+        for (int cx = 0; cx < 4; cx++) {
+            for (int cy = 0; cy < 4; cy++) {
+                for (int cz = 0; cz < 4; cz++) {
+                    Object b = grid[cx + 1][cy + 1][cz + 1];
+                    check:
+                    for (int x = cx; x <= cx + 2; x++) {
+                        for (int y = cy; y <= cy + 2; y++) {
+                            for (int z = cz; z <= cz + 2; z++) {
+                                if (grid[x][y][z] != b) {
+                                    b = MIXED;
+                                    break check;
+                                }
+                            }
+                        }
+                    }
+                    cells[cx << 4 | cy << 2 | cz] = b;
+                }
+            }
+        }
+        return cells;
+    }
+
+    /** Same as level.getBiome(pos) for a block of this chunk, using its one-biome sections (server thread only). */
+    public static net.minecraft.core.Holder<net.minecraft.world.level.biome.Biome> biomeIn(LevelChunk chunk, BlockPos pos) {
+        Level level = chunk.getLevel();
+        if (level.getServer() != null && level.getServer().isSameThread()) {
+            net.minecraft.core.Holder<net.minecraft.world.level.biome.Biome> one = uniformBiome(level.getBiomeManager(), chunk, pos);
+            if (one != null) return one;
+        }
+        return level.getBiome(pos);
     }
 
     /** The biomes of this chunk changed (/fillbiome): forget what was known about it and the chunks around it. */
@@ -194,7 +235,7 @@ public final class TickingChunk {
                 @SuppressWarnings("unchecked")
                 net.minecraft.core.Holder<net.minecraft.world.level.biome.Biome> known = (net.minecraft.core.Holder<net.minecraft.world.level.biome.Biome>) memo.get(p, null);
                 if (known == null) {
-                    known = uniformBiome(holder, chunk, pos);
+                    known = uniformBiome(holder.immersiveNature$tickBiomes(), chunk, pos);
                     if (known == null) known = holder.immersiveNature$tickBiomes().getBiome(pos);
                     memo.put(p, null, known);
                 }

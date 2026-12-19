@@ -190,6 +190,10 @@ public class CommonConfigs {
                 .define("config_version", CommonConfigs.CURRENT_CONFIG_VERSION, 1, 1000);
         builder.migrate(CommonConfigs::migrate);
 
+        builder.push("performance");
+        bool(builder, "share_block_shapes_all_mods", "Blocks of all mods (not only Immersive Nature) keep equal block shapes once in memory: saves memory in big modpacks. Read when the game starts", false, v -> Hot.shareAllShapes = v);
+        builder.pop();
+
         builder.push("plants");
         DISABLED_GROWTHS = builder.comment("Block growths that are turned off, by the name of their json file (data/immersive_nature/block_growths). Empty = all of them work. "
                         + "Needs /reload or a restart. To turn all of them off, copy this whole list in: "
@@ -595,7 +599,7 @@ public class CommonConfigs {
     // (Snow, FiniteFluids) every time the config loads or changes.
 
     /** How many times the config was baked: caches built from config values compare it to see they are out of date. */
-    public static volatile int bakes;
+    public static int bakes;
 
     public static void bake() {
         BAKE.forEach(Runnable::run);
@@ -766,6 +770,8 @@ public class CommonConfigs {
         public static boolean snowfallPutsOutFire;
         public static boolean leafPilesSlow;
         public static boolean desirePaths;
+        /** Read while the block states are set up at startup (SharedShapes). */
+        public static boolean shareAllShapes;
         public static boolean desirePathsMobs;
         public static boolean desirePathsCrouchPrevents;
     }

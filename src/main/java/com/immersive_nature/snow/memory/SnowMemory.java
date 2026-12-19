@@ -58,6 +58,7 @@ public final class SnowMemory extends SavedData {
     /** How long a chunk is still "near a player" after its last tick. */
     private static final int LIVE_TICKS = 100;
     private static final int CHUNKS_PER_TICK = 8;
+    private static final long SYNC_BUDGET_NS = 2_000_000L;
 
     /** Layers of snow on open ground in cold biomes. */
     public float depth;
@@ -344,7 +345,10 @@ public final class SnowMemory extends SavedData {
         synchronized (set) {
             n = Math.min(CHUNKS_PER_TICK, set.size());
         }
-        for (int i = 0; i < n; i++) {
+        // Immersive Nature: besides at most CHUNKS_PER_TICK chunks, at most SYNC_BUDGET_NS of work per tick (at least
+        // one chunk): when many players load many chunks at once the catching up is spread over a few more ticks
+        long deadline = System.nanoTime() + SYNC_BUDGET_NS;
+        for (int i = 0; i < n && (i == 0 || System.nanoTime() < deadline); i++) {
             long key;
             synchronized (set) {
                 if (set.isEmpty()) {
@@ -396,7 +400,7 @@ public final class SnowMemory extends SavedData {
                     if (layers < 0 || layers >= to) {
                         continue;
                     }
-                    Holder<Biome> biome = level.getBiome(p);
+                    Holder<Biome> biome = com.immersive_nature.util.TickingChunk.biomeIn(chunk, p);
                     if (!SnowRules.coldEnoughToSnow(level, p, biome)) {
                         continue;
                     }
@@ -404,7 +408,7 @@ public final class SnowMemory extends SavedData {
                 } else if (layers > to) {
                     // melting brings the column down to the depth around, also the snow that fell there meanwhile;
                     // where it is still cold (Serene Seasons) the snow stays
-                    if (SnowRules.coldEnoughToSnow(level, p, level.getBiome(p))) {
+                    if (SnowRules.coldEnoughToSnow(level, p, com.immersive_nature.util.TickingChunk.biomeIn(chunk, p))) {
                         continue;
                     }
                     removeLayers(level, x, z, p, layers - to);
