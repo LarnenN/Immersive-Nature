@@ -117,6 +117,71 @@ public final class TickingChunk {
      * borders between biomes), and each of them was looked up through the level's chunk map; inside the chunk being
      * ticked they are read from that chunk. Same biome.
      */
+    /** Implemented by LevelChunk (snow.LevelChunkMixin): per section, its one biome, MIXED, or null (not known yet). */
+    public interface BiomeSections {
+        @Nullable
+        Object[] immersiveNature$uniformBiomes();
+
+        void immersiveNature$setUniformBiomes(@Nullable Object[] sections);
+    }
+
+    private static final Object MIXED = new Object();
+
+    /**
+     * The biome of pos if its whole chunk section is in one biome, else null. Minecraft blurs biome borders: the biome
+     * of a block is one of the 8 biome cells (4x4x4 blocks) around it, picked by a pseudo-random distance. For blocks
+     * of a section those cells all lie within the section's cells and one cell around them (6x6x6 cells), so when all
+     * of those are the same biome every block of the section gets that biome, whichever cell would have been picked.
+     * Worked out once per section and kept on the chunk (cleared when /fillbiome changes the biomes).
+     */
+    @Nullable
+    @SuppressWarnings("unchecked")
+    private static net.minecraft.core.Holder<net.minecraft.world.level.biome.Biome> uniformBiome(Holder holder, LevelChunk chunk, BlockPos pos) {
+        if (!(chunk instanceof BiomeSections sections) || pos.getX() >> 4 != chunk.getPos().x || pos.getZ() >> 4 != chunk.getPos().z) {
+            return null;
+        }
+        int index = chunk.getSectionIndex(pos.getY());
+        if (index < 0 || index >= chunk.getSectionsCount()) return null;
+        Object[] known = sections.immersiveNature$uniformBiomes();
+        if (known == null) {
+            known = new Object[chunk.getSectionsCount()];
+            sections.immersiveNature$setUniformBiomes(known);
+        }
+        Object one = known[index];
+        if (one == null) {
+            one = findUniform(holder.immersiveNature$tickBiomes(), chunk, index);
+            known[index] = one;
+        }
+        return one == MIXED ? null : (net.minecraft.core.Holder<net.minecraft.world.level.biome.Biome>) one;
+    }
+
+    private static Object findUniform(net.minecraft.world.level.biome.BiomeManager biomes, LevelChunk chunk, int index) {
+        int qx = chunk.getPos().x << 2;
+        int qz = chunk.getPos().z << 2;
+        int qy = chunk.getSectionYFromSectionIndex(index) << 2;
+        net.minecraft.core.Holder<net.minecraft.world.level.biome.Biome> first = biomes.getNoiseBiomeAtQuart(qx - 1, qy - 1, qz - 1);
+        for (int x = qx - 1; x <= qx + 4; x++) {
+            for (int y = qy - 1; y <= qy + 4; y++) {
+                for (int z = qz - 1; z <= qz + 4; z++) {
+                    if (biomes.getNoiseBiomeAtQuart(x, y, z) != first) return MIXED;
+                }
+            }
+        }
+        return first;
+    }
+
+    /** The biomes of this chunk changed (/fillbiome): forget what was known about it and the chunks around it. */
+    public static void biomesChanged(LevelChunk chunk) {
+        if (!(chunk.getLevel() instanceof net.minecraft.server.level.ServerLevel level)) return;
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dz = -1; dz <= 1; dz++) {
+                if (level.getChunkSource().getChunkNow(chunk.getPos().x + dx, chunk.getPos().z + dz) instanceof BiomeSections s) {
+                    s.immersiveNature$setUniformBiomes(null);
+                }
+            }
+        }
+    }
+
     public static net.minecraft.core.Holder<net.minecraft.world.level.biome.Biome> biome(LevelReader level, BlockPos pos) {
         if (level instanceof Holder holder) {
             LevelChunk chunk = holder.immersiveNature$tickingChunk();
@@ -129,7 +194,8 @@ public final class TickingChunk {
                 @SuppressWarnings("unchecked")
                 net.minecraft.core.Holder<net.minecraft.world.level.biome.Biome> known = (net.minecraft.core.Holder<net.minecraft.world.level.biome.Biome>) memo.get(p, null);
                 if (known == null) {
-                    known = holder.immersiveNature$tickBiomes().getBiome(pos);
+                    known = uniformBiome(holder, chunk, pos);
+                    if (known == null) known = holder.immersiveNature$tickBiomes().getBiome(pos);
                     memo.put(p, null, known);
                 }
                 return known;

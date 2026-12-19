@@ -99,11 +99,36 @@ public class SoilFarmlandBlock extends FarmBlock {
     }
 
     /**
+     * Immersive Nature: false only if no chunk section the search below would look at holds any water at all (each
+     * section keeps a short list of the block kinds in it). Then the search would find nothing, so up to
+     * (2 x range + 1)^2 x 2 blocks aren't looked at one by one. Sections that may hold water, and chunks that aren't
+     * loaded, are searched as before.
+     */
+    private static boolean maybeWaterAround(LevelReader level, BlockPos pos, int r) {
+        int minY = pos.getY() >> 4;
+        int maxY = (pos.getY() + 1) >> 4;
+        for (int cx = (pos.getX() - r) >> 4; cx <= (pos.getX() + r) >> 4; cx++) {
+            for (int cz = (pos.getZ() - r) >> 4; cz <= (pos.getZ() + r) >> 4; cz++) {
+                net.minecraft.world.level.chunk.ChunkAccess chunk = level.getChunk(cx, cz, net.minecraft.world.level.chunk.ChunkStatus.FULL, false);
+                if (chunk == null) return true;
+                for (int sy = minY; sy <= maxY; sy++) {
+                    int index = chunk.getSectionIndexFromSectionY(sy);
+                    if (index < 0 || index >= chunk.getSectionsCount()) continue;
+                    net.minecraft.world.level.chunk.LevelChunkSection section = chunk.getSection(index);
+                    if (!section.hasOnlyAir() && section.maybeHas(state -> state.getFluidState().is(FluidTags.WATER))) return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    /**
      * Water within waterRange blocks around, on this level or one above. Like vanilla farmland, the water found is
      * drunk a level at a time now and then (fluids: farmland_drain_water_chance).
      */
     public boolean isNearWater(LevelReader level, BlockPos pos) {
         int r = this.waterRange;
+        if (!maybeWaterAround(level, pos, r)) return false;
         for (BlockPos p : BlockPos.betweenClosed(pos.offset(-r, 0, -r), pos.offset(r, 1, r))) {
             if (level.getFluidState(p).is(FluidTags.WATER)) {
                 com.immersive_nature.fluids.FFFluidUtils.farmlandDrinks(level, p);
