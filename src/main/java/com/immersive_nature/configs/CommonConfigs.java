@@ -535,6 +535,9 @@ public class CommonConfigs {
             Hot.leafPileMaxHeight = LEAF_PILE_MAX_HEIGHT.get();
             Hot.snowfallPutsOutFire = SNOWFALL_PUTS_OUT_FIRE.get();
             Hot.leafPilesSlow = LEAF_PILES_SLOW.get();
+            Hot.desirePaths = DESIRE_PATHS.get();
+            Hot.desirePathsMobs = DESIRE_PATHS_MOBS.get();
+            Hot.desirePathsCrouchPrevents = DESIRE_PATHS_CROUCH_PREVENTS.get();
         });
         bake();
     }
@@ -762,6 +765,9 @@ public class CommonConfigs {
         public static int leafPileMaxHeight;
         public static boolean snowfallPutsOutFire;
         public static boolean leafPilesSlow;
+        public static boolean desirePaths;
+        public static boolean desirePathsMobs;
+        public static boolean desirePathsCrouchPrevents;
     }
 
     /** Plant growth speeds (general and seasons sections), read for every plant growth roll. */

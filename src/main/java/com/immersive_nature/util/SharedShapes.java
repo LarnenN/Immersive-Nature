@@ -21,6 +21,23 @@ public final class SharedShapes {
     private SharedShapes() {
     }
 
+    private static final Map<List<VoxelShape>, VoxelShape[]> FACES = new HashMap<>();
+    private static final Map<Long, boolean[]> STURDY = new HashMap<>();
+
+    /** The shared copy of a state's 6 face shapes (the shapes themselves are shared already, so they compare by identity). */
+    public static synchronized VoxelShape[] shareFaces(VoxelShape[] faces) {
+        for (VoxelShape face : faces) if (face == null) return faces;
+        return FACES.computeIfAbsent(List.of(faces), k -> faces);
+    }
+
+    /** The shared copy of a state's sturdy sides (direction x support type). */
+    public static synchronized boolean[] shareSturdy(boolean[] sturdy) {
+        if (sturdy.length > 63) return sturdy;
+        long bits = sturdy.length;
+        for (int i = 0; i < sturdy.length; i++) if (sturdy[i]) bits |= 1L << (i + 6);
+        return STURDY.computeIfAbsent(bits, k -> sturdy);
+    }
+
     /** Our blocks only (the other mods and vanilla are left as they are). */
     public static boolean isOurs(Block block) {
         return block.getClass().getName().startsWith("com.immersive_nature.");

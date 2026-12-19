@@ -14,7 +14,20 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 
 @Mixin(LevelChunk.class)
-public class LevelChunkMixin {
+public class LevelChunkMixin implements com.immersive_nature.snow.memory.ChunkSnow.Holder {
+	@org.spongepowered.asm.mixin.Unique
+	private com.immersive_nature.snow.memory.ChunkSnow immersiveNature$snow;
+
+	@Override
+	public com.immersive_nature.snow.memory.ChunkSnow immersiveNature$snow() {
+		return immersiveNature$snow;
+	}
+
+	@Override
+	public void immersiveNature$setSnow(com.immersive_nature.snow.memory.ChunkSnow snow) {
+		immersiveNature$snow = snow;
+	}
+
 	@Inject(
 			method = "promotePendingBlockEntity", at = @At(
 			value = "INVOKE",

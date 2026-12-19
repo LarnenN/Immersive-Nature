@@ -8,12 +8,30 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Mutable;
+import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /** Immersive Nature: our blocks' states share equal occlusion shapes, so their face slices are kept once (SharedShapes). */
 @Mixin(targets = "net.minecraft.world.level.block.state.BlockBehaviour$BlockStateBase$Cache")
 public abstract class BlockStateCacheMixin {
+    // (targets given by name: the build doesn't remap these, so the runtime names are given as aliases)
+    @Shadow(aliases = "f_60849_") @Final @Mutable
+    VoxelShape[] occlusionShapes;
+    @Shadow(aliases = "f_60850_") @Final @Mutable
+    private boolean[] faceSturdy;
+
+    /** Immersive Nature: states of our blocks with the same faces and the same sturdy sides share these arrays too. */
+    @Inject(method = "<init>", at = @At("RETURN"))
+    private void immersiveNature$shareArrays(BlockState state, CallbackInfo ci) {
+        if (!SharedShapes.isOurs(state.getBlock())) return;
+        if (this.occlusionShapes != null) this.occlusionShapes = SharedShapes.shareFaces(this.occlusionShapes);
+        this.faceSturdy = SharedShapes.shareSturdy(this.faceSturdy);
+    }
 
     @WrapOperation(method = "<init>", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/Block;getOcclusionShape(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/phys/shapes/VoxelShape;"))
     private VoxelShape immersiveNature$shareOcclusionShape(Block block, BlockState state, BlockGetter level, BlockPos pos, Operation<VoxelShape> original) {

@@ -396,7 +396,8 @@ public final class Hooks {
 			} else {
 				meltByBrightness = SnowRules.blockLightEnoughToMelt(level, pos);
 			}
-			meltByTemperature = SnowRules.shouldMeltByTemperature(level, pos, biome, layers);
+			// (the light check is cheap, the temperature check is not: only needed when the light doesn't melt it)
+			meltByTemperature = !meltByBrightness && SnowRules.shouldMeltByTemperature(level, pos, biome, layers);
 		}
 
 		boolean melt = meltByTemperature || meltByBrightness;

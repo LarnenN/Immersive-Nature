@@ -31,7 +31,23 @@ public final class ChunkSnow {
     public long lastLive = -1_000_000_000L;
 
     @Nullable
+    /** Implemented by LevelChunk (snow.LevelChunkMixin): the chunk's snow data once it was looked up. */
+    public interface Holder {
+        ChunkSnow immersiveNature$snow();
+
+        void immersiveNature$setSnow(ChunkSnow snow);
+    }
+
     public static ChunkSnow get(LevelChunk chunk) {
+        // asked for every chunk near players every tick: look the capability up once and keep it on the chunk
+        if (chunk instanceof Holder holder) {
+            ChunkSnow snow = holder.immersiveNature$snow();
+            if (snow == null) {
+                snow = chunk.getCapability(CAP).orElse(null);
+                if (snow != null) holder.immersiveNature$setSnow(snow);
+            }
+            return snow;
+        }
         return chunk.getCapability(CAP).orElse(null);
     }
 

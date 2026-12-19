@@ -57,7 +57,7 @@ public final class SnowRules {
 	 * Runs the snowfall/melting action of a chunk as often as the season says: in winter once in weather_tick_slowness
 	 * ticks, in the other seasons by the melt settings of Serene Seasons; never in dimensions without seasons.
 	 */
-	public static void weatherTick(ServerLevel level, Runnable action) {
+	public static void weatherTick(ServerLevel level, net.minecraft.world.level.chunk.LevelChunk chunk) {
 		if (!com.immersive_nature.seasons.SeasonNow.hasSeasons(level)) {
 			return;
 		}
@@ -65,13 +65,13 @@ public final class SnowRules {
 		// we assume that winter is always snowy, so it ticks as often as it can
 		if (subSeason.getSeason() == Season.WINTER) {
 			if (level.random.nextInt(Snow.weatherTickSlowness) == 0) {
-				action.run();
+				WorldTickHandler.tick(level, chunk); // (called directly: no new object for every chunk every tick)
 			}
 			return;
 		}
 		SeasonsConfig.SeasonProperties meltInfo = ModConfig.seasons.getSeasonProperties(subSeason);
 		if (meltInfo == null) {
-			action.run();
+			WorldTickHandler.tick(level, chunk);
 			return;
 		}
 		int meltRolls = meltInfo.meltRolls();
@@ -81,7 +81,7 @@ public final class SnowRules {
 		}
 		for (int i = 0; i < meltRolls; i++) {
 			if (level.random.nextFloat() < meltChance) {
-				action.run();
+				WorldTickHandler.tick(level, chunk);
 			}
 		}
 	}

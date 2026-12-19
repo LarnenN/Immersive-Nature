@@ -62,7 +62,7 @@ public final class DesirePaths {
         if (event.phase != TickEvent.Phase.START) return;
         Player player = event.player;
         if (player.level().isClientSide || !player.onGround() || player.isSpectator()) return;
-        if (CommonConfigs.DESIRE_PATHS_CROUCH_PREVENTS.get() && player.isCrouching()) return;
+        if (CommonConfigs.Hot.desirePathsCrouchPrevents && player.isCrouching()) return;
         long t = com.immersive_nature.util.Stats.start();
         wearDown(player);
         com.immersive_nature.util.Stats.end(com.immersive_nature.util.Stats.Part.DESIRE_PATHS, t);
@@ -72,8 +72,8 @@ public final class DesirePaths {
         LivingEntity entity = event.getEntity();
         if (entity instanceof Player || entity.level().isClientSide || !entity.onGround()) return;
         // runs for every mob every tick: leave standing mobs and a switched off feature before the tag lookups
-        if (entity.walkDist <= entity.walkDistO || !CommonConfigs.DESIRE_PATHS.get()) return;
-        if (CommonConfigs.DESIRE_PATHS_MOBS.get()) {
+        if (entity.walkDist <= entity.walkDistO || !CommonConfigs.Hot.desirePaths) return;
+        if (CommonConfigs.Hot.desirePathsMobs) {
             if (entity.getType().is(NO_PATH_MOBS)) return;
         } else if (!entity.getType().is(PATH_MOBS)) return;
         long t = com.immersive_nature.util.Stats.start();
@@ -181,7 +181,7 @@ public final class DesirePaths {
     }
 
     private static void wearDown(LivingEntity entity) {
-        if (!CommonConfigs.DESIRE_PATHS.get()) return;
+        if (!CommonConfigs.Hot.desirePaths) return;
         // standing still wears nothing
         float moved = entity.walkDist - entity.walkDistO;
         if (moved <= 0) return;

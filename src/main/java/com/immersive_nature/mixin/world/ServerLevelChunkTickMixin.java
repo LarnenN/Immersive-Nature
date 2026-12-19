@@ -132,7 +132,7 @@ public abstract class ServerLevelChunkTickMixin implements TickingChunk.Holder {
         ServerLevel level = (ServerLevel) (Object) this;
         long t = Stats.start();
         com.immersive_nature.snow.memory.SnowMemory.onLiveChunk(level, chunk);
-        SnowRules.weatherTick(level, () -> WorldTickHandler.tick(level, chunk));
+        SnowRules.weatherTick(level, chunk);
         Stats.end(Stats.Part.SNOW_WEATHER, t);
     }
 
