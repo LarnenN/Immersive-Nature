@@ -276,10 +276,46 @@ public final class Climate {
         long p = pos.asLong();
         Object known = memo.get(p, biome);
         if (known == null) {
-            known = SeasonHooks.coldEnoughToSnowSeasonal(level, biome, pos);
+            known = level instanceof Level l ? seasonalCold(l, pos, biome) : SeasonHooks.coldEnoughToSnowSeasonal(level, biome, pos);
             memo.put(p, biome, known);
         }
         return (Boolean) known;
+    }
+
+    /**
+     * Immersive Nature: up to y 80 a biome without a temperature modifier (all but frozen oceans) has its base
+     * temperature everywhere, and Serene Seasons adds the same amount for the whole sub-season, so the answer is the
+     * same for the whole biome. It is kept per biome until the sub-season changes (and at most a minute, so edited
+     * Serene Seasons settings apply). Higher up the temperature changes from place to place and is worked out each time.
+     * Used only by chunk ticks (the server thread).
+     */
+    private static final class ColdByBiome {
+        Season.SubSeason subSeason;
+        long until = Long.MIN_VALUE;
+        final java.util.IdentityHashMap<Biome, Boolean> cold = new java.util.IdentityHashMap<>();
+    }
+
+    private static final java.util.Map<Level, ColdByBiome> COLD_BY_BIOME = new java.util.WeakHashMap<>();
+
+    private static boolean seasonalCold(Level level, BlockPos pos, Holder<Biome> biome) {
+        Biome b = biome.value();
+        if (pos.getY() > 80 || b.getModifiedClimateSettings().temperatureModifier() != Biome.TemperatureModifier.NONE) {
+            return SeasonHooks.coldEnoughToSnowSeasonal(level, biome, pos);
+        }
+        ColdByBiome c = COLD_BY_BIOME.computeIfAbsent(level, l -> new ColdByBiome());
+        Season.SubSeason sub = SeasonNow.subSeason(level);
+        long time = level.getGameTime();
+        if (sub != c.subSeason || time >= c.until || time < c.until - 1200) {
+            c.cold.clear();
+            c.subSeason = sub;
+            c.until = time + 1200;
+        }
+        Boolean known = c.cold.get(b);
+        if (known == null) {
+            known = SeasonHooks.coldEnoughToSnowSeasonal(level, biome, pos);
+            c.cold.put(b, known);
+        }
+        return known;
     }
 
     public static boolean isCold(Level level, BlockPos pos) {
