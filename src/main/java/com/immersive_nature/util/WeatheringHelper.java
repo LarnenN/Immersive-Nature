@@ -103,7 +103,9 @@ public class WeatheringHelper {
                     if (pile != null) return Optional.of(pile);
                 }
             }
-        } catch (Throwable ignored) {
+        } catch (Exception | LinkageError e) {
+            OnceLog.warn("dt:leaf-pile", "Dynamic Trees: could not read the primitive leaves of " + OnceLog.id(block)
+                    + ", matching its leaf pile by name instead", e);
         }
         if (!block.defaultBlockState().is(BlockTags.LEAVES)) return Optional.empty();
         String path = BuiltInRegistries.BLOCK.getKey(block).getPath().replace("_undergrowth", "");

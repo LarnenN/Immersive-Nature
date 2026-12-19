@@ -1,6 +1,22 @@
 {
   "replace": false,
   "values": [
-    "immersive_nature:spruce_leaf_pile"
+    "immersive_nature:spruce_leaf_pile",
+    {
+      "id": "immersive_nature:biomesoplenty/fir_leaf_pile",
+      "required": false
+    },
+    {
+      "id": "immersive_nature:biomesoplenty/pine_leaf_pile",
+      "required": false
+    },
+    {
+      "id": "immersive_nature:biomesoplenty/redwood_leaf_pile",
+      "required": false
+    },
+    {
+      "id": "immersive_nature:biomesoplenty/cypress_leaf_pile",
+      "required": false
+    }
   ]
 }
