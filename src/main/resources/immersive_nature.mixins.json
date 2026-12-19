@@ -90,6 +90,7 @@
     "world.LightningBoltMixin",
     "world.LootTableFilesMixin",
     "world.ServerLevelChunkTickMixin",
+    "world.ChunkBiomesMixin",
     "world.ServerLevelSeasonMixin",
     "world.TagLoaderMixin"
   ],
