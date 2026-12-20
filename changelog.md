@@ -1,5 +1,42 @@
 # Immersive Nature changelog
 
+## 2.2.0
+### Added
+- A shovel turns loam, silt, sandy dirt, earthen clay and their grassy forms into a dirt path, like dirt and grass (block tag `immersive_nature:flattens_to_dirt_path`). Earthen clay holding water stays as it is.
+- Desire paths: grassy earthen clay wears into earthen clay and then dirt, like the other soils.
+- Biomes O' Plenty: hand-drawn textures for thin dead and empyreal leaf piles.
+- `seasons.tropical_biomes` and `seasons.normal_season_biomes`: make biomes tropical (a wet and a dry season) or keep the four normal seasons in them. They are added to Serene Seasons' tag `sereneseasons:tropical_biomes`, so other mods see them too.
+- `performance.share_block_shapes_all_mods` (off): blocks of all mods keep equal block shapes once in memory, which saves memory in big modpacks.
+
+### Changed
+- Loamy, silty, sandy and earthen clay farmland drink from the water that keeps them wet, like vanilla farmland (`fluids.refill_and_evaporation.farmland_drain_water_chance`), and dry out faster in summer, like vanilla farmland (`seasons.summer_farmland_drying`). Earthen clay farmland looks for water before rain, as vanilla does.
+- Leaf piles of all trees enrich the ground: acacia, cherry, azalea and Biomes O' Plenty leaf piles turn the dirt or grass below into loam, BOP fir, pine, redwood and cypress piles into podzol. Hellbark and empyreal leaf piles don't.
+- Snow catching up on newly loaded chunks spends at most 2 ms per tick (up to 8 chunks), so loading many chunks at once no longer causes lag spikes; the other chunks catch up over the next ticks.
+- Plants under snow and the Dynamic Trees compat no longer hide errors: a block from another mod that fails is still skipped as before, but the first failure of each kind is written to the log.
+- Players and the server both need 2.2.0 (network version 2).
+
+### Performance
+- Random ticks are much cheaper, with the same results (checked side by side). In a test world with Biomes O' Plenty, Dynamic Trees and Serene Seasons, one chunk tick took, compared with 2.1.0: 3.26 → 1.40 µs in summer (-57%), 2.44 → 1.39 µs in autumn (-43%), 4.12 → 2.98 µs in winter with snow (-28%).
+  - The season is read once per tick; biomes and the cold check are remembered for each ticked chunk; below y 81 the cold check is remembered per biome until the sub-season changes.
+  - Chunk sections that are all one biome, and cells inside one biome at a biome border, answer biome lookups at once.
+  - Snow weather skips dry columns and the snowfall maths when nothing falls; snow memory checks at most 4 columns per tick.
+  - Growth checks run the cheapest tests first and roll one chance for all rare growths of a block (each still happens as often as before).
+  - Our farmlands skip the block-by-block water search when the chunk sections around them hold no water.
+- Less memory: our block states share equal shapes, and sandy blocks keep only the 5 sand ages the game uses (a sandy wall had 7128 block states, now 3240). Server memory after start in the same test: 573 → 540 MB.
+- Faster world generation: icicles, frost, moss patches and silt aquifers use a faster version of vanilla's placement (same positions), and icicle clusters skip areas that are all air.
+- Leaf piles and sandy blocks age without sending block updates to players (the age isn't shown anywhere).
+
+### Fixed
+- Sandy farmland dropped brown (dirt) dust instead of sand-coloured dust.
+- Frosty glass panes hid the side of a glass block next to them, leaving a see-through hole.
+- Jacaranda leaf piles: nearly invisible stray pixels made the pile look muddy from afar.
+
+### Code cleanup
+- One tick handler for the whole mod and one season snapshot per tick.
+- Shared soil classes: one each for tillable soils, grassy soils and soil farmland (earthen clay farmland too) instead of one per soil.
+- One effect packet instead of three; the icicle and the ice sickle use plain vanilla item classes; one drip particle helper.
+- Settings read on every tick are kept in plain fields.
+
 ## 2.1.0
 ### Added
 - Bees stay in their hives when it is cold enough to snow, the same as in rain, and fly out again when it gets warm (`seasons.bees_stay_home_in_cold`).
