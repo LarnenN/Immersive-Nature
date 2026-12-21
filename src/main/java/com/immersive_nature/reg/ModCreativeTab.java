@@ -219,7 +219,7 @@ public class ModCreativeTab {
         );
 
         before(e, Items.INK_SAC, CreativeModeTabs.INGREDIENTS,
-            ModItems.AZALEA_FLOWERS
+            ModItems.AZALEA_FLOWERS, ModItems.OAK_FLOWERS
         );
 
         before(e, Items.INK_SAC, CreativeModeTabs.INGREDIENTS,

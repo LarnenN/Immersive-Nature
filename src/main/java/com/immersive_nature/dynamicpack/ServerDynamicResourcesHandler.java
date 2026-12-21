@@ -1,6 +1,8 @@
 package com.immersive_nature.dynamicpack;
 
 import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import com.immersive_nature.ImmersiveNature;
 import com.immersive_nature.lib.LeavesType;
 import com.immersive_nature.reg.ModBlocks;
@@ -20,6 +22,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Function;
 
 /**
@@ -64,8 +67,43 @@ public final class ServerDynamicResourcesHandler {
             if (leafType.isVanilla()) continue;
             String id = leafType.getNamespace() + "/" + leafType.getTypeName() + "_leaf_pile";
             String leavesId = ForgeRegistries.BLOCKS.getKey(leafType.leaves).toString();
-            if (lootTable != null) addLeafPileJson("loot_tables/blocks/oak_leaf_pile.json", lootTable, id, leavesId);
+            if (lootTable != null) {
+                String flowers = FLOWERS_OF_PILE.get(id);
+                addLeafPileJson("loot_tables/blocks/oak_leaf_pile.json",
+                        flowers == null ? lootTable : flowersInsteadOfSticks(lootTable, flowers), id, leavesId);
+            }
             if (recipe != null) addLeafPileJson("recipes/oak_leaf_pile.json", recipe, id, leavesId);
+        }
+    }
+
+    // piles of trees in flower drop their flowers instead of sticks, as often as the flowering azalea pile drops
+    // azalea flowers
+    private static final Map<String, String> FLOWERS_OF_PILE = Map.of(
+            "biomesoplenty/flowering_oak_leaf_pile", "immersive_nature:oak_flowers");
+    private static final double FLOWER_CHANCE = 0.125;
+
+    private static String flowersInsteadOfSticks(String lootTable, String flowers) {
+        JsonElement json = JsonParser.parseString(lootTable);
+        replaceSticks(json, flowers);
+        return json.toString();
+    }
+
+    private static void replaceSticks(JsonElement element, String flowers) {
+        if (element.isJsonArray()) {
+            for (JsonElement e : element.getAsJsonArray()) replaceSticks(e, flowers);
+        } else if (element.isJsonObject()) {
+            JsonObject object = element.getAsJsonObject();
+            if (object.has("name") && "minecraft:stick".equals(object.get("name").getAsString())) {
+                object.addProperty("name", flowers);
+                if (object.has("conditions")) for (JsonElement c : object.getAsJsonArray("conditions")) {
+                    JsonObject condition = c.getAsJsonObject();
+                    if ("minecraft:random_chance".equals(condition.get("condition").getAsString())) {
+                        condition.addProperty("chance", FLOWER_CHANCE);
+                    }
+                }
+                return;
+            }
+            for (var entry : object.entrySet()) replaceSticks(entry.getValue(), flowers);
         }
     }
 
