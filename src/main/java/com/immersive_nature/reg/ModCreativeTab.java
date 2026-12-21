@@ -168,8 +168,14 @@ public class ModCreativeTab {
             ModBlocks.FROSTY_GRASS, ModBlocks.FROSTY_FERN, ModBlocks.DUNE_GRASS
         );
 
+        // the flowers of Biomes O' Plenty's flowering oak: hidden without that mod, nothing gives them then
+        boolean oakFlowers = !com.immersive_nature.util.Flowering.OAK.blocks().isEmpty();
+        if (oakFlowers) after(e, Items.FLOWERING_AZALEA_LEAVES, CreativeModeTabs.NATURAL_BLOCKS,
+            ModItems.OAK_FLOWER_PILE
+        );
+
         after(e, Items.FLOWERING_AZALEA_LEAVES, CreativeModeTabs.NATURAL_BLOCKS,
-            ModItems.AZALEA_FLOWER_PILE, ModItems.OAK_FLOWER_PILE
+            ModItems.AZALEA_FLOWER_PILE
         );
 
         after(e, Items.FLOWERING_AZALEA_LEAVES, CreativeModeTabs.NATURAL_BLOCKS,
@@ -225,7 +231,11 @@ public class ModCreativeTab {
         );
 
         before(e, Items.INK_SAC, CreativeModeTabs.INGREDIENTS,
-            ModItems.AZALEA_FLOWERS, ModItems.OAK_FLOWERS
+            ModItems.AZALEA_FLOWERS
+        );
+
+        if (oakFlowers) before(e, Items.INK_SAC, CreativeModeTabs.INGREDIENTS,
+            ModItems.OAK_FLOWERS
         );
 
         before(e, Items.INK_SAC, CreativeModeTabs.INGREDIENTS,
