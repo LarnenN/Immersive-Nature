@@ -1,5 +1,40 @@
 # Immersive Nature changelog
 
+## 2.3.0
+### Added
+- Oak flowers and the oak flower pile, for Biomes O' Plenty's flowering oak (hidden when that mod is not installed). They do everything azalea flowers do:
+  - The flowering oak leaf pile drops them (12.5%), and shears take them off flowering oak leaves, leaf piles and saplings.
+  - Used on oak leaves, an oak leaf pile or an oak sapling, or crafted with them, they make them flower.
+  - They can be eaten and composted, crafted into oak flower piles, and used to craft or repair the flower crown.
+  - Their own falling petals, and entries in EMI.
+- Leaf piles of a tree and of the same tree in flower now stack: azalea with flowering azalea, oak with flowering oak. It works by hand, for falling leaves and for falling piles. The pile on the ground grows and keeps its kind.
+- Bone meal on Biomes O' Plenty's flowering oak leaves makes the oak leaves around them flower, like flowering azalea leaves.
+- Biomes O' Plenty: a hand-drawn texture for thin palm leaf piles, and new flowering oak leaf piles whose flowers keep their own colour.
+- For texture makers: a picture named `<stage>_<type>_leaves_overlay.png` is drawn over a generated leaf pile without the colour of the leaves.
+- Tree names of Biomes O' Plenty in German, Spanish, French, Portuguese and Chinese.
+
+### Changed
+- All of the mod's recipes now show up in the recipe book: 116 recipes were never unlocked before.
+- Frost breaks as fast as a carpet.
+- The flowering oak leaf pile counts as a flower, so bees like it.
+- New texture for thin flowering azalea leaf piles.
+- Steel wool is in the Tools & Utilities creative tab.
+- Translations use Minecraft's and Biomes O' Plenty's own names. French was mostly rewritten; there are many fixes in Portuguese, and smaller ones in Chinese, German, Spanish, Ukrainian and Russian.
+
+### Fixed
+- Crash when a Weather2 sandstorm covered blocks with sand (since 2.2.0).
+- Breaking snow that lay on a plant dropped the plant but left it standing, so flowers and berries could be copied endlessly. It now drops snowballs, like normal snow.
+- Memory grew with every `/reload` (about 19 MB each time, since 2.2.0).
+- Thin leaf piles no longer turned brown with age (since 2.2.0).
+- Frost could not be collected. Any item with Silk Touch works now.
+- Leaf piles sounded like azalea bushes.
+- Azalea flower piles could drop acorns with Dynamic Trees.
+- Bone meal on the flowering oak leaf pile made azaleas flower instead of oak leaves.
+- A double mossy brick slab dropped only one slab.
+- The thick top of a smoldering charred log was black.
+- World generation with icicles filled the log with warnings.
+- Sandy stairs, slabs and walls placed by commands were upside down or full of water.
+
 ## 2.2.0
 ### Added
 - A shovel turns loam, silt, sandy dirt, earthen clay and their grassy forms into a dirt path, like dirt and grass (block tag `immersive_nature:flattens_to_dirt_path`). Earthen clay holding water stays as it is.
