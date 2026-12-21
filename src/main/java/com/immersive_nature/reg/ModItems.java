@@ -67,10 +67,11 @@ public class ModItems {
     //flowers
 
     public static final Supplier<Item> AZALEA_FLOWERS = regItem("azalea_flowers", () ->
-            new AzaleaFlowersItem(new Item.Properties().food(ModFoods.AZALEA_FLOWER)));
+            new AzaleaFlowersItem(new Item.Properties().food(ModFoods.AZALEA_FLOWER), com.immersive_nature.util.Flowering.AZALEA));
 
-    // dropped by the fallen leaves of the flowering oak (Biomes O' Plenty), crafted into oak flower piles
-    public static final Supplier<Item> OAK_FLOWERS = regItem("oak_flowers", () -> new Item(new Item.Properties()));
+    // everything azalea flowers do, for Biomes O' Plenty's flowering oak (dropped by its fallen leaves)
+    public static final Supplier<Item> OAK_FLOWERS = regItem("oak_flowers", () ->
+            new AzaleaFlowersItem(new Item.Properties().food(ModFoods.AZALEA_FLOWER), com.immersive_nature.util.Flowering.OAK));
 
     public static final Supplier<Item> FLOWER_CROWN = regItem("flower_crown", () ->
             new FlowerCrownItem(FlowerCrownMaterial.INSTANCE, ArmorItem.Type.HELMET,

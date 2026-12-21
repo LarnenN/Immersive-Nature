@@ -137,6 +137,7 @@ public class ImmersiveNatureClient {
         event.registerSpriteSet(ModParticles.SCRAPE_RUST.get(), ScrapeRustFactory::new);
         event.registerSpriteSet(ModParticles.MOSS.get(), NormalGravityParticle.Particle::new);
         event.registerSpriteSet(ModParticles.GRAVITY_AZALEA_FLOWER.get(), NormalGravityParticle.Particle::new);
+        event.registerSpriteSet(ModParticles.GRAVITY_OAK_FLOWER.get(), NormalGravityParticle.Particle::new);
 
         event.registerSpriteSet(ModParticles.AZALEA_FLOWER.get(), LeafParticle.SimpleLeafParticle::new);
         event.registerSpriteSet(ModParticles.FLOWER_BEE.get(), LeafParticle.SimpleLeafParticle::new);

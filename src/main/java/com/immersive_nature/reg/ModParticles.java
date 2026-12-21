@@ -14,6 +14,7 @@ public class ModParticles {
     }
 
     public static final Supplier<SimpleParticleType> GRAVITY_AZALEA_FLOWER = registerParticle("gravity_azalea_flower");
+    public static final Supplier<SimpleParticleType> GRAVITY_OAK_FLOWER = registerParticle("gravity_oak_flower");
     public static final Supplier<SimpleParticleType> SCRAPE_RUST = registerParticle("scrape_rust");
     public static final Supplier<SimpleParticleType> EMBERSPARK = registerParticle("emberspark");
     public static final Supplier<SimpleParticleType> MOSS = registerParticle("moss");

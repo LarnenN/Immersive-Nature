@@ -189,17 +189,18 @@ public class ModEvents {
     private static InteractionResult shearShearing(Item item, ItemStack stack, BlockPos pos, BlockState state,
                                                    Player player, Level level, InteractionHand hand, BlockHitResult hitResult) {
         if (item instanceof ShearsItem) {
-            //azalea shearing
+            //azalea and oak flowers shearing
             BlockState newState = null;
-            if (CommonConfigs.AZALEA_SHEARING.get()) {
-                newState = WeatheringHelper.getAzaleaSheared(state).orElse(null);
+            com.immersive_nature.util.Flowering flowering = com.immersive_nature.util.Flowering.of(state.getBlock());
+            if (CommonConfigs.AZALEA_SHEARING.get() && flowering != null) {
+                newState = flowering.sheared(state).orElse(null);
                 if (newState != null) {
                     if (level.isClientSide) {
-                        ParticleUtils.spawnParticlesOnBlockFaces(level, pos, ModParticles.GRAVITY_AZALEA_FLOWER.get(), UniformInt.of(4, 6));
+                        ParticleUtils.spawnParticlesOnBlockFaces(level, pos, flowering.particle(), UniformInt.of(4, 6));
                     } else {
                         CriteriaTriggers.ITEM_USED_ON_BLOCK.trigger((ServerPlayer) player, pos, stack);
                         {
-                            Block.popResourceFromFace(level, pos, hitResult.getDirection(), new ItemStack(ModItems.AZALEA_FLOWERS.get()));
+                            Block.popResourceFromFace(level, pos, hitResult.getDirection(), new ItemStack(flowering.flowers()));
                         }
                     }
                 }

@@ -66,7 +66,6 @@ public class EmiIntegration implements EmiPlugin {
         EmiIngredient shovels = EmiIngredient.of(ItemTags.SHOVELS);
         EmiIngredient hoes = EmiIngredient.of(ItemTags.HOES);
         EmiIngredient shears = EmiStack.of(Items.SHEARS);
-        EmiStack azalea = EmiStack.of(ModItems.AZALEA_FLOWERS.get());
         EmiIngredient flint_n_steel = EmiStack.of(Items.FLINT_AND_STEEL);
 
         EmiStack water = EmiStack.of(Fluids.WATER);
@@ -123,25 +122,29 @@ public class EmiIntegration implements EmiPlugin {
             .output(EmiStack.of(ModBlocks.LOAMY_FARMLAND.get()))
             .build());
 
-        //FLOWERING
-        BiMap<Block, Block> flowering = WeatheringHelper.FLOWERY_BLOCKS.get();
-        for (Block key : flowering.keySet()) {
-            registry.addRecipe(EmiWorldInteractionRecipe.builder()
-                .id(new ResourceLocation(com.immersive_nature.ImmersiveNature.MOD_ID, key.getDescriptionId()))
-                .leftInput(EmiStack.of(flowering.get(key)))
-                .rightInput(azalea, false)
-                .output(EmiStack.of(key))
-                .build());
-        }
-        BiMap<Block, Block> unflowering = WeatheringHelper.FLOWERY_BLOCKS.get().inverse();
-        for (Block key : unflowering.keySet()) {
-            registry.addRecipe(EmiWorldInteractionRecipe.builder()
-                .id(new ResourceLocation(com.immersive_nature.ImmersiveNature.MOD_ID, key.getDescriptionId()))
-                .leftInput(EmiStack.of(unflowering.get(key)))
-                .rightInput(shears, true)
-                .output(azalea)
-                .output(EmiStack.of(key))
-                .build());
+        //FLOWERING (azalea flowers, oak flowers)
+        for (com.immersive_nature.util.Flowering kind : com.immersive_nature.util.Flowering.values()) {
+            EmiStack flowers = EmiStack.of(kind.flowers());
+            String prefix = kind == com.immersive_nature.util.Flowering.AZALEA ? "" : kind.name().toLowerCase(java.util.Locale.ROOT) + "_flowers/";
+            BiMap<Block, Block> flowering = kind.blocks();
+            for (Block key : flowering.keySet()) {
+                registry.addRecipe(EmiWorldInteractionRecipe.builder()
+                    .id(new ResourceLocation(com.immersive_nature.ImmersiveNature.MOD_ID, prefix + key.getDescriptionId()))
+                    .leftInput(EmiStack.of(flowering.get(key)))
+                    .rightInput(flowers, false)
+                    .output(EmiStack.of(key))
+                    .build());
+            }
+            BiMap<Block, Block> unflowering = flowering.inverse();
+            for (Block key : unflowering.keySet()) {
+                registry.addRecipe(EmiWorldInteractionRecipe.builder()
+                    .id(new ResourceLocation(com.immersive_nature.ImmersiveNature.MOD_ID, prefix + key.getDescriptionId()))
+                    .leftInput(EmiStack.of(unflowering.get(key)))
+                    .rightInput(shears, true)
+                    .output(flowers)
+                    .output(EmiStack.of(key))
+                    .build());
+            }
         }
 
         //FROSTING

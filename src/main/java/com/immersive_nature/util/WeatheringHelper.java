@@ -57,6 +57,17 @@ public class WeatheringHelper {
     });
 
 
+    // Biomes O' Plenty's flowering oak: oak flowers make oak leaves, the oak leaf pile and the oak sapling flower
+    public static final Supplier<BiMap<Block, Block>> FLOWERY_OAK_BLOCKS = Suppliers.memoize(() -> {
+        var builder = ImmutableBiMap.<Block, Block>builder();
+        addOptional(builder, "biomesoplenty:flowering_oak_leaves", "minecraft:oak_leaves");
+        addOptional(builder, "biomesoplenty:flowering_oak_sapling", "minecraft:oak_sapling");
+        LeafPileBlock floweringPile = ModBlocks.LEAF_PILES.get(BlockTypes.LEAVES.get(new ResourceLocation("biomesoplenty", "flowering_oak")));
+        LeafPileBlock oakPile = ModBlocks.LEAF_PILES.get(BlockTypes.LEAVES.get(new ResourceLocation("oak")));
+        if (floweringPile != null && oakPile != null) builder.put(floweringPile, oakPile);
+        return builder.build();
+    });
+
     public static Optional<BlockState> getAzaleaGrowth(BlockState state) {
         return Optional.ofNullable(FLOWERY_BLOCKS.get().inverse().get(state.getBlock()))
                 .map(block -> block.withPropertiesOf(state));
