@@ -169,7 +169,7 @@ public class ModCreativeTab {
         );
 
         after(e, Items.FLOWERING_AZALEA_LEAVES, CreativeModeTabs.NATURAL_BLOCKS,
-            ModItems.AZALEA_FLOWER_PILE
+            ModItems.AZALEA_FLOWER_PILE, ModItems.OAK_FLOWER_PILE
         );
 
         after(e, Items.FLOWERING_AZALEA_LEAVES, CreativeModeTabs.NATURAL_BLOCKS,

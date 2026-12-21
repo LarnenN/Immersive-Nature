@@ -107,10 +107,16 @@ public final class ClientDynamicResourcesHandler {
                 ResourceLocation heavy = handDrawnLeafPile(manager, leafType, "heavy");
                 if (light == null) light = leavesTexture;
                 if (medium == null) medium = leavesTexture;
+                // untinted pictures drawn over the tinted pile, e.g. the flowers of flowering leaves
+                Map<String, ResourceLocation> overlays = new HashMap<>();
+                for (String kind : new String[]{"light", "medium", "heavy"}) {
+                    ResourceLocation overlay = handDrawnLeafPile(manager, leafType, kind, "_overlay");
+                    if (overlay != null) overlays.put(kind, overlay);
+                }
                 int i = 0;
                 for (int h : new int[]{1, 2, 4, 6, 8, 10, 12, 14, 16}) {
                     addLeafPilesModel(Objects.requireNonNull(lpModels.get(i++)),
-                            "models/block/leaf_piles/oak_leaf_pile_height" + h + ".json", id, light, medium, heavy);
+                            "models/block/leaf_piles/oak_leaf_pile_height" + h + ".json", id, light, medium, heavy, overlays);
                 }
             } catch (Exception ex) {
                 ImmersiveNature.LOGGER.error("Failed to generate Leaf Pile model for {} : {}", pile, ex);
@@ -216,22 +222,52 @@ public final class ClientDynamicResourcesHandler {
     /**
      * Hand-drawn leaf pile textures for leaves from other mods: assets/immersive_nature/textures/block/(mod id)/
      * light_(type)_leaves.png, medium_(type)_leaves.png and heavy_(type)_leaves.png (for example
-     * biomesoplenty/medium_red_maple_leaves.png). Missing ones fall back to the generated textures.
+     * biomesoplenty/medium_red_maple_leaves.png). Missing ones fall back to the generated textures. A picture named
+     * like one of them with _overlay at the end (light_flowering_oak_leaves_overlay.png) is drawn over that stage
+     * without the colour of the leaves, for parts that keep their own colour, like flowers.
      */
     @Nullable
     private ResourceLocation handDrawnLeafPile(ResourceManager manager, LeavesType type, String kind) {
-        ResourceLocation res = ImmersiveNature.res("block/" + type.getNamespace() + "/" + kind + "_" + type.getTypeName() + "_leaves");
+        return handDrawnLeafPile(manager, type, kind, "");
+    }
+
+    @Nullable
+    private ResourceLocation handDrawnLeafPile(ResourceManager manager, LeavesType type, String kind, String suffix) {
+        ResourceLocation res = ImmersiveNature.res("block/" + type.getNamespace() + "/" + kind + "_" + type.getTypeName() + "_leaves" + suffix);
         return alreadyHasTexture(manager, res) ? res : null;
     }
 
     private void addLeafPilesModel(Resource resource, String templatePath, String id, ResourceLocation light, ResourceLocation medium,
-                                   @Nullable ResourceLocation heavy) throws Exception {
+                                   @Nullable ResourceLocation heavy, Map<String, ResourceLocation> overlays) throws Exception {
         String string = read(resource);
+        String stage = string.contains("immersive_nature:block/heavy_oak_leaves") ? "heavy"
+                : string.contains("immersive_nature:block/medium_oak_leaves") ? "medium" : "light";
         string = string.replace("immersive_nature:block/light_oak_leaves", light.toString());
         string = string.replace("immersive_nature:block/medium_oak_leaves", medium.toString());
         string = string.replace("immersive_nature:block/heavy_oak_leaves",
                 heavy != null ? heavy.toString() : "immersive_nature:block/" + id.replace("/", "/heavy_"));
+        ResourceLocation overlay = overlays.get(stage);
+        if (overlay != null) string = withOverlay(string, overlay);
         pack.addBytes(ImmersiveNature.res(templatePath.replace("oak_leaf_pile", id)), string.getBytes(StandardCharsets.UTF_8));
+    }
+
+    /** the model with an untinted copy of its faces drawn over them, showing the overlay texture */
+    private static String withOverlay(String model, ResourceLocation overlay) {
+        JsonObject json = GsonHelper.parse(model);
+        GsonHelper.getAsJsonObject(json, "textures").addProperty("overlay", overlay.toString());
+        JsonArray elements = GsonHelper.getAsJsonArray(json, "elements");
+        JsonArray copies = new JsonArray();
+        for (JsonElement element : elements) {
+            JsonObject copy = element.getAsJsonObject().deepCopy();
+            for (Map.Entry<String, JsonElement> face : GsonHelper.getAsJsonObject(copy, "faces").entrySet()) {
+                JsonObject f = face.getValue().getAsJsonObject();
+                f.addProperty("texture", "#overlay");
+                f.remove("tintindex");
+            }
+            copies.add(copy);
+        }
+        elements.addAll(copies);
+        return json.toString();
     }
 
     /** a copy of an asset with a word replaced in its name (last part of the path) and in its text, unless a pack has one */
