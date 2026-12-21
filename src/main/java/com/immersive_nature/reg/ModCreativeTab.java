@@ -191,6 +191,12 @@ public class ModCreativeTab {
         );
 
 
+        //TOOLS
+        after(e, Items.SHEARS, CreativeModeTabs.TOOLS_AND_UTILITIES,
+            ModItems.STEEL_WOOL
+        );
+
+
         //COMBAT
         after(e, Items.TRIDENT, CreativeModeTabs.COMBAT,
             ModItems.ICE_SICKLE
