@@ -88,20 +88,25 @@ public class ModBlocks {
     private static final BlockBehaviour.StatePredicate NEVER = (s, w, p) -> false;
 
 
-    public static final Properties LEAF_PILE_PROPERTIES = Properties.of()
-        .randomTicks().instabreak().sound(SoundType.GRASS)
-        .noOcclusion().isValidSpawn(CAN_SPAWN_ON_LEAVES)
-        .isSuffocating(NEVER).isViewBlocking(NEVER);
+    public static final Properties LEAF_PILE_PROPERTIES = leafPileProperties(SoundType.GRASS);
+
+    // a new set each time: changing the shared one (its sound) would change every pile made from it after that
+    private static Properties leafPileProperties(SoundType sound) {
+        return Properties.of()
+            .randomTicks().instabreak().sound(sound)
+            .noOcclusion().isValidSpawn(CAN_SPAWN_ON_LEAVES)
+            .isSuffocating(NEVER).isViewBlocking(NEVER);
+    }
 
 
     public static final Map<LeavesType, LeafPileBlock> LEAF_PILES = new LinkedHashMap<>();
 
     public static final Supplier<LeafPileBlock> AZALEA_FLOWER_PILE = regBlock("azalea_flower_pile", () ->
-        new LeafPileBlock(LEAF_PILE_PROPERTIES.sound(SoundType.AZALEA), BlockTypes.OAK_LEAVES));
+        new LeafPileBlock(leafPileProperties(SoundType.AZALEA), BlockTypes.OAK_LEAVES));
 
     // the flowers of the flowering oak (Biomes O' Plenty), like the azalea flower pile
     public static final Supplier<LeafPileBlock> OAK_FLOWER_PILE = regBlock("oak_flower_pile", () ->
-        new LeafPileBlock(LEAF_PILE_PROPERTIES.sound(SoundType.AZALEA), BlockTypes.OAK_LEAVES));
+        new LeafPileBlock(leafPileProperties(SoundType.AZALEA), BlockTypes.OAK_LEAVES));
 
     //layer stuff
 
