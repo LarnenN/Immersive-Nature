@@ -4,7 +4,6 @@ import com.immersive_nature.ImmersiveNature;
 import com.immersive_nature.blocks.LeafPileBlock;
 import com.immersive_nature.configs.CommonConfigs;
 import com.immersive_nature.data.block_growths.TickSource;
-import com.immersive_nature.network.ModNetwork;
 import com.immersive_nature.network.EffectPacket;
 import com.immersive_nature.reg.ModBlocks;
 import com.immersive_nature.util.WeatheringHelper;
