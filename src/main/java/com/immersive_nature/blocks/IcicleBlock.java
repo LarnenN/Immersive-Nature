@@ -42,10 +42,12 @@ public class IcicleBlock extends PointedDripstoneBlock implements EntityBlock {
     @Nullable
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
-        if (state.getValue(TIP_DIRECTION) == Direction.DOWN && state.getValue(THICKNESS) == DripstoneThickness.TIP) {
-            return new IcicleBlockEntity(pos, state);
-        }
-        return null;
+        return makesBlockEntity(state) ? new IcicleBlockEntity(pos, state) : null;
+    }
+
+    /** Only the bottom tip of a hanging icicle has a block entity (it hears noises and makes the icicle fall). */
+    public static boolean makesBlockEntity(BlockState state) {
+        return state.getValue(TIP_DIRECTION) == Direction.DOWN && state.getValue(THICKNESS) == DripstoneThickness.TIP;
     }
 
 
