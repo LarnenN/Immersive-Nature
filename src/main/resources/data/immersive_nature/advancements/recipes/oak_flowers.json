@@ -1,0 +1,34 @@
+{
+  "parent": "minecraft:recipes/root",
+  "rewards": {
+    "recipes": [
+      "immersive_nature:oak_flower_pile"
+    ]
+  },
+  "criteria": {
+    "has_oak_flowers": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "immersive_nature:oak_flowers"
+            ]
+          }
+        ]
+      }
+    },
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "immersive_nature:oak_flower_pile"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_oak_flowers",
+      "has_the_recipe"
+    ]
+  ]
+}

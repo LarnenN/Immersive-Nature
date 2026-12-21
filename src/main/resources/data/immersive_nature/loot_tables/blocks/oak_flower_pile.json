@@ -386,7 +386,7 @@
                 },
                 {
                   "type": "minecraft:item",
-                  "name": "immersive_nature:azalea_flowers",
+                  "name": "immersive_nature:oak_flowers",
                   "conditions": [
                     {
                       "condition": "minecraft:random_chance",
