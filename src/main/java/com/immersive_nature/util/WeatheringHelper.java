@@ -68,17 +68,6 @@ public class WeatheringHelper {
         return builder.build();
     });
 
-    public static Optional<BlockState> getAzaleaGrowth(BlockState state) {
-        return Optional.ofNullable(FLOWERY_BLOCKS.get().inverse().get(state.getBlock()))
-                .map(block -> block.withPropertiesOf(state));
-    }
-
-    public static Optional<BlockState> getAzaleaSheared(BlockState state) {
-        return Optional.ofNullable(FLOWERY_BLOCKS.get().get(state.getBlock()))
-                .map(block -> block.withPropertiesOf(state));
-    }
-
-
     public static final Supplier<Map<Block, LeafPileBlock>> LEAVES_TO_PILES = Suppliers.memoize(() -> {
                 var b = ImmutableMap.<Block, LeafPileBlock>builder();
                 ModBlocks.LEAF_PILES.forEach((key, value) -> b.put(key.leaves, value));
