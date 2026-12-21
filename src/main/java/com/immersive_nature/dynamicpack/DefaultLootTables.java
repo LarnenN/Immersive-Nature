@@ -24,7 +24,7 @@ public final class DefaultLootTables {
             "cracked_polished_blackstone_brick_stairs", "cracked_polished_blackstone_brick_wall",
             "cracked_prismarine_brick_stairs", "cracked_prismarine_brick_wall", "cracked_prismarine_bricks",
             "cracked_stone_brick_stairs", "cracked_stone_brick_wall", "dark_prismarine_wall", "earthen_clay",
-            "exposed_iron_bars", "exposed_iron_trapdoor", "fulgurite", "mossy_brick_slab", "mossy_brick_stairs",
+            "exposed_iron_bars", "exposed_iron_trapdoor", "fulgurite", "mossy_brick_stairs",
             "mossy_brick_wall", "mossy_bricks", "mossy_chiseled_stone_bricks", "mossy_stone_stairs",
             "mossy_stone_wall", "mulch_block", "nulch_block", "prismarine_brick_wall", "rusted_iron_bars",
             "rusted_iron_trapdoor", "sandy_dirt", "silt", "stone_wall", "tinted_glass_pane", "vitrified_sand",
@@ -38,7 +38,7 @@ public final class DefaultLootTables {
     private static final String[] SLAB_BLOCKS = {
             "cracked_brick_slab", "cracked_deepslate_brick_slab", "cracked_deepslate_tile_slab",
             "cracked_end_stone_brick_slab", "cracked_nether_brick_slab", "cracked_polished_blackstone_brick_slab",
-            "cracked_prismarine_brick_slab", "cracked_stone_brick_slab", "mossy_stone_slab"
+            "cracked_prismarine_brick_slab", "cracked_stone_brick_slab", "mossy_brick_slab", "mossy_stone_slab"
     };
 
     /** a door drops itself once, from its lower half, unless it is blown up */
