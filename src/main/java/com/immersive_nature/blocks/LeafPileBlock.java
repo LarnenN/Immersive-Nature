@@ -273,8 +273,9 @@ public class LeafPileBlock extends LayerBlock implements BonemealableBlock {
             }
 
             if (layers <= 1) {
-                // only the age changes, and nothing shows it: keep it on the server, players get the pile when it changes
-                level.setBlock(pos, state.setValue(AGE, age + 1), Block.UPDATE_KNOWN_SHAPE);
+                // only the age changes: the shape stays, so no neighbour updates, but players must get it (the pile
+                // turns brown with age)
+                level.setBlock(pos, state.setValue(AGE, age + 1), Block.UPDATE_CLIENTS);
             } else {
                 level.setBlockAndUpdate(pos, state.setValue(AGE, age + 1).setValue(LAYERS, layers - 1));
             }

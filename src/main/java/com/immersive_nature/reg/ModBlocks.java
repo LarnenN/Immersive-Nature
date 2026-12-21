@@ -387,8 +387,10 @@ public class ModBlocks {
             .isViewBlocking(NEVER).isSuffocating(NEVER).isViewBlocking(NEVER)));
 
     public static final Supplier<Block> FROST = regBlock("frost", () ->
-        new FrostBlock(Properties.copy(Blocks.SNOW)
-            .randomTicks().instabreak().sound(SoundType.POWDER_SNOW).noOcclusion().noCollission()));
+        // like snow, but no tool needed (any silk touch item takes it) and as quick to break as a carpet
+        new FrostBlock(Properties.of().mapColor(net.minecraft.world.level.material.MapColor.SNOW).replaceable()
+            .forceSolidOff().pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY)
+            .randomTicks().strength(0.1f).sound(SoundType.POWDER_SNOW).noOcclusion().noCollission()));
     public static final Supplier<Block> FROSTY_GRASS = regWithItem("frosty_grass", () ->
         new FrostyGrassBlock(Properties.copy(Blocks.GRASS)
             .randomTicks().sound(SoundType.POWDER_SNOW)));

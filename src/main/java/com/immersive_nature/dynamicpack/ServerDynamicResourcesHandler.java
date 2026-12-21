@@ -1,5 +1,6 @@
 package com.immersive_nature.dynamicpack;
 
+import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -12,6 +13,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.tags.TagEntry;
 import net.minecraft.tags.TagFile;
+import net.minecraft.util.GsonHelper;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.ModList;
 import net.minecraftforge.registries.ForgeRegistries;
@@ -20,14 +22,21 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Function;
+
+import org.jetbrains.annotations.Nullable;
 
 /**
  * The data of the leaf piles and barks made for other mods' trees: the leaf_piles and bark tags, and a loot table and
- * a recipe for each leaf pile (copies of the oak ones). Made once, the first time the server reads the data packs.
+ * a recipe for each leaf pile (copies of the oak ones). Also the advancements that unlock Immersive Nature's recipes in
+ * the recipe book, for the recipes no advancement file unlocks. Made once, the first time the server reads the data
+ * packs.
  */
 public final class ServerDynamicResourcesHandler {
 
@@ -35,6 +44,7 @@ public final class ServerDynamicResourcesHandler {
 
     private final DynamicPack pack = new DynamicPack(DynamicPack.ID, PackType.SERVER_DATA, this::generateOnce);
     private volatile boolean generated;
+    private int recipeUnlocks;
 
     private ServerDynamicResourcesHandler() {
     }
@@ -52,8 +62,8 @@ public final class ServerDynamicResourcesHandler {
         } catch (Exception e) {
             ImmersiveNature.LOGGER.error("Failed to generate the data of leaf piles and barks", e);
         }
-        ImmersiveNature.LOGGER.info("Generated the data of {} leaf piles and {} barks in {} ms", ModBlocks.LEAF_PILES.size(),
-                ModItems.BARK.size(), (System.nanoTime() - start) / 1_000_000);
+        ImmersiveNature.LOGGER.info("Generated the data of {} leaf piles and {} barks and {} recipe unlocks in {} ms",
+                ModBlocks.LEAF_PILES.size(), ModItems.BARK.size(), recipeUnlocks, (System.nanoTime() - start) / 1_000_000);
     }
 
     private void generate() {
@@ -62,6 +72,7 @@ public final class ServerDynamicResourcesHandler {
 
         String lootTable = readOwn("loot_tables/blocks/oak_leaf_pile.json");
         String recipe = readOwn("recipes/oak_leaf_pile.json");
+        Map<String, String> pileRecipes = new LinkedHashMap<>();
         for (var e : ModBlocks.LEAF_PILES.entrySet()) {
             LeavesType leafType = e.getKey();
             if (leafType.isVanilla()) continue;
@@ -72,8 +83,128 @@ public final class ServerDynamicResourcesHandler {
                 addLeafPileJson("loot_tables/blocks/oak_leaf_pile.json",
                         flowers == null ? lootTable : flowersInsteadOfSticks(lootTable, flowers), id, leavesId);
             }
-            if (recipe != null) addLeafPileJson("recipes/oak_leaf_pile.json", recipe, id, leavesId);
+            if (recipe != null) pileRecipes.put(id, addLeafPileJson("recipes/oak_leaf_pile.json", recipe, id, leavesId));
         }
+        addRecipeUnlocks(pileRecipes);
+    }
+
+    // ------ recipe book: every recipe is unlocked by an advancement, like vanilla's ------
+
+    /**
+     * For each recipe of Immersive Nature that no advancement unlocks: an advancement that unlocks it (shows it in the
+     * recipe book) as soon as the player has one of its ingredients, like vanilla's recipe advancements.
+     */
+    private void addRecipeUnlocks(Map<String, String> pileRecipes) {
+        Map<String, String> recipes = new LinkedHashMap<>(readOwnFolder("recipes"));
+        recipes.putAll(pileRecipes);
+        Set<String> unlocked = new HashSet<>();
+        for (String advancement : readOwnFolder("advancements").values()) {
+            JsonObject rewards = GsonHelper.getAsJsonObject(JsonParser.parseString(advancement).getAsJsonObject(), "rewards", new JsonObject());
+            for (JsonElement r : GsonHelper.getAsJsonArray(rewards, "recipes", new JsonArray())) unlocked.add(r.getAsString());
+        }
+        for (var e : recipes.entrySet()) {
+            String id = ImmersiveNature.MOD_ID + ":" + e.getKey();
+            if (unlocked.contains(id)) continue;
+            JsonObject advancement = recipeUnlock(id, JsonParser.parseString(e.getValue()).getAsJsonObject());
+            if (advancement == null) continue;
+            pack.addBytes(ImmersiveNature.res("advancements/recipes/auto/" + e.getKey() + ".json"),
+                    advancement.toString().getBytes(StandardCharsets.UTF_8));
+            recipeUnlocks++;
+        }
+    }
+
+    /** the advancement unlocking the recipe when the player gets any of its ingredients (or the recipe), or null */
+    @Nullable
+    private static JsonObject recipeUnlock(String id, JsonObject recipe) {
+        Set<String> items = new LinkedHashSet<>();
+        Set<String> tags = new LinkedHashSet<>();
+        for (var entry : recipe.entrySet()) {
+            if (!entry.getKey().equals("result") && !entry.getKey().equals("conditions")) collectIngredients(entry.getValue(), items, tags);
+        }
+        if (items.isEmpty() && tags.isEmpty()) return null;
+        JsonObject criteria = new JsonObject();
+        JsonArray any = new JsonArray();
+        int n = 0;
+        for (String item : items) {
+            criteria.add("has_" + n, hasItem("items", item));
+            any.add("has_" + n++);
+        }
+        for (String tag : tags) {
+            criteria.add("has_" + n, hasItem("tag", tag));
+            any.add("has_" + n++);
+        }
+        JsonObject recipeUnlocked = new JsonObject();
+        recipeUnlocked.addProperty("trigger", "minecraft:recipe_unlocked");
+        JsonObject unlockedConditions = new JsonObject();
+        unlockedConditions.addProperty("recipe", id);
+        recipeUnlocked.add("conditions", unlockedConditions);
+        criteria.add("has_the_recipe", recipeUnlocked);
+        any.add("has_the_recipe");
+
+        JsonObject advancement = new JsonObject();
+        // a recipe only made with some mod (Biomes O' Plenty...) has its advancement only with that mod too
+        if (recipe.has("conditions")) advancement.add("conditions", recipe.get("conditions"));
+        advancement.addProperty("parent", "minecraft:recipes/root");
+        JsonObject rewards = new JsonObject();
+        JsonArray rewarded = new JsonArray();
+        rewarded.add(id);
+        rewards.add("recipes", rewarded);
+        advancement.add("rewards", rewards);
+        advancement.add("criteria", criteria);
+        JsonArray requirements = new JsonArray();
+        requirements.add(any);
+        advancement.add("requirements", requirements);
+        return advancement;
+    }
+
+    private static JsonObject hasItem(String key, String value) {
+        JsonObject predicate = new JsonObject();
+        if (key.equals("items")) {
+            JsonArray list = new JsonArray();
+            list.add(value);
+            predicate.add("items", list);
+        } else {
+            predicate.addProperty("tag", value);
+        }
+        JsonArray predicates = new JsonArray();
+        predicates.add(predicate);
+        JsonObject conditions = new JsonObject();
+        conditions.add("items", predicates);
+        JsonObject criterion = new JsonObject();
+        criterion.addProperty("trigger", "minecraft:inventory_changed");
+        criterion.add("conditions", conditions);
+        return criterion;
+    }
+
+    /** the items and item tags of a recipe's ingredients ({"item": ...} and {"tag": ...} objects) */
+    private static void collectIngredients(JsonElement element, Set<String> items, Set<String> tags) {
+        if (element.isJsonArray()) {
+            for (JsonElement e : element.getAsJsonArray()) collectIngredients(e, items, tags);
+        } else if (element.isJsonObject()) {
+            JsonObject object = element.getAsJsonObject();
+            if (object.has("item") && object.get("item").isJsonPrimitive()) items.add(object.get("item").getAsString());
+            else if (object.has("tag") && object.get("tag").isJsonPrimitive()) tags.add(object.get("tag").getAsString());
+            else for (var entry : object.entrySet()) collectIngredients(entry.getValue(), items, tags);
+        }
+    }
+
+    /** every .json file in a data folder of Immersive Nature itself, by its path in the folder without .json */
+    private static Map<String, String> readOwnFolder(String folder) {
+        Map<String, String> files = new LinkedHashMap<>();
+        try {
+            var root = ModList.get().getModFileById(ImmersiveNature.MOD_ID).getFile().findResource("data", ImmersiveNature.MOD_ID, folder);
+            try (var walk = Files.walk(root)) {
+                for (var path : (Iterable<java.nio.file.Path>) walk::iterator) {
+                    String relative = root.relativize(path).toString().replace('\\', '/');
+                    if (relative.endsWith(".json")) {
+                        files.put(relative.substring(0, relative.length() - 5), Files.readString(path, StandardCharsets.UTF_8));
+                    }
+                }
+            }
+        } catch (Exception e) {
+            ImmersiveNature.LOGGER.error("Could not read the {} of Immersive Nature", folder, e);
+        }
+        return files;
     }
 
     // piles of trees in flower drop their flowers instead of sticks, as often as the flowering azalea pile drops
@@ -119,9 +250,10 @@ public final class ServerDynamicResourcesHandler {
         pack.addBytes(ImmersiveNature.res(path), json.toString().getBytes(StandardCharsets.UTF_8));
     }
 
-    private void addLeafPileJson(String templatePath, String template, String id, String leafBlockId) {
+    private String addLeafPileJson(String templatePath, String template, String id, String leafBlockId) {
         String json = template.replace("oak_leaf_pile", id).replace("minecraft:oak_leaves", leafBlockId);
         pack.addBytes(ImmersiveNature.res(templatePath.replace("oak_leaf_pile", id)), json.getBytes(StandardCharsets.UTF_8));
+        return json;
     }
 
     /** a data file of Immersive Nature itself, e.g. loot_tables/blocks/oak_leaf_pile.json */
