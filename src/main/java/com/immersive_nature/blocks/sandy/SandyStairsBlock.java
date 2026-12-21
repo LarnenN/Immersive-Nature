@@ -20,7 +20,8 @@ public class SandyStairsBlock extends ModStairBlock implements Sandy {
 
     public SandyStairsBlock(Supplier<Block> baseBlock, Properties settings) {
         super(baseBlock, settings);
-        this.registerDefaultState(this.stateDefinition.any().setValue(ModBlockProperties.SANDINESS, 0).setValue(ModBlockProperties.SAND_AGE, 0));
+        // on top of the default of the stairs, slab or wall (not any state: that one is upside down and waterlogged)
+        this.registerDefaultState(this.defaultBlockState().setValue(ModBlockProperties.SANDINESS, 0).setValue(ModBlockProperties.SAND_AGE, 0));
     }
 
     @Override
