@@ -96,7 +96,9 @@ public class LeavesGrowth extends BuiltinBlockGrowth {
             pileHeight = replaceState.getValue(LeafPileBlock.LAYERS);
             if (pileHeight == 0 || pileHeight >= maxPileHeight) return;
         }
-        BlockState baseLeaf = leafPile.defaultBlockState().setValue(LeafPileBlock.LAYERS, waterBelow ? 0 : 1);
+        // leaves falling on the pile of the same tree in or out of flower only make it grow: it keeps its kind
+        Block pileBlock = isOnLeaf && ((LeafPileBlock) replaceState.getBlock()).stacksWith(leafPile) ? replaceState.getBlock() : leafPile;
+        BlockState baseLeaf = pileBlock.defaultBlockState().setValue(LeafPileBlock.LAYERS, waterBelow ? 0 : 1);
         //if we find a non-air block we check if its upper face is sturdy. Given previous iteration if we are not on the first cycle blocks above must be air
         if (isOnLeaf || (
                 replaceState.canBeReplaced()

@@ -145,8 +145,13 @@ public class FallingLayerEntity extends FallingBlockEntity {
                     if (canBeReplaced && canSurvive) {
 
                         int remaining = 0;
+                        BlockState falling = blockState;
 
-                        if (onState.is(blockState.getBlock())) {
+                        // a leaf pile falling on the pile of the same tree in or out of flower makes it grow, and it
+                        // keeps its kind (what does not fit lies on top as it fell)
+                        boolean paired = !onState.is(blockState.getBlock()) && onState.getBlock() instanceof LeafPileBlock lying
+                                && lying.stacksWith(blockState.getBlock());
+                        if (onState.is(blockState.getBlock()) || paired) {
 
                             IntegerProperty layers_property = block.layerProperty();
 
@@ -155,7 +160,7 @@ public class FallingLayerEntity extends FallingBlockEntity {
                             int total = layers + toLayers;
                             int target = Mth.clamp(total, 1, block.getMaxLayers());
                             remaining = total - target;
-                            blockState = blockState.setValue(layers_property, target);
+                            blockState = (paired ? onState : blockState).setValue(layers_property, target);
                         }
 
                         if (com.immersive_nature.util.SnowLeafCompat.placeLayer(level, pos, blockState, 3)) {
@@ -168,7 +173,7 @@ public class FallingLayerEntity extends FallingBlockEntity {
 
                             if (remaining != 0) {
                                 BlockPos above = pos.above();
-                                blockState = blockState.setValue(block.layerProperty(), remaining);
+                                blockState = falling.setValue(block.layerProperty(), remaining);
                                 if (level.getBlockState(above).canBeReplaced()) {
                                     if (!com.immersive_nature.util.SnowLeafCompat.placeLayer(level, above, blockState, 3)) {
                                         ((ServerLevel) level).getChunkSource().chunkMap.broadcast(this,

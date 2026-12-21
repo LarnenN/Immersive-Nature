@@ -17,6 +17,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.animal.Bee;
 import net.minecraft.world.entity.animal.Fox;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
@@ -64,6 +65,11 @@ public class LeafPileBlock extends LayerBlock implements BonemealableBlock {
 
     private final LeavesType leafType;
 
+    // the pile of the same tree in flower (azalea and flowering azalea, oak and Biomes O' Plenty's flowering oak):
+    // the two stack on each other, and the pile that lies there keeps its kind
+    @Nullable
+    private LeafPileBlock pairedPile;
+
     public LeafPileBlock(Properties settings, LeavesType leafType) {
         super(settings);
         this.leafType = leafType;
@@ -82,6 +88,16 @@ public class LeafPileBlock extends LayerBlock implements BonemealableBlock {
 
     public LeavesType getLeafType() {
         return leafType;
+    }
+
+    public static void pair(LeafPileBlock plain, LeafPileBlock flowering) {
+        plain.pairedPile = flowering;
+        flowering.pairedPile = plain;
+    }
+
+    /** Whether a pile of the given block makes this pile grow instead of replacing it. */
+    public boolean stacksWith(Block other) {
+        return other == this || (other != null && other == this.pairedPile);
     }
     public int getFireSpreadSpeed(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
         return FIRE_SPREAD;
@@ -195,7 +211,7 @@ public class LeafPileBlock extends LayerBlock implements BonemealableBlock {
     @Override
     public boolean canBeReplaced(BlockState state, BlockPlaceContext context) {
         int i = state.getValue(LAYERS);
-        if (context.getItemInHand().is(this.asItem()) && i < 8 && i > 0) {
+        if (context.getItemInHand().getItem() instanceof BlockItem item && this.stacksWith(item.getBlock()) && i < 8 && i > 0) {
             return true;
         } else {
             return i < 3;
@@ -205,7 +221,7 @@ public class LeafPileBlock extends LayerBlock implements BonemealableBlock {
     @Nullable
     public BlockState getStateForPlacement(BlockPlaceContext ctx) {
         BlockState blockState = ctx.getLevel().getBlockState(ctx.getClickedPos());
-        if (blockState.is(this)) {
+        if (this.stacksWith(blockState.getBlock())) { // the pile that lies there grows and keeps its kind
             int i = blockState.getValue(LAYERS);
             return blockState.setValue(LAYERS, Math.min(8, i + 1));
         } else {
