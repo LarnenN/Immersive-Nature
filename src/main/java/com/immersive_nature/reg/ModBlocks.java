@@ -483,7 +483,13 @@ public class ModBlocks {
     // leaves that get no leaf pile at all (Biomes O' Plenty "null" leaves are not real foliage)
     private static final java.util.Set<String> NO_LEAF_PILE = java.util.Set.of("biomesoplenty:null");
 
+    // piles of a tree and of the same tree in flower, which stack on each other
+    private static final String[][] PAIRED_LEAF_PILES = {
+            {"azalea_leaf_pile", "flowering_azalea_leaf_pile"},
+            {"oak_leaf_pile", "biomesoplenty/flowering_oak_leaf_pile"}};
+
     private static void registerLeafPiles(java.util.function.BiConsumer<net.minecraft.resources.ResourceLocation, Block> event, Collection<LeavesType> leavesTypes) {
+        Map<String, LeafPileBlock> byName = new java.util.HashMap<>();
         for (LeavesType type : leavesTypes) {
             if (NO_LEAF_PILE.contains(type.id.toString())) continue;
             String name = type.getVariantId("leaf_pile", false);
@@ -493,6 +499,11 @@ public class ModBlocks {
 
             LEAF_PILES.put(type, block);
             type.addChild("immersive_nature:leaf_pile", block);
+            byName.put(name, block);
+        }
+        for (String[] pair : PAIRED_LEAF_PILES) {
+            LeafPileBlock plain = byName.get(pair[0]), flowering = byName.get(pair[1]);
+            if (plain != null && flowering != null) LeafPileBlock.pair(plain, flowering);
         }
     }
 
