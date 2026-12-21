@@ -8,6 +8,7 @@ public class ModCompostable {
         ModItems.BARK.values().forEach(b -> registerCompostable(b, 0.8f));
         ModBlocks.LEAF_PILES.values().forEach(b -> registerCompostable(b.asItem(), 0.1f));
         registerCompostable(ModItems.AZALEA_FLOWER_PILE.get(), 0.3f);
+        registerCompostable(ModItems.OAK_FLOWER_PILE.get(), 0.3f);
         registerCompostable(ModItems.MOSS_CLUMP.get(), 0.5f);
         registerCompostable(ModItems.AZALEA_FLOWERS.get(), 0.5f);
         registerCompostable(ModBlocks.MULCH_BLOCK.get().asItem(), 1f);

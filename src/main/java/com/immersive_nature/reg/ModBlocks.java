@@ -99,6 +99,10 @@ public class ModBlocks {
     public static final Supplier<LeafPileBlock> AZALEA_FLOWER_PILE = regBlock("azalea_flower_pile", () ->
         new LeafPileBlock(LEAF_PILE_PROPERTIES.sound(SoundType.AZALEA), BlockTypes.OAK_LEAVES));
 
+    // the flowers of the flowering oak (Biomes O' Plenty), like the azalea flower pile
+    public static final Supplier<LeafPileBlock> OAK_FLOWER_PILE = regBlock("oak_flower_pile", () ->
+        new LeafPileBlock(LEAF_PILE_PROPERTIES.sound(SoundType.AZALEA), BlockTypes.OAK_LEAVES));
+
     //layer stuff
 
     public static final Supplier<Block> SAND_LAYER_BLOCK = regWithItem("sand_layer_block", () ->

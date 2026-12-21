@@ -103,6 +103,7 @@ public class ImmersiveNatureClient {
 
         ModBlocks.LEAF_PILES.values().forEach(b -> registerRenderType(b, RenderType.cutoutMipped()));
         registerRenderType(ModBlocks.AZALEA_FLOWER_PILE.get(), RenderType.cutoutMipped());
+        registerRenderType(ModBlocks.OAK_FLOWER_PILE.get(), RenderType.cutoutMipped());
 
         registerRenderType(ModBlocks.WEEDS.get(), RenderType.cutoutMipped());
         registerRenderType(ModBlocks.IVY.get(), RenderType.cutoutMipped());

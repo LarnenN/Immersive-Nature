@@ -45,6 +45,7 @@ public class ModItems {
     //leaf pile
     public static final Map<LeavesType, BlockItem> LEAF_PILES = new LinkedHashMap<>();
     public static final Supplier<BlockItem> AZALEA_FLOWER_PILE = regLeafPile("azalea_flower_pile", ModBlocks.AZALEA_FLOWER_PILE);
+    public static final Supplier<BlockItem> OAK_FLOWER_PILE = regLeafPile("oak_flower_pile", ModBlocks.OAK_FLOWER_PILE);
 
     //bricks
 
