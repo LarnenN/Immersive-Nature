@@ -25,17 +25,21 @@ public abstract class BlockStateCacheMixin {
     @Shadow(aliases = "f_60850_") @Final @Mutable
     private boolean[] faceSturdy;
 
-    /** Immersive Nature: states of our blocks with the same faces and the same sturdy sides share these arrays too. */
+    /** Immersive Nature: states of our blocks with the same occlusion shape share its face slices, and states with the same sturdy sides share those. */
     @Inject(method = "<init>", at = @At("RETURN"))
     private void immersiveNature$shareArrays(BlockState state, CallbackInfo ci) {
         if (!SharedShapes.isOurs(state.getBlock()) && !com.immersive_nature.configs.CommonConfigs.Hot.shareAllShapes) return;
         if (this.occlusionShapes != null) this.occlusionShapes = SharedShapes.shareFaces(this.occlusionShapes);
+        else SharedShapes.doneSettingUp();
         this.faceSturdy = SharedShapes.shareSturdy(this.faceSturdy);
     }
 
     @WrapOperation(method = "<init>", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/Block;getOcclusionShape(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/phys/shapes/VoxelShape;"))
     private VoxelShape immersiveNature$shareOcclusionShape(Block block, BlockState state, BlockGetter level, BlockPos pos, Operation<VoxelShape> original) {
         VoxelShape shape = original.call(block, state, level, pos);
-        return SharedShapes.isOurs(block) || com.immersive_nature.configs.CommonConfigs.Hot.shareAllShapes ? SharedShapes.share(shape) : shape;
+        if (!SharedShapes.isOurs(block) && !com.immersive_nature.configs.CommonConfigs.Hot.shareAllShapes) return shape;
+        VoxelShape shared = SharedShapes.share(shape);
+        SharedShapes.settingUp(shared); // the faces cut from it are shared at the end of the setup (see above)
+        return shared;
     }
 }

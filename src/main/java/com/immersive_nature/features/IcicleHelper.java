@@ -47,7 +47,12 @@ public class IcicleHelper {
                     state = state.setValue(IcicleBlock.WATERLOGGED, world.isWaterAt(mutable));
                 }
 
-                world.setBlock(mutable, state, 2);
+                // world generation marks every block of a block entity block as waiting for its block entity, but only
+                // the bottom tip has one: the other parts would each log a warning when the chunk finishes generating
+                // (a placed block means its chunk can be written, so it can be asked for)
+                if (world.setBlock(mutable, state, 2) && state.is(ModBlocks.ICICLE.get()) && !IcicleBlock.makesBlockEntity(state)) {
+                    world.getChunk(mutable).removeBlockEntity(mutable);
+                }
                 mutable.move(direction);
             });
         }
