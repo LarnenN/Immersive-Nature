@@ -4,7 +4,6 @@ import com.immersive_nature.configs.CommonConfigs;
 import com.immersive_nature.entities.FallingLayerEntity;
 import com.immersive_nature.reg.ModBlocks;
 import com.immersive_nature.reg.ModTags;
-import com.immersive_nature.util.WeatheringHelper;
 import com.immersive_nature.lib.LeavesType;
 import net.minecraft.world.level.block.FireBlock;
 import net.minecraft.core.BlockPos;
@@ -247,11 +246,14 @@ public class LeafPileBlock extends LayerBlock implements BonemealableBlock {
 
     @Override
     public void performBonemeal(ServerLevel level, RandomSource random, BlockPos pos, BlockState state) {
+        // the blocks around flower like this pile: azalea or oak (Biomes O' Plenty's flowering oak)
+        com.immersive_nature.util.Flowering flowering = com.immersive_nature.util.Flowering.of(this);
+        if (flowering == null) flowering = com.immersive_nature.util.Flowering.AZALEA;
         for (var direction : Direction.values()) {
             if (random.nextFloat() > 0.5f) {
                 var targetPos = pos.relative(direction);
                 BlockState targetBlock = level.getBlockState(targetPos);
-                WeatheringHelper.getAzaleaGrowth(targetBlock).ifPresent(s ->
+                flowering.flowering(targetBlock).ifPresent(s ->
                         level.setBlockAndUpdate(targetPos, s)
                 );
             }

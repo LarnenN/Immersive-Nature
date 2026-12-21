@@ -2,7 +2,11 @@
   "parent": "minecraft:recipes/root",
   "rewards": {
     "recipes": [
-      "immersive_nature:oak_flower_pile"
+      "immersive_nature:flowering_oak_sapling",
+      "immersive_nature:flowering_oak_leaves",
+      "immersive_nature:flowering_oak_leaf_pile_from_flowers",
+      "immersive_nature:oak_flower_pile",
+      "immersive_nature:flower_crown_from_oak_flowers"
     ]
   },
   "criteria": {

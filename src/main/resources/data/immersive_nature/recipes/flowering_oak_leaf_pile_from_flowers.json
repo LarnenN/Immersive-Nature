@@ -1,0 +1,20 @@
+{
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "biomesoplenty"
+    }
+  ],
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "immersive_nature:oak_flowers"
+    },
+    {
+      "item": "immersive_nature:oak_leaf_pile"
+    }
+  ],
+  "result": {
+    "item": "immersive_nature:biomesoplenty/flowering_oak_leaf_pile"
+  }
+}

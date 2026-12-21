@@ -33,7 +33,7 @@ public class FlowerCrownMaterial implements ArmorMaterial {
 
     @Override
     public Ingredient getRepairIngredient() {
-        return Ingredient.of(ModItems.AZALEA_FLOWERS.get());
+        return Ingredient.of(ModItems.AZALEA_FLOWERS.get(), ModItems.OAK_FLOWERS.get());
     }
 
     @Override
