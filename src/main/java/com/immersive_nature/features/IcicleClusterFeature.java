@@ -139,7 +139,7 @@ public class IcicleClusterFeature extends Feature<IcicleClusterFeatureConfig> {
     }
 
     /** True if every chunk section around pos (radiusX, radiusZ across, dy up and down) holds only air. */
-    private static boolean onlyAir(WorldGenLevel level, BlockPos pos, int radiusX, int radiusZ, int dy) {
+    static boolean onlyAir(WorldGenLevel level, BlockPos pos, int radiusX, int radiusZ, int dy) {
         int minSection = (pos.getY() - dy) >> 4;
         int maxSection = (pos.getY() + dy) >> 4;
         for (int cx = (pos.getX() - radiusX) >> 4; cx <= (pos.getX() + radiusX) >> 4; cx++) {

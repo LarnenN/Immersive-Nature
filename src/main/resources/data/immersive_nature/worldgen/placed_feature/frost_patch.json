@@ -21,7 +21,8 @@
           "min_inclusive": 4,
           "max_inclusive": 16
         }
-      }
+      },
+      "needs_blocks_from": 90
     },
     {
       "type": "minecraft:height_range",

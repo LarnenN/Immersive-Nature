@@ -1,5 +1,5 @@
 {
-  "type": "minecraft:multiface_growth",
+  "type": "immersive_nature:frost_patch",
   "config": {
     "block": "immersive_nature:frost",
     "search_range": 20,

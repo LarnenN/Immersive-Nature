@@ -77,15 +77,29 @@ public class WeatheringHelper {
 
 
 
+    /** The pile that falls from these leaves. makesNoPiles says whether it may. */
     public static Optional<Block> getFallenLeafPile(BlockState state) {
         Block b = state.getBlock();
-        // asked on every leaves random tick: only build the id string when the blacklist has entries
-        var blacklist = CommonConfigs.LEAF_PILES_BLACKLIST.get();
-        if (!blacklist.isEmpty() && blacklist.contains(BuiltInRegistries.BLOCK.getKey(b).toString()))
-            return Optional.empty();
         LeafPileBlock pile = LEAVES_TO_PILES.get().get(b);
         if (pile != null) return Optional.of(pile);
         return MODDED_LEAVES_TO_PILES.computeIfAbsent(b, WeatheringHelper::findModdedLeafPile);
+    }
+
+    /**
+     * True for the trees of leaf_piles.leaf_piles_blacklist. Dynamic Trees leaves count as the tree their pile belongs
+     * to, and also under their own name.
+     */
+    public static boolean makesNoPiles(Block leaves, Block pile) {
+        return !CommonConfigs.Hot.treesWithoutPiles.isEmpty() && (makesNoPiles(BuiltInRegistries.BLOCK.getKey(leaves))
+                || pile instanceof LeafPileBlock p && makesNoPiles(p.getLeafType().id));
+    }
+
+    /** The same for the id of a tree, of its leaves or of its leaf pile. */
+    public static boolean makesNoPiles(ResourceLocation id) {
+        var trees = CommonConfigs.Hot.treesWithoutPiles;
+        if (trees.isEmpty()) return false;
+        String tree = CommonConfigs.treeName(id.toString());
+        return trees.contains(tree) || trees.contains(tree.substring(tree.indexOf(':') + 1));
     }
 
     // leaves from other mods (Dynamic Trees and its addons) map to the pile of their primitive leaves

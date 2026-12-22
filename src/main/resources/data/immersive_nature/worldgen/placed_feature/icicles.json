@@ -14,14 +14,17 @@
       "above_noise": 10
     },
     {
-      "type": "immersive_nature:count_on_every_layer",
+      "type": "minecraft:count",
       "count": {
         "type": "minecraft:uniform",
         "value": {
-          "min_inclusive": 1,
-          "max_inclusive": 5
+          "min_inclusive": 5,
+          "max_inclusive": 10
         }
       }
+    },
+    {
+      "type": "minecraft:in_square"
     },
     {
       "type": "minecraft:height_range",

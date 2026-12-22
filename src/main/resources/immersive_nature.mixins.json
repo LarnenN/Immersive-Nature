@@ -20,6 +20,7 @@
     "block.MudBlockHitboxMixin",
     "block.SelfRustableMixin",
     "block.WebMixin",
+    "compat.biomesoplenty.BopLeafPileFeatureMixin",
     "compat.create.FluidDrainingBehaviourAccessor",
     "compat.create.FluidManipulationBehaviourAccessor",
     "compat.create.MixinGenericItemEmptying_HandlesItemDrain",

@@ -57,6 +57,7 @@ public class LeavesGrowth extends BuiltinBlockGrowth {
                             .setValue(PointedDripstoneBlock.TIP_DIRECTION, Direction.DOWN), 2);
                 }
 
+                if (WeatheringHelper.makesNoPiles(state.getBlock(), leafPile)) return;
                 if (!level.isAreaLoaded(pos, 2)) return;
                 BlockPos targetPos = com.immersive_nature.util.SnowLeafCompat.spreadHeightmap(level, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, pos);
                 int maxFallenLeavesReach = CommonConfigs.Hot.leafPilesReach;
@@ -149,9 +150,9 @@ public class LeavesGrowth extends BuiltinBlockGrowth {
         if (CommonConfigs.Hot.leafPilesFromDecayChance > level.random.nextFloat()) {
             Block leafPile = WeatheringHelper.getFallenLeafPile(state).orElse(null);
             if (leafPile == null) return;
-            BlockState baseLeaf = leafPile.defaultBlockState();
-
-            level.setBlock(pos, baseLeaf.setValue(LeafPileBlock.LAYERS, Mth.randomBetweenInclusive(level.random, 1, 5)).setValue(LeafPileBlock.AGE, 1), 2);
+            if (!WeatheringHelper.makesNoPiles(state.getBlock(), leafPile)) {
+                level.setBlock(pos, leafPile.defaultBlockState().setValue(LeafPileBlock.LAYERS, Mth.randomBetweenInclusive(level.random, 1, 5)).setValue(LeafPileBlock.AGE, 1), 2);
+            }
         }
 
 

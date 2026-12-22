@@ -24,6 +24,7 @@ public class MixinPlugin implements IMixinConfigPlugin {
     /** compat mixins (package part -> mod ids): applied only when one of the mods is installed, so no class lookup errors */
     private static final String[][] COMPAT = {
             {".compat.create.", "create"},
+            {".compat.biomesoplenty.", "biomesoplenty"},
             {".compat.dynamictrees.", "dynamictrees"},
             {".compat.weather2.", "weather2"},
             {".compat.sereneseasons.", "sereneseasons"},
