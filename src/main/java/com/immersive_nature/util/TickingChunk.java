@@ -98,6 +98,23 @@ public final class TickingChunk {
         return null;
     }
 
+    /**
+     * True if this block and the blocks next to it are in chunks that are there right now, so they can be read and
+     * changed (level.isLoaded is already true while a chunk is still being made: reading it would stop the server until
+     * it is done). Asking loads nothing.
+     */
+    public static boolean loadedAround(Level level, BlockPos pos) {
+        // (all neighbours of the chunk being ticked are loaded)
+        if (!(level instanceof net.minecraft.server.level.ServerLevel server) || inside(level, pos) != null) return true;
+        net.minecraft.server.level.ServerChunkCache chunks = server.getChunkSource();
+        for (int x = (pos.getX() - 1) >> 4; x <= (pos.getX() + 1) >> 4; x++) {
+            for (int z = (pos.getZ() - 1) >> 4; z <= (pos.getZ() + 1) >> 4; z++) {
+                if (chunks.getChunkNow(x, z) == null) return false;
+            }
+        }
+        return true;
+    }
+
     /** Same as level.getBlockState(pos). */
     public static BlockState state(LevelReader level, BlockPos pos) {
         LevelChunk chunk = inside(level, pos);
@@ -112,11 +129,6 @@ public final class TickingChunk {
         return ((Level) level).isOutsideBuildHeight(pos) ? Fluids.EMPTY.defaultFluidState() : chunk.getFluidState(pos);
     }
 
-    /**
-     * Same as level.getBiome(pos). Finding the biome of a block looks at the biomes around it (Minecraft blurs the
-     * borders between biomes), and each of them was looked up through the level's chunk map; inside the chunk being
-     * ticked they are read from that chunk. Same biome.
-     */
     /** Implemented by LevelChunk (snow.LevelChunkMixin): per section, its one biome, MIXED, or null (not known yet). */
     public interface BiomeSections {
         @Nullable
@@ -223,6 +235,11 @@ public final class TickingChunk {
         }
     }
 
+    /**
+     * Same as level.getBiome(pos). Finding the biome of a block looks at the biomes around it (Minecraft blurs the
+     * borders between biomes), and each of them was looked up through the level's chunk map; inside the chunk being
+     * ticked they are read from that chunk. Same biome.
+     */
     public static net.minecraft.core.Holder<net.minecraft.world.level.biome.Biome> biome(LevelReader level, BlockPos pos) {
         if (level instanceof Holder holder) {
             LevelChunk chunk = holder.immersiveNature$tickingChunk();

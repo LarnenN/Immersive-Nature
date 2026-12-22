@@ -192,6 +192,7 @@ public class CommonConfigs {
 
         builder.push("performance");
         bool(builder, "share_block_shapes_all_mods", "Blocks of all mods (not only Immersive Nature) keep equal block shapes once in memory: saves memory in big modpacks. Read when the game starts", false, v -> Hot.shareAllShapes = v);
+        integer(builder, "nature_save_minutes", "Chunks in which only nature changed something (falling leaves, moss, grass, snow, flowing water...) are written to the disk at most once in this many minutes. Minecraft writes every changed chunk again after 10 seconds, and in a living world that is almost every chunk near players, all the time. Chunks changed by players, mobs or machines are written as usual, and every chunk is written when it unloads and when the world is closed: only a crash of the game can lose these minutes of nature. 0 = always as Minecraft does", 5, 0, 60, v -> Hot.natureSaveMinutes = v);
         builder.pop();
 
         builder.push("plants");
@@ -772,6 +773,7 @@ public class CommonConfigs {
         public static boolean desirePaths;
         /** Read while the block states are set up at startup (SharedShapes). */
         public static boolean shareAllShapes;
+        public static int natureSaveMinutes;
         public static boolean desirePathsMobs;
         public static boolean desirePathsCrouchPrevents;
     }

@@ -1,5 +1,6 @@
 package com.immersive_nature.client.snow.model;
 
+import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -37,11 +38,15 @@ public class SnowCoveredModel extends BakedModelWrapper<BakedModel> {
 	private static final int STRIDE = 8; // DefaultVertexFormat.BLOCK, in ints
 	private static final int COLOR = 3;
 
-	/** The renderer asks for the 6 sides + null of one layer in a row, so the part list is reused. */
+	/**
+	 * The renderer asks for the 6 sides + null of one layer in a row, so the part list is reused. The data holds the
+	 * world, so it is only remembered weakly: otherwise the world a player left stayed in memory until each of these
+	 * threads drew a snow-covered block of another one.
+	 */
 	private static final ThreadLocal<Cache> CACHE = ThreadLocal.withInitial(Cache::new);
 
 	private static final class Cache {
-		ModelData data;
+		WeakReference<ModelData> data = new WeakReference<>(null);
 		RenderType layer;
 		List<PartCollector.Part> parts;
 	}
@@ -61,7 +66,7 @@ public class SnowCoveredModel extends BakedModelWrapper<BakedModel> {
 
 	private List<PartCollector.Part> parts(BlockState state, ModelData data, @Nullable RenderType layer) {
 		Cache cache = CACHE.get();
-		if (cache.data == data && cache.layer == layer && cache.parts != null) {
+		if (cache.data.refersTo(data) && cache.layer == layer && cache.parts != null) {
 			return cache.parts;
 		}
 		BlockAndTintGetter level = data.get(LEVEL);
@@ -84,7 +89,7 @@ public class SnowCoveredModel extends BakedModelWrapper<BakedModel> {
 					collector);
 			parts = collector.parts;
 		}
-		cache.data = data;
+		cache.data = new WeakReference<>(data);
 		cache.layer = layer;
 		cache.parts = parts;
 		return parts;

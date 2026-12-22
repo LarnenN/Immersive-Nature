@@ -474,7 +474,10 @@ public class FFFluidUtils {
       return HORIZONTAL_PERMUTATIONS.get(random.nextInt(HORIZONTAL_PERMUTATIONS.size()));
    }
 
-   private static boolean checkBlockIsNonDisplacer(Fluid fluid, BlockState state) {
+   private static boolean checkBlockIsNonDisplacer(FlowingFluid flowing, BlockState state) {
+      // Immersive Nature: the lists are kept by the source fluid; water that is not full is "flowing water", which was
+      // in none of them: freezing, it was pushed out of its own ice and multiplied
+      Fluid fluid = flowing.getSource();
       if (matchesAny(FlowingFluids.nonDisplacers.get(fluid), state::is)) {
          return true;
       } else if (matchesAny(FlowingFluids.nonDisplacerTags.get(fluid), state::is)) {

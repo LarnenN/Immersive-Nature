@@ -29,8 +29,9 @@ public final class ChunkSnow {
     public final LongOpenHashSet ice = new LongOpenHashSet();
     /** Not saved: the game time this chunk was last ticked near a player. */
     public long lastLive = -1_000_000_000L;
+    /** Not saved: all remembered ice is where it is still cold, so meltTopIce looks again only after this game time. */
+    public long noThawBefore;
 
-    @Nullable
     /** Implemented by LevelChunk (snow.LevelChunkMixin): the chunk's snow data once it was looked up. */
     public interface Holder {
         ChunkSnow immersiveNature$snow();
