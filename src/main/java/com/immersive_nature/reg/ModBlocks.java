@@ -32,7 +32,6 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockBehaviour.Properties;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockSetType;
-import net.minecraft.world.level.block.state.properties.WoodType;
 
 import java.util.Collection;
 import java.util.LinkedHashMap;
@@ -418,7 +417,7 @@ public class ModBlocks {
     public static final Supplier<Block> CHARRED_FENCE = regWithBurnableItem("charred_fence", () ->
         new CharredFenceBlock(Properties.copy(CHARRED_LOG.get())), () -> 200);
     public static final Supplier<Block> CHARRED_FENCE_GATE = regWithBurnableItem("charred_fence_gate", () ->
-        new CharredFenceGateBlock(Properties.copy(CHARRED_LOG.get()), WoodType.OAK), () -> 200);
+        new CharredFenceGateBlock(Properties.copy(CHARRED_LOG.get())), () -> 200);
 
 
     //iron decor

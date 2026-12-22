@@ -14,8 +14,11 @@ import net.minecraftforge.fml.config.ModConfig;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
+import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
+import java.util.stream.Collectors;
 
 public class CommonConfigs {
 
@@ -214,7 +217,8 @@ public class CommonConfigs {
         LEAF_PILES_FROM_DECAY_CHANCE = builder.define("spawn_entity_from_decay", 0.3, 0, 1);
         LEAF_PILES_REACH = builder.define("reach", 12, 1, 256);
         LEAF_PILE_MAX_HEIGHT = builder.define("max_pile_height", 3, 1, 8);
-        LEAF_PILES_BLACKLIST = builder.comment("leaves that wont spawn leaf piles").define("leaf_piles_blacklist", List.of());
+        LEAF_PILES_BLACKLIST = builder.comment("Trees whose leaves never fall into leaf piles, for example [\"oak\", \"fir\", \"biomesoplenty:red_maple\"]: the name of the tree, with or without its mod. The same name also stops the leaves of Dynamic Trees and, in new chunks, Biomes O' Plenty's own maple leaf piles. Piles that already lie there stay until they rot")
+                .define("leaf_piles_blacklist", List.of());
         builder.pop();
 
         builder.push("mossy_blocks");
@@ -537,6 +541,7 @@ public class CommonConfigs {
             Hot.leafPilesFromDecayChance = LEAF_PILES_FROM_DECAY_CHANCE.get();
             Hot.stormWeatheringMultiplier = STORM_WEATHERING_MULTIPLIER.get();
             Hot.leafPilesReach = LEAF_PILES_REACH.get();
+            Hot.treesWithoutPiles = LEAF_PILES_BLACKLIST.get().stream().map(CommonConfigs::treeName).collect(Collectors.toUnmodifiableSet());
             Hot.leafPileMaxHeight = LEAF_PILE_MAX_HEIGHT.get();
             Hot.snowfallPutsOutFire = SNOWFALL_PUTS_OUT_FIRE.get();
             Hot.leafPilesSlow = LEAF_PILES_SLOW.get();
@@ -705,6 +710,11 @@ public class CommonConfigs {
         b.pop();
     }
 
+    /** The tree a leaves block or a leaf pile is named after: "minecraft:oak_leaves" -> "minecraft:oak", "fir" stays "fir". */
+    public static String treeName(String id) {
+        return id.trim().toLowerCase(Locale.ROOT).replaceFirst("_(leaves|leaf_pile)$", "");
+    }
+
     /** "dimension_id=level" entries; entries without a namespaced id or a number are ignored. */
     private static Object2IntOpenHashMap<String> seaLevels(List<String> entries) {
         Object2IntOpenHashMap<String> m = new Object2IntOpenHashMap<>();
@@ -767,6 +777,8 @@ public class CommonConfigs {
         public static double leafPilesFromDecayChance;
         public static double stormWeatheringMultiplier;
         public static int leafPilesReach;
+        /** leaf_piles_blacklist, asked through WeatheringHelper.makesNoPiles. */
+        public static Set<String> treesWithoutPiles = Set.of();
         public static int leafPileMaxHeight;
         public static boolean snowfallPutsOutFire;
         public static boolean leafPilesSlow;
