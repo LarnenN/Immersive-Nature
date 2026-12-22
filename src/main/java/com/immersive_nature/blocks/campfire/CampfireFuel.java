@@ -10,11 +10,15 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.CampfireBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.CampfireBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
+import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraftforge.common.ForgeHooks;
 import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.level.ChunkEvent;
 import net.minecraftforge.event.level.SleepFinishedTimeEvent;
 import net.minecraftforge.event.server.ServerStoppedEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
@@ -66,6 +70,17 @@ public final class CampfireFuel {
             if (skipped > 0) SLEEP_SKIPPED.merge(level.dimension(), skipped, Long::sum);
         });
         MinecraftForge.EVENT_BUS.addListener((ServerStoppedEvent event) -> SLEEP_SKIPPED.clear());
+        // burning alone does not mark the chunk as changed: a chunk where nothing else happened was not saved when it
+        // unloaded, and the campfire had its burnt fuel back afterwards
+        MinecraftForge.EVENT_BUS.addListener((ChunkEvent.Unload event) -> {
+            if (!(event.getChunk() instanceof LevelChunk chunk) || chunk.getLevel().isClientSide()) return;
+            for (BlockEntity entity : chunk.getBlockEntities().values()) {
+                if (entity instanceof Holder campfire && campfire.immersiveNature$getFuel() >= 0 && CampfireBlock.isLitCampfire(entity.getBlockState())) {
+                    chunk.setUnsaved(true);
+                    return;
+                }
+            }
+        });
     }
 
     private static boolean isSoul(BlockState state) {

@@ -64,8 +64,11 @@ public class WorldTickHandler {
 		}
 	}
 
-	/** Immersive Nature: no snowfall in a chunk whose neighbours are not loaded (snow can drift into them). */
-	private static boolean neighboursLoaded(ServerLevel level, ChunkPos cp) {
+	/**
+	 * Immersive Nature: no snow is put into a chunk whose neighbours are not loaded (it can drift into them, and it
+	 * updates the blocks next to it). Asking loads nothing.
+	 */
+	public static boolean neighboursLoaded(ServerLevel level, ChunkPos cp) {
 		for (int dx = -1; dx <= 1; dx++) {
 			for (int dz = -1; dz <= 1; dz++) {
 				if ((dx != 0 || dz != 0) && level.getChunkSource().getChunkNow(cp.x + dx, cp.z + dz) == null) {

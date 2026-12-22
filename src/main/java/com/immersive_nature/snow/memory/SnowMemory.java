@@ -5,6 +5,7 @@ import com.immersive_nature.configs.CommonConfigs.Snow;
 import com.immersive_nature.snow.Hooks;
 import com.immersive_nature.snow.block.SnowVariant;
 import com.immersive_nature.snow.SnowRules;
+import com.immersive_nature.snow.WorldTickHandler;
 import it.unimi.dsi.fastutil.longs.Long2LongOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongArrayList;
 import it.unimi.dsi.fastutil.longs.LongLinkedOpenHashSet;
@@ -36,6 +37,7 @@ import net.minecraftforge.event.level.BlockEvent;
 import net.minecraftforge.event.level.ChunkEvent;
 import net.minecraftforge.event.level.LevelEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayDeque;
 import java.util.Map;
@@ -81,8 +83,13 @@ public final class SnowMemory extends SavedData {
     private static final int SAMPLES_PER_TICK = 4;
     private final Long2LongOpenHashMap heat = new Long2LongOpenHashMap();
 
+    /** The time spent this tick on chunks that just came near a player (see onLiveChunk). */
+    private long liveSyncNanos;
+
     /** Loaded chunks of each level, in the order they are visited. */
     private static final Map<ServerLevel, LongLinkedOpenHashSet> LOADED = new WeakHashMap<>();
+    /** Chunks whose last missing neighbour may have just loaded: they are brought to the depth first (see syncNewChunks). */
+    private static final Map<ServerLevel, LongLinkedOpenHashSet> NEW = new WeakHashMap<>();
 
     public static void init(IEventBus modBus) {
         modBus.addListener((RegisterCapabilitiesEvent e) -> e.register(ChunkSnow.class));
@@ -109,24 +116,36 @@ public final class SnowMemory extends SavedData {
         }
     }
 
-    private static LongLinkedOpenHashSet loaded(ServerLevel level) {
-        synchronized (LOADED) {
-            return LOADED.computeIfAbsent(level, l -> new LongLinkedOpenHashSet());
+    private static LongLinkedOpenHashSet chunks(Map<ServerLevel, LongLinkedOpenHashSet> map, ServerLevel level) {
+        synchronized (map) {
+            return map.computeIfAbsent(level, l -> new LongLinkedOpenHashSet());
         }
     }
 
     private static void onChunkLoad(ChunkEvent.Load event) {
         if (event.getLevel() instanceof ServerLevel level && event.getChunk() instanceof LevelChunk chunk) {
-            LongLinkedOpenHashSet set = loaded(level);
+            ChunkPos cp = chunk.getPos();
+            LongLinkedOpenHashSet set = chunks(LOADED, level);
             synchronized (set) {
-                set.add(chunk.getPos().toLong());
+                set.add(cp.toLong());
+            }
+            if (!Snow.memoryEnabled || !hasWeather(level)) {
+                return; // nobody takes them out of the list there
+            }
+            LongLinkedOpenHashSet fresh = chunks(NEW, level);
+            synchronized (fresh) {
+                for (int dx = -1; dx <= 1; dx++) {
+                    for (int dz = -1; dz <= 1; dz++) {
+                        fresh.add(ChunkPos.asLong(cp.x + dx, cp.z + dz));
+                    }
+                }
             }
         }
     }
 
     private static void onChunkUnload(ChunkEvent.Unload event) {
         if (event.getLevel() instanceof ServerLevel level) {
-            LongLinkedOpenHashSet set = loaded(level);
+            LongLinkedOpenHashSet set = chunks(LOADED, level);
             synchronized (set) {
                 set.remove(event.getChunk().getPos().toLong());
             }
@@ -137,6 +156,9 @@ public final class SnowMemory extends SavedData {
         if (event.getLevel() instanceof ServerLevel level) {
             synchronized (LOADED) {
                 LOADED.remove(level);
+            }
+            synchronized (NEW) {
+                NEW.remove(level);
             }
         }
     }
@@ -184,6 +206,7 @@ public final class SnowMemory extends SavedData {
     private void tick(ServerLevel level) {
         long time = level.getGameTime();
         samplesThisTick = 0;
+        liveSyncNanos = 0;
         boolean warm = SnowRules.isWarmSeason(level);
         if (warm) {
             warmTicks++;
@@ -232,7 +255,12 @@ public final class SnowMemory extends SavedData {
         }
 
         tickHeat(level, time);
-        syncSomeChunks(level, time);
+        // at most SYNC_BUDGET_NS of work per tick (at least one chunk): when many chunks load at once the catching up
+        // is spread over a few more ticks
+        long deadline = System.nanoTime() + SYNC_BUDGET_NS;
+        if (syncNewChunks(level, deadline)) {
+            syncSomeChunks(level, time, deadline);
+        }
     }
 
     /** Called for each chunk ticked near a player (ServerLevel.tickChunk). */
@@ -247,8 +275,14 @@ public final class SnowMemory extends SavedData {
         SnowMemory m = get(level);
         long time = level.getGameTime();
         if (Float.isNaN(data.synced) || time - data.lastLive > LIVE_TICKS) {
-            // a chunk just loaded or just come near a player: catch up first
+            // a chunk just loaded or just come near a player: catch up first. After a teleport or a portal hundreds of
+            // them come at once: past the budget of this tick the others follow in the next ticks
+            if (m.liveSyncNanos >= SYNC_BUDGET_NS) {
+                return;
+            }
+            long start = System.nanoTime();
             m.sync(level, chunk, data);
+            m.liveSyncNanos += System.nanoTime() - start;
         } else {
             if (Math.abs(data.synced - m.depth) >= 0.25f) {
                 data.synced = m.depth;
@@ -339,15 +373,44 @@ public final class SnowMemory extends SavedData {
 
     // ---- catching up ----
 
-    private void syncSomeChunks(ServerLevel level, long time) {
-        LongLinkedOpenHashSet set = loaded(level);
+    private boolean needsSync(ChunkSnow data) {
+        return Float.isNaN(data.synced) || Math.abs(data.synced - depth) >= 1 || needsIceMelt(data);
+    }
+
+    /**
+     * Brings the chunks that just loaded to the depth of the world, each as soon as all its neighbours are loaded: that
+     * is when players begin to see it, so it appears with its snow. Without its neighbours a chunk is left alone:
+     * placing snow at its edge updates the blocks next to it, and the server would stop to make the missing chunk.
+     * Returns false if the time of this tick was used up.
+     */
+    private boolean syncNewChunks(ServerLevel level, long deadline) {
+        LongLinkedOpenHashSet fresh = chunks(NEW, level);
+        while (true) {
+            long key;
+            synchronized (fresh) {
+                if (fresh.isEmpty()) {
+                    return true;
+                }
+                key = fresh.removeFirstLong();
+            }
+            LevelChunk chunk = level.getChunkSource().getChunkNow(ChunkPos.getX(key), ChunkPos.getZ(key));
+            ChunkSnow data = chunk == null ? null : ChunkSnow.get(chunk);
+            // (if a neighbour is still missing, this chunk is added again when that one loads)
+            if (data != null && needsSync(data) && WorldTickHandler.neighboursLoaded(level, chunk.getPos())) {
+                sync(level, chunk, data);
+            }
+            if (System.nanoTime() >= deadline) {
+                return false;
+            }
+        }
+    }
+
+    private void syncSomeChunks(ServerLevel level, long time, long deadline) {
+        LongLinkedOpenHashSet set = chunks(LOADED, level);
         int n;
         synchronized (set) {
             n = Math.min(CHUNKS_PER_TICK, set.size());
         }
-        // Immersive Nature: besides at most CHUNKS_PER_TICK chunks, at most SYNC_BUDGET_NS of work per tick (at least
-        // one chunk): when many players load many chunks at once the catching up is spread over a few more ticks
-        long deadline = System.nanoTime() + SYNC_BUDGET_NS;
         for (int i = 0; i < n && (i == 0 || System.nanoTime() < deadline); i++) {
             long key;
             synchronized (set) {
@@ -365,7 +428,7 @@ public final class SnowMemory extends SavedData {
             if (data == null || time - data.lastLive <= LIVE_TICKS) {
                 continue;
             }
-            if (Float.isNaN(data.synced) || Math.abs(data.synced - depth) >= 1 || needsIceMelt(data)) {
+            if (needsSync(data) && WorldTickHandler.neighboursLoaded(level, chunk.getPos())) {
                 sync(level, chunk, data);
             }
         }
@@ -419,7 +482,7 @@ public final class SnowMemory extends SavedData {
             data.warmSynced = warmTicks;
         } else if (warmTicks - data.warmSynced >= 6000) {
             // 3.4: a warm season went by while nobody was here
-            meltAllIce(level, data);
+            meltAllIce(level, chunk, data);
             data.warmSynced = warmTicks;
         }
         data.synced = target;
@@ -480,49 +543,70 @@ public final class SnowMemory extends SavedData {
         }
     }
 
-    /** 3.3: in the warm season the topmost frozen water of a chunk thaws first. */
     /** This chunk remembers ice made by freezing water (what meltTopIce can melt). */
     public static boolean hasRememberedIce(LevelChunk chunk) {
         ChunkSnow data = ChunkSnow.get(chunk);
         return data != null && !data.ice.isEmpty();
     }
 
+    /** 3.3: where it is warm, the topmost frozen water of a chunk thaws first. */
     public static void meltTopIce(ServerLevel level, BlockPos inChunk) {
         LevelChunk chunk = level.getChunkSource().getChunkNow(inChunk.getX() >> 4, inChunk.getZ() >> 4);
         ChunkSnow data = chunk == null ? null : ChunkSnow.get(chunk);
-        if (data == null || data.ice.isEmpty()) {
+        if (data == null || data.ice.isEmpty() || level.getGameTime() < data.noThawBefore) {
             return;
         }
-        long best = 0;
-        int bestY = Integer.MIN_VALUE;
-        LongArrayList gone = new LongArrayList();
-        for (long l : data.ice) {
-            int y = BlockPos.getY(l);
-            if (y > bestY) {
-                if (!(level.getBlockState(BlockPos.of(l)).getBlock() instanceof IceBlock)) {
-                    gone.add(l);
-                    continue;
-                }
-                best = l;
-                bestY = y;
-            }
+        BlockPos top = topIce(level, chunk, data, false);
+        // it can be warm in one part of a chunk and cold in another (two biomes, the cold patches of a frozen ocean):
+        // ice in the cold part stays, or it would freeze and thaw over and over
+        if (top != null && staysFrozen(level, chunk, top)) {
+            top = topIce(level, chunk, data, true);
         }
-        data.ice.removeAll(gone);
-        if (bestY != Integer.MIN_VALUE) {
-            melt(level, BlockPos.of(best));
-            data.ice.remove(best);
+        if (top == null) {
+            data.noThawBefore = level.getGameTime() + 1200;
+            return;
         }
+        melt(level, top);
+        data.ice.remove(top.asLong());
         chunk.setUnsaved(true);
     }
 
-    private static void meltAllIce(ServerLevel level, ChunkSnow data) {
+    /** The highest remembered ice of a chunk (only where it thaws, if asked), or null. */
+    @Nullable
+    private static BlockPos topIce(ServerLevel level, LevelChunk chunk, ChunkSnow data, boolean onlyWarm) {
+        BlockPos top = null;
+        LongArrayList gone = new LongArrayList();
+        for (long l : data.ice) {
+            if (top != null && BlockPos.getY(l) <= top.getY()) {
+                continue;
+            }
+            BlockPos pos = BlockPos.of(l);
+            if (!(level.getBlockState(pos).getBlock() instanceof IceBlock)) {
+                gone.add(l);
+            } else if (!onlyWarm || !staysFrozen(level, chunk, pos)) {
+                top = pos;
+            }
+        }
+        data.ice.removeAll(gone);
+        return top;
+    }
+
+    private static boolean staysFrozen(ServerLevel level, LevelChunk chunk, BlockPos pos) {
+        Holder<Biome> biome = com.immersive_nature.util.TickingChunk.biomeIn(chunk, pos);
+        return SnowRules.coldEnoughToSnow(level, pos, biome) || !SnowRules.snowAndIceMeltInWarmBiomes(level.dimension(), biome);
+    }
+
+    private static void meltAllIce(ServerLevel level, LevelChunk chunk, ChunkSnow data) {
         // from the top down
         LongArrayList sorted = new LongArrayList(data.ice);
         sorted.sort((a, b) -> Integer.compare(BlockPos.getY(b), BlockPos.getY(a)));
         for (int i = 0; i < sorted.size(); i++) {
-            melt(level, BlockPos.of(sorted.getLong(i)));
+            BlockPos pos = BlockPos.of(sorted.getLong(i));
+            if (!staysFrozen(level, chunk, pos)) {
+                melt(level, pos);
+                data.ice.remove(pos.asLong());
+            }
         }
-        data.ice.clear();
     }
 
     private static void melt(ServerLevel level, BlockPos pos) {
@@ -562,7 +646,7 @@ public final class SnowMemory extends SavedData {
         for (long l : due) {
             heat.remove(l);
             BlockPos pos = BlockPos.of(l);
-            if (!level.isLoaded(pos)) {
+            if (!com.immersive_nature.util.TickingChunk.loadedAround(level, pos)) {
                 continue;
             }
             BlockState state = level.getBlockState(pos);
@@ -617,7 +701,7 @@ public final class SnowMemory extends SavedData {
     }
 
     public int loadedChunks(ServerLevel level) {
-        LongLinkedOpenHashSet set = loaded(level);
+        LongLinkedOpenHashSet set = chunks(LOADED, level);
         synchronized (set) {
             return set.size();
         }

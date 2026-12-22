@@ -69,7 +69,7 @@ public interface Weatherable {
                         ? WeatheringState.TRUE : WeatheringState.FALSE;
                 if (state.getValue(WEATHERABLE) != wantedState) {
                     //update weathering state
-                    serverLevel.setBlock(pos, state.setValue(WEATHERABLE, wantedState),2);
+                    NatureSaves.nature(serverLevel, () -> serverLevel.setBlock(pos, state.setValue(WEATHERABLE, wantedState), 2));
                     //schedule block event in 1 tick
                     if(wantedState==WeatheringState.TRUE) {
                         level.scheduleTick(pos, state.getBlock(), 1);

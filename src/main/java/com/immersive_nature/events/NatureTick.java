@@ -4,6 +4,7 @@ import com.immersive_nature.configs.ConfigCommand;
 import com.immersive_nature.fluids.RainWater;
 import com.immersive_nature.seasons.SeasonClock;
 import com.immersive_nature.snow.memory.SnowMemory;
+import com.immersive_nature.util.NatureSaves;
 import com.immersive_nature.util.Stats;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraftforge.common.MinecraftForge;
@@ -36,11 +37,11 @@ public final class NatureTick {
         if (!(event.level instanceof ServerLevel level)) return;
         if (event.phase == TickEvent.Phase.START) {
             long t = Stats.start();
-            SnowMemory.levelTick(level);
+            NatureSaves.nature(level, () -> SnowMemory.levelTick(level));
             Stats.end(Stats.Part.SNOW_MEMORY, t);
         } else {
             // (rain water measures itself: only the chunks it visits count)
-            RainWater.levelTick(level);
+            NatureSaves.nature(level, () -> RainWater.levelTick(level));
             long t = Stats.start();
             SeasonClock.levelTick(level);
             Stats.end(Stats.Part.SEASON_CLOCK, t);

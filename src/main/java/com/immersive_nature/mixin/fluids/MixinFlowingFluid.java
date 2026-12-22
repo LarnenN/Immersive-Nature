@@ -124,6 +124,12 @@ public abstract class MixinFlowingFluid extends Fluid {
 
          for (int i = 0; i < FiniteFluids.randomTickLevelingDistance; i++) {
             move.accept(movingDir, movingDirAbove);
+            // Immersive Nature: up to 32 blocks is further than the next chunk: stop where the loaded chunks end instead
+            // of waiting for the next one to be loaded or made
+            if (!com.immersive_nature.util.TickingChunk.loadedAround(level, movingDir)) {
+               return;
+            }
+
             BlockState stateDir = com.immersive_nature.util.TickingChunk.state(level, movingDir);
             if (!(stateDir.getBlock() instanceof LiquidBlock)) {
                return;
