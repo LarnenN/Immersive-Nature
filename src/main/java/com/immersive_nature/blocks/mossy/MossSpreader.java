@@ -1,6 +1,5 @@
 package com.immersive_nature.blocks.mossy;
 
-import com.immersive_nature.configs.CommonConfigs;
 import com.immersive_nature.reg.ModTags;
 import com.immersive_nature.util.PatchSpreader;
 import net.minecraft.core.BlockPos;
@@ -24,18 +23,18 @@ public class MossSpreader implements PatchSpreader<Mossable.MossLevel> {
     //basically how big those patches will be
     @Override
     public double getInterestForDirection(Level level, BlockPos pos) {
-        return CommonConfigs.MOSS_INTERESTS_FOR_FACE.get();
+        return 0.3;
     }
 
     @Override
     public double getDisjointGrowthChance(Level level, BlockPos pos) {
-        return CommonConfigs.MOSS_PATCHINESS.get();
+        return 0.5;
     }
 
     //chance to have blocks that wont weather but still be able to make others weather if getDisjointGrowthChance is high enough
     @Override
     public double getUnWeatherableChance(Level level, BlockPos pos) {
-        return CommonConfigs.MOSS_IMMUNE_CHANCE.get();
+        return 0.4;
     }
 
     @Override
@@ -55,7 +54,7 @@ public class MossSpreader implements PatchSpreader<Mossable.MossLevel> {
 
     @Override
     public boolean needsAirToSpread(Level level, BlockPos pos) {
-        return CommonConfigs.MOSS_NEEDS_AIR.get();
+        return true;
     }
 
     //utility to grow stuff

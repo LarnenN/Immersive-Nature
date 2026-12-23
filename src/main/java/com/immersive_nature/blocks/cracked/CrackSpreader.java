@@ -1,6 +1,5 @@
 package com.immersive_nature.blocks.cracked;
 
-import com.immersive_nature.configs.CommonConfigs;
 import com.immersive_nature.reg.ModTags;
 import com.immersive_nature.util.PatchSpreader;
 import net.minecraft.core.BlockPos;
@@ -20,22 +19,22 @@ public class CrackSpreader implements PatchSpreader<Crackable.CrackLevel> {
 
     @Override
     public double getInterestForDirection(Level level, BlockPos pos) {
-        return CommonConfigs.CRACK_INTERESTS_FOR_FACE.get();
+        return 0.6;
     }
 
     @Override
     public double getDisjointGrowthChance(Level level, BlockPos pos) {
-        return CommonConfigs.CRACK_PATCHINESS.get();
+        return 0.4;
     }
 
     @Override
     public double getUnWeatherableChance(Level level, BlockPos pos) {
-        return CommonConfigs.CRACK_IMMUNE_CHANCE.get();
+        return 0.4;
     }
 
     @Override
     public boolean needsAirToSpread(Level level, BlockPos pos) {
-        return CommonConfigs.CRACK_NEEDS_AIR.get();
+        return false;
     }
 
     @Override

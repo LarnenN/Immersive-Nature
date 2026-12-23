@@ -219,6 +219,8 @@
   "immersive_nature.command.config.sections": "配置分区：%s。输入 /immersive_nature config <分区> 查看其选项",
   "immersive_nature.command.config.section": "%s 中的选项：",
   "immersive_nature.command.config.unknown": "未知的配置选项或分区：%s",
+  "immersive_nature.command.config.only_in_file": "%s 只能在文件 config/%s 中修改",
+  "immersive_nature.command.config.more": "其他选项在文件 config/%s 中",
   "immersive_nature.command.config.default": "默认值：%s",
   "immersive_nature.command.config.allowed": "允许：%s",
   "immersive_nature.command.config.invalid": "“%s”不是 %s 的有效值（允许：%s）",

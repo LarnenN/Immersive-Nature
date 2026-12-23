@@ -20,16 +20,16 @@ import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.network.NetworkHooks;
 import sereneseasons.api.season.Season;
-import sereneseasons.api.season.SeasonHelper;
 import sereneseasons.config.SeasonsConfig;
 import sereneseasons.init.ModConfig;
-import sereneseasons.init.ModTags;
 
 /**
  * The rules of snow (based on Snow! Real Magic): when it piles up and when it melts. Cold and warm always come from the
  * Serene Seasons temperature of the biome in the current season ({@link Climate}).
  */
 public final class SnowRules {
+	/** Snow falls on (or melts in) one column of a chunk once in this many ticks; how much falls is snowfall_amount. */
+	public static final int WEATHER_TICKS = 16;
 
 	private SnowRules() {
 	}
@@ -54,7 +54,7 @@ public final class SnowRules {
 	}
 
 	/**
-	 * Runs the snowfall/melting action of a chunk as often as the season says: in winter once in weather_tick_slowness
+	 * Runs the snowfall/melting action of a chunk as often as the season says: in winter once in WEATHER_TICKS
 	 * ticks, in the other seasons by the melt settings of Serene Seasons; never in dimensions without seasons.
 	 */
 	public static void weatherTick(ServerLevel level, net.minecraft.world.level.chunk.LevelChunk chunk) {
@@ -64,7 +64,7 @@ public final class SnowRules {
 		Season.SubSeason subSeason = com.immersive_nature.seasons.SeasonNow.subSeason(level);
 		// we assume that winter is always snowy, so it ticks as often as it can
 		if (subSeason.getSeason() == Season.WINTER) {
-			if (level.random.nextInt(Snow.weatherTickSlowness) == 0) {
+			if (level.random.nextInt(WEATHER_TICKS) == 0) {
 				WorldTickHandler.tick(level, chunk); // (called directly: no new object for every chunk every tick)
 			}
 			return;
@@ -91,8 +91,7 @@ public final class SnowRules {
 		if (!com.immersive_nature.util.NatureWeather.snowsAt(level, pos)) {
 			return false;
 		}
-		// Serene Seasons has no thunderstorms in winter, so "during snowstorms" means during any snowfall
-		return Snow.snowAccumulationDuringSnowfall || Snow.snowAccumulationDuringSnowstorm;
+		return Snow.snowAccumulationDuringSnowfall;
 	}
 
 	public static boolean shouldMeltByTemperature(Level level, BlockPos pos) {
@@ -131,14 +130,6 @@ public final class SnowRules {
 	/** cold enough for snow here in the current season: the same answer as everywhere else in the mod */
 	public static boolean coldEnoughToSnow(LevelReader level, BlockPos pos, Holder<Biome> biome) {
 		return Climate.isCold(level, pos, biome);
-	}
-
-	public static boolean isWinter(Level level, BlockPos pos, Holder<Biome> biome) {
-		return isSeasonal(level.dimension(), biome) && com.immersive_nature.seasons.SeasonNow.season(level) == Season.WINTER;
-	}
-
-	public static boolean isSeasonal(ResourceKey<Level> dimension, Holder<Biome> biome) {
-		return com.immersive_nature.seasons.SeasonNow.seasonalBiome(dimension, biome, false);
 	}
 
 	/**

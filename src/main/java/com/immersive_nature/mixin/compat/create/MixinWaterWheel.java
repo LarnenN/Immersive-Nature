@@ -197,8 +197,7 @@ public abstract class MixinWaterWheel extends GeneratingKineticBlockEntity imple
             if (dir == null) {
                cir.setReturnValue(Vec3.ZERO);
             } else {
-               boolean ignoreExpiry = FiniteFluids.dontTickAtLocation(this.worldPosition, this.level);
-               if (!ignoreExpiry && (Long)dir.second() + (long)FiniteFluids.create_waterWheelFlowMaxTickInterval < this.level.getGameTime()) {
+               if ((Long)dir.second() + (long)FiniteFluids.create_waterWheelFlowMaxTickInterval < this.level.getGameTime()) {
                   this.recentDirections.remove(pos);
                   cir.setReturnValue(Vec3.ZERO);
                } else {

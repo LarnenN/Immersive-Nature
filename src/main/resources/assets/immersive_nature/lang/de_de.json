@@ -219,6 +219,8 @@
   "immersive_nature.command.config.sections": "Konfigurationsabschnitte: %s. Gib /immersive_nature config <Abschnitt> ein, um seine Optionen zu sehen",
   "immersive_nature.command.config.section": "Optionen in %s:",
   "immersive_nature.command.config.unknown": "Unbekannte Option oder unbekannter Abschnitt: %s",
+  "immersive_nature.command.config.only_in_file": "%s lässt sich nur in der Datei config/%s ändern",
+  "immersive_nature.command.config.more": "Weitere Optionen stehen in der Datei config/%s",
   "immersive_nature.command.config.default": "Standard: %s",
   "immersive_nature.command.config.allowed": "Erlaubt: %s",
   "immersive_nature.command.config.invalid": "„%s“ ist kein gültiger Wert für %s (erlaubt: %s)",

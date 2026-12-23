@@ -224,23 +224,13 @@ public abstract class MixinFlowingFluid extends Fluid {
    @Unique
    private void ff$flowTick(Level level, BlockPos blockPos, FluidState fluidState) {
       {
-         if (FiniteFluids.dontTickAtLocation(blockPos, level)) {
-            level.scheduleTick(blockPos, this, 200 + level.random.nextInt(200));
-            return;
-         }
-
          FlowingFluids.isManeuveringFluids = true;
          int seaLevel = FFFluidUtils.seaLevel(level);
-         boolean withinInfBiomeHeights = FiniteFluids.fastBiomeRefillAtSeaLevelOnly
-            ? seaLevel == blockPos.getY() || seaLevel - 1 == blockPos.getY()
-            : seaLevel == blockPos.getY() && blockPos.getY() > 0;
+         boolean withinInfBiomeHeights = seaLevel == blockPos.getY() && blockPos.getY() > 0;
          boolean isWaterAndInfiniteBiome = fluidState.is(FluidTags.WATER)
             && withinInfBiomeHeights
             && FFFluidUtils.matchInfiniteBiomes(com.immersive_nature.util.TickingChunk.biome(level, blockPos))
             && level.getBrightness(LightLayer.SKY, blockPos) > 0;
-         boolean dontConsumeWater = isWaterAndInfiniteBiome
-            && seaLevel != blockPos.getY()
-            && level.getRandom().nextFloat() < FiniteFluids.infiniteWaterBiomeNonConsumeChance;
          BlockState thisState = level.getBlockState(blockPos);
          boolean haveListeners = !((FFFlowListenerLevel)level).ff$getFlowListenerPositions().isEmpty();
          List<Pair<BlockPos, Direction>> forListeners = haveListeners ? new ArrayList<>() : null;
@@ -277,9 +267,7 @@ public abstract class MixinFlowingFluid extends Fluid {
                         );
                         if ((Integer)remainder.first() < aboveAmount) {
                            ((Runnable)remainder.second()).run();
-                           if (!dontConsumeWater) {
-                              FFFluidUtils.setFluidStateAtPosToNewAmount(level, abovePos, flow, (Integer)remainder.first());
-                           }
+                           FFFluidUtils.setFluidStateAtPosToNewAmount(level, abovePos, flow, (Integer)remainder.first());
                         }
                      }
                   }
@@ -303,18 +291,14 @@ public abstract class MixinFlowingFluid extends Fluid {
                }
             }
          } finally {
-            if (isWaterAndInfiniteBiome) {
-               if (seaLevel == blockPos.getY()) {
-                  int amount = level.getFluidState(blockPos).getAmount();
-                  if (amount > 0
-                     && (amount <= this.getDropOff(level) || level.getRandom().nextFloat() < FiniteFluids.infiniteWaterBiomeDrainSurfaceChance)) {
-                     FluidState below = level.getFluidState(blockPos.below());
-                     if (below.getAmount() == 8 && below.is(FluidTags.WATER)) {
-                        level.setBlockAndUpdate(blockPos, FFFluidUtils.getBlockForFluidByAmount(this, amount - 1));
-                     }
+            if (isWaterAndInfiniteBiome && seaLevel == blockPos.getY()) {
+               int amount = level.getFluidState(blockPos).getAmount();
+               if (amount > 0
+                  && (amount <= this.getDropOff(level) || level.getRandom().nextFloat() < FiniteFluids.infiniteWaterBiomeDrainSurfaceChance)) {
+                  FluidState below = level.getFluidState(blockPos.below());
+                  if (below.getAmount() == 8 && below.is(FluidTags.WATER)) {
+                     level.setBlockAndUpdate(blockPos, FFFluidUtils.getBlockForFluidByAmount(this, amount - 1));
                   }
-               } else if (dontConsumeWater) {
-                  level.setBlock(blockPos, thisState, 0);
                }
             }
 

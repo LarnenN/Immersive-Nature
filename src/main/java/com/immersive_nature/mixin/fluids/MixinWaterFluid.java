@@ -42,37 +42,33 @@ public abstract class MixinWaterFluid extends FlowingFluid {
    protected void randomTick(Level level, BlockPos blockPos, FluidState fluidState, RandomSource randomSource) {
       super.randomTick(level, blockPos, fluidState, randomSource);
       if (!level.isClientSide() && !fluidState.isEmpty() && FiniteFluids.enableMod && FiniteFluids.isFluidAllowed(fluidState)) {
-         if (!FiniteFluids.dontTickAtLocation(blockPos, level)) {
-            int amount = fluidState.getAmount();
-            // Immersive Nature: a full water block with water above it (inside a lake, river or ocean) cannot
-            // evaporate, so skip the biome and weather lookups for it (most water random ticks)
-            if (amount == 8 && !com.immersive_nature.util.TickingChunk.fluid(level, blockPos.above()).isEmpty()) return;
-            // Immersive Nature: in the cold (Serene Seasons) the top layer of water freezes, also under roofs, leaves
-            // and in caves; ice doesn't grow down through the water below it
-            if (this.ff$tryFreeze(level, blockPos, amount)) return;
-            if (!FlowingFluids.TWILIGHT_FOREST
-               || amount != 1
-               || !"twilightforest:twilight_portal".equals(BuiltInRegistries.BLOCK.getKey(level.getBlockState(blockPos).getBlock()).toString())) {
-               boolean isWithinInfBiomeHeights = FiniteFluids.fastBiomeRefillAtSeaLevelOnly
-                  ? FFFluidUtils.seaLevel(level) == blockPos.getY() || FFFluidUtils.seaLevel(level) - 1 == blockPos.getY()
-                  : FFFluidUtils.seaLevel(level) == blockPos.getY() && blockPos.getY() > 0;
-               // Immersive Nature: the biome (an expensive lookup) and the sky light are only worked out when a check
-               // gets that far; most ticks fail their random chance first and never need them. Same results.
-               com.immersive_nature.fluids.FFLazyLookup at = new com.immersive_nature.fluids.FFLazyLookup(level, blockPos);
-               if (amount < 8) {
-                  if (this.ff$tryBiomeFillOrDrain(level, blockPos, amount, level.random.nextFloat(), at, isWithinInfBiomeHeights)) {
-                     return;
-                  }
-
-                  if (this.ff$tryEvaporateNether(level, blockPos, amount, level.random.nextFloat())) {
-                     return;
-                  }
+         int amount = fluidState.getAmount();
+         // Immersive Nature: a full water block with water above it (inside a lake, river or ocean) cannot
+         // evaporate, so skip the biome and weather lookups for it (most water random ticks)
+         if (amount == 8 && !com.immersive_nature.util.TickingChunk.fluid(level, blockPos.above()).isEmpty()) return;
+         // Immersive Nature: in the cold (Serene Seasons) the top layer of water freezes, also under roofs, leaves
+         // and in caves; ice doesn't grow down through the water below it
+         if (this.ff$tryFreeze(level, blockPos, amount)) return;
+         if (!FlowingFluids.TWILIGHT_FOREST
+            || amount != 1
+            || !"twilightforest:twilight_portal".equals(BuiltInRegistries.BLOCK.getKey(level.getBlockState(blockPos).getBlock()).toString())) {
+            boolean isWithinInfBiomeHeights = FFFluidUtils.seaLevel(level) == blockPos.getY() && blockPos.getY() > 0;
+            // Immersive Nature: the biome (an expensive lookup) and the sky light are only worked out when a check
+            // gets that far; most ticks fail their random chance first and never need them. Same results.
+            com.immersive_nature.fluids.FFLazyLookup at = new com.immersive_nature.fluids.FFLazyLookup(level, blockPos);
+            if (amount < 8) {
+               if (this.ff$tryBiomeFillOrDrain(level, blockPos, amount, level.random.nextFloat(), at, isWithinInfBiomeHeights)) {
+                  return;
                }
-               // Immersive Nature: no Flowing Fluids rain refill here. Rain adds water only through rain water
-               // (RainWater): it falls into the world as new water and then flows like any other water.
 
-               this.ff$tryEvaporate(level, blockPos, amount, level.random.nextFloat(), at);
+               if (this.ff$tryEvaporateNether(level, blockPos, amount, level.random.nextFloat())) {
+                  return;
+               }
             }
+            // Immersive Nature: no Flowing Fluids rain refill here. Rain adds water only through rain water
+            // (RainWater): it falls into the world as new water and then flows like any other water.
+
+            this.ff$tryEvaporate(level, blockPos, amount, level.random.nextFloat(), at);
          }
       }
    }
@@ -85,8 +81,7 @@ public abstract class MixinWaterFluid extends FlowingFluid {
       Level level, BlockPos blockPos, int amount, float chance, com.immersive_nature.fluids.FFLazyLookup at, boolean isWithinInfBiomeHeights
    ) {
       if (FFFluidUtils.seaLevel(level) == blockPos.getY()) {
-         if (chance < FiniteFluids.infiniteWaterBiomeNonConsumeChance
-            || chance < FiniteFluids.oceanRiverSwampRefillChance
+         if (chance < FiniteFluids.oceanRiverSwampRefillChance
             // in rain, extra water above sea level drains away faster (0.3 = the old rain_refill_chance default)
             || (level.isRaining() || level.isRainingAt(blockPos.above())) && chance < ff$RAIN_SEA_LEVEL_DRAIN_CHANCE) {
             FluidState below = level.getFluidState(blockPos.below());
@@ -176,9 +171,8 @@ public abstract class MixinWaterFluid extends FlowingFluid {
    private void ff$modifyTickDelay(LevelReader level, CallbackInfoReturnable<Integer> cir) {
       if (FiniteFluids.enableMod && FiniteFluids.isFluidAllowed(this)) {
          int value = Mth.clamp(FiniteFluids.waterTickDelay, 1, 255);
-         if (FiniteFluids.tickDelaySpread > 0) {
-            value -= random.nextInt(FiniteFluids.tickDelaySpread + 1);
-         }
+         // up to half of it earlier, at random, so that water doesn't all move at once
+         value -= random.nextInt(value / 2 + 1);
 
          cir.setReturnValue(value);
       }

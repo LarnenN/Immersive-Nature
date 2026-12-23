@@ -3,10 +3,7 @@ package com.immersive_nature.configs;
 import com.immersive_nature.ImmersiveNature;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
@@ -36,7 +33,6 @@ public class CommonConfigs {
     public static final Supplier<Boolean> WATER_SOAKING;
     public static final Supplier<Integer> WATER_SOAKING_MAX_LEVELS;
     public static final Supplier<Boolean> WATER_SOAKING_CONSUME;
-    public static final Supplier<Boolean> WATER_SOAKING_GRASS_DIES_COARSE;
     public static final Supplier<List<String>> WATER_SOAKING_TRANSFORMATIONS;
     public static final Supplier<Boolean> DESIRE_PATHS;
     public static final Supplier<Integer> DESIRE_PATHS_WEAR;
@@ -55,20 +51,12 @@ public class CommonConfigs {
     public static final Supplier<Double> PLANT_GROWTH_MULTIPLIER;
     public static final Supplier<Integer> WET_CLAY_WATER_LEVELS;
 
-    public static final Supplier<Double> MOSS_INTERESTS_FOR_FACE;
-    public static final Supplier<Double> MOSS_PATCHINESS;
-    public static final Supplier<Double> MOSS_IMMUNE_CHANCE;
-    public static final Supplier<Boolean> MOSS_NEEDS_AIR;
     public static final Supplier<Boolean> MOSS_SPREADING_ENABLED;
 
 
     public static final Supplier<Boolean> CRACKING_DROPS_BRICK;
     public static final Supplier<Integer> CRACK_NEXT_TO_AIR_MINUTES;
     public static final Supplier<Double> CRACK_SPREAD_SPEED;
-    public static final Supplier<Double> CRACK_INTERESTS_FOR_FACE;
-    public static final Supplier<Double> CRACK_PATCHINESS;
-    public static final Supplier<Double> CRACK_IMMUNE_CHANCE;
-    public static final Supplier<Boolean> CRACK_NEEDS_AIR;
     public static final Supplier<Boolean> CRACK_SPREADING_ENABLED;
 
 
@@ -137,9 +125,6 @@ public class CommonConfigs {
     public static final Supplier<Integer> CAMPFIRE_START_FUEL;
     public static final Supplier<Integer> CAMPFIRE_FUEL_PER_ITEM;
     public static final Supplier<Integer> CAMPFIRE_MAX_FUEL;
-    public static final Supplier<Integer> SOUL_CAMPFIRE_START_FUEL;
-    public static final Supplier<Integer> SOUL_CAMPFIRE_FUEL_PER_ITEM;
-    public static final Supplier<Integer> SOUL_CAMPFIRE_MAX_FUEL;
     public static final Supplier<Boolean> CAMPFIRE_COUNT_SLEEP;
     public static final Supplier<Boolean> SEASONS_FOLLOW_WORLD_TIME;
     public static final Supplier<Double> SUMMER_PLANT_GROWTH;
@@ -223,10 +208,6 @@ public class CommonConfigs {
 
         builder.push("mossy_blocks");
         MOSS_SPREADING_ENABLED = builder.define("enabled", true);
-        MOSS_INTERESTS_FOR_FACE = builder.define("interest_for_face", 0.3, 0, 1d);
-        MOSS_PATCHINESS = builder.define("patchiness", 0.5, 0, 1);
-        MOSS_IMMUNE_CHANCE = builder.define("immune_chance", 0.4, 0, 1);
-        MOSS_NEEDS_AIR = builder.define("needs_air", true);
         MOSS_RAIN_MULTIPLIER = builder.comment("Moss spreads this many times faster while it rains on the block or right next to it (1 = no change)")
                 .define("rain_multiplier", 3.0, 1, 100);
         MOSS_SPREAD_SPEED = builder.comment("How fast moss spreads onto the next block: 1 = the old Immersive Weathering speed (about half an in-game day per block), 0.2 = five times slower (about 3 days, 1 in the rain), 0 = it doesn't spread")
@@ -238,10 +219,6 @@ public class CommonConfigs {
 
         builder.push("cracked_blocks");
         CRACK_SPREADING_ENABLED = builder.define("enabled", true);
-        CRACK_INTERESTS_FOR_FACE = builder.define("interest_for_face", 0.6, 0, 1d);
-        CRACK_PATCHINESS = builder.define("patchiness", 0.4, 0, 1);
-        CRACK_IMMUNE_CHANCE = builder.define("immune_chance", 0.4, 0, 1);
-        CRACK_NEEDS_AIR = builder.define("needs_air", false);
         CRACK_SPREAD_SPEED = builder.comment("How fast cracks spread from lava, fire and other cracked blocks: 1 = normal, 2 = twice as fast, 0.5 = half as fast, 0 = they don't spread")
                 .define("spread_speed", 1.0, 0, 10);
         CRACK_NEXT_TO_AIR_MINUTES = builder.comment("Bricks, stone bricks, tiles and their stairs, slabs and walls that touch air crack on their own, on average once in this many minutes of game time (1440 = 72 in-game days; 4 times longer where lit_buildings applies). 0 = only near lava, fire and other cracks")
@@ -324,12 +301,9 @@ public class CommonConfigs {
             builder.comment("Campfires burn fuel. A campfire placed by a player starts unlit; right-click it with a burnable item to add fuel (one item at a time). "
                     + "A lit campfire uses 1 tick of fuel per tick, 2 in rain or snow, gets darker over its last 1000 ticks and turns into ash with no fuel left. "
                     + "Campfires of villages and other structures never go out").push("campfires");
-            CAMPFIRE_START_FUEL = builder.comment("Ticks of fuel a placed campfire starts with (20 ticks = 1 second)").define("campfire_start_fuel", 6000, 1, 1000000);
-            CAMPFIRE_FUEL_PER_ITEM = builder.comment("Ticks of fuel one burnable item adds to a campfire").define("campfire_fuel_per_item", 500, 1, 1000000);
-            CAMPFIRE_MAX_FUEL = builder.comment("Most ticks of fuel a campfire can hold").define("campfire_max_fuel", 20000, 1, 1000000);
-            SOUL_CAMPFIRE_START_FUEL = builder.comment("Ticks of fuel a placed soul campfire starts with").define("soul_campfire_start_fuel", 6000, 1, 1000000);
-            SOUL_CAMPFIRE_FUEL_PER_ITEM = builder.comment("Ticks of fuel one burnable item adds to a soul campfire").define("soul_campfire_fuel_per_item", 500, 1, 1000000);
-            SOUL_CAMPFIRE_MAX_FUEL = builder.comment("Most ticks of fuel a soul campfire can hold").define("soul_campfire_max_fuel", 20000, 1, 1000000);
+            CAMPFIRE_START_FUEL = builder.comment("Ticks of fuel a placed campfire or soul campfire starts with (20 ticks = 1 second)").define("campfire_start_fuel", 6000, 1, 1000000);
+            CAMPFIRE_FUEL_PER_ITEM = builder.comment("Ticks of fuel one burnable item adds to a campfire or soul campfire").define("campfire_fuel_per_item", 500, 1, 1000000);
+            CAMPFIRE_MAX_FUEL = builder.comment("Most ticks of fuel a campfire or soul campfire can hold").define("campfire_max_fuel", 20000, 1, 1000000);
             CAMPFIRE_COUNT_SLEEP = builder.comment("Lit campfires also burn the time skipped by sleeping").define("count_sleep", true);
             CAMPFIRE_RAIN_FUEL = builder.comment("A campfire under the open sky burns its fuel this many times as fast while it rains or snows on it. 1 = the weather changes nothing")
                     .define("rain_fuel_multiplier", 2.0, 1, 100);
@@ -445,8 +419,6 @@ public class CommonConfigs {
                 .define("max_water_levels", 5, 1, 8);
         WATER_SOAKING_CONSUME = builder.comment("Soaking uses up one water level (only with Flowing Fluids, so puddles slowly dry into the ground)")
                 .define("consume_water", true);
-        WATER_SOAKING_GRASS_DIES_COARSE = builder.comment("Grass that dies under a full block of water picks its result from the rules below too (by their chances) instead of always dirt")
-                .define("drowned_grass_uses_rules", true);
         WATER_SOAKING_TRANSFORMATIONS = builder.comment("What soaks into what, as \"from,to,chance\". Chance is per random tick of the water above (0.05 = 5%). One block can have several results, e.g. grass -> dirt, coarse dirt or mud, each with its own chance. From can be a block id or a #block_tag")
                 .define("rules", List.of(
                         "minecraft:grass_block,minecraft:dirt,0.006",
@@ -586,7 +558,6 @@ public class CommonConfigs {
         if (version < 3) {
             // 2.4.0: faster water, time_limit_ms keeps it from slowing the server down
             replaceIfOld(config, "fluids.general.water_tick_delay", 16, 10);
-            replaceIfOld(config, "fluids.general.tick_delay_spread", 8, 5);
         }
         if (version != CURRENT_CONFIG_VERSION) {
             config.set("config_version", CURRENT_CONFIG_VERSION);
@@ -628,7 +599,6 @@ public class CommonConfigs {
         bool(b, "reduce_fall_damage", "Snow reduces fall damage", Snow.snowReduceFallDamage, v -> Snow.snowReduceFallDamage = v);
         bool(b, "sustain_grass", "Grass blocks don't turn into dirt under more than one snow layer", Snow.sustainGrassIfLayerMoreThanOne, v -> Snow.sustainGrassIfLayerMoreThanOne = v);
         bool(b, "sneak_snowball", "Crouch and right-click snow to take a snowball", Snow.sneakSnowball, v -> Snow.sneakSnowball = v);
-        bool(b, "fancy_snow_on_upper_slab", "Snow placed on a top slab becomes the detailed snow block", Snow.fancySnowOnUpperSlab, v -> Snow.fancySnowOnUpperSlab = v);
         integer(b, "mob_spawning_max_layers", "Mobs can spawn on snow with at most this many layers", Snow.mobSpawningMaxLayers, 1, 8, v -> Snow.mobSpawningMaxLayers = v);
         b.push("snow_cover");
         bool(b, "place_on_blocks", "Snow can be placed on some blocks (plants, fences, stairs...) to make them snow-covered", Snow.placeSnowOnBlock, v -> Snow.placeSnowOnBlock = v);
@@ -637,11 +607,7 @@ public class CommonConfigs {
         bool(b, "retain_original_blocks", "Turn snow-covered blocks back to normal over time (use before removing the mod)", Snow.retainOriginalBlocks, v -> Snow.retainOriginalBlocks = v);
         b.pop();
         b.push("accumulation");
-        bool(b, "during_snowfall", "Snow piles up during normal snowfall", Snow.snowAccumulationDuringSnowfall, v -> Snow.snowAccumulationDuringSnowfall = v);
-        bool(b, "during_snowstorm", "Snow piles up during thunderstorms", Snow.snowAccumulationDuringSnowstorm, v -> Snow.snowAccumulationDuringSnowstorm = v);
-        bool(b, "natural_melting", "Snow thicker than one layer slowly melts down", Snow.snowNaturalMelt, v -> Snow.snowNaturalMelt = v);
-        bool(b, "winter_only", "With a seasons mod, snow piles up only in winter", Snow.accumulationWinterOnly, v -> Snow.accumulationWinterOnly = v);
-        integer(b, "weather_tick_slowness", "How slowly rain and snow tick. 16 = default, higher = slower", Snow.weatherTickSlowness, 1, 1000, v -> Snow.weatherTickSlowness = v);
+        bool(b, "during_snowfall", "Snow piles up while it snows", Snow.snowAccumulationDuringSnowfall, v -> Snow.snowAccumulationDuringSnowfall = v);
         bool(b, "drift", "Wind blows falling snow up to 3 blocks sideways, also under roofs and overhangs (50% straight down, 25% 1 block, 15% 2 blocks, 10% 3 blocks)", Snow.drift, v -> Snow.drift = v);
         Supplier<Double> snowfall = b.comment("How much snow falls: 1 = the old amount (a block of snow in one in-game day of snowfall on plains), 0.25 = a quarter (about two layers a day, a metre or so on plains by the end of winter). Blizzards, Weather2 snowstorms and the biome (climate) multiply this")
                 .define("snowfall_amount", (double) Snow.snowfallAmount, 0, 16);
@@ -659,7 +625,7 @@ public class CommonConfigs {
     }
 
     private static void addFluids(ConfigBuilder b) {
-        b.comment("Fluids: realistic, mostly finite water and lava that flow level by level. They can also be changed in game with /immersive_nature config")
+        b.comment("Fluids: realistic, mostly finite water and lava that flow level by level")
                 .push("fluids");
         b.push("general");
         bool(b, "enabled", "Turns the finite fluids on or off", FiniteFluids.enableMod, v -> FiniteFluids.enableMod = v);
@@ -667,20 +633,16 @@ public class CommonConfigs {
         integer(b, "water_flow_distance", "How far water looks for an edge to flow to (higher = water finds slopes further away, but costs more server time)", FiniteFluids.waterFlowDistance, 1, 64, v -> FiniteFluids.waterFlowDistance = v);
         integer(b, "lava_flow_distance", "How far lava looks for an edge to flow to", FiniteFluids.lavaFlowDistance, 1, 8, v -> FiniteFluids.lavaFlowDistance = v);
         integer(b, "lava_nether_flow_distance", "How far lava looks for an edge in the Nether", FiniteFluids.lavaNetherFlowDistance, 1, 8, v -> FiniteFluids.lavaNetherFlowDistance = v);
-        integer(b, "water_tick_delay", "Ticks between water flow steps (1 = every tick, the fastest)", FiniteFluids.waterTickDelay, 1, 255, v -> FiniteFluids.waterTickDelay = v);
+        integer(b, "water_tick_delay", "Ticks between water flow steps (1 = every tick, the fastest). Each step comes up to half of them earlier, at random, so that water doesn't all move at once: 10 = every 5 to 10 ticks", FiniteFluids.waterTickDelay, 1, 255, v -> FiniteFluids.waterTickDelay = v);
         integer(b, "lava_tick_delay", "Ticks between lava flow steps", FiniteFluids.lavaTickDelay, 1, 255, v -> FiniteFluids.lavaTickDelay = v);
         integer(b, "lava_nether_tick_delay", "Ticks between lava flow steps in the Nether", FiniteFluids.lavaNetherTickDelay, 1, 255, v -> FiniteFluids.lavaNetherTickDelay = v);
-        integer(b, "tick_delay_spread", "Every flow step of water comes up to this many ticks earlier than water_tick_delay says, at random, so that water doesn't all move at once (delay 10 and spread 5 = 5 to 10 ticks). Keep it below water_tick_delay", FiniteFluids.tickDelaySpread, 0, 255, v -> FiniteFluids.tickDelaySpread = v);
         integer(b, "time_limit_ms", "At most this many milliseconds of every server tick (a tick has 50) go to flowing water and lava. The rest of the flow waits for the next ticks: a big flood flows slower instead of making the server lag. 0 = no limit", FiniteFluids.timeLimitMs, 0, 50, v -> FiniteFluids.timeLimitMs = v);
         integer(b, "random_tick_leveling_distance", "How far random ticks look to level out uneven water surfaces", FiniteFluids.randomTickLevelingDistance, 0, 64, v -> FiniteFluids.randomTickLevelingDistance = v);
-        integer(b, "player_block_distance_for_flowing", "Fluids only flow within this many blocks of a player (0 = everywhere)", FiniteFluids.playerBlockDistanceForFlowing, 0, 512, v -> FiniteFluids.playerBlockDistanceForFlowing = v);
         choice(b, "water_log_flow_mode", "How water flows in and out of waterlogged blocks", FiniteFluids.waterLogFlowMode, v -> FiniteFluids.waterLogFlowMode = v);
         list(b, "fluid_blacklist", "Fluids that keep their normal behaviour, e.g. [\"minecraft:lava\"]", v -> FiniteFluids.fluidBlacklist = new ObjectOpenHashSet<>(v));
         b.pop();
         b.push("refill_and_evaporation");
         decimal(b, "ocean_river_swamp_refill_chance", "Chance for water in oceans, rivers and swamps to refill itself", FiniteFluids.oceanRiverSwampRefillChance, v -> FiniteFluids.oceanRiverSwampRefillChance = v);
-        bool(b, "fast_biome_refill_at_sea_level_only", "Oceans, rivers and swamps only refill at sea level", FiniteFluids.fastBiomeRefillAtSeaLevelOnly, v -> FiniteFluids.fastBiomeRefillAtSeaLevelOnly = v);
-        decimal(b, "infinite_biome_non_consume_chance", "Chance that taking water in an ocean, river or swamp doesn't use it up", FiniteFluids.infiniteWaterBiomeNonConsumeChance, v -> FiniteFluids.infiniteWaterBiomeNonConsumeChance = v);
         decimal(b, "infinite_biome_drain_surface_chance", "Chance that taking water in those biomes lowers the surface instead", FiniteFluids.infiniteWaterBiomeDrainSurfaceChance, v -> FiniteFluids.infiniteWaterBiomeDrainSurfaceChance = v);
         decimal(b, "evaporation_chance_per_level", "Chance per random tick that water open to the sky (and not rained on) loses one level; not in oceans, rivers and swamps. 0 = no evaporation", FiniteFluids.evaporationChanceV2, v -> FiniteFluids.evaporationChanceV2 = v);
         decimal(b, "lake_evaporation", "Water that is a full block or has water below it (ponds and lakes, not puddles) evaporates this many times as fast as puddles. 1 = the same, 0.05 = twenty times slower", FiniteFluids.lakeEvaporation, v -> FiniteFluids.lakeEvaporation = v);
@@ -689,7 +651,6 @@ public class CommonConfigs {
         decimal(b, "concrete_drains_water_chance", "Chance that concrete powder uses up the water that hardens it", FiniteFluids.concreteDrainsWaterChance, v -> FiniteFluids.concreteDrainsWaterChance = v);
         decimal(b, "animal_breeding_drinks_water_chance", "Chance that breeding animals drink a nearby water level", FiniteFluids.drinkWaterToBreedAnimalChance, v -> FiniteFluids.drinkWaterToBreedAnimalChance = v);
         integer(b, "min_water_level_for_ice", "Water needs at least this many levels to freeze", FiniteFluids.minWaterLevelForIce, 1, 8, v -> FiniteFluids.minWaterLevelForIce = v);
-        integer(b, "default_sea_level_override", "Sea level used for refilling (-2147483648 = the world's own)", FiniteFluids.defaultSeaLevelOverride, Integer.MIN_VALUE, Integer.MAX_VALUE, v -> FiniteFluids.defaultSeaLevelOverride = v);
         list(b, "dimension_sea_level_overrides", "Sea level per dimension, as \"dimension_id=level\", e.g. [\"minecraft:the_nether=31\"]",
                 v -> FiniteFluids.dimensionSeaLevelOverrides = seaLevels(v));
         b.pop();
@@ -823,19 +784,13 @@ public class CommonConfigs {
         public static boolean snowReduceFallDamage = true;
         public static boolean sustainGrassIfLayerMoreThanOne = true;
         public static boolean sneakSnowball = true;
-        public static boolean fancySnowOnUpperSlab = true;
         public static int mobSpawningMaxLayers = 8;
         public static boolean placeSnowOnBlock = true;
         public static boolean placeSnowOnBlockNaturally = true;
         public static boolean replaceWorldFeature = true;
         public static boolean retainOriginalBlocks = false;
         public static boolean snowAccumulationDuringSnowfall = true;
-        public static boolean snowAccumulationDuringSnowstorm = true;
-        /** Immersive Nature: snow (not ice) melts in warm biomes, e.g. snow left by Weather2 snowstorms outside cold biomes. */
-        public static boolean snowNaturalMelt = true;
 
-        public static boolean accumulationWinterOnly = false;
-        public static int weatherTickSlowness = 16;
         public static boolean drift = true;
         public static int blizzardMultiplier = 3;
         public static float weather2SnowstormSnow = 3;
@@ -880,22 +835,17 @@ public class CommonConfigs {
         public static boolean waterFlowAffectsEntities = true;
         public static boolean waterFlowAffectsPlayers = true;
         public static boolean waterFlowAffectsItems = true;
-        public static float infiniteWaterBiomeNonConsumeChance = 0.01F;
         public static float infiniteWaterBiomeDrainSurfaceChance = 0.5F;
         public static int minWaterLevelForIce = 4;
-        public static boolean fastBiomeRefillAtSeaLevelOnly = false;
-        public static int playerBlockDistanceForFlowing = 0;
         public static float concreteDrainsWaterChance = 0.5F;
         public static float displacementDepthMultiplier = 1.0F;
         public static DisplacementSounds displacementSounds = DisplacementSounds.BOTH;
         public static float flowSoundChance = 0.15F;
-        public static int tickDelaySpread = 5;
         public static int timeLimitMs = 10;
         public static CreateWaterWheelMode create_waterWheelMode = CreateWaterWheelMode.REQUIRE_FLOW_OR_RIVER;
         public static boolean create_infinitePipes = false;
         public static int create_waterWheelFlowMaxTickInterval = 80;
         public static ObjectOpenHashSet<String> fluidBlacklist = new ObjectOpenHashSet();
-        public static int defaultSeaLevelOverride = Integer.MIN_VALUE;
         /** Sea level per dimension, by dimension id (e.g. "minecraft:overworld"). */
         public static Object2IntOpenHashMap<String> dimensionSeaLevelOverrides = new Object2IntOpenHashMap<>();
 
@@ -915,23 +865,6 @@ public class CommonConfigs {
 
         public static boolean isWaterAllowed() {
            return isFluidAllowed(Fluids.WATER);
-        }
-
-        public static boolean dontTickAtLocation(BlockPos pos, LevelAccessor level) {
-           if (playerBlockDistanceForFlowing == 0) {
-              return false;
-           } else {
-              int sqrDist = playerBlockDistanceForFlowing * playerBlockDistanceForFlowing;
-
-              for (Player player2 : level.players()) {
-                 double i = player2.distanceToSqr((double)pos.getX(), (double)pos.getY(), (double)pos.getZ());
-                 if (i < (double)sqrDist) {
-                    return false;
-                 }
-              }
-
-              return true;
-           }
         }
 
         public static enum CreateWaterWheelMode {

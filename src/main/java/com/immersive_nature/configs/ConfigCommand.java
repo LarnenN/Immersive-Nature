@@ -17,7 +17,6 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraftforge.common.ForgeConfigSpec;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.RegisterCommandsEvent;
-import net.minecraftforge.event.TickEvent;
 import com.immersive_nature.util.Stats;
 
 import java.util.ArrayList;
@@ -25,13 +24,14 @@ import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeSet;
 import java.util.concurrent.CompletableFuture;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * /immersive_nature config: reads and changes any option of the Immersive Nature config in game.
+ * /immersive_nature config: reads and changes the main options of the Immersive Nature config in game.
  * The config file is the one place where the settings live: the command works on the same options the file has
  * (with their comments, defaults and allowed values), writes the change into the file and applies it at once, so
  * the file, the game and what clients are told always agree.
@@ -46,6 +46,43 @@ import java.util.regex.Pattern;
 public final class ConfigCommand {
     private static final String KEY = "immersive_nature.command.config.";
     private static final Pattern RANGE = Pattern.compile("Range: (.*)$");
+
+    /**
+     * The options the command offers: the simple ones that work at once. All the others are only in the file: long lists,
+     * fine tuning, options that need /reload or a restart, and those that spoil a world when they are switched by accident.
+     */
+    private static final Set<String> IN_COMMAND = Set.of(
+            "plants.plant_growth_multiplier",
+            "leaf_piles.leaf_piles_slow", "leaf_piles.max_pile_height", "leaf_piles.leaf_piles_blacklist",
+            "mossy_blocks.enabled", "mossy_blocks.spread_speed",
+            "cracked_blocks.enabled", "cracked_blocks.spread_speed", "cracked_blocks.crack_next_to_air_minutes",
+            "rusting.rusting", "rusting.rusting_rate",
+            "lit_buildings.weathering_multiplier",
+            "bark.axe_stripping",
+            "fire.charring.fire_chars_wood", "fire.charring.ash_spawn", "fire.soot.soot_multiplier",
+            "fire.spreading.leaf_pile_fires", "fire.spreading.torches_campfires_furnaces", "fire.spreading.candles",
+            "fire.spreading.fire_arrows", "fire.campfires.campfire_start_fuel", "fire.campfires.campfire_fuel_per_item",
+            "fire.campfires.campfire_max_fuel",
+            "seasons.cold_plant_growth", "seasons.winter_other_animal_spawn", "seasons.autumn_leaf_fall",
+            "seasons.bees_stay_home_in_cold",
+            "climate.snow_melt_speed", "climate.snow_meltwater",
+            "ice.spawn_rarity",
+            "lightning_growths.vitrified_lightning",
+            "water_erosion.enabled", "water_erosion.source_break",
+            "water_soaking.enabled",
+            "rain_water.chance_per_chunk", "rain_water.floods",
+            "desire_paths.enabled", "desire_paths.wear_to_change", "desire_paths.mobs_make_paths",
+            "snow.never_melt", "snow.snow_cover.place_on_blocks", "snow.accumulation.during_snowfall",
+            "snow.accumulation.drift", "snow.accumulation.snowfall_amount", "snow.accumulation.blizzard_multiplier",
+            "snow.accumulation.freeze_water_during_snowfall",
+            "fluids.general.water_flow_distance", "fluids.general.water_tick_delay", "fluids.general.lava_tick_delay",
+            "fluids.general.lava_nether_tick_delay", "fluids.general.time_limit_ms",
+            "fluids.refill_and_evaporation.evaporation_chance_per_level",
+            "fluids.refill_and_evaporation.lake_evaporation", "fluids.refill_and_evaporation.evaporation_nether_chance",
+            "fluids.refill_and_evaporation.farmland_drain_water_chance",
+            "fluids.refill_and_evaporation.animal_breeding_drinks_water_chance",
+            "fluids.interactions.create_water_wheel_mode", "fluids.interactions.create_infinite_pipes",
+            "fluids.visuals_and_sound.flow_sound_chance");
 
     private ConfigCommand() {
     }
@@ -176,12 +213,27 @@ public final class ConfigCommand {
         return CommonConfigs.SERVER_SPEC.getSpec();
     }
 
-    /** Every option of the config, by its path ("fluids.general.water_tick_delay"), in file order. */
+    /** The options of the command, by their path ("fluids.general.water_tick_delay"), in file order. */
     private static Map<String, Option> options() {
+        Map<String, Option> out = all();
+        out.keySet().retainAll(IN_COMMAND);
+        return out;
+    }
+
+    /** Every option of the file. */
+    private static Map<String, Option> all() {
         Map<String, Option> out = new LinkedHashMap<>();
         ForgeConfigSpec spec = spec();
         collect(spec.getValues(), spec.getSpec(), "", out);
         return out;
+    }
+
+    /** No such option or section for the command: it is only in the file, or not there at all. */
+    private static int notHere(CommandSourceStack source, String path) {
+        boolean inFile = all().keySet().stream().anyMatch(p -> p.equals(path) || p.startsWith(path + "."));
+        source.sendFailure(inFile ? Component.translatable(KEY + "only_in_file", path, CommonConfigs.SERVER_SPEC.getFileName())
+                : Component.translatable(KEY + "unknown", path));
+        return 0;
     }
 
     @SuppressWarnings("unchecked")
@@ -211,7 +263,8 @@ public final class ConfigCommand {
     private static int listSections(CommandSourceStack source) {
         TreeSet<String> top = new TreeSet<>();
         for (String s : sections(options())) if (!s.contains(".")) top.add(s);
-        source.sendSuccess(() -> Component.translatable(KEY + "sections", String.join(", ", top)), false);
+        source.sendSuccess(() -> Component.translatable(KEY + "sections", String.join(", ", top)).append("\n")
+                .append(Component.translatable(KEY + "more", CommonConfigs.SERVER_SPEC.getFileName())), false);
         return top.size();
     }
 
@@ -222,10 +275,7 @@ public final class ConfigCommand {
             // a section: its options with their values
             List<Option> inside = new ArrayList<>();
             for (Option o : options.values()) if (o.path.startsWith(path + ".")) inside.add(o);
-            if (inside.isEmpty()) {
-                source.sendFailure(Component.translatable(KEY + "unknown", path));
-                return 0;
-            }
+            if (inside.isEmpty()) return notHere(source, path);
             MutableComponent text = Component.translatable(KEY + "section", path);
             for (Option o : inside) {
                 text.append("\n").append(Component.literal(o.path.substring(path.length() + 1)).withStyle(ChatFormatting.GRAY))
@@ -249,10 +299,7 @@ public final class ConfigCommand {
 
     private static int set(CommandSourceStack source, String path, String input) {
         Option option = options().get(path);
-        if (option == null) {
-            source.sendFailure(Component.translatable(KEY + "unknown", path));
-            return 0;
-        }
+        if (option == null) return notHere(source, path);
         Object value = input.trim().equalsIgnoreCase("default") ? option.spec.getDefault() : parse(option, input.trim());
         if (value == null || !option.spec.test(value)) {
             source.sendFailure(Component.translatable(KEY + "invalid", input, path, allowedOrType(option)));
