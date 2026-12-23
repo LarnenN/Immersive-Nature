@@ -7,6 +7,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.Optional;
@@ -54,7 +55,7 @@ public interface CrackableMossable extends Mossable, Crackable {
             }
             BlockState newState = opt.orElse(state.setValue(Weatherable.WEATHERABLE, WeatheringState.FALSE));
             if(newState != state) {
-                serverLevel.setBlock(pos, newState, 2);
+                serverLevel.setBlock(pos, newState, opt.isPresent() ? Block.UPDATE_CLIENTS : UNSEEN);
                 //schedule block event in 1 tick
                 if (!newState.hasProperty(Weatherable.WEATHERABLE)) {
                     serverLevel.scheduleTick(pos, state.getBlock(), 1);

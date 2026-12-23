@@ -70,8 +70,8 @@ public interface Weatherable {
                 var wantedState = WeatherAgents.around(serverLevel, pos) && this.shouldWeather(state, pos, serverLevel)
                         ? WeatheringState.TRUE : WeatheringState.FALSE;
                 if (state.getValue(WEATHERABLE) != wantedState) {
-                    // update weathering state; nobody can see it, so the blocks around are not told: observers would fire
-                    NatureSaves.nature(serverLevel, () -> serverLevel.setBlock(pos, state.setValue(WEATHERABLE, wantedState), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE));
+                    //update weathering state
+                    NatureSaves.nature(serverLevel, () -> serverLevel.setBlock(pos, state.setValue(WEATHERABLE, wantedState), UNSEEN));
                     //schedule block event in 1 tick
                     if(wantedState==WeatheringState.TRUE) {
                         level.scheduleTick(pos, state.getBlock(), 1);
@@ -80,6 +80,12 @@ public interface Weatherable {
             }
         }
     }
+
+    /**
+     * How to change a block when only its weathering state changes: nobody can see that, so observers must not fire. They
+     * fire when the block itself changes (it gets mossy, cracked...): that is set with Block.UPDATE_CLIENTS.
+     */
+    int UNSEEN = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
 
     /**
      * Call this with the scheduled tick: a stone that began to weather tells the stones around it, they may begin now

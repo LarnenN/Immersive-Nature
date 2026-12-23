@@ -165,7 +165,7 @@ public interface Crackable extends Weatherable {
             }
             BlockState newState = opt.orElse(state.setValue(Weatherable.WEATHERABLE, WeatheringState.FALSE));
             if (newState != state) {
-                serverLevel.setBlock(pos, newState, 2);
+                serverLevel.setBlock(pos, newState, opt.isPresent() ? Block.UPDATE_CLIENTS : UNSEEN);
                 //schedule block event in 1 tick
                 if (!newState.hasProperty(Weatherable.WEATHERABLE)) {
                     serverLevel.scheduleTick(pos, state.getBlock(), 1);
