@@ -42,7 +42,7 @@ public class MixinEntityBreeding {
    )
    private void ff$drinkToBreed(CallbackInfo ci) {
       if (FiniteFluids.enableMod && FiniteFluids.drinkWaterToBreedAnimalChance > 0.0F && FiniteFluids.isWaterAllowed()) {
-         if (this.animal.getRandom().nextFloat() < FiniteFluids.drinkWaterToBreedAnimalChance) {
+         if (this.animal.getRandom().nextFloat() >= FiniteFluids.drinkWaterToBreedAnimalChance) {
             return;
          }
 

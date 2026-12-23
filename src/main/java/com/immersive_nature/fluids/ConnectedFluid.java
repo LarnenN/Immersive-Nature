@@ -19,7 +19,7 @@ import java.util.List;
  * can take it. One step of water in four asks for it, so the places are kept in flat arrays that are used again by the
  * next search, instead of new lists, sets and positions each time. One instance per thread.
  */
-final class ConnectedFluid {
+public final class ConnectedFluid {
     private static final ThreadLocal<ConnectedFluid> PER_THREAD = ThreadLocal.withInitial(ConnectedFluid::new);
 
     private boolean busy;
@@ -40,8 +40,8 @@ final class ConnectedFluid {
     }
 
     /** How much of the fluid finds no room, and what puts the rest there (null if there is no room at all). */
-    static Pair<Integer, Runnable> findRoom(LevelAccessor level, BlockPos start, int amount, FlowingFluid fluid, int depth,
-                                            boolean up, boolean down, @Nullable List<BlockPos> ignore, boolean notifyListeners) {
+    public static Pair<Integer, Runnable> findRoom(LevelAccessor level, BlockPos start, int amount, FlowingFluid fluid, int depth,
+                                                   boolean up, boolean down, @Nullable List<BlockPos> ignore, boolean notifyListeners) {
         ConnectedFluid search = PER_THREAD.get();
         // (a block read by a search can load a chunk, and something there can start another search)
         if (search.busy) search = new ConnectedFluid();
@@ -57,6 +57,7 @@ final class ConnectedFluid {
                                            boolean up, boolean down, @Nullable List<BlockPos> ignore, boolean notifyListeners) {
         begin(Math.max(depth, 0) + 16);
         list[size++] = start.asLong();
+        isNew(start.asLong()); // found again next to its neighbours it would be filled up twice
         if (ignore != null) {
             for (BlockPos pos : ignore) isNew(pos.asLong());
         }

@@ -75,6 +75,7 @@ public final class ConfigCommand {
         statsTickStart = 0;
         statsStartNanos = System.nanoTime();
         Stats.begin();
+        com.immersive_nature.fluids.FluidTimeLimit.fullTicks = 0;
         source.sendSuccess(() -> Component.literal("[IN stats] measuring " + seconds + " s..."), true);
         return 1;
     }
@@ -127,6 +128,9 @@ public final class ConfigCommand {
             double nanos = Stats.nanos(part);
             out.append(String.format("%n%s: %.2f ms/s, %.1f%%, %s/s, %.1f us", statsName(part), nanos / 1e6 / seconds,
                     statsTickNanos == 0 ? 0 : nanos * 100.0 / statsTickNanos, count(calls / seconds), nanos / 1e3 / calls));
+            if (part == Stats.Part.FLUID_FLOW && com.immersive_nature.fluids.FluidTimeLimit.fullTicks > 0) {
+                out.append(String.format(", time limit reached in %.0f%% of ticks", com.immersive_nature.fluids.FluidTimeLimit.fullTicks * 100.0 / Math.max(1, statsTicks)));
+            }
         }
         String text = out.toString();
         com.immersive_nature.ImmersiveNature.LOGGER.info(text);

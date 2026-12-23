@@ -666,6 +666,7 @@ public class CommonConfigs {
         integer(b, "lava_tick_delay", "Ticks between lava flow steps", FiniteFluids.lavaTickDelay, 1, 255, v -> FiniteFluids.lavaTickDelay = v);
         integer(b, "lava_nether_tick_delay", "Ticks between lava flow steps in the Nether", FiniteFluids.lavaNetherTickDelay, 1, 255, v -> FiniteFluids.lavaNetherTickDelay = v);
         integer(b, "tick_delay_spread", "Random extra ticks added to the flow delay, so fluids don't all move at once", FiniteFluids.tickDelaySpread, 0, 255, v -> FiniteFluids.tickDelaySpread = v);
+        integer(b, "time_limit_ms", "At most this many milliseconds of every server tick (a tick has 50) go to flowing water and lava. The rest of the flow waits for the next ticks: a big flood flows slower instead of making the server lag. 0 = no limit", FiniteFluids.timeLimitMs, 0, 50, v -> FiniteFluids.timeLimitMs = v);
         integer(b, "random_tick_leveling_distance", "How far random ticks look to level out uneven water surfaces", FiniteFluids.randomTickLevelingDistance, 0, 64, v -> FiniteFluids.randomTickLevelingDistance = v);
         integer(b, "player_block_distance_for_flowing", "Fluids only flow within this many blocks of a player (0 = everywhere)", FiniteFluids.playerBlockDistanceForFlowing, 0, 512, v -> FiniteFluids.playerBlockDistanceForFlowing = v);
         choice(b, "water_log_flow_mode", "How water flows in and out of waterlogged blocks", FiniteFluids.waterLogFlowMode, v -> FiniteFluids.waterLogFlowMode = v);
@@ -884,6 +885,7 @@ public class CommonConfigs {
         public static DisplacementSounds displacementSounds = DisplacementSounds.BOTH;
         public static float flowSoundChance = 0.15F;
         public static int tickDelaySpread = 8;
+        public static int timeLimitMs = 10;
         public static CreateWaterWheelMode create_waterWheelMode = CreateWaterWheelMode.REQUIRE_FLOW_OR_RIVER;
         public static boolean create_infinitePipes = false;
         public static int create_waterWheelFlowMaxTickInterval = 80;
