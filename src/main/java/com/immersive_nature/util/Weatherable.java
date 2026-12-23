@@ -65,7 +65,7 @@ public interface Weatherable {
         if (level instanceof ServerLevel serverLevel) {
             WeatheringState current = state.getValue(WEATHERABLE);
             if(!current.isStable()) {
-                var wantedState = this.shouldWeather(state, pos, serverLevel)
+                var wantedState = WeatherAgents.around(serverLevel, pos) && this.shouldWeather(state, pos, serverLevel)
                         ? WeatheringState.TRUE : WeatheringState.FALSE;
                 if (state.getValue(WEATHERABLE) != wantedState) {
                     //update weathering state

@@ -2,6 +2,9 @@
 package com.immersive_nature.mixin.fluids;
 
 import com.immersive_nature.configs.CommonConfigs.FiniteFluids;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.llamalad7.mixinextras.sugar.Local;
 import it.unimi.dsi.fastutil.Pair;
 import java.util.ArrayList;
 import java.util.List;
@@ -10,6 +13,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.BlockPos.MutableBlockPos;
 import net.minecraft.core.Direction.Plane;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.BlockGetter;
@@ -592,6 +596,23 @@ public abstract class MixinFlowingFluid extends Fluid {
    @Unique
    protected void flowing_fluids$spreadTo2(LevelAccessor levelAccessor, BlockPos blockPos, BlockState blockState, Direction direction, int amount) {
       this.spreadTo(levelAccessor, blockPos, blockState, direction, FFFluidUtils.getStateForFluidByAmount(this, amount));
+   }
+
+   /** Immersive Nature: spreading into air or into the same fluid only changes the level there (FFFluidUtils.changeLevel). */
+   @WrapOperation(
+      method = {"spreadTo"},
+      require = 0,
+      at = @At(
+         value = "INVOKE",
+         target = "Lnet/minecraft/world/level/LevelAccessor;setBlock(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;I)Z"
+      )
+   )
+   private boolean immersiveNature$changeLevel(
+      LevelAccessor level, BlockPos pos, BlockState now, int flags, Operation<Boolean> original, @Local(argsOnly = true) BlockState was
+   ) {
+      return flags == 3 && FFFluidUtils.isLevelChange(level, was, this)
+         ? FFFluidUtils.changeLevel((ServerLevel)level, pos, was, now)
+         : original.call(level, pos, now, flags);
    }
 
    @Unique
