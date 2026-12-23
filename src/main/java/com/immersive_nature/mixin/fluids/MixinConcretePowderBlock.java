@@ -29,7 +29,6 @@ public class MixinConcretePowderBlock {
          && FiniteFluids.concreteDrainsWaterChance > 0.0F
          && FiniteFluids.isWaterAllowed()
          && getter instanceof ServerLevel serverLevel
-         && !FiniteFluids.dontTickAtLocation(blockPos, serverLevel)
          && serverLevel.random.nextFloat() <= FiniteFluids.concreteDrainsWaterChance) {
          FFFluidUtils.removeAmountFromFluidAtPosWithRemainder(serverLevel, blockPos, Fluids.WATER, 1);
       }

@@ -32,7 +32,6 @@ import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.common.capabilities.RegisterCapabilitiesEvent;
 import net.minecraftforge.event.AttachCapabilitiesEvent;
-import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.level.BlockEvent;
 import net.minecraftforge.event.level.ChunkEvent;
 import net.minecraftforge.event.level.LevelEvent;
@@ -229,7 +228,7 @@ public final class SnowMemory extends SavedData {
         // the same rates as the snow itself: the weather tick puts a layer on one of the 256 columns of a chunk,
         // random ticks pile snow up or melt it a layer at a time
         float randomTicks = level.getGameRules().getInt(GameRules.RULE_RANDOMTICKING) / 4096f * 0.125f;
-        float weather = 1f / Snow.weatherTickSlowness / 256f;
+        float weather = 1f / SnowRules.WEATHER_TICKS / 256f;
         float old = depth;
         if (snowing) {
             depth += (weather + randomTicks) * (level.isThundering() ? Snow.blizzardMultiplier : 1) * Snow.snowfallAmount;
@@ -237,7 +236,7 @@ public final class SnowMemory extends SavedData {
             if (!Snow.snowNeverMelt) {
                 depth = Math.max(0, depth - (weather + randomTicks) * com.immersive_nature.seasons.Climate.snowMeltSeason(level));
             }
-        } else if (Snow.snowNaturalMelt && depth > 1) {
+        } else if (depth > 1) {
             depth = Math.max(1, depth - randomTicks);
         }
 

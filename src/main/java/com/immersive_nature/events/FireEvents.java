@@ -119,7 +119,7 @@ public final class FireEvents {
             if (!CampfireFuel.addFuel(level, pos, state, campfire)) return;
             if (!event.getEntity().getAbilities().instabuild) stack.shrink(1);
             level.playSound(null, pos, SoundEvents.CAMPFIRE_CRACKLE, SoundSource.BLOCKS, 1.0F, 0.8F + level.random.nextFloat() * 0.4F);
-        } else if (((CampfireFuel.Holder) campfire).immersiveNature$getFuel() >= CampfireFuel.maxFuel(state)) {
+        } else if (((CampfireFuel.Holder) campfire).immersiveNature$getFuel() >= CampfireFuel.maxFuel()) {
             return;
         }
         event.setCanceled(true);
@@ -131,7 +131,7 @@ public final class FireEvents {
         if (!(event.getEntity() instanceof Player)) return;
         if (!(event.getPlacedBlock().getBlock() instanceof CampfireBlock)) return;
         if (event.getLevel().getBlockEntity(event.getPos()) instanceof CampfireBlockEntity campfire) {
-            ((CampfireFuel.Holder) campfire).immersiveNature$setFuel(CampfireFuel.startFuel(event.getPlacedBlock()));
+            ((CampfireFuel.Holder) campfire).immersiveNature$setFuel(CampfireFuel.startFuel());
             campfire.setChanged();
             if (event.getLevel() instanceof Level level) level.sendBlockUpdated(event.getPos(), event.getPlacedBlock(), event.getPlacedBlock(), Block.UPDATE_ALL);
         }

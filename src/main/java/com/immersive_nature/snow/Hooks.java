@@ -332,7 +332,7 @@ public final class Hooks {
 
 	public static void placeNormalSnow(LevelAccessor level, BlockPos pos, int layers, int flags) {
 		BlockState stateBelow = level.getBlockState(pos.below());
-		Block block = Snow.fancySnowOnUpperSlab && stateBelow.getBlock() instanceof SlabBlock ?
+		Block block = stateBelow.getBlock() instanceof SlabBlock ?
 				ModSnow.TILE_BLOCK.get() :
 				Blocks.SNOW;
 		stateBelow = block.defaultBlockState().setValue(SnowLayerBlock.LAYERS, Mth.clamp(layers, 1, 8));
@@ -401,10 +401,6 @@ public final class Hooks {
 		}
 
 		boolean melt = meltByTemperature || meltByBrightness;
-		if (!melt && Snow.accumulationWinterOnly && !SnowRules.isWinter(level, pos, biome)) {
-			return;
-		}
-
 		boolean accumulate = false;
 		if (!meltByBrightness && SnowRules.coldEnoughToSnow(
 				level,
@@ -556,11 +552,8 @@ public final class Hooks {
 		if (tag != null && ((ImmersiveNature.MOD_ID + ":snow_layer").equals(tag.getString("id")) || "snowrealmagic:snow".equals(tag.getString("id")))) {
 			return ModSnow.TILE_BLOCK.defaultBlockState();
 		}
-		if (Snow.fancySnowOnUpperSlab) {
-			BlockState stateBelow = context.getLevel().getBlockState(context.getClickedPos().below());
-			if (stateBelow.getBlock() instanceof SlabBlock) {
-				return ModSnow.TILE_BLOCK.defaultBlockState();
-			}
+		if (context.getLevel().getBlockState(context.getClickedPos().below()).getBlock() instanceof SlabBlock) {
+			return ModSnow.TILE_BLOCK.defaultBlockState();
 		}
 		return Blocks.SNOW.defaultBlockState();
 	}

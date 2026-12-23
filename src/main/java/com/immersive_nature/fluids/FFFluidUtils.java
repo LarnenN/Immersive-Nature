@@ -53,13 +53,7 @@ public class FFFluidUtils {
       // Immersive Nature: overrides are by dimension id (config fluids.refill_and_evaporation.dimension_sea_level_overrides),
       // looked up only when there are any (normally none)
       var overrides = FiniteFluids.dimensionSeaLevelOverrides;
-      int override = overrides.isEmpty() ? Integer.MIN_VALUE : overrides.getOrDefault(dimensionId(level), Integer.MIN_VALUE);
-      if (override != Integer.MIN_VALUE) {
-         return override;
-      } else {
-         int def = FiniteFluids.defaultSeaLevelOverride;
-         return def != Integer.MIN_VALUE ? def : level.getSeaLevel();
-      }
+      return overrides.isEmpty() ? level.getSeaLevel() : overrides.getOrDefault(dimensionId(level), level.getSeaLevel());
    }
 
    /** The dimension id of a level ("minecraft:overworld"), or "" if it can't be known (e.g. a client-only reader). */
@@ -229,7 +223,6 @@ public class FFFluidUtils {
               && FiniteFluids.farmlandDrainWaterChance > 0.0F
               && FiniteFluids.isWaterAllowed()
               && level instanceof ServerLevel serverLevel
-              && !FiniteFluids.dontTickAtLocation(waterPos, serverLevel)
               && serverLevel.random.nextFloat() <= FiniteFluids.farmlandDrainWaterChance) {
          removeAmountFromFluidAtPosWithRemainder(serverLevel, waterPos.immutable(), Fluids.WATER, 1);
       }

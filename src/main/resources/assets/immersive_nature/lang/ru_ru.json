@@ -219,6 +219,8 @@
   "immersive_nature.command.config.sections": "Разделы настроек: %s. Введите /immersive_nature config <раздел>, чтобы увидеть его параметры",
   "immersive_nature.command.config.section": "Параметры в %s:",
   "immersive_nature.command.config.unknown": "Нет такого параметра или раздела: %s",
+  "immersive_nature.command.config.only_in_file": "%s меняется только в файле config/%s",
+  "immersive_nature.command.config.more": "Остальные параметры – в файле config/%s",
   "immersive_nature.command.config.default": "По умолчанию: %s",
   "immersive_nature.command.config.allowed": "Допустимо: %s",
   "immersive_nature.command.config.invalid": "«%s» не подходит для %s (допустимо: %s)",

@@ -98,7 +98,7 @@ public final class WaterSoaking {
 
     /** Grass dying under deep water: pick a result from the grass rules by their chances, null = keep vanilla dirt. */
     public static BlockState drownedGrassResult(BlockState grass, RandomSource random) {
-        if (!CommonConfigs.WATER_SOAKING.get() || !CommonConfigs.WATER_SOAKING_GRASS_DIES_COARSE.get()) return null;
+        if (!CommonConfigs.WATER_SOAKING.get()) return null;
         double total = 0;
         for (BlockRules.Rule rule : RULES.get()) if (rule.matches(grass) && !grass.is(rule.result())) total += rule.chance();
         if (total <= 0) return null;

@@ -9,7 +9,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.CampfireBlockEntity;
@@ -29,7 +28,7 @@ import java.util.concurrent.ConcurrentHashMap;
 /**
  * Campfires burn fuel (idea from Unlit Campfire by Cech12, MIT).
  * A campfire placed by a player starts unlit with some fuel (config "campfires", 6000 ticks by default); every burnable
- * item thrown in adds more (500), up to a limit (20000). Campfire and soul campfire have their own numbers. A lit campfire
+ * item thrown in adds more (500), up to a limit (20000). Soul campfires burn the same. A lit campfire
  * uses 1 tick of fuel per tick, 2 in the rain (config), and also the time skipped by sleeping. Over its last 1000 ticks it slowly
  * gets darker, and with no fuel left it turns into a layer of ash; the food on it burns too. Campfires that were not
  * placed by a player (villages and other structures, old worlds, commands) have no fuel count and never go out.
@@ -83,20 +82,18 @@ public final class CampfireFuel {
         });
     }
 
-    private static boolean isSoul(BlockState state) {
-        return state.is(Blocks.SOUL_CAMPFIRE);
+    // (campfires and soul campfires burn the same)
+
+    public static int startFuel() {
+        return CommonConfigs.CAMPFIRE_START_FUEL.get();
     }
 
-    public static int startFuel(BlockState state) {
-        return (isSoul(state) ? CommonConfigs.SOUL_CAMPFIRE_START_FUEL : CommonConfigs.CAMPFIRE_START_FUEL).get();
+    public static int fuelPerItem() {
+        return CommonConfigs.CAMPFIRE_FUEL_PER_ITEM.get();
     }
 
-    public static int fuelPerItem(BlockState state) {
-        return (isSoul(state) ? CommonConfigs.SOUL_CAMPFIRE_FUEL_PER_ITEM : CommonConfigs.CAMPFIRE_FUEL_PER_ITEM).get();
-    }
-
-    public static int maxFuel(BlockState state) {
-        return (isSoul(state) ? CommonConfigs.SOUL_CAMPFIRE_MAX_FUEL : CommonConfigs.CAMPFIRE_MAX_FUEL).get();
+    public static int maxFuel() {
+        return CommonConfigs.CAMPFIRE_MAX_FUEL.get();
     }
 
     public static int flameFor(int fuel) {
@@ -156,9 +153,9 @@ public final class CampfireFuel {
     public static boolean addFuel(Level level, BlockPos pos, BlockState state, CampfireBlockEntity campfire) {
         Holder holder = (Holder) campfire;
         int fuel = holder.immersiveNature$getFuel();
-        int max = maxFuel(state);
+        int max = maxFuel();
         if (fuel < 0 || fuel >= max || !state.hasProperty(FLAME)) return false;
-        fuel = (int) Math.min(max, (long) fuel + fuelPerItem(state));
+        fuel = (int) Math.min(max, (long) fuel + fuelPerItem());
         holder.immersiveNature$setFuel(fuel);
         campfire.setChanged();
         level.sendBlockUpdated(pos, state, state, Block.UPDATE_ALL);
