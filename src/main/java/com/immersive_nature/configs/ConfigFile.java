@@ -3,6 +3,7 @@ package com.immersive_nature.configs;
 import com.electronwill.nightconfig.core.CommentedConfig;
 import com.electronwill.nightconfig.core.ConfigFormat;
 import com.electronwill.nightconfig.core.file.CommentedFileConfig;
+import com.electronwill.nightconfig.core.file.FileWatcher;
 import com.electronwill.nightconfig.core.io.WritingMode;
 import com.immersive_nature.ImmersiveNature;
 import com.immersive_nature.network.ModNetwork;
@@ -56,6 +57,11 @@ public final class ConfigFile {
     /** The player's own config while the values of a server are in use. */
     @Nullable
     private CommentedConfig localData;
+    /** The config as Forge opened it from the file; rereading the file and changing an option never happen at once. */
+    @Nullable
+    private CommentedFileConfig fileData;
+    private final Object lock = new Object();
+    private boolean early;
 
     ConfigFile(String fileName, ForgeConfigSpec spec, ModConfig.Type type, boolean synced, @Nullable Runnable onChange) {
         this.fileName = fileName;
@@ -112,15 +118,56 @@ public final class ConfigFile {
             configData.load();
             if (migration != null) migration.accept(configData);
             SET_CONFIG_DATA.invoke(modConfig, configData);
+            early = true;
             modContainer.dispatchConfigEvent(IConfigEvent.loading(modConfig));
+            early = false;
             modConfig.save();
         } catch (Exception e) {
             throw new ConfigLoadingException(modConfig, e);
         }
     }
 
+    /**
+     * Sets an option, writes the file and uses the new value. Rereading the file (every write starts it, in a thread of
+     * its own) empties the config for a moment: an option set just then would write the half empty config to the file,
+     * and all the options missing in it would go back to their defaults.
+     */
+    <T> void change(ForgeConfigSpec.ConfigValue<T> option, T value) {
+        synchronized (lock) {
+            option.set(value); // Forge opens its files with autosave: this writes the file too
+            onRefresh();
+        }
+    }
+
+    /** The file was changed: the same steps as Forge's own watcher, but not while the command changes an option. */
+    private void reread() {
+        synchronized (lock) {
+            if (fileData == null || spec.isCorrecting()) return;
+            fileData.load();
+            if (!spec.isCorrect(fileData)) {
+                ImmersiveNature.LOGGER.warn("Config file {} is not correct. Correcting", fileName);
+                ConfigFileTypeHandler.backUpConfig(fileData);
+                spec.correct(fileData);
+                fileData.save();
+            }
+            spec.afterReload();
+        }
+        modContainer.dispatchConfigEvent(IConfigEvent.reloading(modConfig));
+    }
+
+    private void watch(CommentedFileConfig data) {
+        fileData = data;
+        try {
+            FileWatcher.defaultInstance().setWatch(getFullPath(), this::reread);
+        } catch (IOException e) {
+            ImmersiveNature.LOGGER.warn("Changes in the config file {} will only be seen after a restart:", fileName, e);
+        }
+    }
+
     private void onConfigChange(ModConfigEvent event) {
         if (event.getConfig().getSpec() == this.spec) {
+            // opened by Forge: from now on the file is watched
+            if (event instanceof ModConfigEvent.Loading && !early && modConfig.getConfigData() instanceof CommentedFileConfig data) watch(data);
             if (synced && FMLEnvironment.dist.isDedicatedServer()) sendToAllPlayers();
             onRefresh();
         }
