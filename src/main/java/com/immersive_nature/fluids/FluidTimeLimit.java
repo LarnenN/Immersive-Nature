@@ -3,6 +3,7 @@ package com.immersive_nature.fluids;
 import com.immersive_nature.configs.CommonConfigs.FiniteFluids;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.material.Fluid;
 
 import java.util.function.BiConsumer;
 
@@ -20,6 +21,7 @@ public final class FluidTimeLimit {
     private static int serverTick = -1;
     private static long used;
     private static int steps;
+    private static boolean stopped;
     /** Ticks in which some steps had to wait, for /immersive_nature stats. */
     public static int fullTicks;
 
@@ -27,7 +29,7 @@ public final class FluidTimeLimit {
     }
 
     /** Runs the flow steps of a world that are due: "run" makes at most as many of them as it is given. */
-    public static <T> void run(ServerLevel level, int max, BiConsumer<BlockPos, T> step, Runner<T> run) {
+    public static void run(ServerLevel level, int max, BiConsumer<BlockPos, Fluid> step, Runner run) {
         int tick = level.getServer().getTickCount();
         if (tick != serverTick) {
             serverTick = tick;
@@ -36,14 +38,21 @@ public final class FluidTimeLimit {
         long limit = FiniteFluids.timeLimitMs * 1_000_000L;
         int most = limit == 0 ? max : (int) Math.min(max, Math.max(MIN_STEPS, (limit - used) / stepNanos));
         steps = 0;
+        stopped = false;
         long start = System.nanoTime();
         run.steps(most, (pos, fluid) -> {
+            // steps that suddenly cost much more than those before (a dam breaks, an option was changed): the rest waits
+            if (!stopped && limit != 0 && steps >= MIN_STEPS && (steps & 7) == 0 && used + System.nanoTime() - start > limit) stopped = true;
+            if (stopped) {
+                level.scheduleTick(pos, fluid, 1);
+                return;
+            }
             steps++;
             step.accept(pos, fluid);
         });
         long time = System.nanoTime() - start;
         used += time;
-        if (steps == most) fullTicks++;
+        if (stopped || steps == most) fullTicks++;
         if (steps >= 16) {
             double cost = (double) time / steps;
             stepNanos += (cost - stepNanos) * (cost > stepNanos ? 0.3 : 0.1); // dearer steps count at once
@@ -52,7 +61,7 @@ public final class FluidTimeLimit {
 
     /** The queue of the world. */
     @FunctionalInterface
-    public interface Runner<T> {
-        void steps(int most, BiConsumer<BlockPos, T> step);
+    public interface Runner {
+        void steps(int most, BiConsumer<BlockPos, Fluid> step);
     }
 }

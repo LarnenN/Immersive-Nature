@@ -555,7 +555,7 @@ public class CommonConfigs {
     // ---------------------------------------------------------------- moving old defaults to new ones
 
     /** The version of the default values; raise it when a default changes and add the change to migrate(). */
-    private static final int CURRENT_CONFIG_VERSION = 2;
+    private static final int CURRENT_CONFIG_VERSION = 3;
 
     /**
      * An options file from an older Immersive Nature: options that still have their old default get the new default,
@@ -582,6 +582,11 @@ public class CommonConfigs {
                     "minecraft:grass_block,minecraft:mud,0.002",
                     "minecraft:dirt,minecraft:mud,0.05",
                     "minecraft:coarse_dirt,minecraft:mud,0.02"));
+        }
+        if (version < 3) {
+            // 2.4.0: faster water, time_limit_ms keeps it from slowing the server down
+            replaceIfOld(config, "fluids.general.water_tick_delay", 16, 10);
+            replaceIfOld(config, "fluids.general.tick_delay_spread", 8, 5);
         }
         if (version != CURRENT_CONFIG_VERSION) {
             config.set("config_version", CURRENT_CONFIG_VERSION);
@@ -665,7 +670,7 @@ public class CommonConfigs {
         integer(b, "water_tick_delay", "Ticks between water flow steps (1 = every tick, the fastest)", FiniteFluids.waterTickDelay, 1, 255, v -> FiniteFluids.waterTickDelay = v);
         integer(b, "lava_tick_delay", "Ticks between lava flow steps", FiniteFluids.lavaTickDelay, 1, 255, v -> FiniteFluids.lavaTickDelay = v);
         integer(b, "lava_nether_tick_delay", "Ticks between lava flow steps in the Nether", FiniteFluids.lavaNetherTickDelay, 1, 255, v -> FiniteFluids.lavaNetherTickDelay = v);
-        integer(b, "tick_delay_spread", "Every flow step comes up to this many ticks earlier than the flow delay says, at random, so fluids don't all move at once (delay 16 and spread 8 = 8 to 16 ticks). Keep it below the flow delay", FiniteFluids.tickDelaySpread, 0, 255, v -> FiniteFluids.tickDelaySpread = v);
+        integer(b, "tick_delay_spread", "Every flow step of water comes up to this many ticks earlier than water_tick_delay says, at random, so that water doesn't all move at once (delay 10 and spread 5 = 5 to 10 ticks). Keep it below water_tick_delay", FiniteFluids.tickDelaySpread, 0, 255, v -> FiniteFluids.tickDelaySpread = v);
         integer(b, "time_limit_ms", "At most this many milliseconds of every server tick (a tick has 50) go to flowing water and lava. The rest of the flow waits for the next ticks: a big flood flows slower instead of making the server lag. 0 = no limit", FiniteFluids.timeLimitMs, 0, 50, v -> FiniteFluids.timeLimitMs = v);
         integer(b, "random_tick_leveling_distance", "How far random ticks look to level out uneven water surfaces", FiniteFluids.randomTickLevelingDistance, 0, 64, v -> FiniteFluids.randomTickLevelingDistance = v);
         integer(b, "player_block_distance_for_flowing", "Fluids only flow within this many blocks of a player (0 = everywhere)", FiniteFluids.playerBlockDistanceForFlowing, 0, 512, v -> FiniteFluids.playerBlockDistanceForFlowing = v);
@@ -864,7 +869,7 @@ public class CommonConfigs {
         public static int waterFlowDistance = 4;
         public static int lavaFlowDistance = 2;
         public static int lavaNetherFlowDistance = 4;
-        public static int waterTickDelay = 16;
+        public static int waterTickDelay = 10;
         public static int lavaTickDelay = 15;
         public static int lavaNetherTickDelay = 5;
         public static int randomTickLevelingDistance = 32;
@@ -884,7 +889,7 @@ public class CommonConfigs {
         public static float displacementDepthMultiplier = 1.0F;
         public static DisplacementSounds displacementSounds = DisplacementSounds.BOTH;
         public static float flowSoundChance = 0.15F;
-        public static int tickDelaySpread = 8;
+        public static int tickDelaySpread = 5;
         public static int timeLimitMs = 10;
         public static CreateWaterWheelMode create_waterWheelMode = CreateWaterWheelMode.REQUIRE_FLOW_OR_RIVER;
         public static boolean create_infinitePipes = false;

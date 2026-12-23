@@ -84,9 +84,7 @@ public abstract class MixinLavaFluid extends FlowingFluid {
          int value = Mth.clamp(
             FFFluidUtils.dimensionEvaporatesWaterVanilla(level) ? FiniteFluids.lavaNetherTickDelay : FiniteFluids.lavaTickDelay, 1, 255
          );
-         if (FiniteFluids.tickDelaySpread > 0) {
-            value -= random.nextInt(FiniteFluids.tickDelaySpread + 1);
-         }
+         value -= random.nextInt(9); // up to 8 ticks earlier, so that lava doesn't all move at once
 
          cir.setReturnValue(value);
       }
