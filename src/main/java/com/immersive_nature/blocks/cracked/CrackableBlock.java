@@ -48,7 +48,7 @@ public class CrackableBlock extends CrackedBlock {
 
     @Override
     public void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
-        level.updateNeighborsAt(pos, this);
+        this.tellStonesAround(level, pos);
     }
 
 }

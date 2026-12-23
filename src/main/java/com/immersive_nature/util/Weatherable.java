@@ -1,10 +1,12 @@
 package com.immersive_nature.util;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 
@@ -68,13 +70,26 @@ public interface Weatherable {
                 var wantedState = WeatherAgents.around(serverLevel, pos) && this.shouldWeather(state, pos, serverLevel)
                         ? WeatheringState.TRUE : WeatheringState.FALSE;
                 if (state.getValue(WEATHERABLE) != wantedState) {
-                    //update weathering state
-                    NatureSaves.nature(serverLevel, () -> serverLevel.setBlock(pos, state.setValue(WEATHERABLE, wantedState), 2));
+                    // update weathering state; nobody can see it, so the blocks around are not told: observers would fire
+                    NatureSaves.nature(serverLevel, () -> serverLevel.setBlock(pos, state.setValue(WEATHERABLE, wantedState), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE));
                     //schedule block event in 1 tick
                     if(wantedState==WeatheringState.TRUE) {
                         level.scheduleTick(pos, state.getBlock(), 1);
                     }
                 }
+            }
+        }
+    }
+
+    /**
+     * Call this with the scheduled tick: a stone that began to weather tells the stones around it, they may begin now
+     * too. Nothing else is told: a piston waiting for an update would move.
+     */
+    default void tellStonesAround(ServerLevel level, BlockPos pos) {
+        for (Direction direction : Direction.values()) {
+            BlockPos side = pos.relative(direction);
+            if (level.getBlockState(side).getBlock() instanceof Weatherable) {
+                level.neighborChanged(side, (Block) this, pos);
             }
         }
     }

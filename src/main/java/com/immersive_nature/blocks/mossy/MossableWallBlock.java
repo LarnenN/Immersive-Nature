@@ -59,6 +59,6 @@ public class MossableWallBlock extends MossyWallBlock {
 
     @Override
     public void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
-        level.updateNeighborsAt(pos, this);
+        this.tellStonesAround(level, pos);
     }
 }
