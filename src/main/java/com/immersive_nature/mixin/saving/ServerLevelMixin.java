@@ -1,5 +1,6 @@
 package com.immersive_nature.mixin.saving;
 
+import com.immersive_nature.fluids.FluidTimeLimit;
 import com.immersive_nature.util.NatureSaves;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
@@ -39,7 +40,7 @@ public abstract class ServerLevelMixin implements NatureSaves.World {
     private void immersiveNature$fluidTicks(LevelTicks<?> ticks, long time, int max, BiConsumer<BlockPos, ?> ticker, Operation<Void> original) {
         ServerLevel level = (ServerLevel) (Object) this;
         if (ticks == level.getFluidTicks()) {
-            NatureSaves.nature(level, () -> original.call(ticks, time, max, ticker));
+            NatureSaves.nature(level, () -> FluidTimeLimit.run(level, max, ticker, (most, step) -> original.call(ticks, time, most, step)));
         } else {
             original.call(ticks, time, max, ticker);
         }

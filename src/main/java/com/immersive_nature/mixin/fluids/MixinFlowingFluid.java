@@ -105,6 +105,12 @@ public abstract class MixinFlowingFluid extends Fluid {
             return;
          }
 
+         // the game gives water its random tick twice, through its block and as a fluid, the second time still with the level
+         // it had before the first: if a level was moved away then, moving it once more would make water out of nothing
+         if (com.immersive_nature.util.TickingChunk.fluid(level, pos) != state) {
+            return;
+         }
+
          int amountLess = amount - 1;
          Direction randomDirection = Plane.HORIZONTAL.getRandomDirection(level.getRandom());
          BiConsumer<MutableBlockPos, MutableBlockPos> move;
@@ -256,7 +262,8 @@ public abstract class MixinFlowingFluid extends Fluid {
                return;
             }
 
-            if (fluidState.getAmount() == 8 && thisState.liquid()) {
+            // (what is left here now, not what was here before the step: else the water added here would be overwritten below)
+            if (remainingAmount == 8 && thisState.liquid()) {
                BlockPos abovePos = blockPos.above();
                BlockState above = level.getBlockState(abovePos);
                if (above.liquid()) {
