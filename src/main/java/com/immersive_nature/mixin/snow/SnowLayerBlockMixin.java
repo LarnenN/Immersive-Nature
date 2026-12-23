@@ -7,6 +7,7 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
@@ -63,6 +64,13 @@ public class SnowLayerBlockMixin extends Block implements SnowVariant {
 
 	public SnowLayerBlockMixin(Block.Properties properties) {
 		super(properties);
+	}
+
+	/** Eight layers are a full box to walk on here, but redstone goes on seeing snow as it does without the mod: no solid block. */
+	@ModifyArg(method = "<init>", at = @At(value = "INVOKE",
+			target = "Lnet/minecraft/world/level/block/Block;<init>(Lnet/minecraft/world/level/block/state/BlockBehaviour$Properties;)V"))
+	private static Properties immersiveNature$noRedstone(Properties properties) {
+		return properties.isRedstoneConductor((state, level, pos) -> false);
 	}
 
 	@Inject(method = "getCollisionShape", at = @At("HEAD"), cancellable = true)

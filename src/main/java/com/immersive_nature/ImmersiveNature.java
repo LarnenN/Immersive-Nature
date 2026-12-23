@@ -112,7 +112,10 @@ public class ImmersiveNature {
         }
 
         SeasonalAnimals.init();
-        MinecraftForge.EVENT_BUS.addListener((TagsUpdatedEvent e) -> Climate.clearBiomeCaches());
+        MinecraftForge.EVENT_BUS.addListener((TagsUpdatedEvent e) -> {
+            Climate.clearBiomeCaches();
+            com.immersive_nature.util.WeatherAgents.forget();
+        });
         // water bottles put fire out, punching fire hurts, burning arrows light fires
         FireEvents.init();
         // /immersive_nature config: every option of the config file, changed in game

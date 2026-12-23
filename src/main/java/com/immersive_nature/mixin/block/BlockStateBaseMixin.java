@@ -2,6 +2,7 @@ package com.immersive_nature.mixin.block;
 
 import com.immersive_nature.blocks.cracked.Crackable;
 import com.immersive_nature.snow.block.WaterLoggableSnowVariant;
+import com.immersive_nature.util.WeatherAgents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
@@ -26,7 +27,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(BlockBehaviour.BlockStateBase.class)
-public abstract class BlockStateBaseMixin {
+public abstract class BlockStateBaseMixin implements WeatherAgents.Known {
 
     // cracking next to air
     @Shadow
@@ -58,6 +59,20 @@ public abstract class BlockStateBaseMixin {
      */
     @Unique
     private boolean immersiveNature$onlyIgnites;
+
+    /** Whether this block makes stones next to it weather (WeatherAgents). */
+    @Unique
+    private byte immersiveNature$weatherAgent;
+
+    @Override
+    public byte immersiveNature$weatherAgent() {
+        return immersiveNature$weatherAgent;
+    }
+
+    @Override
+    public void immersiveNature$weatherAgent(byte answer) {
+        immersiveNature$weatherAgent = answer;
+    }
 
     @Inject(method = "initCache", at = @At("TAIL"))
     private void immersiveNature$airCrackTicks(CallbackInfo ci) {

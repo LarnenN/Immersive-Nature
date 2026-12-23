@@ -264,22 +264,15 @@ public final class Climate {
 
     /** Cold enough for snow and frost here in the current season. */
     public static boolean isCold(LevelReader level, BlockPos pos, Holder<Biome> biome) {
-        if (level instanceof Level l && l.dimensionType().ultraWarm()) {
-            return false;
+        if (level instanceof Level l) {
+            if (l.dimensionType().ultraWarm()) {
+                return false;
+            }
+            if (com.immersive_nature.util.TickingChunk.onTickThread(l)) {
+                return seasonalCold(l, pos, biome);
+            }
         }
-        // in a chunk tick the same block is often asked about again (Serene Seasons' temperature is one of the most
-        // expensive parts of these ticks): the answer of this chunk tick is kept
-        com.immersive_nature.util.TickingChunk.Memo memo = com.immersive_nature.util.TickingChunk.coldMemo(level);
-        if (memo == null) {
-            return SeasonHooks.coldEnoughToSnowSeasonal(level, biome, pos);
-        }
-        long p = pos.asLong();
-        Object known = memo.get(p, biome);
-        if (known == null) {
-            known = level instanceof Level l ? seasonalCold(l, pos, biome) : SeasonHooks.coldEnoughToSnowSeasonal(level, biome, pos);
-            memo.put(p, biome, known);
-        }
-        return (Boolean) known;
+        return SeasonHooks.coldEnoughToSnowSeasonal(level, biome, pos);
     }
 
     /**

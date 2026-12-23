@@ -73,7 +73,7 @@ public final class LavaMeetsWater {
         if (!(waterBefore.getBlock() instanceof LiquidBlock)) return;
         int left = waterBefore.getFluidState().getAmount() - 1;
         if (left <= 0) return;
-        var placed = FFFluidUtils.placeConnectedFluidAmountAndPlaceActionCanIgnoreStart(
+        var placed = ConnectedFluid.findRoom(
                 level, pos, left, Fluids.WATER, 40, true, false, List.of(pos), false);
         if (placed.second() != null) placed.second().run();
     }

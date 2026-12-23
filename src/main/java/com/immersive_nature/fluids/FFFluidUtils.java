@@ -5,13 +5,12 @@ import com.immersive_nature.configs.CommonConfigs.FiniteFluids;
 import com.google.common.collect.Collections2;
 import it.unimi.dsi.fastutil.Pair;
 import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.function.Consumer;
 import java.util.function.Predicate;
-import java.util.stream.IntStream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
@@ -28,8 +27,10 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.BucketPickup;
+import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.LiquidBlockContainer;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
@@ -37,6 +38,10 @@ import net.minecraft.world.level.material.FlowingFluid;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.level.material.LavaFluid;
+import net.minecraft.world.level.material.WaterFluid;
+import net.minecraft.world.level.redstone.NeighborUpdater;
+import net.minecraftforge.event.ForgeEventFactory;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -102,6 +107,68 @@ public class FFFluidUtils {
       return getStateForFluidByAmount(fluid, amount).createLegacyBlock();
    }
 
+   private static final Direction[] SHAPE_ORDER = {Direction.WEST, Direction.EAST, Direction.NORTH, Direction.SOUTH, Direction.DOWN, Direction.UP};
+
+   /**
+    * Immersive Nature: only the level of water or lava changes here (it comes into air, gets higher or lower, or is
+    * gone), on the server. Blocks that only hold a fluid and blocks it washes away are not meant.
+    */
+   public static boolean isLevelChange(LevelAccessor level, BlockState was, Fluid fluid) {
+      return level instanceof ServerLevel server
+         && !server.captureBlockSnapshots
+         && (fluid instanceof WaterFluid || fluid instanceof LavaFluid)
+         && (was.isAir() || was.getBlock() instanceof LiquidBlock && was.getFluidState().getType().isSame(fluid));
+   }
+
+   /**
+    * Immersive Nature: does what level.setBlock(pos, now, 3) does, for a change of the level only (isLevelChange). These
+    * are half the price of a water step, most of it telling the blocks around. The same fluid around is told to flow on
+    * once and directly here: Minecraft tells it twice through its block, and the second time changes nothing. Every
+    * other block around hears of the change as always.
+    */
+   public static boolean changeLevel(ServerLevel level, BlockPos changed, BlockState was, BlockState now) {
+      BlockPos pos = changed.immutable();
+      // these flags are what a piston uses too: without the mark the fluid taken away here would be pushed aside
+      boolean maneuvering = FlowingFluids.isManeuveringFluids;
+      FlowingFluids.isManeuveringFluids = true;
+      try {
+         if (!level.setBlock(pos, now, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE)) {
+            return false;
+         }
+      } finally {
+         FlowingFluids.isManeuveringFluids = maneuvering;
+      }
+      if (level.getBlockState(pos) != now) {
+         return true; // it turned into something else at once (lava into stone...), which told the blocks around itself
+      }
+
+      BlockState wet = now.isAir() ? was : now;
+      Block liquid = wet.getBlock();
+      // (a rule of a mod or data pack could let the fluid react to itself or to air: then it is told as always, too)
+      boolean onlyFlows = !FluidTriggers.mayInteract(wet.getFluidState(), now);
+      ForgeEventFactory.onNeighborNotify(level, pos, now, EnumSet.allOf(Direction.class), false);
+      MutableBlockPos side = new MutableBlockPos();
+      int others = 0;
+      for (Direction direction : NeighborUpdater.UPDATE_ORDER) {
+         BlockState state = level.getBlockState(side.setWithOffset(pos, direction));
+         if (onlyFlows && state.getBlock() == liquid) {
+            Fluid around = state.getFluidState().getType();
+            level.scheduleTick(side.immutable(), around, around.getTickDelay(level));
+         } else if (!state.isAir()) {
+            others |= 1 << direction.ordinal();
+            level.neighborChanged(side.immutable(), was.getBlock(), pos);
+         }
+      }
+      if (others != 0) {
+         for (Direction direction : SHAPE_ORDER) {
+            if ((others & 1 << direction.ordinal()) != 0) {
+               level.neighborShapeChanged(direction.getOpposite(), now, pos.relative(direction), pos, Block.UPDATE_CLIENTS, 511);
+            }
+         }
+      }
+      return true;
+   }
+
    public static boolean setFluidStateAtPosToNewAmount(LevelAccessor levelAccessor, BlockPos pos, Fluid fluid, int newAmount) {
       if (newAmount < 1) {
          return removeAllFluidAtPos(levelAccessor, pos, fluid);
@@ -122,11 +189,16 @@ public class FFFluidUtils {
             }
          }
 
+         BlockState now = getStateForFluidByAmount(fluid, newAmount).createLegacyBlock();
+         if (isLevelChange(levelAccessor, blockState, fluid)) {
+            return changeLevel((ServerLevel)levelAccessor, pos, blockState, now);
+         }
+
          if (!blockState.isAir() && fluid instanceof FlowingFluid flowingFluid) {
             flowingFluid.beforeDestroyingBlock(levelAccessor, pos, blockState);
          }
 
-         return levelAccessor.setBlock(pos, getStateForFluidByAmount(fluid, newAmount).createLegacyBlock(), 3);
+         return levelAccessor.setBlock(pos, now, 3);
       }
    }
 
@@ -136,6 +208,10 @@ public class FFFluidUtils {
          bucketPickup.pickupBlock(levelAccessor, pos, blockState);
          return true;
       } else {
+         if (isLevelChange(levelAccessor, blockState, fluid)) {
+            return changeLevel((ServerLevel)levelAccessor, pos, blockState, Blocks.AIR.defaultBlockState());
+         }
+
          if (!blockState.isAir() && fluid instanceof FlowingFluid flowingFluid) {
             flowingFluid.beforeDestroyingBlock(levelAccessor, pos, blockState);
          }
@@ -291,106 +367,9 @@ public class FFFluidUtils {
             if (notifyListeners) {
                notifyListeners(levelAccessor, blockPos, Direction.DOWN, fluid, false);
             }
-         }) : placeConnectedFluidAmountAndPlaceActionCanIgnoreStart(levelAccessor, blockPos, amountToPlace, fluid, depth, doUp, doDown, null, notifyListeners);
+         }) : ConnectedFluid.findRoom(levelAccessor, blockPos, amountToPlace, fluid, depth, doUp, doDown, null, notifyListeners);
       } else {
          return Pair.of(amountToPlace, null);
-      }
-   }
-
-   @NotNull
-   public static Pair<Integer, Runnable> placeConnectedFluidAmountAndPlaceActionCanIgnoreStart(
-      LevelAccessor levelAccessor,
-      BlockPos blockPos,
-      int amountToPlace,
-      FlowingFluid fluid,
-      int depth,
-      boolean doUp,
-      boolean doDown,
-      @Nullable List<BlockPos> ignore,
-      boolean notifyListeners
-   ) {
-      List<BlockPos> toCheck = new ArrayList<>();
-      // Immersive Nature: positions as numbers in a fast set instead of BlockPos objects in a HashSet (same positions)
-      it.unimi.dsi.fastutil.longs.LongOpenHashSet seen = new it.unimi.dsi.fastutil.longs.LongOpenHashSet();
-      List<Direction> dirs = new ArrayList<>();
-      toCheck.add(blockPos);
-      if (ignore != null) {
-         for (BlockPos ignored : ignore) {
-            seen.add(ignored.asLong());
-         }
-      }
-
-      Consumer<BlockPos> addSurroundingPositions = blockPos1 -> {
-         for (Direction direction : getCardinalsShuffle(levelAccessor.getRandom())) {
-            BlockPos offset = blockPos1.relative(direction);
-            if (seen.add(offset.asLong())) {
-               toCheck.add(offset);
-               if (notifyListeners) {
-                  dirs.add(direction);
-               }
-            }
-         }
-
-         if (doUp) {
-            BlockPos up = blockPos1.above();
-            if (seen.add(up.asLong())) {
-               toCheck.add(up);
-               if (notifyListeners) {
-                  dirs.add(Direction.UP);
-               }
-            }
-         }
-
-         if (doDown) {
-            BlockPos down = blockPos1.below();
-            if (seen.add(down.asLong())) {
-               toCheck.add(down);
-               if (notifyListeners) {
-                  dirs.add(Direction.DOWN);
-               }
-            }
-         }
-      };
-      addSurroundingPositions.accept(blockPos);
-      List<Runnable> onSuccessPlacers = new ArrayList<>();
-      int amountLeftToPlace = amountToPlace;
-
-      int i;
-      for (i = ignore != null && ignore.contains(blockPos) ? 1 : 0; i < toCheck.size(); i++) {
-         BlockPos pos = toCheck.get(i);
-         if (toCheck.size() > depth) {
-            break;
-         }
-
-         FluidState state = levelAccessor.getFluidState(pos);
-         if (fluid.isSame(state.getType()) || state.isEmpty() && levelAccessor.getBlockState(pos).isAir()) {
-            int space = 8 - state.getAmount();
-            if (space > 0) {
-               if (space >= amountLeftToPlace) {
-                  int newAmount = state.getAmount() + amountLeftToPlace;
-                  onSuccessPlacers.add(() -> setFluidStateAtPosToNewAmount(levelAccessor, pos, fluid, newAmount));
-                  amountLeftToPlace = 0;
-                  break;
-               }
-
-               onSuccessPlacers.add(() -> setFluidStateAtPosToNewAmount(levelAccessor, pos, fluid, 8));
-               amountLeftToPlace -= space;
-            }
-
-            addSurroundingPositions.accept(pos);
-         }
-      }
-
-      if (amountLeftToPlace == amountToPlace) {
-         return Pair.of(amountToPlace, null);
-      } else {
-         int finalI = i;
-         return Pair.of(amountLeftToPlace, (Runnable)() -> {
-            onSuccessPlacers.forEach(Runnable::run);
-            if (notifyListeners) {
-               IntStream.range(0, Math.min(finalI, toCheck.size() - 1)).forEach(j -> notifyListeners(levelAccessor, toCheck.get(j), dirs.get(j), fluid, false));
-            }
-         });
       }
    }
 
@@ -578,7 +557,7 @@ public class FFFluidUtils {
          }
       }
 
-      Pair<Integer, Runnable> result = placeConnectedFluidAmountAndPlaceActionCanIgnoreStart(
+      Pair<Integer, Runnable> result = ConnectedFluid.findRoom(
          level, pos, amountRemaining, flowSource, (int)(200.0F * FiniteFluids.displacementDepthMultiplier), true, true, positionsToIgnore, false
       );
       if ((Integer)result.first() < amountRemaining) {

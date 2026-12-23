@@ -68,30 +68,19 @@ public abstract class ServerLevelChunkTickMixin implements TickingChunk.Holder {
         return biomes;
     }
 
-    /** The thread ticking the chunk (the server thread), and the answers kept during its tick (TickingChunk.Memo). */
+    /** The thread ticking the chunk (the server thread). */
     @Unique
     private Thread immersiveNature$tickThread;
-    @Unique
-    private final TickingChunk.Memo immersiveNature$biomeMemo = new TickingChunk.Memo();
-    @Unique
-    private final TickingChunk.Memo immersiveNature$coldMemo = new TickingChunk.Memo();
 
     @Override
-    public TickingChunk.Memo immersiveNature$biomeMemo() {
-        return Thread.currentThread() == this.immersiveNature$tickThread ? this.immersiveNature$biomeMemo : null;
-    }
-
-    @Override
-    public TickingChunk.Memo immersiveNature$coldMemo() {
-        return Thread.currentThread() == this.immersiveNature$tickThread ? this.immersiveNature$coldMemo : null;
+    public boolean immersiveNature$onTickThread() {
+        return Thread.currentThread() == this.immersiveNature$tickThread;
     }
 
     @Inject(method = "tickChunk", at = @At("HEAD"))
     private void immersiveNature$chunkTickStart(LevelChunk chunk, int randomTickSpeed, CallbackInfo ci) {
         this.immersiveNature$chunkTickStart = Stats.start();
         this.immersiveNature$tickingChunk = chunk;
-        this.immersiveNature$biomeMemo.clear();
-        this.immersiveNature$coldMemo.clear();
         this.immersiveNature$tickThread = Thread.currentThread();
     }
 
@@ -179,8 +168,6 @@ public abstract class ServerLevelChunkTickMixin implements TickingChunk.Holder {
         p.pop();
         this.immersiveNature$tickingChunk = null;
         this.immersiveNature$tickThread = null;
-        this.immersiveNature$biomeMemo.clear();
-        this.immersiveNature$coldMemo.clear();
         Stats.end(Stats.Part.CHUNK_RANDOM_TICKS, this.immersiveNature$chunkTickStart);
     }
 }
