@@ -258,10 +258,8 @@ public final class ConfigCommand {
             source.sendFailure(Component.translatable(KEY + "invalid", input, path, allowedOrType(option)));
             return 0;
         }
-        option.value.set(value);
-        option.value.save();
         // snow and fluids take the new value now, and the players get the changed config
-        CommonConfigs.bake();
+        CommonConfigs.SERVER_SPEC.change(option.value, value);
         CommonConfigs.SERVER_SPEC.sendToAllPlayers();
         source.sendSuccess(() -> Component.translatable(KEY + "set", path, format(option.value.get())), true);
         return 1;
