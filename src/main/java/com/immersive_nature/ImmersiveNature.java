@@ -22,6 +22,7 @@ import com.immersive_nature.seasons.SeasonalAnimals;
 import com.immersive_nature.snow.SnowRules;
 import com.immersive_nature.snow.memory.SnowMemory;
 import com.immersive_nature.trees.Trees;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.TagsUpdatedEvent;
@@ -32,6 +33,7 @@ import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import net.minecraftforge.fml.loading.FMLEnvironment;
 import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraftforge.registries.MissingMappingsEvent;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -127,6 +129,21 @@ public class ImmersiveNature {
         com.immersive_nature.events.NatureTick.init();
         // chunks in which only nature changed something are written to the disk less often
         com.immersive_nature.util.NatureSaves.init();
+        MinecraftForge.EVENT_BUS.addListener(ImmersiveNature::onMissingItems);
+    }
+
+    /**
+     * The flower crown and the ice sickle are in the addon Immersive Nature: Ethereal (deco) since 2.5.0, it takes them
+     * over in worlds from before. Without the addon they are gone, but the world opens: Forge would stop and ask first.
+     */
+    private static void onMissingItems(MissingMappingsEvent event) {
+        if (ModList.get().isLoaded("immersive_nature_ethereal")) return;
+        for (var item : event.getMappings(Registries.ITEM, MOD_ID)) {
+            String name = item.getKey().getPath();
+            if (!name.equals("flower_crown") && !name.equals("ice_sickle")) continue;
+            LOGGER.warn("{} is now in the addon Immersive Nature: Ethereal (deco). Without it this item disappears from the world", item.getKey());
+            item.ignore();
+        }
     }
 
     private static void setup() {

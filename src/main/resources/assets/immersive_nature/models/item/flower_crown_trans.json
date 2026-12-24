@@ -1,6 +1,0 @@
-{
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "immersive_nature:item/flower_crown_trans"
-  }
-}

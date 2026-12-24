@@ -3,8 +3,6 @@ package com.immersive_nature.reg;
 import com.immersive_nature.ImmersiveNature;
 import com.immersive_nature.blocks.LeafPileBlock;
 import com.immersive_nature.items.*;
-import com.immersive_nature.items.materials.FlowerCrownMaterial;
-import com.immersive_nature.items.materials.IcicleToolMaterial;
 import com.immersive_nature.trees.Leaves;
 import com.immersive_nature.trees.Wood;
 import net.minecraftforge.registries.ForgeRegistries;
@@ -68,10 +66,6 @@ public class ModItems {
     public static final Supplier<Item> OAK_FLOWERS = regItem("oak_flowers", () ->
             new AzaleaFlowersItem(new Item.Properties().food(ModFoods.AZALEA_FLOWER), com.immersive_nature.util.Flowering.OAK));
 
-    public static final Supplier<Item> FLOWER_CROWN = regItem("flower_crown", () ->
-            new FlowerCrownItem(FlowerCrownMaterial.INSTANCE, ArmorItem.Type.HELMET,
-                    new Item.Properties()));
-
     public static final Supplier<Item> MOSS_CLUMP = regItem("moss_clump", () ->
             new MossClumpItem(ModBlocks.MOSS.get(), new Item.Properties().food(ModFoods.MOSS_CLUMP)));
 
@@ -91,10 +85,6 @@ public class ModItems {
 
     public static final Supplier<Item> STEEL_WOOL = regItem("steel_wool", () ->
             new Item(new Item.Properties().defaultDurability(128)));
-
-    public static final Supplier<Item> ICE_SICKLE = regItem("ice_sickle", () ->
-            new SwordItem(IcicleToolMaterial.INSTANCE, 5, -1f,
-                    new Item.Properties()));
 
     public static final Supplier<Item> THIN_ICE_ITEM = regItem("thin_ice", () ->
             new ThinIceItem(ModBlocks.THIN_ICE.get(), new Item.Properties()));

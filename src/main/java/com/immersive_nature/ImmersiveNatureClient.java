@@ -2,10 +2,8 @@ package com.immersive_nature;
 
 import com.immersive_nature.blocks.LeafPileBlock;
 import com.immersive_nature.client.particles.EmberParticle;
-import com.immersive_nature.client.particles.LeafParticle;
 import com.immersive_nature.client.particles.NormalGravityParticle;
 import com.immersive_nature.dynamicpack.ClientDynamicResourcesHandler;
-import com.immersive_nature.items.FlowerCrownItem;
 import com.immersive_nature.reg.ModBlocks;
 import com.immersive_nature.reg.ModEntities;
 import com.immersive_nature.reg.ModItems;
@@ -28,7 +26,6 @@ import net.minecraft.client.particle.GlowParticle;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.SpriteSet;
 import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.world.item.Items;
@@ -120,9 +117,6 @@ public class ImmersiveNatureClient {
         registerRenderType(ModBlocks.TINTED_GLASS_PANE.get(), RenderType.translucent());
 
         registerRenderType(ModBlocks.HANGING_ROOTS_WALL.get(), RenderType.cutoutMipped());
-
-        ItemProperties.register(ModItems.FLOWER_CROWN.get(), ImmersiveNature.res("supporter"),
-            (stack, world, entity, s) -> FlowerCrownItem.getItemTextureIndex(stack));
     }
 
 
@@ -138,28 +132,6 @@ public class ImmersiveNatureClient {
         event.registerSpriteSet(ModParticles.MOSS.get(), NormalGravityParticle.Particle::new);
         event.registerSpriteSet(ModParticles.GRAVITY_AZALEA_FLOWER.get(), NormalGravityParticle.Particle::new);
         event.registerSpriteSet(ModParticles.GRAVITY_OAK_FLOWER.get(), NormalGravityParticle.Particle::new);
-
-        event.registerSpriteSet(ModParticles.AZALEA_FLOWER.get(), LeafParticle.SimpleLeafParticle::new);
-        event.registerSpriteSet(ModParticles.FLOWER_BEE.get(), LeafParticle.SimpleLeafParticle::new);
-        event.registerSpriteSet(ModParticles.FLOWER_JAR.get(), LeafParticle.SimpleLeafParticle::new);
-        event.registerSpriteSet(ModParticles.FLOWER_BOB.get(), LeafParticle.SimpleLeafParticle::new);
-
-        event.registerSpriteSet(ModParticles.FLOWER_ACE.get(), LeafParticle.SimpleLeafParticle::new);
-        event.registerSpriteSet(ModParticles.FLOWER_ARO.get(), LeafParticle.SimpleLeafParticle::new);
-        event.registerSpriteSet(ModParticles.FLOWER_BI.get(), LeafParticle.SimpleLeafParticle::new);
-        event.registerSpriteSet(ModParticles.FLOWER_ENBY.get(), LeafParticle.SimpleLeafParticle::new);
-        event.registerSpriteSet(ModParticles.FLOWER_GAY.get(), LeafParticle.SimpleLeafParticle::new);
-        event.registerSpriteSet(ModParticles.FLOWER_LESBIAN.get(), LeafParticle.SimpleLeafParticle::new);
-        event.registerSpriteSet(ModParticles.FLOWER_RAINBOW.get(), LeafParticle.SimpleLeafParticle::new);
-        event.registerSpriteSet(ModParticles.FLOWER_TRANS.get(), LeafParticle.SimpleLeafParticle::new);
-        event.registerSpriteSet(ModParticles.FLOWER_GENDERQUEER.get(), LeafParticle.SimpleLeafParticle::new);
-        event.registerSpriteSet(ModParticles.FLOWER_FLUID.get(), LeafParticle.SimpleLeafParticle::new);
-        event.registerSpriteSet(ModParticles.FLOWER_INTERSEX.get(), LeafParticle.SimpleLeafParticle::new);
-        event.registerSpriteSet(ModParticles.FLOWER_PAN.get(), LeafParticle.SimpleLeafParticle::new);
-
-        event.registerSpriteSet(ModParticles.FLOWER_FLAX.get(), LeafParticle.SimpleLeafParticle::new);
-        event.registerSpriteSet(ModParticles.FLOWER_NEKOMASTER.get(), LeafParticle.SimpleLeafParticle::new);
-        event.registerSpriteSet(ModParticles.FLOWER_AKASHII.get(), LeafParticle.SimpleLeafParticle::new);
     }
 
     private static class ScrapeRustFactory extends GlowParticle.ScrapeProvider {
