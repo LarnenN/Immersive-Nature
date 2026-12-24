@@ -1,5 +1,71 @@
 # Immersive Nature changelog
 
+## 2.4.0
+### Added
+- Icicles grow in winter. On clear cold days hanging icicles get longer, each to its own length (1 to 3 blocks), and leave 2 blocks of air below them. With water above the block they hang from they grow 4 times as fast, up to 8 blocks long and down to the ground (`ice.icicle_growth_speed`, `ice.icicle_max_length`).
+- Jade shows for how many more seconds a campfire burns in the present weather, and for how many seconds the fuel of an unlit one lasts.
+- `leaf_piles.leaf_piles_blacklist` takes the names of trees, for example `oak`, `fir` or `biomesoplenty:red_maple`: their leaves no longer make leaf piles. It also covers Dynamic Trees and the maple leaf piles Biomes O' Plenty puts into new chunks.
+- `fluids.general.time_limit_ms` (10): flowing water and lava take at most this many milliseconds of a server tick. The rest of a big flood flows on in the next ticks instead of making the server lag.
+- `performance.nature_save_minutes` (5): chunks in which only nature changed something (falling leaves, moss, snow, flowing water) are written to the disk at most once in 5 minutes instead of every 10 seconds. Chunks changed by players, mobs or machines are written as before.
+- More woods of other mods have a bark, for example the green, purple and red archwood of Ars Nouveau.
+
+### Changed
+- Water flows about 1.6 times as fast (`fluids.general.water_tick_delay` 16 → 10). Config files that still have the old default get the new one.
+- A campfire that runs out of fuel fades down to light 5 and leaves glowing ash.
+- Icicles melt from the tip up on warm days instead of crashing down.
+- `/immersive_nature config` only offers the 60 settings that are simple and safe to change while playing. All others are in the config file, and the command says so.
+- The config file can be edited while the game runs: a saved change works after 2-3 seconds. If the file has a mistake, the settings stay as they were and the log says what is wrong. If the game can't start because of a mistake in the file, it names the file and the mistake.
+- Soul campfires use the fuel settings of normal campfires.
+- The charred fence gate sounds like the other charred blocks.
+- The pack with the pictures the mod makes itself no longer shows up in the list of resource packs.
+- The jar is 29% smaller (1885 → 1345 KB).
+- Three items for rare mods changed: the jaboticaba bark of Nether's Exoticism has a new id, the cerulean bark of Nourished End and the pink `dyna` leaf pile of Pokécube Legends are gone.
+
+### Performance
+- No more freezes while exploring: at the edge of the loaded world snow and levelling water made the server wait for chunks that were not there yet.
+- A broken dam with 18,000 blocks of water takes 16 instead of 42 ms per server tick in our test, and no tick takes more than 50 ms any more.
+- A flow step of water costs about 15% less, with the same flow.
+- Redstone on stone and brick floors is as fast as on planks again (it took up to 3 times as long).
+- Coming back to a place that missed a lot of snow (teleport, portal): the snow is added over several ticks.
+- Icicles, frost, moss and silt are placed faster in new chunks.
+
+### Fixed
+- Water:
+  - Falling water was lost when it came into a block that had just drained, and sometimes water came out of nothing.
+  - Water that was not a full block multiplied when it froze.
+  - Create's pipes gather a bucket from connected water that is not full, and no longer delete the water that is already there when they pour.
+  - Animals nearly always needed water nearby to breed (90% instead of 10%).
+  - Thin ice: water ran out of it without end when a block next to it changed, buckets got water out of it for free, and it left water in the Nether. There it goes up in steam now.
+- Redstone works as without the mod, except for fulgurite and rusty blocks, which differ on purpose:
+  - Eight layers of snow carried a signal like a full block.
+  - Stones whose weathering had only just begun, which nobody can see, fired observers and moved pistons. Observers still fire at every change you can see (moss, cracks, sand, rust).
+- Snow, ice and fire:
+  - Frozen oceans froze and thawed over and over.
+  - Campfires got their burnt fuel back when their chunk was unloaded.
+  - Campfires burning down got darker than meant, and darker again with every `/reload`.
+  - Sandy farmland without support fell and left a second block behind. It falls as sandy dirt now, and the plant on it breaks off.
+- Config:
+  - Changes in the file were often missed while the game ran, and sometimes settings went back to their defaults. Several settings changed by command one after another could reset the file.
+  - A number in a list of the config stopped the game at the start, and an impossible id in `bark.generic_bark` wrote an error at every stripped log.
+  - Players who joined a server whose config file had a mistake kept their own settings.
+- Resource packs: the bark of logs with small, empty or broken textures was the pink and black missing texture, and packs with other oak leaf pile models took the models of the flowering oak leaf piles away.
+- The game kept a world you had left in memory.
+- Dynamic Trees: an error in the log about the roots of unknown trees.
+
+### Removed
+- 23 settings that did nothing, only broke things or that hardly anybody needs. With their default values nothing changes:
+  - moss and cracks: `interest_for_face`, `patchiness`, `immune_chance`, `needs_air`
+  - fire: `soul_campfire_start_fuel`, `soul_campfire_fuel_per_item`, `soul_campfire_max_fuel`
+  - snow: `fancy_snow_on_upper_slab`, `during_snowstorm`, `natural_melting`, `winter_only`, `weather_tick_slowness`
+  - water: `tick_delay_spread` (always half of `water_tick_delay` now), `player_block_distance_for_flowing`, `fast_biome_refill_at_sea_level_only`, `infinite_biome_non_consume_chance`, `default_sea_level_override`, `drowned_grass_uses_rules`
+  - performance: `share_block_shapes_all_mods`
+- The mod no longer shares equal block shapes to save memory: FerriteCore does this and more for the blocks of all mods, and we recommend installing it.
+
+### Code and licences
+- The parts that came from Moonlight Lib and Kiwi are gone: the trees of other mods with their leaf piles and barks, the config file, falling blocks and the data of snow-covered blocks are our own code now.
+- The authors and licences of everything inside the mod are in the jar (`LICENSE`).
+- About 1,300 lines of code less: unused code and small helper classes are gone.
+
 ## 2.3.0
 ### Added
 - Oak flowers and the oak flower pile, for Biomes O' Plenty's flowering oak (hidden when that mod is not installed). They do everything azalea flowers do:
