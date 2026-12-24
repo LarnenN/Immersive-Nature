@@ -6,7 +6,7 @@
 - Jade shows for how many more seconds a campfire burns in the present weather, and for how many seconds the fuel of an unlit one lasts.
 - `leaf_piles.leaf_piles_blacklist` takes the names of trees, for example `oak`, `fir` or `biomesoplenty:red_maple`: their leaves no longer make leaf piles. It also covers Dynamic Trees and the maple leaf piles Biomes O' Plenty puts into new chunks.
 - `fluids.general.time_limit_ms` (10): flowing water and lava take at most this many milliseconds of a server tick. The rest of a big flood flows on in the next ticks instead of making the server lag.
-- `performance.nature_save_minutes` (5): chunks in which only nature changed something (falling leaves, moss, snow, flowing water) are written to the disk at most once in 5 minutes instead of every 10 seconds. Chunks changed by players, mobs or machines are written as before.
+- `performance.nature_save_minutes` (5): chunks in which only nature changed something (falling leaves, moss, snow, flowing water) are written to the disk at most once in 5 minutes instead of every 10 seconds. Chunks changed by players, mobs or machines are written as before; only a crash can lose these few minutes of nature.
 - More woods of other mods have a bark, for example the green, purple and red archwood of Ars Nouveau.
 
 ### Changed
