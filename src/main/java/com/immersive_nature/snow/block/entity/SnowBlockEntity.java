@@ -4,9 +4,12 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
+import net.minecraft.network.Connection;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
@@ -15,7 +18,8 @@ import net.minecraftforge.client.model.data.ModelProperty;
 import com.immersive_nature.reg.ModSnow;
 import com.immersive_nature.snow.block.SnowVariant;
 
-public class SnowBlockEntity extends SyncedBlockEntity {
+/** The block or plant that stands in the snow: snow layers on a plant, stairs or a fence with snow on them. */
+public class SnowBlockEntity extends BlockEntity {
 
 	public static class Options {
 		public boolean renderOverlay;
@@ -63,14 +67,36 @@ public class SnowBlockEntity extends SyncedBlockEntity {
 				onStateChanged();
 			}
 			if (update) {
-				if (level.isClientSide) {
-					level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 11);
-				} else {
-					refresh();
-				}
+				saveAndShow();
 			}
 		}
 		return true;
+	}
+
+	/** Something in the snow is different now: it is saved, and everyone around sees it. */
+	public void saveAndShow() {
+		if (level == null) return;
+		setChanged();
+		level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_ALL_IMMEDIATE);
+	}
+
+	/** what a player gets with a new chunk */
+	@Override
+	public CompoundTag getUpdateTag() {
+		CompoundTag data = new CompoundTag();
+		saveState(data);
+		return data;
+	}
+
+	/** what the players get who look at the block when it changes */
+	@Override
+	public ClientboundBlockEntityDataPacket getUpdatePacket() {
+		return ClientboundBlockEntityDataPacket.create(this);
+	}
+
+	@Override
+	public void onDataPacket(Connection server, ClientboundBlockEntityDataPacket packet) {
+		if (packet.getTag() != null) loadState(packet.getTag(), true);
 	}
 
 	@Override
@@ -79,11 +105,7 @@ public class SnowBlockEntity extends SyncedBlockEntity {
 		loadState(compound, false);
 	}
 
-	@Override
-	protected void readPacketData(CompoundTag data) {
-		loadState(data, true);
-	}
-
+	/** @param network the block is in sight and has to be drawn again */
 	public void loadState(CompoundTag data, boolean network) {
 		boolean changed = false;
 		if (data.contains("RO")) {
@@ -102,11 +124,11 @@ public class SnowBlockEntity extends SyncedBlockEntity {
 			changed |= setContainedState(NbtUtils.readBlockState(BuiltInRegistries.BLOCK.asLookup(), data.getCompound("State")), network);
 		}
 		if (changed && network) {
-			refresh();
+			saveAndShow();
 		}
 	}
 
-	public void saveState(CompoundTag data, boolean network) {
+	public void saveState(CompoundTag data) {
 		if (getContainedState() == getContainedState().getBlock().defaultBlockState()) {
 			data.putString("Block", BuiltInRegistries.BLOCK.getKey(getContainedState().getBlock()).toString());
 		} else {
@@ -120,13 +142,7 @@ public class SnowBlockEntity extends SyncedBlockEntity {
 	@Override
 	public void saveAdditional(CompoundTag compound) {
 		super.saveAdditional(compound);
-		saveState(compound, false);
-	}
-
-	@Override
-	protected CompoundTag writePacketData(CompoundTag data) {
-		saveState(data, true);
-		return data;
+		saveState(compound);
 	}
 
 	@Override

@@ -43,23 +43,18 @@ WORK OF OTHERS INSIDE IMMERSIVE NATURE
    License: MIT (text below). Modified.
    Location: com.immersive_nature.snow
 
-5. Kiwi, one class: com.immersive_nature.snow.block.entity.SyncedBlockEntity
-   Copyright (c) 2022 Snownee
-   https://github.com/Snownee/Kiwi
-   License: MIT (text below). Modified.
-
-6. MixinExtras, a library inside the jar
+5. MixinExtras, a library inside the jar
    Copyright (c) 2022-present LlamaLad7
    https://github.com/LlamaLad7/MixinExtras
    License: MIT (text below).
 
-7. The sound of cracking icicles
+6. The sound of cracking icicles
    Sound by InspectorJ found on freesound.org
    https://freesound.org/people/InspectorJ/sounds/416967/
    License: Creative Commons Attribution 3.0 Unported. Modified.
    https://creativecommons.org/licenses/by/3.0/legalcode
 
-The MIT License of 4, 5 and 6:
+The MIT License of 4 and 5:
 
    Permission is hereby granted, free of charge, to any person obtaining a copy
    of this software and associated documentation files (the "Software"), to deal

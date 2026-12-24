@@ -48,7 +48,7 @@ public class SnowSlabBlock extends Block implements WaterLoggableSnowVariant {
 		ItemStack stack = player.getItemInHand(handIn);
 		if (stack.isEmpty() && player.getOffhandItem().isEmpty()) {
 			snowTile.options.renderOverlay = !snowTile.options.renderOverlay;
-			snowTile.refresh();
+			snowTile.saveAndShow();
 			return InteractionResult.SUCCESS;
 		}
 		if (hit.getDirection() == Direction.UP && snowTile.getContainedState().getBlock().asItem() == stack.getItem() &&
