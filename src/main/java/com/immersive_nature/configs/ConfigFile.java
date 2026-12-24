@@ -30,10 +30,12 @@ import org.jetbrains.annotations.Nullable;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.attribute.BasicFileAttributes;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
 
@@ -102,7 +104,7 @@ public final class ConfigFile {
         try {
             now.load();
         } catch (ParsingException e) {
-            throw new IllegalStateException("The config file " + getFullPath() + " can't be read. Correct it or delete it", e);
+            throw new IllegalStateException("There is a mistake in the config file " + getFullPath() + " (" + e.getMessage() + "). Correct it or delete the file", e);
         }
         if (migration != null) migration.accept(now);
         spec.correct(now, (action, option, wrong, right) -> {
@@ -133,7 +135,7 @@ public final class ConfigFile {
 
     /** Sets an option, writes the file and uses the new value. */
     <T> void change(ForgeConfigSpec.ConfigValue<T> option, T value) {
-        if (file != null && !state().equals(known)) reread(); // what somebody wrote into the file just now must not get lost
+        if (file != null) reread(); // what somebody wrote into the file just now must not get lost
         option.set(value); // Forge opens its files so that this writes them too
         known = state();
         changed();
@@ -184,7 +186,6 @@ public final class ConfigFile {
         boolean finished = now.equals(seen); // else somebody may still be writing
         seen = now;
         if (!finished || now.equals(known) || file == null) return;
-        known = now;
         // the game asks for options all the time: they change between two ticks, not in the middle of one
         MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
         if (synced && server != null) server.execute(this::reread);
@@ -192,16 +193,21 @@ public final class ConfigFile {
         else reread();
     }
 
-    /** Reads the file again, unless it is empty or has a mistake: then the options stay as they are. */
+    /** Reads a changed file again, unless it is empty or has a mistake: then the options stay as they are. */
     private void reread() {
-        known = state();
+        String now = state();
+        if (now.equals(known)) return;
+        known = now;
         try {
             if (TomlFormat.instance().createParser().parse(getFullPath(), FileNotFoundAction.THROW_ERROR).isEmpty()) return;
-        } catch (RuntimeException e) {
+            file.load();
+        } catch (ParsingException e) {
             ImmersiveNature.LOGGER.warn("The config file {} has a mistake, the options stay as they were: {}", fileName, e.getMessage());
             return;
+        } catch (RuntimeException e) {
+            known = ""; // another program does not let go of the file yet: again at the next look
+            return;
         }
-        file.load();
         if (!spec.isCorrect(file)) {
             ImmersiveNature.LOGGER.warn("Config file {} is not correct. Correcting", fileName);
             ConfigFileTypeHandler.backUpConfig(file);
@@ -217,22 +223,22 @@ public final class ConfigFile {
     // --------------------------------------------------------------------------------------------- server and players
 
     private void onPlayerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
-        if (event.getEntity() instanceof ServerPlayer player) sendTo(player);
-    }
-
-    /** Sends the file to a player. The one who runs the world has it already: sharing it with the server, not a copy. */
-    private void sendTo(ServerPlayer player) {
-        if (player.server.isSingleplayerOwner(player.getGameProfile())) return;
-        try {
-            ModNetwork.sendTo(player, new SyncConfigPacket(fileName, Files.readAllBytes(getFullPath())));
-        } catch (IOException e) {
-            ImmersiveNature.LOGGER.error("Could not send the config {} to {}", fileName, player.getGameProfile().getName(), e);
-        }
+        if (event.getEntity() instanceof ServerPlayer player) sendTo(List.of(player));
     }
 
     private void sendToAllPlayers() {
         MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
-        if (server != null) server.execute(() -> server.getPlayerList().getPlayers().forEach(this::sendTo));
+        if (server != null) server.execute(() -> sendTo(server.getPlayerList().getPlayers()));
+    }
+
+    /** Sends the options the server goes by: the file itself may just be half written or have a mistake. */
+    private void sendTo(List<ServerPlayer> players) {
+        if (players.isEmpty() || file == null) return;
+        var packet = new SyncConfigPacket(fileName, TomlFormat.instance().createWriter().writeToString(file).getBytes(StandardCharsets.UTF_8));
+        for (ServerPlayer player : players) {
+            // the one who runs the world has them already: sharing them with the server, not a copy
+            if (!player.server.isSingleplayerOwner(player.getGameProfile())) ModNetwork.sendTo(player, packet);
+        }
     }
 
     /** After leaving a server: the player's own files count again. */

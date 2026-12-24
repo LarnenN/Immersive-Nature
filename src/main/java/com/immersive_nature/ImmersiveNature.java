@@ -52,7 +52,13 @@ public class ImmersiveNature {
 
     public ImmersiveNature() {
         IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
-        CommonConfigs.init();
+        try {
+            CommonConfigs.init();
+        } catch (ExceptionInInitializerError e) {
+            // so that the game says what is wrong with the config file, not only "ExceptionInInitializerError: null"
+            if (e.getCause() instanceof RuntimeException reason) throw reason;
+            throw e;
+        }
         if (FMLEnvironment.dist.isClient()) {
             ClientConfigs.init();
             ImmersiveNatureClient.init();
