@@ -1,103 +1,181 @@
-// Immersive Nature: re-pack the finished jar as small as possible.
-// Nothing inside changes: every file keeps its bytes, the jar only gets smaller.
+// Immersive Nature: re-pack the finished jar as small as possible. The game gets the same files, the jar only gets smaller.
+//  - the many small json files become the lines of one text (dynamicpack/OwnFiles gives them to the game): as files of
+//    their own they take ten times more room, most of it for their names
 //  - each file is packed with zopfli (a slower but stronger deflate that every zip reader understands),
 //    plain best deflate is kept when it happens to be smaller, and tiny files are stored as they are
 //  - folder entries are left out: Java, Forge and the game find files without them
+//  - the library inside the jar (MixinExtras) is packed the same way, without its debug info
+//  - hints for the compiler and the editor (@Nullable...) are left out of our classes: nothing reads them in the game
 import com.googlecode.pngtastic.core.processing.zopfli.Options
 import com.googlecode.pngtastic.core.processing.zopfli.Zopfli
 import java.util.zip.CRC32
 import java.util.zip.Deflater
 import java.util.zip.ZipEntry
-import java.util.zip.ZipFile
+import java.util.zip.ZipInputStream
 
 buildscript {
     repositories { mavenCentral() }
     dependencies { classpath "com.github.depsypher:pngtastic:1.8" }
 }
 
+/** The files of a zip in their order (name, time, data), without the folder entries. */
+List<Map> unzip(InputStream zip) {
+    List<Map> files = []
+    new ZipInputStream(zip).withCloseable { zin ->
+        for (ZipEntry e = zin.nextEntry; e != null; e = zin.nextEntry) {
+            if (!e.directory) files << [name: e.name, time: e.lastModifiedTime?.toMillis() ?: e.time, data: zin.readAllBytes()]
+        }
+    }
+    return files
+}
+
+/** The small json files of the game, and the snow models' settings (.json.mcmeta). Languages and sounds.json stay files. */
+boolean smallJson(String name) {
+    return name ==~ '(assets|data)/[a-z0-9_.-]+/[a-z0-9_./-]+[.]json' && !name.contains('/lang/') && !name.endsWith('/sounds.json') ||
+            name ==~ 'assets/[a-z0-9_.-]+/models/[a-z0-9_./-]+[.]json[.]mcmeta'
+}
+
+/** Moves the small json files into one text: a line per file, its path, a space and its content. */
+void joinJson(List<Map> files) {
+    List<Map> json = files.findAll { smallJson(it.name) }.sort { it.name }
+    if (json.isEmpty()) return
+    files.removeAll(json)
+    def text = new ByteArrayOutputStream()
+    text.writeBytes('# The small json files of Immersive Nature, one per line: path, space, content. Data and resource packs change them as usual.\n'.getBytes('UTF-8'))
+    json.each {
+        byte[] data = it.data
+        if (data.any { b -> b == 10 || b == 13 }) throw new GradleException("Line break inside ${it.name}: minify-json.gradle must run first")
+        text.writeBytes("${it.name} ".getBytes('UTF-8'))
+        text.writeBytes(data)
+        text.write(10)
+    }
+    files << [name: 'json_files.txt', time: json*.time.max(), data: text.toByteArray()]
+}
+
+/** A class of ASM, which reads and writes class files. Loom brings it along. */
+Class asm(String name) {
+    return project.buildscript.classLoader.loadClass("org.objectweb.asm.$name")
+}
+
+byte[] withoutDebugInfo(byte[] type) {
+    def out = asm('ClassWriter').newInstance(0)
+    asm('ClassReader').newInstance(type).accept(out, asm('ClassReader').SKIP_DEBUG)
+    return out.toByteArray()
+}
+
+byte[] withoutHints(byte[] type) {
+    def node = asm('tree.ClassNode').newInstance()
+    asm('ClassReader').newInstance(type).accept(node, 0)
+    boolean found = false
+    def clean = { List annotations ->
+        if (annotations?.removeIf { it.desc.startsWith('Lorg/jetbrains/annotations/') || it.desc in ['Ljavax/annotation/Nullable;', 'Ljavax/annotation/Nonnull;'] }) found = true
+    }
+    ([node] + node.fields + node.methods).each {
+        clean(it.visibleAnnotations)
+        clean(it.invisibleAnnotations)
+        clean(it.visibleTypeAnnotations)
+        clean(it.invisibleTypeAnnotations)
+    }
+    node.methods.each {
+        it.visibleParameterAnnotations?.each { clean(it) }
+        it.invisibleParameterAnnotations?.each { clean(it) }
+    }
+    if (!found) return type
+    def out = asm('ClassWriter').newInstance(0)
+    node.accept(out)
+    return out.toByteArray()
+}
+
+/** A zip of the files, packed as small as possible on all cores. */
+byte[] zip(List<Map> files) {
+    def zopfli = ThreadLocal.withInitial { new Zopfli(8 * 1024 * 1024) } // one per thread
+    def options = new Options(Options.OutputFormat.DEFLATE, Options.BlockSplitting.FIRST, 15)
+    files.parallelStream().forEach { Map f ->
+        byte[] data = f.data
+        def crc = new CRC32()
+        crc.update(data)
+        f.crc = crc.value
+
+        def d = new Deflater(Deflater.BEST_COMPRESSION, true)
+        d.setInput(data)
+        d.finish()
+        def best = new ByteArrayOutputStream()
+        byte[] buf = new byte[65536]
+        while (!d.finished()) best.write(buf, 0, d.deflate(buf))
+        d.end()
+        byte[] packed = best.toByteArray()
+
+        if (data.length > 0) {
+            def z = new ByteArrayOutputStream()
+            zopfli.get().compress(options, data, z)
+            if (z.size() < packed.length) packed = z.toByteArray()
+        }
+        if (packed.length < data.length) {
+            f.method = 8
+            f.packed = packed
+        } else {
+            f.method = 0
+            f.packed = data
+        }
+    }
+
+    // written by hand, so the already packed bytes go in as they are
+    def bytes = new ByteArrayOutputStream()
+    def out = new DataOutputStream(bytes)
+    long offset = 0
+    def le16 = { int v -> out.write(v & 0xff); out.write((v >>> 8) & 0xff) }
+    def le32 = { long v -> le16((int) (v & 0xffff)); le16((int) ((v >>> 16) & 0xffff)) }
+    files.each { Map f ->
+        def c = Calendar.getInstance()
+        c.timeInMillis = f.time
+        int year = Math.max(c.get(Calendar.YEAR), 1980)
+        f.dosTime = (c.get(Calendar.HOUR_OF_DAY) << 11) | (c.get(Calendar.MINUTE) << 5) | (c.get(Calendar.SECOND) >> 1)
+        f.dosDate = ((year - 1980) << 9) | ((c.get(Calendar.MONTH) + 1) << 5) | c.get(Calendar.DAY_OF_MONTH)
+        f.nameBytes = f.name.getBytes("UTF-8")
+        f.offset = offset
+        le32(0x04034b50L); le16(f.method == 8 ? 20 : 10); le16(0x0800); le16(f.method)
+        le16(f.dosTime); le16(f.dosDate)
+        le32(f.crc); le32(f.packed.length); le32(f.data.length)
+        le16(f.nameBytes.length); le16(0)
+        out.write(f.nameBytes)
+        out.write(f.packed)
+        offset += 30 + f.nameBytes.length + f.packed.length
+    }
+    long cdStart = offset
+    files.each { Map f ->
+        le32(0x02014b50L); le16(20); le16(f.method == 8 ? 20 : 10); le16(0x0800); le16(f.method)
+        le16(f.dosTime); le16(f.dosDate)
+        le32(f.crc); le32(f.packed.length); le32(f.data.length)
+        le16(f.nameBytes.length); le16(0); le16(0); le16(0); le16(0); le32(0); le32(f.offset)
+        out.write(f.nameBytes)
+        offset += 46 + f.nameBytes.length
+    }
+    le32(0x06054b50L); le16(0); le16(0); le16(files.size()); le16(files.size())
+    le32(offset - cdStart); le32(cdStart); le16(0)
+    return bytes.toByteArray()
+}
+
+/** A library with its own libraries inside: without debug info, packed like our jar. */
+byte[] smallLibrary(byte[] jar) {
+    List<Map> files = unzip(new ByteArrayInputStream(jar))
+    files.each {
+        if (it.name.endsWith('.class')) it.data = withoutDebugInfo(it.data)
+        else if (it.name.endsWith('.jar')) it.data = smallLibrary(it.data)
+    }
+    return zip(files)
+}
+
 tasks.register("recompressJar") {
     dependsOn remapJar
     doLast {
         File jar = remapJar.archiveFile.get().asFile
-        File tmp = new File(jar.parentFile, jar.name + ".tmp")
-
-        // read every file of the jar, in its order, without the folder entries
-        List<Map> files = []
-        new ZipFile(jar).withCloseable { zin ->
-            zin.entries().each { ZipEntry e ->
-                if (e.directory) return
-                files << [name: e.name, time: e.lastModifiedTime?.toMillis() ?: e.time,
-                          data: zin.getInputStream(e).withCloseable { it.bytes }]
-            }
+        List<Map> files = unzip(jar.newInputStream())
+        joinJson(files)
+        files.each {
+            if (it.name.startsWith('com/immersive_nature/') && it.name.endsWith('.class')) it.data = withoutHints(it.data)
+            else if (it.name.endsWith('.jar')) it.data = smallLibrary(it.data)
         }
-
-        // pack the files on all cores; one zopfli instance per thread
-        def zopfli = ThreadLocal.withInitial { new Zopfli(8 * 1024 * 1024) }
-        def options = new Options(Options.OutputFormat.DEFLATE, Options.BlockSplitting.FIRST, 15)
-        files.parallelStream().forEach { Map f ->
-            byte[] data = f.data
-            def crc = new CRC32()
-            crc.update(data)
-            f.crc = crc.value
-
-            def d = new Deflater(Deflater.BEST_COMPRESSION, true)
-            d.setInput(data)
-            d.finish()
-            def best = new ByteArrayOutputStream()
-            byte[] buf = new byte[65536]
-            while (!d.finished()) best.write(buf, 0, d.deflate(buf))
-            d.end()
-            byte[] packed = best.toByteArray()
-
-            if (data.length > 0) {
-                def z = new ByteArrayOutputStream()
-                zopfli.get().compress(options, data, z)
-                if (z.size() < packed.length) packed = z.toByteArray()
-            }
-            if (packed.length < data.length) {
-                f.method = 8
-                f.packed = packed
-            } else {
-                f.method = 0
-                f.packed = data
-            }
-        }
-
-        // write the zip by hand, so the already packed bytes go in as they are
-        new DataOutputStream(new BufferedOutputStream(new FileOutputStream(tmp))).withCloseable { out ->
-            long offset = 0
-            def le16 = { int v -> out.write(v & 0xff); out.write((v >>> 8) & 0xff) }
-            def le32 = { long v -> le16((int) (v & 0xffff)); le16((int) ((v >>> 16) & 0xffff)) }
-            files.each { Map f ->
-                def c = Calendar.getInstance()
-                c.timeInMillis = f.time
-                int year = Math.max(c.get(Calendar.YEAR), 1980)
-                f.dosTime = (c.get(Calendar.HOUR_OF_DAY) << 11) | (c.get(Calendar.MINUTE) << 5) | (c.get(Calendar.SECOND) >> 1)
-                f.dosDate = ((year - 1980) << 9) | ((c.get(Calendar.MONTH) + 1) << 5) | c.get(Calendar.DAY_OF_MONTH)
-                f.nameBytes = f.name.getBytes("UTF-8")
-                f.offset = offset
-                le32(0x04034b50L); le16(f.method == 8 ? 20 : 10); le16(0x0800); le16(f.method)
-                le16(f.dosTime); le16(f.dosDate)
-                le32(f.crc); le32(f.packed.length); le32(f.data.length)
-                le16(f.nameBytes.length); le16(0)
-                out.write(f.nameBytes)
-                out.write(f.packed)
-                offset += 30 + f.nameBytes.length + f.packed.length
-            }
-            long cdStart = offset
-            files.each { Map f ->
-                le32(0x02014b50L); le16(20); le16(f.method == 8 ? 20 : 10); le16(0x0800); le16(f.method)
-                le16(f.dosTime); le16(f.dosDate)
-                le32(f.crc); le32(f.packed.length); le32(f.data.length)
-                le16(f.nameBytes.length); le16(0); le16(0); le16(0); le16(0); le32(0); le32(f.offset)
-                out.write(f.nameBytes)
-                offset += 46 + f.nameBytes.length
-            }
-            le32(0x06054b50L); le16(0); le16(0); le16(files.size()); le16(files.size())
-            le32(offset - cdStart); le32(cdStart); le16(0)
-        }
-        jar.delete()
-        tmp.renameTo(jar)
+        jar.bytes = zip(files)
     }
 }
 

@@ -11,15 +11,18 @@ import com.immersive_nature.reg.ModItems;
 import com.mojang.serialization.JsonOps;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.PackType;
+import net.minecraft.server.packs.resources.IoSupplier;
 import net.minecraft.tags.TagEntry;
 import net.minecraft.tags.TagFile;
 import net.minecraft.util.GsonHelper;
 import net.minecraftforge.eventbus.api.IEventBus;
-import net.minecraftforge.fml.ModList;
 import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraftforge.resource.PathPackResources;
+import net.minecraftforge.resource.ResourcePackLoader;
 
+import java.io.IOException;
+import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashSet;
@@ -191,20 +194,35 @@ public final class ServerDynamicResourcesHandler {
     /** every .json file in a data folder of Immersive Nature itself, by its path in the folder without .json */
     private static Map<String, String> readOwnFolder(String folder) {
         Map<String, String> files = new LinkedHashMap<>();
-        try {
-            var root = ModList.get().getModFileById(ImmersiveNature.MOD_ID).getFile().findResource("data", ImmersiveNature.MOD_ID, folder);
-            try (var walk = Files.walk(root)) {
-                for (var path : (Iterable<java.nio.file.Path>) walk::iterator) {
-                    String relative = root.relativize(path).toString().replace('\\', '/');
-                    if (relative.endsWith(".json")) {
-                        files.put(relative.substring(0, relative.length() - 5), Files.readString(path, StandardCharsets.UTF_8));
-                    }
-                }
-            }
-        } catch (Exception e) {
-            ImmersiveNature.LOGGER.error("Could not read the {} of Immersive Nature", folder, e);
-        }
+        ownFiles().listResources(PackType.SERVER_DATA, ImmersiveNature.MOD_ID, folder, (location, file) -> {
+            String path = location.getPath().substring(folder.length() + 1);
+            String json = path.endsWith(".json") ? read(location, file) : null;
+            if (json != null) files.put(path.substring(0, path.length() - 5), json);
+        });
         return files;
+    }
+
+    /** a data file of Immersive Nature itself, e.g. loot_tables/blocks/oak_leaf_pile.json */
+    @Nullable
+    private static String readOwn(String path) {
+        ResourceLocation location = ImmersiveNature.res(path);
+        return read(location, ownFiles().getResource(PackType.SERVER_DATA, location));
+    }
+
+    private static PathPackResources ownFiles() {
+        return ResourcePackLoader.getPackFor(ImmersiveNature.MOD_ID).orElseThrow();
+    }
+
+    @Nullable
+    private static String read(ResourceLocation location, @Nullable IoSupplier<InputStream> file) {
+        if (file != null) try (InputStream in = file.get()) {
+            return new String(in.readAllBytes(), StandardCharsets.UTF_8);
+        } catch (IOException e) {
+            ImmersiveNature.LOGGER.error("Could not read {}", location, e);
+            return null;
+        }
+        ImmersiveNature.LOGGER.error("Could not find {}", location);
+        return null;
     }
 
     // piles of trees in flower drop their flowers instead of sticks, as often as the flowering azalea pile drops
@@ -254,16 +272,5 @@ public final class ServerDynamicResourcesHandler {
         String json = template.replace("oak_leaf_pile", id).replace("minecraft:oak_leaves", leafBlockId);
         pack.addBytes(ImmersiveNature.res(templatePath.replace("oak_leaf_pile", id)), json.getBytes(StandardCharsets.UTF_8));
         return json;
-    }
-
-    /** a data file of Immersive Nature itself, e.g. loot_tables/blocks/oak_leaf_pile.json */
-    private static String readOwn(String path) {
-        try {
-            var file = ModList.get().getModFileById(ImmersiveNature.MOD_ID).getFile();
-            return Files.readString(file.findResource("data", ImmersiveNature.MOD_ID, path), StandardCharsets.UTF_8);
-        } catch (Exception e) {
-            ImmersiveNature.LOGGER.error("Could not find resource {}", path, e);
-            return null;
-        }
     }
 }
