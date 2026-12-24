@@ -5,7 +5,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.immersive_nature.ImmersiveNature;
-import com.immersive_nature.lib.LeavesType;
+import com.immersive_nature.trees.Leaves;
 import com.immersive_nature.reg.ModBlocks;
 import com.immersive_nature.reg.ModItems;
 import com.mojang.serialization.JsonOps;
@@ -77,10 +77,10 @@ public final class ServerDynamicResourcesHandler {
         String recipe = readOwn("recipes/oak_leaf_pile.json");
         Map<String, String> pileRecipes = new LinkedHashMap<>();
         for (var e : ModBlocks.LEAF_PILES.entrySet()) {
-            LeavesType leafType = e.getKey();
-            if (leafType.isVanilla()) continue;
-            String id = leafType.getNamespace() + "/" + leafType.getTypeName() + "_leaf_pile";
-            String leavesId = ForgeRegistries.BLOCKS.getKey(leafType.leaves).toString();
+            Leaves leaves = e.getKey();
+            if (leaves.isVanilla()) continue;
+            String id = leaves.nameOf("leaf_pile");
+            String leavesId = ForgeRegistries.BLOCKS.getKey(leaves.block()).toString();
             if (lootTable != null) {
                 String flowers = FLOWERS_OF_PILE.get(id);
                 addLeafPileJson("loot_tables/blocks/oak_leaf_pile.json",
@@ -110,8 +110,8 @@ public final class ServerDynamicResourcesHandler {
             if (unlocked.contains(id)) continue;
             JsonObject advancement = recipeUnlock(id, JsonParser.parseString(e.getValue()).getAsJsonObject());
             if (advancement == null) continue;
-            pack.addBytes(ImmersiveNature.res("advancements/recipes/auto/" + e.getKey() + ".json"),
-                    advancement.toString().getBytes(StandardCharsets.UTF_8));
+            pack.put(ImmersiveNature.res("advancements/recipes/auto/" + e.getKey() + ".json"),
+                    advancement.toString());
             recipeUnlocks++;
         }
     }
@@ -265,12 +265,12 @@ public final class ServerDynamicResourcesHandler {
         }
         JsonElement json = TagFile.CODEC.encodeStart(JsonOps.INSTANCE, new TagFile(list, false))
                 .getOrThrow(false, ImmersiveNature.LOGGER::error);
-        pack.addBytes(ImmersiveNature.res(path), json.toString().getBytes(StandardCharsets.UTF_8));
+        pack.put(ImmersiveNature.res(path), json.toString());
     }
 
     private String addLeafPileJson(String templatePath, String template, String id, String leafBlockId) {
         String json = template.replace("oak_leaf_pile", id).replace("minecraft:oak_leaves", leafBlockId);
-        pack.addBytes(ImmersiveNature.res(templatePath.replace("oak_leaf_pile", id)), json.getBytes(StandardCharsets.UTF_8));
+        pack.put(ImmersiveNature.res(templatePath.replace("oak_leaf_pile", id)), json);
         return json;
     }
 }

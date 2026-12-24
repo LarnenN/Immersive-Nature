@@ -7,7 +7,7 @@ import com.google.gson.JsonElement;
 import com.mojang.serialization.JsonOps;
 import com.immersive_nature.ImmersiveNature;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
-import com.immersive_nature.lib.RegistryJsonReloadListener;
+import com.immersive_nature.data.WorldFiles;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.RegistryAccess;
@@ -21,7 +21,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
 
-public class FluidGeneratorsHandler extends RegistryJsonReloadListener {
+public class FluidGeneratorsHandler extends WorldFiles {
 
     public static final ImmutableList<Direction> POSSIBLE_FLOW_DIRECTIONS = ImmutableList.of(
             Direction.DOWN, Direction.SOUTH, Direction.NORTH, Direction.EAST, Direction.WEST
@@ -40,7 +40,7 @@ public class FluidGeneratorsHandler extends RegistryJsonReloadListener {
     }
 
     @Override
-    public void parse(Map<ResourceLocation, JsonElement> jsonMap, RegistryAccess registryAccess) {
+    protected void use(Map<ResourceLocation, JsonElement> jsonMap, RegistryAccess registryAccess) {
         Map<ResourceLocation, JsonElement> map = new HashMap<>();
         for (var e : jsonMap.entrySet()) {
             map.put(e.getKey(), e.getValue().deepCopy());

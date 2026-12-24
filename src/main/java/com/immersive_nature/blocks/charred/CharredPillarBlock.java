@@ -9,7 +9,6 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.FallingBlockEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -71,16 +70,8 @@ public class CharredPillarBlock extends RotatedPillarBlock implements Charred {
     }
 
     @Override
-    public void onProjectileHit(Level level, BlockState state, BlockHitResult pHit, Projectile projectile) {
-        BlockPos pos = pHit.getBlockPos();
-        interactWithProjectile(level, state, projectile, pos);
-    }
-
-    @Override
-    public void entityInside(BlockState state, Level levelIn, BlockPos pos, Entity entityIn) {
-        if (entityIn instanceof Projectile projectile) {
-            interactWithProjectile(levelIn, state, projectile, pos);
-        }
+    public void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
+        onTouched(state, pos, entity);
     }
 
     @Override

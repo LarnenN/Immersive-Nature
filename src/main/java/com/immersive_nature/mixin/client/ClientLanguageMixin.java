@@ -15,7 +15,7 @@ public abstract class ClientLanguageMixin {
     @ModifyArg(method = "loadFrom", at = @At(value = "INVOKE",
             target = "Lcom/google/common/collect/ImmutableMap;copyOf(Ljava/util/Map;)Lcom/google/common/collect/ImmutableMap;"))
     private static Map<String, String> immersiveNature$addNames(Map<String, String> map) {
-        ClientDynamicResourcesHandler.addTranslations(map);
+        ClientDynamicResourcesHandler.addNames(map);
         return map;
     }
 }

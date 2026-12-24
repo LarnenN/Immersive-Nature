@@ -62,16 +62,12 @@ public abstract class FireBlockMixin extends BaseFireBlock {
         return original.call(fire, level, pos) || com.immersive_nature.seasons.Climate.isSnowingNear(level, pos);
     }
 
-    /** fire burnt the block away: ModEvents.onFireConsume may leave charred wood or ash instead of air */
+    /** what fire burns away leaves charred wood or ash */
     @WrapOperation(method = "tryCatchFire", remap = false, require = 0,
             at = @At(value = "INVOKE", remap = true,
                     target = "Lnet/minecraft/world/level/Level;removeBlock(Lnet/minecraft/core/BlockPos;Z)Z"))
-    private boolean immersiveNature$fireConsume(Level level, BlockPos pos, boolean isMoving, Operation<Boolean> original,
-                                                @Local BlockState oldState, @Local(argsOnly = true) net.minecraft.core.Direction face) {
-        var event = new com.immersive_nature.events.FireConsumeEvent(pos, level, oldState);
-        com.immersive_nature.events.ModEvents.onFireConsume(event);
-        BlockState newState = event.getFinalState();
-        if (newState != null) return level.setBlockAndUpdate(pos, newState);
-        return original.call(level, pos, isMoving);
+    private boolean immersiveNature$leaveCharredWood(Level level, BlockPos pos, boolean moving, Operation<Boolean> remove, @Local BlockState burnt) {
+        BlockState left = level instanceof ServerLevel server ? com.immersive_nature.events.ModEvents.leftByFire(server, pos, burnt) : null;
+        return left != null ? level.setBlockAndUpdate(pos, left) : remove.call(level, pos, moving);
     }
 }

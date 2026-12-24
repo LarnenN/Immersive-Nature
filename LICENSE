@@ -12,44 +12,54 @@ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 GNU General Public License below for more details.
 
 All original code of Immersive Nature is licensed under GPL-3.0-or-later.
-Source code: see the project page.
+Source code: https://github.com/LarnenN/Immersive-Nature
 
 ==========================================================================
-THIRD-PARTY CODE INCLUDED IN IMMERSIVE NATURE
+WORK OF OTHERS INSIDE IMMERSIVE NATURE
 ==========================================================================
 
 1. Immersive Weathering
    Copyright (C) Ordana, MehVahdJukaar, Keybounce
    https://github.com/Silversmith-Mods/Immersive-Weathering
-   License: GNU LGPL-3.0 (see licenses/ImmersiveWeathering-LGPL-3.0.txt).
-   Used as the base of the mod and modified; distributed here under the
-   GNU GPL-3.0 as permitted by section 2(b) of the LGPL-3.0.
-   Location: common/ and forge/ (package com.immersive_nature)
+   License: GNU LGPL-3.0. The base of the mod, modified; distributed here
+   under the GNU GPL-3.0 as permitted by section 2(b) of the LGPL-3.0.
 
-2. Water Erosion
-   Copyright (C) 13rac1
+2. Flowing Fluids 1.0.8
+   Copyright (C) 2024 Traben
+   https://github.com/Traben-0/flowing_fluids
+   License: GNU LGPL-3.0. Modified; distributed here under the GNU GPL-3.0
+   as permitted by section 2(b) of the LGPL-3.0.
+   Location: com.immersive_nature.fluids, .mixin.fluids, .mixin.compat.create
+
+3. Water Erosion
+   Copyright (C) 2020 Brad Erickson (13rac1)
    https://github.com/13rac1/Minecraft-Water-Erosion
-   License: GNU GPL-3.0 (see licenses/WaterErosion-GPL-3.0.txt).
-   Modified: config moved into Immersive Nature, adapted to Flowing Fluids.
+   License: GNU GPL-3.0. Modified.
    Location: com.immersive_nature.erosion
-
-3. Overgrowth
-   Copyright (C) ldtteam
-   https://github.com/ldtteam/Overgrowth
-   License: GNU GPL-3.0 (as declared in its 1.20 mods.toml).
-   Modified: handlers duplicating Immersive Weathering removed, torch
-   burn-out disabled by default, config renamed.
-   Location: com.immersive_nature.forge.overgrowth
 
 4. Snow! Real Magic!
    Copyright (c) 2018 Snownee
    https://github.com/Snownee/SnowRealMagic
-   License: MIT (full text below and in licenses/SnowRealMagic-MIT.txt).
-   Location: package snownee.snow, assets/snowrealmagic, data/snowrealmagic
+   License: MIT (text below). Modified.
+   Location: com.immersive_nature.snow
 
-   MIT License
+5. Kiwi, one class: com.immersive_nature.snow.block.entity.SyncedBlockEntity
+   Copyright (c) 2022 Snownee
+   https://github.com/Snownee/Kiwi
+   License: MIT (text below). Modified.
 
-   Copyright (c) 2018 Snownee
+6. MixinExtras, a library inside the jar
+   Copyright (c) 2022-present LlamaLad7
+   https://github.com/LlamaLad7/MixinExtras
+   License: MIT (text below).
+
+7. The sound of cracking icicles
+   Sound by InspectorJ found on freesound.org
+   https://freesound.org/people/InspectorJ/sounds/416967/
+   License: Creative Commons Attribution 3.0 Unported. Modified.
+   https://creativecommons.org/licenses/by/3.0/legalcode
+
+The MIT License of 4, 5 and 6:
 
    Permission is hereby granted, free of charge, to any person obtaining a copy
    of this software and associated documentation files (the "Software"), to deal
@@ -69,32 +79,20 @@ THIRD-PARTY CODE INCLUDED IN IMMERSIVE NATURE
    OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
    SOFTWARE.
 
-5. Flowing Fluids
-   Copyright (C) 2024 Traben
-   https://github.com/Traben-0/flowing_fluids
-   License: GNU LGPL-3.0 (see licenses/FlowingFluids-LGPL-3.0.txt).
-   Distributed here under the GNU GPL-3.0 as permitted by section 2(b) of the
-   LGPL-3.0. Source of version 1.0.8 for Forge 1.20.1, restored from the
-   official release; three mixin targets given explicit signatures.
-   Kept as mod id "flowing_fluids" inside the jar.
-   Location: package traben.flowing_fluids, assets/flowing_fluids
+Ideas, written by Immersive Nature itself:
+ - Leaf piles and barks for the trees of other mods (com.immersive_nature.trees
+   and .dynamicpack) after Moonlight Lib 1.20-2.13.48 by MehVahdJukaar, GNU
+   GPL-3.0: https://github.com/MehVahdJukaar/Moonlight
+ - Block growths after Overgrowth by ldtteam, GNU GPL-3.0.
+ - Fire after Better Burning by Darkhax, Fire Arrows Ignite Fire by Mars,
+   Ignition by Mrbysco and Unlit Campfire by Cech12.
+ - Seasons and snow after Serene Seasons Fix by Oros and Serene Seasons Plus
+   by Gabou.
+ - Rain water after Rain Water Fixed by Link15, desire paths after Desire
+   Paths by Insane96MCP.
 
-6. Fabric API modules (bundled inside the jar, unmodified)
-   fabric-api-base, fabric-renderer-api-v1, fabric-renderer-indigo
-   Copyright (c) FabricMC; Forge port by Sinytra. License: Apache-2.0.
-
-7. MixinExtras (bundled inside the jar, unmodified)
-   Copyright (c) LlamaLad7. License: MIT.
-
-Inspired by, no code included: Rain Water Fixed by Link15 (Academic Free
-License 3.0). The rain water mechanic (package
-com.immersive_nature.forge.rainwater) is Immersive Nature's own code.
-Inspired by, no code included: Desire Paths by Insane96MCP (All Rights
-Reserved). The desire paths mechanic (package
-com.immersive_nature.forge.desirepaths) is Immersive Nature's own code.
-
-Not included, only optional compatibility: Dynamic Trees, Create, Embeddium.
-Required separately: Moonlight Lib, Kiwi.
+Not included, only compatibility: Dynamic Trees, Biomes O' Plenty, Create,
+Embeddium, Weather2. Required separately: Serene Seasons, GlitchCore.
 
 ==========================================================================
 GNU GENERAL PUBLIC LICENSE, VERSION 3

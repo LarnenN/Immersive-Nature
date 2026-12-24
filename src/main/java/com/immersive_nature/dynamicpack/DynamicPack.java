@@ -14,109 +14,104 @@ import net.minecraft.server.packs.resources.IoSupplier;
 import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraftforge.event.AddPackFindersEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
+import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * A resource pack (or data pack) kept in memory, filled while the game runs: the models, textures, loot tables,
- * recipes and tags of the leaf piles and barks made for the trees of other mods. Always on, above the other packs.
+ * A resource pack or data pack that exists only in memory: models, pictures, loot tables, recipes and tags of the leaf
+ * piles and barks made for the trees of other mods. Always on, above all other packs.
  */
-public class DynamicPack implements PackResources {
+public final class DynamicPack implements PackResources {
 
-    /** the pack id Moonlight Lib gave it, so worlds made with older versions find their pack again */
+    /** The game writes it into every world: with another id old worlds would miss a pack. */
     public static final String ID = "Immersive Nature Generated Pack";
+    private static final Component ABOUT = Component.literal("Leaf piles and barks for the trees of other mods");
 
     private final String id;
     private final PackType type;
-    private final Map<ResourceLocation, byte[]> resources = new ConcurrentHashMap<>();
-    private final Set<String> namespaces = Set.of(ImmersiveNature.MOD_ID);
+    /** What is in the pack, by path (textures/block/x.png); all of it belongs to immersive_nature. */
+    private final Map<String, byte[]> files = new ConcurrentHashMap<>();
     @Nullable
-    private final Runnable beforeRead;
+    private final Runnable beforeReading;
 
-    /**
-     * @param beforeRead called before anything is read from the pack (fills it the first time), or null
-     */
-    public DynamicPack(String id, PackType type, @Nullable Runnable beforeRead) {
+    /** @param beforeReading called whenever the game wants something from the pack: fills it the first time */
+    public DynamicPack(String id, PackType type, @Nullable Runnable beforeReading) {
         this.id = id;
         this.type = type;
-        this.beforeRead = beforeRead;
+        this.beforeReading = beforeReading;
     }
 
-    /** shows the pack to the game: required, so it is always enabled */
     public void register(IEventBus modBus) {
         modBus.addListener((AddPackFindersEvent event) -> {
             if (event.getPackType() != type) return;
-            event.addRepositorySource(consumer -> consumer.accept(Pack.create(id,
-                    Component.literal(ID), true, s -> this,
-                    new Pack.Info(Component.literal("Leaf piles and barks for the trees of other mods"),
-                            SharedConstants.getCurrentVersion().getPackVersion(type), FeatureFlagSet.of()),
+            var info = new Pack.Info(ABOUT, SharedConstants.getCurrentVersion().getPackVersion(type), FeatureFlagSet.of());
+            event.addRepositorySource(packs -> packs.accept(Pack.create(id, Component.literal(ID), true, name -> this, info,
                     type, Pack.Position.TOP, false, PackSource.BUILT_IN)));
         });
     }
 
     public void clear() {
-        resources.clear();
+        files.clear();
     }
 
-    /** location with its folder, e.g. immersive_nature:textures/block/x.png */
-    public void addBytes(ResourceLocation location, byte[] bytes) {
-        resources.put(location, bytes);
+    /** @param file immersive_nature:textures/block/x.png */
+    public void put(ResourceLocation file, byte[] content) {
+        files.put(file.getPath(), content);
     }
 
-    private void prepare() {
-        if (beforeRead != null) beforeRead.run();
+    public void put(ResourceLocation file, String text) {
+        put(file, text.getBytes(StandardCharsets.UTF_8));
+    }
+
+    private boolean isAsked(PackType asked, String namespace) {
+        if (asked != type || !namespace.equals(ImmersiveNature.MOD_ID)) return false;
+        if (beforeReading != null) beforeReading.run();
+        return true;
     }
 
     @Nullable
     @Override
-    public IoSupplier<InputStream> getRootResource(String... elements) {
-        return null;
-    }
-
-    @Nullable
-    @Override
-    public IoSupplier<InputStream> getResource(PackType packType, ResourceLocation location) {
-        if (packType != type) return null;
-        prepare();
-        byte[] bytes = resources.get(location);
-        return bytes == null ? null : () -> new ByteArrayInputStream(bytes);
+    public IoSupplier<InputStream> getResource(PackType asked, ResourceLocation file) {
+        byte[] content = isAsked(asked, file.getNamespace()) ? files.get(file.getPath()) : null;
+        return content == null ? null : () -> new ByteArrayInputStream(content);
     }
 
     @Override
-    public void listResources(PackType packType, String namespace, String path, ResourceOutput output) {
-        if (packType != type) return;
-        prepare();
-        String prefix = path.endsWith("/") ? path : path + "/";
-        resources.forEach((loc, bytes) -> {
-            if (loc.getNamespace().equals(namespace) && loc.getPath().startsWith(prefix)) {
-                output.accept(loc, () -> new ByteArrayInputStream(bytes));
-            }
+    public void listResources(PackType asked, String namespace, String folder, ResourceOutput output) {
+        if (isAsked(asked, namespace)) files.forEach((path, content) -> {
+            if (path.startsWith(folder + '/')) output.accept(ImmersiveNature.res(path), () -> new ByteArrayInputStream(content));
         });
     }
 
     @Override
-    public Set<String> getNamespaces(PackType packType) {
-        return packType == type ? namespaces : Set.of();
+    public @NotNull Set<String> getNamespaces(PackType asked) {
+        return asked == type ? Set.of(ImmersiveNature.MOD_ID) : Set.of();
+    }
+
+    /** pack.mcmeta and pack.png: there are none */
+    @Nullable
+    @Override
+    public IoSupplier<InputStream> getRootResource(String... path) {
+        return null;
     }
 
     @Nullable
     @Override
     @SuppressWarnings("unchecked")
-    public <T> T getMetadataSection(MetadataSectionSerializer<T> deserializer) {
-        if (deserializer == PackMetadataSection.TYPE) {
-            return (T) new PackMetadataSection(Component.literal("Leaf piles and barks for the trees of other mods"),
-                    SharedConstants.getCurrentVersion().getPackVersion(type));
-        }
-        return null;
+    public <T> T getMetadataSection(MetadataSectionSerializer<T> section) {
+        return section == PackMetadataSection.TYPE
+                ? (T) new PackMetadataSection(ABOUT, SharedConstants.getCurrentVersion().getPackVersion(type)) : null;
     }
 
     @Override
-    public String packId() {
+    public @NotNull String packId() {
         return id;
     }
 
@@ -125,6 +120,7 @@ public class DynamicPack implements PackResources {
         return true;
     }
 
+    /** not shown in the list of packs: it can't be switched off */
     @Override
     public boolean isHidden() {
         return true;

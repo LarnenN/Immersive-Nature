@@ -525,20 +525,6 @@ public class DynamicTreesCompat {
       return to;
    }
 
-   /** Flint and steel, fire charges and extinguishing items on charred branches (Moonlight's lightable logic). */
-   public static final com.immersive_nature.lib.Lightable CHARRED_BRANCH_LIGHT = new com.immersive_nature.lib.Lightable() {
-      @Override
-      public boolean isLitUp(BlockState state) {
-         return isSmolderingBranch(state.getBlock());
-      }
-
-      @Override
-      public BlockState toggleLitState(BlockState state, boolean lit) {
-         BlockState other = withSmoldering(state, lit);
-         return other == null ? state : other;
-      }
-   };
-
    /** Light level of a smoldering charred branch (the same as a smoldering charred log). */
    public static final int SMOLDERING_LIGHT = 4;
 

@@ -9,7 +9,7 @@ import java.util.function.Supplier;
 
 /**
  * Builds one Immersive Nature config file (a Forge config). Every option gets its comment and, in the file, its
- * place under the sections pushed before it. Same file names and layout as the Moonlight Lib builder used before.
+ * place under the sections pushed before it.
  */
 public final class ConfigBuilder {
 
@@ -17,7 +17,7 @@ public final class ConfigBuilder {
     private final ModConfig.Type type;
     private final ForgeConfigSpec.Builder builder = new ForgeConfigSpec.Builder();
     private boolean synced;
-    private Runnable changeCallback;
+    private Runnable onChange;
     private java.util.function.Consumer<com.electronwill.nightconfig.core.CommentedConfig> migration;
 
     private ConfigBuilder(ResourceLocation name, ModConfig.Type type) {
@@ -80,8 +80,9 @@ public final class ConfigBuilder {
         return this;
     }
 
-    public ConfigBuilder onChange(Runnable callback) {
-        this.changeCallback = callback;
+    /** called every time the values may have changed */
+    public ConfigBuilder onChange(Runnable onChange) {
+        this.onChange = onChange;
         return this;
     }
 
@@ -92,10 +93,6 @@ public final class ConfigBuilder {
     }
 
     public ConfigFile buildAndRegister() {
-        ConfigFile file = new ConfigFile(name.getNamespace() + "-" + name.getPath() + ".toml", builder.build(), type,
-                synced, changeCallback);
-        file.setMigration(migration);
-        file.register();
-        return file;
+        return new ConfigFile(name.getNamespace() + "-" + name.getPath() + ".toml", builder.build(), type, synced, onChange, migration);
     }
 }

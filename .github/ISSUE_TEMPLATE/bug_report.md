@@ -7,11 +7,10 @@ labels: 'Bug/Issue'
 **Describe the bug:**
 A clear and concise description of what the bug is. Include as much information as you can. Images are often helpful, especially screenshots of the F3 debug menu.
 
-**Versions: (BEFORE SUBMITTING A BUG REPORT, make sure you have the most up-to-date versions of Immersive Nature, Moonlight Lib and Kiwi)**
+**Versions: (BEFORE SUBMITTING A BUG REPORT, make sure you have the most up-to-date versions of Immersive Nature and Serene Seasons)**
 Minecraft version:
 Immersive Nature version:
-Moonlight Lib version:
-Kiwi version:
+Serene Seasons version:
 Forge version:
 
 **Other mods:**

@@ -23,7 +23,7 @@ import java.util.function.Supplier;
 
 /**
  * Everything Immersive Nature registers in Minecraft's registries goes through here (Forge DeferredRegister).
- * Blocks and items made for the wood and leaves of every mod are registered later: lib.BlockTypes.
+ * Leaf piles and barks for the trees of every mod are registered later: trees.Trees.
  */
 public final class Registration {
 
@@ -50,7 +50,7 @@ public final class Registration {
         return register(name, factory, ForgeRegistries.Keys.ITEMS);
     }
 
-    /** like Moonlight did on Forge: only size and category, the tracking range and update interval stay vanilla */
+    /** only size and category: the tracking range and update interval stay vanilla */
     public static <T extends Entity> RegistryObject<EntityType<T>> entity(String name, EntityType.EntityFactory<T> factory,
                                                                           MobCategory category, float width, float height) {
         ResourceLocation id = ImmersiveNature.res(name);

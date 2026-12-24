@@ -3,18 +3,19 @@ package com.immersive_nature.blocks.charred;
 import com.immersive_nature.blocks.ModBlockProperties;
 import com.immersive_nature.reg.ModParticles;
 import com.immersive_nature.reg.ModTags;
-import com.immersive_nature.lib.Lightable;
 import com.immersive_nature.util.ParticleUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.tags.TagKey;
 import net.minecraft.util.ParticleUtils;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.valueproviders.UniformInt;
@@ -24,10 +25,13 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.FallingBlockEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.ThrownPotion;
+import net.minecraft.world.item.FireChargeItem;
 import net.minecraft.world.item.FlintAndSteelItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
+import net.minecraft.world.item.alchemy.PotionUtils;
+import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Fallable;
@@ -35,12 +39,16 @@ import net.minecraft.world.level.block.FallingBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
+import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraftforge.event.ForgeEventFactory;
 
-public interface Charred extends Lightable, Fallable {
+public interface Charred extends Fallable {
 
     BooleanProperty SMOLDERING = ModBlockProperties.SMOLDERING;
+    /** what other mods count as flint and steel */
+    TagKey<Item> FLINT_AND_STEELS = ItemTags.create(new ResourceLocation("forge", "tools/flint_and_steel"));
 
     default void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         int temperature = 0;
@@ -60,7 +68,7 @@ public interface Charred extends Lightable, Fallable {
             }
         }
         if (temperature < 0 || isTouchingWater) {
-            if (isLitUp(state)) {
+            if (state.getValue(SMOLDERING)) {
                 level.setBlockAndUpdate(pos, state.setValue(SMOLDERING, false));
             }
         } else if (temperature > 0 && !state.getValue(SMOLDERING)) {
@@ -75,7 +83,7 @@ public interface Charred extends Lightable, Fallable {
             double f = (double) pos.getZ() + random.nextDouble();
             level.addParticle(new BlockParticleOption(ParticleTypes.FALLING_DUST, state), d, e, f, 0.0, 0.0, 0.0);
         }
-        if (isLitUp(state)) {
+        if (state.getValue(SMOLDERING)) {
             int i = pos.getX();
             int j = pos.getY();
             int k = pos.getZ();
@@ -87,25 +95,28 @@ public interface Charred extends Lightable, Fallable {
     }
 
     default void onEntityStepOn(BlockState state, Entity entity) {
-        if (isLitUp(state)) {
+        if (state.getValue(SMOLDERING)) {
             if (!entity.fireImmune() && entity instanceof LivingEntity && !EnchantmentHelper.hasFrostWalker((LivingEntity) entity)) {
                 entity.hurt(entity.damageSources().hotFloor(), 1.0F);
             }
         }
     }
 
-
-    @Override
-    default boolean isLitUp(BlockState state) {
-        return state.getValue(SMOLDERING);
+    /** a water bottle that flies through the block (a fence, stairs) puts it out */
+    default void onTouched(BlockState state, BlockPos pos, Entity entity) {
+        if (entity instanceof ThrownPotion bottle && PotionUtils.getPotion(bottle.getItem()) == Potions.WATER) splash(state, pos, bottle);
     }
 
-    @Override
-    default BlockState toggleLitState(BlockState state, boolean lit) {
-        return state.setValue(SMOLDERING, lit);
+    /** the water of a thrown bottle puts the block out; a bottle thrown by a mob only where mobs may change blocks */
+    default void splash(BlockState state, BlockPos pos, ThrownPotion bottle) {
+        if (!state.getValue(SMOLDERING) || !(bottle.level() instanceof ServerLevel level)) return;
+        Entity thrower = bottle.getOwner();
+        if (thrower != null && !(thrower instanceof Player) && !ForgeEventFactory.getMobGriefingEvent(level, thrower)) return;
+        level.setBlockAndUpdate(pos, state.setValue(SMOLDERING, false));
+        level.playSound(null, pos, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.5F, 1.5F);
+        level.sendParticles(ParticleTypes.SMOKE, pos.getX() + 0.5, pos.getY() + 0.6, pos.getZ() + 0.5, 10, 0.15, 0.15, 0.15, 0.005);
+        level.gameEvent(bottle, GameEvent.BLOCK_CHANGE, pos);
     }
-
-
 
     IntegerProperty OVERHANG = ModBlockProperties.OVERHANG;
 
@@ -153,34 +164,41 @@ public interface Charred extends Lightable, Fallable {
     }
 
     default InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
-        ItemStack stack = player.getItemInHand(hand);
-        Item item = stack.getItem();
-        boolean flint = item instanceof FlintAndSteelItem;
-        boolean charge = stack.is(Items.FIRE_CHARGE);
-        if ((flint || charge) && !state.getValue(SMOLDERING)) {
-            level.playSound(player, pos, flint ? SoundEvents.FLINTANDSTEEL_USE : SoundEvents.FIRECHARGE_USE, SoundSource.BLOCKS, 1.0f, 1.0f);
-            ParticleUtils.spawnParticlesOnBlockFaces(level, pos, ModParticles.EMBERSPARK.get(), UniformInt.of(3, 5));
-            if (!player.getAbilities().instabuild) {
-                if (flint) stack.hurtAndBreak(1, player, (l) -> l.broadcastBreakEvent(hand));
-                if (charge) stack.shrink(1);
-            }
-            if (player instanceof ServerPlayer) {
-                level.setBlockAndUpdate(pos, state.setValue(SMOLDERING, Boolean.TRUE));
-                player.awardStat(Stats.ITEM_USED.get(item));
-            }
-            return InteractionResult.SUCCESS;
-        }
-        else if (state.getValue(SMOLDERING)) {
+        if (state.getValue(SMOLDERING)) {
             level.playSound(player, pos, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 1.0f, 1.0f);
             if (level.isClientSide()) {
                 ParticleUtils.spawnParticlesOnBlockFaces(level, pos, ModParticles.EMBERSPARK.get(), UniformInt.of(3, 5));
-                ParticleUtil.spawnParticlesOnBlockFaces(level, pos, ParticleTypes.SMOKE, UniformInt.of(3, 5), -0.05f, 0.05f, false);
-            }
-            if (player instanceof ServerPlayer) {
+                ParticleUtil.drift(level, pos, ParticleTypes.SMOKE);
+            } else {
                 level.setBlockAndUpdate(pos, state.setValue(SMOLDERING, Boolean.FALSE));
             }
             return InteractionResult.SUCCESS;
         }
-        return InteractionResult.PASS;
+        return light(level, pos, state.setValue(SMOLDERING, Boolean.TRUE), player, hand) ? InteractionResult.SUCCESS : InteractionResult.PASS;
+    }
+
+    /**
+     * Flint and steel or a fire charge in the hand makes charred wood smolder: the blocks and the branches of Dynamic
+     * Trees.
+     *
+     * @param lit what the block is when it smolders
+     * @return false when the player holds neither of them
+     */
+    static boolean light(Level level, BlockPos pos, BlockState lit, Player player, InteractionHand hand) {
+        ItemStack stack = player.getItemInHand(hand);
+        Item item = stack.getItem();
+        boolean charge = item instanceof FireChargeItem;
+        if (!charge && !(item instanceof FlintAndSteelItem) && !stack.is(FLINT_AND_STEELS)) return false;
+        level.playSound(player, pos, charge ? SoundEvents.FIRECHARGE_USE : SoundEvents.FLINTANDSTEEL_USE, SoundSource.BLOCKS, 1.0f, 1.0f);
+        ParticleUtils.spawnParticlesOnBlockFaces(level, pos, ModParticles.EMBERSPARK.get(), UniformInt.of(3, 5));
+        if (!player.getAbilities().instabuild) {
+            if (charge) stack.shrink(1);
+            else stack.hurtAndBreak(1, player, p -> p.broadcastBreakEvent(hand));
+        }
+        if (!level.isClientSide()) {
+            level.setBlockAndUpdate(pos, lit);
+            player.awardStat(Stats.ITEM_USED.get(item));
+        }
+        return true;
     }
 }

@@ -76,6 +76,7 @@ remapJar {
 
 jar {
     archiveClassifier = "dev"
+    from("LICENSE")
 }
 
 apply from: rootProject.file("gradle/minify-json.gradle")

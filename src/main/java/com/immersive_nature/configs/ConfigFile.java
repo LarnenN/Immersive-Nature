@@ -1,12 +1,13 @@
 package com.immersive_nature.configs;
 
 import com.electronwill.nightconfig.core.CommentedConfig;
-import com.electronwill.nightconfig.core.ConfigFormat;
 import com.electronwill.nightconfig.core.file.CommentedFileConfig;
 import com.electronwill.nightconfig.core.file.FileWatcher;
-import com.electronwill.nightconfig.core.io.WritingMode;
+import com.electronwill.nightconfig.core.io.ParsingException;
+import com.electronwill.nightconfig.toml.TomlFormat;
 import com.immersive_nature.ImmersiveNature;
 import com.immersive_nature.network.ModNetwork;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.common.ForgeConfigSpec;
@@ -19,66 +20,58 @@ import net.minecraftforge.fml.config.IConfigEvent;
 import net.minecraftforge.fml.config.ModConfig;
 import net.minecraftforge.fml.event.config.ModConfigEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+import net.minecraftforge.fml.loading.FMLConfig;
 import net.minecraftforge.fml.loading.FMLEnvironment;
 import net.minecraftforge.fml.loading.FMLPaths;
-import net.minecraftforge.fml.util.ObfuscationReflectionHelper;
 import net.minecraftforge.server.ServerLifecycleHooks;
 import org.jetbrains.annotations.Nullable;
 
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
-import java.lang.reflect.Method;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.function.Consumer;
 
 /**
- * One Immersive Nature config file: registered with Forge, read early (the mod needs some options while it starts),
- * and for the common file sent from the server to each player.
+ * One config file of Immersive Nature. Forge opens it late, but the mod needs some options while the game still starts,
+ * so it is read once before. The common file goes from the server to every player.
  */
 public final class ConfigFile {
 
-    private static final Method SET_CONFIG_DATA = ObfuscationReflectionHelper.findMethod(ModConfig.class, "setConfigData", CommentedConfig.class);
-    private static final Method SETUP_CONFIG_FILE = ObfuscationReflectionHelper.findMethod(ConfigFileTypeHandler.class,
-            "setupConfigFile", ModConfig.class, Path.class, ConfigFormat.class);
     private static final Map<String, ConfigFile> BY_FILE_NAME = new HashMap<>();
 
     private final String fileName;
     private final ForgeConfigSpec spec;
     private final ModConfig modConfig;
-    private final ModContainer modContainer;
+    private final ModContainer mod;
     private final boolean synced;
     @Nullable
-    private final Runnable changeCallback;
+    private final Runnable onChange;
     /** Moves values of an older file to new defaults (see ConfigBuilder.migrate), run when the file is read. */
     @Nullable
-    private java.util.function.Consumer<CommentedConfig> migration;
-    /** The player's own config while the values of a server are in use. */
+    private final Consumer<CommentedConfig> migration;
+    /** The file as Forge opened it. Rereading it and changing an option must never happen at once. */
     @Nullable
-    private CommentedConfig localData;
-    /** The config as Forge opened it from the file; rereading the file and changing an option never happen at once. */
-    @Nullable
-    private CommentedFileConfig fileData;
+    private CommentedFileConfig file;
     private final Object lock = new Object();
-    private boolean early;
+    /** The options have the values of the server this player is on, not those of the file. */
+    private boolean fromServer;
 
-    ConfigFile(String fileName, ForgeConfigSpec spec, ModConfig.Type type, boolean synced, @Nullable Runnable onChange) {
+    ConfigFile(String fileName, ForgeConfigSpec spec, ModConfig.Type type, boolean synced, @Nullable Runnable onChange,
+               @Nullable Consumer<CommentedConfig> migration) {
         this.fileName = fileName;
         this.spec = spec;
         this.synced = synced;
-        this.changeCallback = onChange;
-        this.modContainer = ModLoadingContext.get().getActiveContainer();
-        this.modConfig = new ModConfig(type, spec, modContainer, fileName);
-        BY_FILE_NAME.put(fileName, this);
-        var bus = FMLJavaModLoadingContext.get().getModEventBus();
-        if (onChange != null || synced) bus.addListener(this::onConfigChange);
-        if (synced) {
-            MinecraftForge.EVENT_BUS.addListener(this::onPlayerLoggedIn);
-        }
-    }
-
-    void setMigration(@Nullable java.util.function.Consumer<CommentedConfig> migration) {
+        this.onChange = onChange;
         this.migration = migration;
+        this.mod = ModLoadingContext.get().getActiveContainer();
+        this.modConfig = new ModConfig(type, spec, mod, fileName);
+        mod.addConfig(modConfig);
+        BY_FILE_NAME.put(fileName, this);
+        FMLJavaModLoadingContext.get().getModEventBus().addListener(this::onForgeRead);
+        if (synced) MinecraftForge.EVENT_BUS.addListener(this::onPlayerLoggedIn);
     }
 
     public ForgeConfigSpec getSpec() {
@@ -93,36 +86,62 @@ public final class ConfigFile {
         return FMLPaths.CONFIGDIR.get().resolve(fileName);
     }
 
-    void register() {
-        modContainer.addConfig(this.modConfig);
+    // ----------------------------------------------------------------------------------------------- reading the file
+
+    /** Reads the options now. A missing file is made, from the pack's defaultconfigs folder if it has one. */
+    public void loadFromFile() {
+        var builder = CommentedFileConfig.builder(getFullPath()).sync().preserveInsertionOrder();
+        Path ofPack = FMLPaths.GAMEDIR.get().resolve(FMLConfig.defaultConfigPath()).resolve(fileName);
+        if (Files.exists(ofPack)) builder.defaultData(ofPack);
+        CommentedFileConfig now = builder.build();
+        try {
+            now.load();
+        } catch (ParsingException e) {
+            throw new IllegalStateException("The config file " + getFullPath() + " can't be read. Correct it or delete it", e);
+        }
+        if (migration != null) migration.accept(now);
+        spec.correct(now, (action, option, wrong, right) -> {
+            // options the file does not have yet are nothing to talk about
+            if (wrong != null) ImmersiveNature.LOGGER.warn("{}: {} was {}, now it is {}", fileName, String.join(".", option), wrong, right == null ? "gone" : right);
+        });
+        now.save();
+        spec.acceptConfig(now);
+        changed();
     }
 
-    /** reads the file now, like Forge does later during loading (makes it with the defaults if it is missing) */
-    public void loadFromFile() {
-        try {
-            Path configPath = FMLPaths.CONFIGDIR.get().resolve(modConfig.getFileName());
-            CommentedFileConfig configData = CommentedFileConfig.builder(configPath).sync()
-                    .preserveInsertionOrder()
-                    .autosave()
-                    .onFileNotFound((newfile, configFormat) -> {
-                        try {
-                            return (Boolean) SETUP_CONFIG_FILE.invoke(modConfig.getHandler(), modConfig, newfile, configFormat);
-                        } catch (Exception e) {
-                            throw new ConfigLoadingException(modConfig, e);
-                        }
-                    })
-                    .writingMode(WritingMode.REPLACE)
-                    .build();
-            configData.load();
-            if (migration != null) migration.accept(configData);
-            SET_CONFIG_DATA.invoke(modConfig, configData);
-            early = true;
-            modContainer.dispatchConfigEvent(IConfigEvent.loading(modConfig));
-            early = false;
-            modConfig.save();
-        } catch (Exception e) {
-            throw new ConfigLoadingException(modConfig, e);
+    /** Forge opened the file (then the mod watches it from now on) or somebody told it to read it again. */
+    private void onForgeRead(ModConfigEvent event) {
+        if (event.getConfig() != modConfig) return;
+        if (event instanceof ModConfigEvent.Loading && modConfig.getConfigData() instanceof CommentedFileConfig opened) {
+            file = opened;
+            try {
+                FileWatcher.defaultInstance().setWatch(getFullPath(), this::reread);
+            } catch (IOException e) {
+                ImmersiveNature.LOGGER.warn("Changes in the config file {} will only be seen after a restart:", fileName, e);
+            }
         }
+        if (synced && FMLEnvironment.dist.isDedicatedServer()) sendToAllPlayers();
+        changed();
+    }
+
+    /** The file was changed on the disk: the same steps as Forge's own watcher, but not while the command changes an option. */
+    private void reread() {
+        synchronized (lock) {
+            if (file == null || spec.isCorrecting()) return;
+            file.load();
+            if (!spec.isCorrect(file)) {
+                ImmersiveNature.LOGGER.warn("Config file {} is not correct. Correcting", fileName);
+                ConfigFileTypeHandler.backUpConfig(file);
+                spec.correct(file);
+                file.save();
+            }
+            spec.afterReload();
+        }
+        mod.dispatchConfigEvent(IConfigEvent.reloading(modConfig));
+    }
+
+    private void changed() {
+        if (onChange != null) onChange.run();
     }
 
     /**
@@ -132,123 +151,63 @@ public final class ConfigFile {
      */
     <T> void change(ForgeConfigSpec.ConfigValue<T> option, T value) {
         synchronized (lock) {
-            option.set(value); // Forge opens its files with autosave: this writes the file too
-            onRefresh();
+            option.set(value); // Forge opens its files so that this writes them too
+            changed();
         }
     }
 
-    /** The file was changed: the same steps as Forge's own watcher, but not while the command changes an option. */
-    private void reread() {
-        synchronized (lock) {
-            if (fileData == null || spec.isCorrecting()) return;
-            fileData.load();
-            if (!spec.isCorrect(fileData)) {
-                ImmersiveNature.LOGGER.warn("Config file {} is not correct. Correcting", fileName);
-                ConfigFileTypeHandler.backUpConfig(fileData);
-                spec.correct(fileData);
-                fileData.save();
-            }
-            spec.afterReload();
-        }
-        modContainer.dispatchConfigEvent(IConfigEvent.reloading(modConfig));
-    }
-
-    private void watch(CommentedFileConfig data) {
-        fileData = data;
-        try {
-            FileWatcher.defaultInstance().setWatch(getFullPath(), this::reread);
-        } catch (IOException e) {
-            ImmersiveNature.LOGGER.warn("Changes in the config file {} will only be seen after a restart:", fileName, e);
-        }
-    }
-
-    private void onConfigChange(ModConfigEvent event) {
-        if (event.getConfig().getSpec() == this.spec) {
-            // opened by Forge: from now on the file is watched
-            if (event instanceof ModConfigEvent.Loading && !early && modConfig.getConfigData() instanceof CommentedFileConfig data) watch(data);
-            if (synced && FMLEnvironment.dist.isDedicatedServer()) sendToAllPlayers();
-            onRefresh();
-        }
-    }
-
-    private void onRefresh() {
-        if (changeCallback != null) changeCallback.run();
-    }
+    // --------------------------------------------------------------------------------------------- server and players
 
     private void onPlayerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
-        if (event.getEntity() instanceof ServerPlayer player && !isHost(player)) sendTo(player);
+        if (event.getEntity() instanceof ServerPlayer player) sendTo(player);
     }
 
-    /**
-     * The player who runs a single player or LAN world shares this config with the server. Sending it to him would
-     * swap the file for a copy in memory, and changes made with /immersive_nature config would no longer be saved.
-     */
-    private static boolean isHost(ServerPlayer player) {
-        return player.server.isSingleplayerOwner(player.getGameProfile());
-    }
-
+    /** Sends the file to a player. The one who runs the world has it already: sharing it with the server, not a copy. */
     private void sendTo(ServerPlayer player) {
+        if (player.server.isSingleplayerOwner(player.getGameProfile())) return;
         try {
             ModNetwork.sendTo(player, new SyncConfigPacket(fileName, Files.readAllBytes(getFullPath())));
         } catch (IOException e) {
-            ImmersiveNature.LOGGER.error("Failed to sync common configs {}", fileName, e);
+            ImmersiveNature.LOGGER.error("Could not send the config {} to {}", fileName, player.getGameProfile().getName(), e);
         }
     }
 
-    /** Sends the config to every connected player except the host of the world. */
     public void sendToAllPlayers() {
         MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
-        if (server == null) return;
-        for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-            if (!isHost(player)) sendTo(player);
-        }
+        if (server != null) server.getPlayerList().getPlayers().forEach(this::sendTo);
     }
 
-    /** the player's game takes the values the server sent */
-    static void acceptSynced(String fileName, byte[] bytes) {
-        ConfigFile file = BY_FILE_NAME.get(fileName);
-        if (file == null) return;
-        try {
-            if (file.localData == null) file.localData = file.modConfig.getConfigData();
-            file.modConfig.acceptSyncedConfig(bytes);
-        } catch (Exception e) {
-            ImmersiveNature.LOGGER.warn("Failed to sync config file {}:", fileName, e);
-        }
-    }
-
-    /** After leaving a server: the player's own config file is used again (called when the player disconnects). */
+    /** After leaving a server: the player's own files count again. */
     public static void restoreLocal() {
-        for (ConfigFile file : BY_FILE_NAME.values()) {
-            if (file.localData == null) continue;
-            try {
-                SET_CONFIG_DATA.invoke(file.modConfig, file.localData);
-                file.localData = null;
-                file.modContainer.dispatchConfigEvent(IConfigEvent.reloading(file.modConfig));
-            } catch (Exception e) {
-                ImmersiveNature.LOGGER.warn("Failed to restore config file {}:", file.fileName, e);
-            }
+        for (ConfigFile config : BY_FILE_NAME.values()) {
+            if (!config.fromServer || config.file == null) continue;
+            config.fromServer = false;
+            config.spec.acceptConfig(config.file);
+            config.changed();
         }
     }
 
-    private static class ConfigLoadingException extends RuntimeException {
-        ConfigLoadingException(ModConfig config, Exception cause) {
-            super("Failed loading config file " + config.getFileName() + " of type " + config.getType() + " for modid " + config.getModId() + ". Try deleting it", cause);
-        }
-    }
-
-    /** a config file sent by the server */
+    /** A config file sent by the server. */
     public record SyncConfigPacket(String fileName, byte[] data) {
-        public static SyncConfigPacket read(net.minecraft.network.FriendlyByteBuf buf) {
+        public static SyncConfigPacket read(FriendlyByteBuf buf) {
             return new SyncConfigPacket(buf.readUtf(), buf.readByteArray());
         }
 
-        public void write(net.minecraft.network.FriendlyByteBuf buf) {
-            buf.writeUtf(fileName);
-            buf.writeByteArray(data);
+        public void write(FriendlyByteBuf buf) {
+            buf.writeUtf(fileName).writeByteArray(data);
         }
 
+        /** The player's game takes the values of the server, his own file stays as it is. */
         public void handle() {
-            acceptSynced(fileName, data);
+            ConfigFile config = BY_FILE_NAME.get(fileName);
+            if (config == null) return;
+            try {
+                config.spec.acceptConfig(TomlFormat.instance().createParser().parse(new ByteArrayInputStream(data)));
+                config.fromServer = true;
+                config.changed();
+            } catch (ParsingException e) {
+                ImmersiveNature.LOGGER.warn("The server sent a config {} that can't be read:", fileName, e);
+            }
         }
     }
 }
