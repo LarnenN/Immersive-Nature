@@ -33,6 +33,8 @@ public final class ModTags {
     public static final TagKey<Block> SNOWABLE = registerBlockTag("snowable");
     public static final TagKey<Block> DOUBLE_SNOWABLE = registerBlockTag("double_snowable");
     public static final TagKey<Block> QUARTZ_BLOCKS = registerBlockTag("quartz_blocks");
+    /** Cobwebs appear in dark corners next to these. */
+    public static final TagKey<Block> SPIDER_WEB_WALLS = registerBlockTag("spider_web_walls");
 
     public static final TagKey<Block> CLAY_SOIL_CROP = registerBlockTag("soil_clay_crops");
     public static final TagKey<Block> SILT_SOIL_CROP = registerBlockTag("soil_silt_crops");
