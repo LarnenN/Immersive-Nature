@@ -20,7 +20,6 @@ import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.jetbrains.annotations.Nullable;
 
-import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
@@ -129,7 +128,7 @@ public final class ClientDynamicResourcesHandler {
             if (has(frames)) PACK.put(png(made).withSuffix(".mcmeta"), bytes(frames));
             return made;
         } catch (IOException | RuntimeException e) {
-            ImmersiveNature.LOGGER.error("Could not close the holes of {}", texture, e);
+            ImmersiveNature.LOGGER.warn("Could not close the holes of {}: {}", texture, e.toString());
             return texture;
         }
     }
@@ -137,6 +136,7 @@ public final class ClientDynamicResourcesHandler {
     /** The model with every face drawn a second time, with the overlay and without color. */
     private static String withOverlay(String model, ResourceLocation overlay) {
         JsonObject json = GsonHelper.parse(model);
+        if (!json.has("elements")) return model; // a resource pack has another model for the piles
         json.getAsJsonObject("textures").addProperty("overlay", overlay.toString());
         JsonArray elements = json.getAsJsonArray("elements"), above = elements.deepCopy();
         above.forEach(element -> element.getAsJsonObject().getAsJsonObject("faces").asMap().values().forEach(face -> {
@@ -155,10 +155,13 @@ public final class ClientDynamicResourcesHandler {
         ResourceLocation made = png(ImmersiveNature.res("item/" + name));
         if (isInOtherPack(made)) return;
         ResourceLocation side = BlockTextures.of(packs, wood.log()).stream().filter(t -> !t.getPath().contains("top")).findFirst()
-                .orElseThrow(() -> new FileNotFoundException("no texture of " + wood.log()));
+                .orElse(new ResourceLocation("block/oak_log"));
         try (NativeImage template = open(ImmersiveNature.res("item/bark_template")); NativeImage log = open(side);
              NativeImage bark = TreePictures.bark(template, log)) {
             PACK.put(made, bark.asByteArray());
+        } catch (IOException | RuntimeException e) {
+            ImmersiveNature.LOGGER.warn("Found no good picture of {}, its bark looks like oak bark: {}", wood.log(), e.toString());
+            PACK.put(made, bytes(png(ImmersiveNature.res("item/oak_bark"))));
         }
     }
 

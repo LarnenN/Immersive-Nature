@@ -2,6 +2,7 @@ package com.immersive_nature.configs;
 
 import com.electronwill.nightconfig.core.CommentedConfig;
 import com.electronwill.nightconfig.core.file.CommentedFileConfig;
+import com.electronwill.nightconfig.core.file.FileNotFoundAction;
 import com.electronwill.nightconfig.core.file.FileWatcher;
 import com.electronwill.nightconfig.core.io.ParsingException;
 import com.electronwill.nightconfig.toml.TomlFormat;
@@ -12,11 +13,12 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.common.ForgeConfigSpec;
 import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.common.util.LogicalSidedProvider;
 import net.minecraftforge.event.entity.player.PlayerEvent;
+import net.minecraftforge.fml.LogicalSide;
 import net.minecraftforge.fml.ModContainer;
 import net.minecraftforge.fml.ModLoadingContext;
 import net.minecraftforge.fml.config.ConfigFileTypeHandler;
-import net.minecraftforge.fml.config.IConfigEvent;
 import net.minecraftforge.fml.config.ModConfig;
 import net.minecraftforge.fml.event.config.ModConfigEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
@@ -30,6 +32,7 @@ import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.attribute.BasicFileAttributes;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.function.Consumer;
@@ -41,21 +44,23 @@ import java.util.function.Consumer;
 public final class ConfigFile {
 
     private static final Map<String, ConfigFile> BY_FILE_NAME = new HashMap<>();
+    @Nullable
+    private static Thread watcher;
 
     private final String fileName;
     private final ForgeConfigSpec spec;
     private final ModConfig modConfig;
-    private final ModContainer mod;
     private final boolean synced;
     @Nullable
     private final Runnable onChange;
     /** Moves values of an older file to new defaults (see ConfigBuilder.migrate), run when the file is read. */
     @Nullable
     private final Consumer<CommentedConfig> migration;
-    /** The file as Forge opened it. Rereading it and changing an option must never happen at once. */
+    /** The file as Forge opened it. */
     @Nullable
     private CommentedFileConfig file;
-    private final Object lock = new Object();
+    /** The state of the file on the disk when the mod last read or wrote it, and when the watcher last looked. */
+    private volatile String known = "", seen = "";
     /** The options have the values of the server this player is on, not those of the file. */
     private boolean fromServer;
 
@@ -66,7 +71,7 @@ public final class ConfigFile {
         this.synced = synced;
         this.onChange = onChange;
         this.migration = migration;
-        this.mod = ModLoadingContext.get().getActiveContainer();
+        ModContainer mod = ModLoadingContext.get().getActiveContainer();
         this.modConfig = new ModConfig(type, spec, mod, fileName);
         mod.addConfig(modConfig);
         BY_FILE_NAME.put(fileName, this);
@@ -109,51 +114,104 @@ public final class ConfigFile {
         changed();
     }
 
-    /** Forge opened the file (then the mod watches it from now on) or somebody told it to read it again. */
+    /** Forge opened the file, or another mod changed options in it. */
     private void onForgeRead(ModConfigEvent event) {
         if (event.getConfig() != modConfig) return;
         if (event instanceof ModConfigEvent.Loading && modConfig.getConfigData() instanceof CommentedFileConfig opened) {
             file = opened;
-            try {
-                FileWatcher.defaultInstance().setWatch(getFullPath(), this::reread);
-            } catch (IOException e) {
-                ImmersiveNature.LOGGER.warn("Changes in the config file {} will only be seen after a restart:", fileName, e);
-            }
+            known = state();
+            watch();
         }
-        if (synced && FMLEnvironment.dist.isDedicatedServer()) sendToAllPlayers();
         changed();
     }
 
-    /** The file was changed on the disk: the same steps as Forge's own watcher, but not while the command changes an option. */
-    private void reread() {
-        synchronized (lock) {
-            if (file == null || spec.isCorrecting()) return;
-            file.load();
-            if (!spec.isCorrect(file)) {
-                ImmersiveNature.LOGGER.warn("Config file {} is not correct. Correcting", fileName);
-                ConfigFileTypeHandler.backUpConfig(file);
-                spec.correct(file);
-                file.save();
-            }
-            spec.afterReload();
-        }
-        mod.dispatchConfigEvent(IConfigEvent.reloading(modConfig));
-    }
-
+    /** The options have other values now. */
     private void changed() {
         if (onChange != null) onChange.run();
+        if (synced) sendToAllPlayers();
     }
 
-    /**
-     * Sets an option, writes the file and uses the new value. Rereading the file (every write starts it, in a thread of
-     * its own) empties the config for a moment: an option set just then would write the half empty config to the file,
-     * and all the options missing in it would go back to their defaults.
-     */
+    /** Sets an option, writes the file and uses the new value. */
     <T> void change(ForgeConfigSpec.ConfigValue<T> option, T value) {
-        synchronized (lock) {
-            option.set(value); // Forge opens its files so that this writes them too
-            changed();
+        if (file != null && !state().equals(known)) reread(); // what somebody wrote into the file just now must not get lost
+        option.set(value); // Forge opens its files so that this writes them too
+        known = state();
+        changed();
+    }
+
+    // -------------------------------------------------------------------------------- changes of the file on the disk
+
+    /**
+     * From now on the mod looks once a second whether somebody changed the file. Forge's own watcher misses many changes
+     * and reads files an editor has only half written: the options in the other half went back to their defaults.
+     */
+    private void watch() {
+        try {
+            FileWatcher.defaultInstance().setWatch(getFullPath(), () -> {
+            });
+        } catch (IOException e) {
+            // then Forge does not watch it either
         }
+        synchronized (BY_FILE_NAME) {
+            if (watcher != null) return;
+            watcher = new Thread(() -> {
+                while (true) {
+                    try {
+                        Thread.sleep(1000);
+                    } catch (InterruptedException e) {
+                        return;
+                    }
+                    BY_FILE_NAME.values().forEach(ConfigFile::look);
+                }
+            }, "Immersive Nature config files");
+            watcher.setDaemon(true);
+            watcher.start();
+        }
+    }
+
+    /** When the file was written and how long it is. */
+    private String state() {
+        try {
+            var now = Files.readAttributes(getFullPath(), BasicFileAttributes.class);
+            return now.lastModifiedTime() + " " + now.size();
+        } catch (IOException e) {
+            return known; // gone: some editors put a new file in its place in a moment
+        }
+    }
+
+    private void look() {
+        String now = state();
+        boolean finished = now.equals(seen); // else somebody may still be writing
+        seen = now;
+        if (!finished || now.equals(known) || file == null) return;
+        known = now;
+        // the game asks for options all the time: they change between two ticks, not in the middle of one
+        MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
+        if (synced && server != null) server.execute(this::reread);
+        else if (FMLEnvironment.dist.isClient()) LogicalSidedProvider.WORKQUEUE.get(LogicalSide.CLIENT).execute(this::reread);
+        else reread();
+    }
+
+    /** Reads the file again, unless it is empty or has a mistake: then the options stay as they are. */
+    private void reread() {
+        known = state();
+        try {
+            if (TomlFormat.instance().createParser().parse(getFullPath(), FileNotFoundAction.THROW_ERROR).isEmpty()) return;
+        } catch (RuntimeException e) {
+            ImmersiveNature.LOGGER.warn("The config file {} has a mistake, the options stay as they were: {}", fileName, e.getMessage());
+            return;
+        }
+        file.load();
+        if (!spec.isCorrect(file)) {
+            ImmersiveNature.LOGGER.warn("Config file {} is not correct. Correcting", fileName);
+            ConfigFileTypeHandler.backUpConfig(file);
+            spec.correct(file);
+            file.save();
+        }
+        known = state();
+        if (fromServer) return;
+        spec.afterReload();
+        changed();
     }
 
     // --------------------------------------------------------------------------------------------- server and players
@@ -172,9 +230,9 @@ public final class ConfigFile {
         }
     }
 
-    public void sendToAllPlayers() {
+    private void sendToAllPlayers() {
         MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
-        if (server != null) server.getPlayerList().getPlayers().forEach(this::sendTo);
+        if (server != null) server.execute(() -> server.getPlayerList().getPlayers().forEach(this::sendTo));
     }
 
     /** After leaving a server: the player's own files count again. */

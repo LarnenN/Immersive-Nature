@@ -1,7 +1,6 @@
 package com.immersive_nature.configs;
 
 import com.electronwill.nightconfig.core.UnmodifiableConfig;
-import com.immersive_nature.configs.CommonConfigs;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
@@ -286,9 +285,8 @@ public final class ConfigCommand {
             source.sendFailure(Component.translatable(KEY + "invalid", input, path, allowedOrType(option)));
             return 0;
         }
-        // snow and fluids take the new value now, and the players get the changed config
+        // the file, snow and fluids and the players get the new value now
         CommonConfigs.SERVER_SPEC.change(option.value, value);
-        CommonConfigs.SERVER_SPEC.sendToAllPlayers();
         source.sendSuccess(() -> Component.translatable(KEY + "set", path, format(option.value.get())), true);
         return 1;
     }

@@ -113,8 +113,8 @@ public class WeatheringHelper {
         Map<Block, LeafPileBlock> map = LEAVES_TO_PILES.get();
         try {
             if (com.immersive_nature.integrations.DynamicTreesCompat.isDynamicLeaves(block)) {
-                Object props = block.getClass().getMethod("getProperties").invoke(block);
-                if (props != null && props.getClass().getMethod("getPrimitiveLeaves").invoke(props) instanceof BlockState ps) {
+                Object props = com.immersive_nature.integrations.DynamicTreesCompat.ask(block, "getProperties");
+                if (props != null && com.immersive_nature.integrations.DynamicTreesCompat.ask(props, "getPrimitiveLeaves") instanceof BlockState ps) {
                     LeafPileBlock pile = map.get(ps.getBlock());
                     if (pile != null) return Optional.of(pile);
                 }
@@ -144,8 +144,8 @@ public class WeatheringHelper {
     private static Item barkOf(Wood wood) {
         Item own = ModItems.BARK.get(wood);
         if (own != null) return own;
-        String generic = CommonConfigs.GENERIC_BARK.get();
-        return generic.isEmpty() ? null : BuiltInRegistries.ITEM.getOptional(new ResourceLocation(generic)).orElse(null);
+        ResourceLocation generic = ResourceLocation.tryParse(CommonConfigs.GENERIC_BARK.get());
+        return generic == null ? null : BuiltInRegistries.ITEM.getOptional(generic).orElse(null);
     }
 
     /** The bark that comes off when an axe strips this log. */

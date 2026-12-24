@@ -27,9 +27,11 @@ public abstract class WorldFiles extends SimpleJsonResourceReloadListener {
         super(gson, folder);
         MinecraftForge.EVENT_BUS.addListener((AddReloadListenerEvent event) -> event.addListener(this));
         MinecraftForge.EVENT_BUS.addListener((TagsUpdatedEvent event) -> {
+            // (a player's game hears of the tags of its server too: that is another registry)
+            if (waiting == null || event.getUpdateCause() != TagsUpdatedEvent.UpdateCause.SERVER_DATA_LOAD) return;
             Map<ResourceLocation, JsonElement> files = waiting;
             waiting = null;
-            if (files != null) use(files, event.getRegistryAccess());
+            use(files, event.getRegistryAccess());
         });
     }
 

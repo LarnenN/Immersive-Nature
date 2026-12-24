@@ -4,6 +4,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.world.level.block.Block;
@@ -15,6 +16,7 @@ import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 
 /** Which textures a block shows: read from its blockstate file and its models, the way the resource packs have them. */
@@ -25,6 +27,8 @@ final class BlockTextures {
 
     private final ResourceManager packs;
     private final Set<String> textures = new LinkedHashSet<>();
+    /** Files that were read: a second time they say nothing new, and a model that is its own parent never ends. */
+    private final Set<ResourceLocation> read = new HashSet<>();
 
     private BlockTextures(ResourceManager packs) {
         this.packs = packs;
@@ -75,7 +79,8 @@ final class BlockTextures {
 
     @Nullable
     private JsonObject read(ResourceLocation name, String folder) {
-        var file = packs.getResource(name.withPath(folder + name.getPath() + ".json"));
+        ResourceLocation path = name.withPath(folder + name.getPath() + ".json");
+        var file = read.add(path) ? packs.getResource(path) : Optional.<Resource>empty();
         if (file.isEmpty()) return null;
         try (Reader reader = file.get().openAsReader()) {
             return GsonHelper.parse(reader);

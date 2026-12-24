@@ -22,14 +22,14 @@ final class TreePictures {
         }
     }
 
-    /** A bark: the log where the template is see-through, a dark edge around it, nothing where the template is white. */
+    /** A bark: the log where the template is see-through, a dark edge around it, nothing where the template is white. A log with a smaller picture is repeated. */
     static NativeImage bark(NativeImage template, NativeImage log) {
         int edge = new Shades(log.getPixelsRGBA()).darker();
         NativeImage bark = new NativeImage(template.getWidth(), template.getHeight(), false);
         for (int x = 0; x < bark.getWidth(); x++) {
             for (int y = 0; y < bark.getHeight(); y++) {
                 int color = template.getPixelRGBA(x, y);
-                bark.setPixelRGBA(x, y, color == -1 ? 0 : color >>> 24 == 0 ? log.getPixelRGBA(x, y) : edge);
+                bark.setPixelRGBA(x, y, color == -1 ? 0 : color >>> 24 == 0 ? log.getPixelRGBA(x % log.getWidth(), y % log.getHeight()) : edge);
             }
         }
         return bark;
