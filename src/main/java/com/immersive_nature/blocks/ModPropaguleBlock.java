@@ -4,8 +4,6 @@ import com.immersive_nature.entities.FallingPropaguleEntity;
 import com.immersive_nature.reg.ModTags;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.particles.BlockParticleOption;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
@@ -20,8 +18,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.material.Fluids;
-
-import java.util.Random;
 
 public class ModPropaguleBlock extends MangrovePropaguleBlock implements Fallable {
     private static final BooleanProperty WATERLOGGED;
@@ -46,12 +42,10 @@ public class ModPropaguleBlock extends MangrovePropaguleBlock implements Fallabl
 
     @Override
     public BlockState updateShape(BlockState state, Direction direction, BlockState neighborState, LevelAccessor level, BlockPos pos, BlockPos neighborPos) {
-        if (state.getValue(WATERLOGGED)) {
-            level.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
-        }
-        else if ((!state.getValue(HANGING) || (state.getValue(HANGING) && state.getValue(AGE) < 4)) && !state.canSurvive(level, pos)) {
-            level.removeBlock(pos, true);
-        }
+        if (state.getValue(WATERLOGGED)) level.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
+        // a ripe one that hangs on the tree falls (tick), any other breaks and drops like every sapling
+        boolean falls = state.getValue(HANGING) && state.getValue(AGE) == 4;
+        if (!falls && !state.canSurvive(level, pos)) return Blocks.AIR.defaultBlockState();
         level.scheduleTick(pos, this, this.getFallDelay());
         return state;
     }
@@ -73,19 +67,6 @@ public class ModPropaguleBlock extends MangrovePropaguleBlock implements Fallabl
 
     public static boolean canFallThrough(BlockState state) {
         return state.isAir() || state.is(BlockTags.FIRE) || state.liquid() || state.canBeReplaced();
-    }
-
-    public void animateTick(BlockState state, Level level, BlockPos pos, Random random) {
-        if (random.nextInt(16) == 0) {
-            BlockPos blockPos = pos.below();
-            if (canFallThrough(level.getBlockState(blockPos))) {
-                double d = (double)pos.getX() + random.nextDouble();
-                double e = (double)pos.getY() - 0.05D;
-                double f = (double)pos.getZ() + random.nextDouble();
-                level.addParticle(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.MANGROVE_PROPAGULE.defaultBlockState()), d, e, f, 0.0D, 0.0D, 0.0D);
-            }
-        }
-
     }
 
     static {

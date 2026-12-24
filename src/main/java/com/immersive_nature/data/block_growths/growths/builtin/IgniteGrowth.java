@@ -2,6 +2,7 @@ package com.immersive_nature.data.block_growths.growths.builtin;
 
 import com.immersive_nature.configs.CommonConfigs;
 import com.immersive_nature.data.block_growths.TickSource;
+import com.immersive_nature.events.FireEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
@@ -66,7 +67,7 @@ public class IgniteGrowth extends BuiltinBlockGrowth {
         // fire appears in the air on one side of it, as when fire spreads
         Direction side = DIRECTIONS[random.nextInt(6)];
         BlockPos firePos = target.relative(side);
-        if (firePos.equals(pos) || !level.isLoaded(firePos) || !level.getBlockState(firePos).isAir()) return;
+        if (firePos.equals(pos) || !level.isLoaded(firePos) || !FireEvents.isFreeForFire(level.getBlockState(firePos))) return;
         BlockState burning = level.getBlockState(target);
         if (!burning.isFlammable(level, target, side)) return;
         if (level.isRainingAt(firePos)) return;

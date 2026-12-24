@@ -19,7 +19,7 @@ public final class FFLazyLookup {
         this.pos = pos;
     }
 
-    /** An ocean, river or swamp-like biome where water refills itself (FFFluidUtils.matchInfiniteBiomes). */
+    /** An ocean, river or swamp-like biome: its water doesn't evaporate, extra water above sea level goes away (FFFluidUtils.matchInfiniteBiomes). */
     public boolean isInfBiome() {
         if (infiniteBiome < 0) infiniteBiome = (byte) (FFFluidUtils.matchInfiniteBiomes(com.immersive_nature.util.TickingChunk.biome(level, pos)) ? 1 : 0);
         return infiniteBiome == 1;

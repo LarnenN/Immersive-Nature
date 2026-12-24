@@ -506,7 +506,7 @@ public class ModEvents {
     }
 
     private static boolean tryPlaceFire(ServerLevel level, BlockPos p) {
-        if (!level.getBlockState(p).isAir()) return false;
+        if (!FireEvents.isFreeForFire(level.getBlockState(p))) return false;
         BlockState fire = net.minecraft.world.level.block.BaseFireBlock.getState(level, p);
         if (!fire.canSurvive(level, p)) return false;
         return level.setBlock(p, fire, 11);

@@ -646,8 +646,8 @@ public class CommonConfigs {
         list(b, "fluid_blacklist", "Fluids that keep their normal behaviour, e.g. [\"minecraft:lava\"]", v -> FiniteFluids.fluidBlacklist = new ObjectOpenHashSet<>(v));
         b.pop();
         b.push("refill_and_evaporation");
-        decimal(b, "ocean_river_swamp_refill_chance", "Chance for water in oceans, rivers and swamps to refill itself", FiniteFluids.oceanRiverSwampRefillChance, v -> FiniteFluids.oceanRiverSwampRefillChance = v);
-        decimal(b, "infinite_biome_drain_surface_chance", "Chance that taking water in those biomes lowers the surface instead", FiniteFluids.infiniteWaterBiomeDrainSurfaceChance, v -> FiniteFluids.infiniteWaterBiomeDrainSurfaceChance = v);
+        decimal(b, "ocean_river_swamp_refill_chance", "Extra water above sea level in oceans, rivers and swamps goes away: chance per random tick that it loses two levels. The sea doesn't refill by itself, only rain, melting snow and water that flows into it fill it", FiniteFluids.oceanRiverSwampRefillChance, v -> FiniteFluids.oceanRiverSwampRefillChance = v);
+        decimal(b, "infinite_biome_drain_surface_chance", "...and chance that it loses one level every time it flows", FiniteFluids.infiniteWaterBiomeDrainSurfaceChance, v -> FiniteFluids.infiniteWaterBiomeDrainSurfaceChance = v);
         decimal(b, "evaporation_chance_per_level", "Chance per random tick that water open to the sky (and not rained on) loses one level; not in oceans, rivers and swamps. 0 = no evaporation", FiniteFluids.evaporationChanceV2, v -> FiniteFluids.evaporationChanceV2 = v);
         decimal(b, "lake_evaporation", "Water that is a full block or has water below it (ponds and lakes, not puddles) evaporates this many times as fast as puddles. 1 = the same, 0.05 = twenty times slower", FiniteFluids.lakeEvaporation, v -> FiniteFluids.lakeEvaporation = v);
         decimal(b, "evaporation_nether_chance", "Chance for water to evaporate in the Nether", FiniteFluids.evaporationNetherChance, v -> FiniteFluids.evaporationNetherChance = v);
