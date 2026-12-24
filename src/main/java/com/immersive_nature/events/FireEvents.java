@@ -84,6 +84,11 @@ public final class FireEvents {
         if (damage > 0) player.hurt(player.damageSources().inFire(), damage);
     }
 
+    /** Fire can burn here: nothing is in the way, or only soot, which burns away. */
+    public static boolean isFreeForFire(BlockState state) {
+        return state.isAir() || state.is(ModTags.FIRE_REPLACEABLE);
+    }
+
     /** A burning arrow sets the side of the block it hits on fire, burning away grass in the way. */
     private static void onProjectileImpact(ProjectileImpactEvent event) {
         if (!CommonConfigs.FIRE_ARROWS.get()) return;
@@ -95,7 +100,7 @@ public final class FireEvents {
         BlockState there = level.getBlockState(firePos);
         if (there.is(ModTags.BURNED_BY_FIRE_ARROWS)) {
             level.destroyBlock(firePos, false);
-        } else if (!there.isAir()) {
+        } else if (!isFreeForFire(there)) {
             return;
         }
         BlockState fire = BaseFireBlock.getState(level, firePos);

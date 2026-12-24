@@ -1,6 +1,5 @@
 package com.immersive_nature.mixin.fire;
 
-import com.immersive_nature.reg.ModTags;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
@@ -13,23 +12,19 @@ import net.minecraft.world.level.block.FireBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(FireBlock.class)
 public abstract class FireBlockMixin extends BaseFireBlock {
 
-    // fire can replace soot
     protected FireBlockMixin(Properties settings, float damage) {
         super(settings, damage);
     }
 
-
-    //fire can replace soot
-    @Inject(method = "getIgniteOdds(Lnet/minecraft/world/level/LevelReader;Lnet/minecraft/core/BlockPos;)I",
-            at = @At(value = "HEAD"), cancellable = true)
-    private void canFireReplace(LevelReader reader, BlockPos pos, CallbackInfoReturnable<Integer> cir) {
-        if (reader.getBlockState(pos).is(ModTags.FIRE_REPLACEABLE)) cir.setReturnValue(0);
+    /** soot doesn't stop fire: it spreads there as into an empty place and burns the soot away */
+    @WrapOperation(method = "getIgniteOdds(Lnet/minecraft/world/level/LevelReader;Lnet/minecraft/core/BlockPos;)I", require = 0,
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/LevelReader;isEmptyBlock(Lnet/minecraft/core/BlockPos;)Z"))
+    private boolean immersiveNature$spreadOverSoot(LevelReader level, BlockPos pos, Operation<Boolean> original) {
+        return original.call(level, pos) || com.immersive_nature.events.FireEvents.isFreeForFire(level.getBlockState(pos));
     }
 
     // fire leaves charred blocks

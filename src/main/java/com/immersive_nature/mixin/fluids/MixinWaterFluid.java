@@ -52,12 +52,11 @@ public abstract class MixinWaterFluid extends FlowingFluid {
          if (!FlowingFluids.TWILIGHT_FOREST
             || amount != 1
             || !"twilightforest:twilight_portal".equals(BuiltInRegistries.BLOCK.getKey(level.getBlockState(blockPos).getBlock()).toString())) {
-            boolean isWithinInfBiomeHeights = FFFluidUtils.seaLevel(level) == blockPos.getY() && blockPos.getY() > 0;
             // Immersive Nature: the biome (an expensive lookup) and the sky light are only worked out when a check
             // gets that far; most ticks fail their random chance first and never need them. Same results.
             com.immersive_nature.fluids.FFLazyLookup at = new com.immersive_nature.fluids.FFLazyLookup(level, blockPos);
             if (amount < 8) {
-               if (this.ff$tryBiomeFillOrDrain(level, blockPos, amount, level.random.nextFloat(), at, isWithinInfBiomeHeights)) {
+               if (this.ff$tryBiomeDrain(level, blockPos, amount, level.random.nextFloat(), at)) {
                   return;
                }
 
@@ -76,10 +75,9 @@ public abstract class MixinWaterFluid extends FlowingFluid {
    @Unique
    private static final float ff$RAIN_SEA_LEVEL_DRAIN_CHANCE = 0.3F;
 
+   /** Extra water above the surface of oceans, rivers and swamps goes away. They don't refill by themselves: rain, melting snow and water that flows in do that. */
    @Unique
-   private boolean ff$tryBiomeFillOrDrain(
-      Level level, BlockPos blockPos, int amount, float chance, com.immersive_nature.fluids.FFLazyLookup at, boolean isWithinInfBiomeHeights
-   ) {
+   private boolean ff$tryBiomeDrain(Level level, BlockPos blockPos, int amount, float chance, com.immersive_nature.fluids.FFLazyLookup at) {
       if (FFFluidUtils.seaLevel(level) == blockPos.getY()) {
          if (chance < FiniteFluids.oceanRiverSwampRefillChance
             // in rain, extra water above sea level drains away faster (0.3 = the old rain_refill_chance default)
@@ -90,9 +88,6 @@ public abstract class MixinWaterFluid extends FlowingFluid {
                return true;
             }
          }
-      } else if (isWithinInfBiomeHeights && amount < 8 && chance < FiniteFluids.oceanRiverSwampRefillChance && at.isInfBiome() && at.hasSkyLight()) {
-         level.setBlockAndUpdate(blockPos, FFFluidUtils.getBlockForFluidByAmount(this, amount + 2));
-         return true;
       }
 
       return false;
