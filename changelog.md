@@ -22,10 +22,11 @@
 - Three items for rare mods changed: the jaboticaba bark of Nether's Exoticism has a new id, the cerulean bark of Nourished End and the pink `dyna` leaf pile of Pokécube Legends are gone.
 
 ### Performance
+- In two test worlds with a lot of flowing water a server tick takes about 20 instead of 32 ms (-37%), and ticks over 50 ms are 4 times rarer.
 - No more freezes while exploring: at the edge of the loaded world snow and levelling water made the server wait for chunks that were not there yet.
 - A broken dam with 18,000 blocks of water takes 16 instead of 42 ms per server tick in our test, and no tick takes more than 50 ms any more.
 - A flow step of water costs about 15% less, with the same flow.
-- Redstone on stone and brick floors is as fast as on planks again (it took up to 3 times as long).
+- Redstone on stone and brick floors costs the server no more than on planks (it was up to 3 times as much). The signals themselves are as fast as before.
 - Coming back to a place that missed a lot of snow (teleport, portal): the snow is added over several ticks.
 - Icicles, frost, moss and silt are placed faster in new chunks.
 
