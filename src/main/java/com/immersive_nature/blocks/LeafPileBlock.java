@@ -9,6 +9,7 @@ import net.minecraft.world.level.block.FireBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -78,6 +79,15 @@ public class LeafPileBlock extends LayerBlock implements BonemealableBlock {
         this.canBeBonemealed = name.contains("flower");
         this.hasThorns = name.equals("spruce");
         ((FireBlock) Blocks.FIRE).setFlammable(this, FIRE_SPREAD, FLAMMABILITY);
+    }
+
+    /**
+     * Piles are turned four ways, by chance (block states). The place decides it, not the height: a pile looks the same
+     * way however thick it gets, and also while it falls and where it lands.
+     */
+    @Override
+    public long getSeed(BlockState state, BlockPos pos) {
+        return Mth.getSeed(pos.getX(), 0, pos.getZ());
     }
 
     @Override
