@@ -190,7 +190,7 @@ public class ModCreativeTab {
 
         //FOOD
         after(e, Items.ENCHANTED_GOLDEN_APPLE, CreativeModeTabs.FOOD_AND_DRINKS,
-            ModItems.MOSS_CLUMP, ModItems.GOLDEN_MOSS_CLUMP, ModItems.ENCHANTED_GOLDEN_MOSS_CLUMP
+            ModItems.MOSS_CLUMP
         );
 
 

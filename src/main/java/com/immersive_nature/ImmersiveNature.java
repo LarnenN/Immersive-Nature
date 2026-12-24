@@ -37,6 +37,8 @@ import net.minecraftforge.registries.MissingMappingsEvent;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+import java.util.Set;
+
 /**
  * Immersive Nature: the one place everything starts from. Authors of the mods it grew from: MehVahdJukaar, Ordana,
  * Keybounce (Immersive Weathering), Snownee (Snow! Real Magic), Traben (Flowing Fluids) and the others in LICENSE.
@@ -132,15 +134,17 @@ public class ImmersiveNature {
         MinecraftForge.EVENT_BUS.addListener(ImmersiveNature::onMissingItems);
     }
 
+    private static final Set<String> IN_ADDON = Set.of("flower_crown", "ice_sickle", "golden_moss_clump", "enchanted_golden_moss_clump");
+
     /**
-     * The flower crown and the ice sickle are in the addon Immersive Nature: Ethereal (deco) since 2.5.0, it takes them
-     * over in worlds from before. Without the addon they are gone, but the world opens: Forge would stop and ask first.
+     * The flower crown, the ice sickle and the golden moss clumps are in the addon Immersive Nature: Ethereal (deco)
+     * since 2.5.0, it takes them over in worlds from before. Without the addon they are gone, but the world opens: Forge
+     * would stop and ask first.
      */
     private static void onMissingItems(MissingMappingsEvent event) {
         if (ModList.get().isLoaded("immersive_nature_ethereal")) return;
         for (var item : event.getMappings(Registries.ITEM, MOD_ID)) {
-            String name = item.getKey().getPath();
-            if (!name.equals("flower_crown") && !name.equals("ice_sickle")) continue;
+            if (!IN_ADDON.contains(item.getKey().getPath())) continue;
             LOGGER.warn("{} is now in the addon Immersive Nature: Ethereal (deco). Without it this item disappears from the world", item.getKey());
             item.ignore();
         }

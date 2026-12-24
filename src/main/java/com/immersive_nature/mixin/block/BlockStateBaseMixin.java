@@ -88,7 +88,7 @@ public abstract class BlockStateBaseMixin implements WeatherAgents.Known {
         boolean fireSource = (block instanceof TorchBlock && !(block instanceof RedstoneTorchBlock))
                 || block instanceof CampfireBlock || block instanceof AbstractFurnaceBlock || block instanceof CandleBlock;
         // (the tags are there when a world loads: initCache runs again then)
-        boolean grows = fireSource || block instanceof LeavesBlock || asState().is(ModTags.SPIDER_WEB_WALLS);
+        boolean grows = fireSource || block instanceof LeavesBlock || asState().is(ModTags.TICKS_FOR_GROWTHS);
         immersiveNature$onlyGrows = grows && !isRandomlyTicking;
         if (grows) isRandomlyTicking = true;
     }
