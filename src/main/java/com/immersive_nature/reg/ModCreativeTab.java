@@ -200,16 +200,6 @@ public class ModCreativeTab {
         );
 
 
-        //COMBAT
-        after(e, Items.TRIDENT, CreativeModeTabs.COMBAT,
-            ModItems.ICE_SICKLE
-        );
-
-        before(e, Items.LEATHER_HELMET, CreativeModeTabs.COMBAT,
-            ModItems.FLOWER_CROWN
-        );
-
-
         //INGREDIENTS
         before(e, Items.BRICK, CreativeModeTabs.INGREDIENTS,
             ModItems.STONE_BRICK

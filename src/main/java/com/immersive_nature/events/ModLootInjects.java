@@ -41,10 +41,6 @@ public class ModLootInjects {
         if (name.equals(new ResourceLocation("minecraft", "gameplay/hero_of_the_village/toolsmith_gift"))) {
             addTableReference(event, ImmersiveNature.res("injects/toolsmith_gift"));
         }
-        if (name.equals(new ResourceLocation("minecraft", "gameplay/hero_of_the_village/weaponsmith_gift"))) {
-            addTableReference(event, ImmersiveNature.res("injects/weaponsmith_gift"));
-        }
-
 
     }
 
