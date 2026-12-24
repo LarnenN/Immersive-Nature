@@ -2,7 +2,6 @@
 package com.immersive_nature.mixin.world;
 
 import com.immersive_nature.data.block_growths.BlockGrowthHandler;
-import com.immersive_nature.snow.WorldTickHandler;
 import com.immersive_nature.snow.SnowRules;
 import com.immersive_nature.util.Stats;
 import com.immersive_nature.util.TickingChunk;

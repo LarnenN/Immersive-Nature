@@ -42,10 +42,6 @@ public class BlockPair extends Pair<BlockState, BlockState> {
         super(first, second);
     }
 
-    public static BlockPair of(@NotNull final BlockState first,@Nullable final BlockState second) {
-        return new BlockPair(first, second);
-    }
-
     public boolean isDouble(){
         return this.getSecond()!=null;
     }

@@ -30,21 +30,20 @@ public class MossClumpItem extends BlockItem {
             BlockPos pos = context.getClickedPos();
             BlockState state = level.getBlockState(pos);
             BlockState newBlock = Mossable.getMossyBlock(state);
-
-
             if (newBlock != state) {
                 ItemStack stack = context.getItemInHand();
-                net.minecraft.world.item.Item usedItem = stack.getItem(); // the stack may be used up below
-                Player player = context.getPlayer();
+                Player player = context.getPlayer(); // null when a machine of another mod uses the clump
                 level.playSound(player, pos, SoundEvents.MOSS_PLACE, SoundSource.BLOCKS, 1.0f, 1.0f);
 
                 if (level.isClientSide) {
                     level.playSound(player, pos, newBlock.getSoundType().getPlaceSound(), SoundSource.BLOCKS, 1.0f, 1.0f);
                 } else {
-                    CriteriaTriggers.ITEM_USED_ON_BLOCK.trigger((ServerPlayer) player, pos, stack);
-                    player.awardStat(Stats.ITEM_USED.get(usedItem));
+                    if (player instanceof ServerPlayer serverPlayer) {
+                        CriteriaTriggers.ITEM_USED_ON_BLOCK.trigger(serverPlayer, pos, stack);
+                        player.awardStat(Stats.ITEM_USED.get(this));
+                    }
                     level.setBlockAndUpdate(pos, newBlock);
-                    if (!player.getAbilities().instabuild) {
+                    if (player == null || !player.getAbilities().instabuild) {
                         stack.shrink(1);
                     }
                 }
