@@ -1,15 +1,19 @@
 package com.immersive_nature.blocks;
 
+import com.immersive_nature.configs.CommonConfigs;
 import com.immersive_nature.entities.FallingIcicleEntity;
 import com.immersive_nature.entities.IcicleBlockEntity;
 import com.immersive_nature.reg.ModBlocks;
-import com.immersive_nature.reg.ModTags;
+import com.immersive_nature.seasons.Climate;
+import com.immersive_nature.util.AreaTemplates;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.FluidTags;
+import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.FallingBlockEntity;
@@ -31,6 +35,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Optional;
+import java.util.Random;
 import java.util.function.Predicate;
 
 public class IcicleBlock extends PointedDripstoneBlock implements EntityBlock {
@@ -117,7 +122,7 @@ public class IcicleBlock extends PointedDripstoneBlock implements EntityBlock {
             if (!(f > 0.12F)) {
                 var optional = getFluidAboveStalactite(level, pos, state);
                 if (optional.filter(fluid -> (isValidDripFluid(fluid) ||
-                        (!com.immersive_nature.seasons.Climate.isCold(level, pos) && f < 0.02f))).isPresent()) {
+                        (!Climate.isCold(level, pos) && f < 0.02f))).isPresent()) {
                     spawnDripParticle(level, pos, state, optional.get());
                 }
             }
@@ -135,42 +140,21 @@ public class IcicleBlock extends PointedDripstoneBlock implements EntityBlock {
 
     @Override
     public void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
-        maybeFillCauldron(state, level, pos, random.nextFloat());
-        if (random.nextFloat() < 0.2F && isIcicleTip(state, level, pos)) {
-            growStalactiteOrStalagmiteIfPossible(state, level, pos, random);
-        }
-        // Immersive Nature: icicles melt on warm days, warm by the season (Serene Seasons), not by a list of biomes
-        if ((level.getBrightness(LightLayer.BLOCK, pos) > 13 - state.getLightBlock(level, pos)) || (level.dimension() == Level.NETHER) || (level.isDay() && !level.isRaining() && !com.immersive_nature.seasons.Climate.isCold(level, pos))) {
+        if (isRoot(state, level, pos)) growHanging(level, pos, random);
+        if (level.getBrightness(LightLayer.BLOCK, pos) > 13 - state.getLightBlock(level, pos) || level.dimension() == Level.NETHER) {
+            level.removeBlock(pos, false);
+        } else if (isTip(state, true) && level.isDay() && !level.isRaining() && !Climate.isCold(level, pos)) {
+            // Immersive Nature: icicles melt on warm days, warm by the season (Serene Seasons), and from the tip:
+            // long ones get shorter instead of crashing down
             level.removeBlock(pos, false);
         }
     }
 
-    public void maybeFillCauldron(BlockState state, ServerLevel level, BlockPos pos, float dripChance) {
-        if (!(dripChance > 0.2F)) {
-            if (isIcicleTip(state, level, pos) && level.isDay() && !level.isRaining() && !level.isThundering()) {
-                Fluid fluid = getCauldronFillFluidType(level, pos);
-                float f;
-                if (fluid == Fluids.WATER) {
-                    f = 0.17578125F;
-                } else {
-                    f = 0.05859375F;
-                }
-
-                if (!(dripChance >= f)) {
-                    BlockPos blockPos = findTip(state, level, pos, 11, false);
-                    if (blockPos != null) {
-                        BlockPos blockPos2 = getCauldronPos(level, blockPos);
-                        if (blockPos2 != null) {
-                            level.levelEvent(1504, blockPos, 0);
-                            int i = blockPos.getY() - blockPos2.getY();
-                            int j = 50 + i;
-                            BlockState blockState = level.getBlockState(blockPos2);
-                            level.scheduleTick(blockPos2, blockState.getBlock(), j);
-                        }
-                    }
-                }
-            }
-        }
+    /** A piece that is no longer the hanging tip stops listening. */
+    @Override
+    public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean moving) {
+        if (newState.is(this) && makesBlockEntity(state) && !makesBlockEntity(newState)) level.removeBlockEntity(pos);
+        super.onRemove(state, level, pos, newState, moving);
     }
 
     @Nullable
@@ -223,22 +207,48 @@ public class IcicleBlock extends PointedDripstoneBlock implements EntityBlock {
         }
     }
 
-    public static void growStalactiteOrStalagmiteIfPossible(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
-        BlockState blockState = level.getBlockState(pos.above(1));
-        BlockState blockState2 = level.getBlockState(pos.above(2));
-        if (canGrow(blockState, blockState2) && level.isDay() && !level.isRaining() && !level.isThundering()) {
-            BlockPos blockPos = findTip(state, level, pos, 7, false);
-            if (blockPos != null) {
-                BlockState blockState3 = level.getBlockState(blockPos);
-                if (canDrip(blockState3) && canTipGrow(blockState3, level, blockPos)) {
-                    if (random.nextBoolean()) {
-                        grow(level, blockPos, Direction.DOWN);
-                    } else {
-                        growStalagmiteBelow(level, blockPos);
-                    }
-                }
-            }
+    /** How often a hanging icicle grows on a random tick of its first piece (config ice.icicle_growth_speed 1). */
+    private static final double GROWTH_CHANCE = 0.1;
+    /** With water above the block it hangs from it grows this many times as fast... */
+    private static final int WATER_SPEED = 4;
+    /** ...and up to this long. */
+    private static final int WATER_LENGTH = 8;
+
+    /**
+     * Immersive Nature: on clear cold days the sun melts a little of the snow and ice above, and hanging icicles grow at
+     * the tip. Each grows to its own length, 1 to ice.icicle_max_length by its place, and leaves room to walk below it.
+     * With water above the block it hangs from an icicle grows faster and longer, down to the ground, and its drops build
+     * a standing one below.
+     */
+    private static void growHanging(ServerLevel level, BlockPos root, RandomSource random) {
+        double chance = GROWTH_CHANCE * CommonConfigs.ICICLE_GROWTH_SPEED.get();
+        float roll = random.nextFloat();
+        if (roll >= chance * WATER_SPEED) return;
+        boolean water = level.getFluidState(root.above(2)).is(FluidTags.WATER);
+        if (!water && roll >= chance) return;
+        if (!level.isDay() || level.isRaining() || level.isThundering() || !Climate.isCold(level, root)) return;
+
+        int most = CommonConfigs.ICICLE_MAX_LENGTH.get();
+        most = water ? Math.max(most, WATER_LENGTH) : lengthAt(root, most);
+        BlockPos tip = root;
+        while (isIcicle(level.getBlockState(tip.below()))) tip = tip.below();
+        if (root.getY() - tip.getY() + 1 >= most) return;
+        BlockState state = level.getBlockState(tip);
+        if (!canDrip(state) || !canTipGrow(state, level, tip)) return;
+        if (water) {
+            if (random.nextInt(WATER_SPEED) == 0) growStalagmiteBelow(level, tip);
+        } else if (!level.isEmptyBlock(tip.below()) || !level.isEmptyBlock(tip.below(2)) || !level.isEmptyBlock(tip.below(3))) {
+            return;
         }
+        grow(level, tip, Direction.DOWN);
+    }
+
+    /** The length an icicle at this place grows to: 1 to most, always the same for the same place. */
+    private static int lengthAt(BlockPos root, int most) {
+        Random random = AreaTemplates.random(Mth.getSeed(root));
+        random.nextInt(); // (used by WeatheringHelper.isIciclePos to pick the place)
+        random.nextInt();
+        return 1 + random.nextInt(most);
     }
 
     private static void growStalagmiteBelow(ServerLevel level, BlockPos pos) {
@@ -302,17 +312,6 @@ public class IcicleBlock extends PointedDripstoneBlock implements EntityBlock {
         double g = pos.getZ() + 0.5D + vec3d.z;
         ParticleOptions particleEffect = ParticleTypes.DRIPPING_DRIPSTONE_WATER;
         level.addParticle(particleEffect, e, f, g, 0.0D, 0.0D, 0.0D);
-    }
-
-    @Nullable
-    private static BlockPos findTip(BlockState state, LevelAccessor level, BlockPos pos, int range, boolean allowMerged) {
-        if (isTip(state, allowMerged)) {
-            return pos;
-        } else {
-            Direction direction = state.getValue(TIP_DIRECTION);
-            Predicate<BlockState> predicate = (statex) -> statex.is(ModBlocks.ICICLE.get()) && statex.getValue(TIP_DIRECTION) == direction;
-            return searchInDirection(level, pos, direction.getAxisDirection(), predicate, (statex) -> isTip(statex, allowMerged), range).orElse(null);
-        }
     }
 
     @Nullable
@@ -394,22 +393,13 @@ public class IcicleBlock extends PointedDripstoneBlock implements EntityBlock {
     }
 
 
-    private static boolean isIcicleTip(BlockState state, LevelReader level, BlockPos pos) {
+    /** The first piece of a hanging icicle, right under its block. */
+    private static boolean isRoot(BlockState state, LevelReader level, BlockPos pos) {
         return isIcicle(state) && !level.getBlockState(pos.above()).is(ModBlocks.ICICLE.get());
     }
 
     private static boolean isIcicleFacingDirection(BlockState state, Direction direction) {
         return state.is(ModBlocks.ICICLE.get()) && state.getValue(TIP_DIRECTION) == direction;
-    }
-
-    @Nullable
-    private static BlockPos getCauldronPos(Level level, BlockPos pos) {
-        Predicate<BlockState> predicate = (state) -> state.getBlock() instanceof AbstractCauldronBlock;
-        return searchInDirection(level, pos, Direction.DOWN.getAxisDirection(), BlockStateBase::isAir, predicate, 11).orElse((BlockPos) null);
-    }
-
-    public static Fluid getCauldronFillFluidType(Level level, BlockPos pos) {
-        return getFluidAboveStalactite(level, pos, level.getBlockState(pos)).filter(IcicleBlock::isValidDripFluid).orElse(Fluids.EMPTY);
     }
 
     private static Optional<Fluid> getFluidAboveStalactite(Level level, BlockPos pos, BlockState state) {
@@ -418,10 +408,6 @@ public class IcicleBlock extends PointedDripstoneBlock implements EntityBlock {
 
     private static boolean isValidDripFluid(Fluid fluid) {
         return fluid == Fluids.WATER;
-    }
-
-    private static boolean canGrow(BlockState iceBlockState, BlockState waterState) {
-        return (iceBlockState.is(ModTags.ICE) && (waterState.is(Blocks.WATER)));
     }
 
     private static Optional<BlockPos> searchInDirection(LevelAccessor level, BlockPos pos, Direction.AxisDirection direction, Predicate<BlockState> continuePredicate, Predicate<BlockState> stopPredicate, int range) {

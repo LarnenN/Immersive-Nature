@@ -1,6 +1,7 @@
 // Flowing Fluids by Traben (https://github.com/Traben-0/flowing_fluids), LGPL-3.0. Built into Immersive Nature.
 package com.immersive_nature.mixin.fluids;
 
+import com.immersive_nature.blocks.ThinIceBlock;
 import com.immersive_nature.configs.CommonConfigs.FiniteFluids;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
@@ -224,6 +225,8 @@ public abstract class MixinFlowingFluid extends Fluid {
    @Unique
    private void ff$flowTick(Level level, BlockPos blockPos, FluidState fluidState) {
       {
+         BlockState thisState = level.getBlockState(blockPos);
+         if (thisState.getBlock() instanceof ThinIceBlock) return; // its water can't be taken away from it (see there)
          FlowingFluids.isManeuveringFluids = true;
          int seaLevel = FFFluidUtils.seaLevel(level);
          boolean withinInfBiomeHeights = seaLevel == blockPos.getY() && blockPos.getY() > 0;
@@ -231,7 +234,6 @@ public abstract class MixinFlowingFluid extends Fluid {
             && withinInfBiomeHeights
             && FFFluidUtils.matchInfiniteBiomes(com.immersive_nature.util.TickingChunk.biome(level, blockPos))
             && level.getBrightness(LightLayer.SKY, blockPos) > 0;
-         BlockState thisState = level.getBlockState(blockPos);
          boolean haveListeners = !((FFFlowListenerLevel)level).ff$getFlowListenerPositions().isEmpty();
          List<Pair<BlockPos, Direction>> forListeners = haveListeners ? new ArrayList<>() : null;
          boolean wentDown = false;

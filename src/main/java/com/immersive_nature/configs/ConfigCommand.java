@@ -66,7 +66,7 @@ public final class ConfigCommand {
             "seasons.cold_plant_growth", "seasons.winter_other_animal_spawn", "seasons.autumn_leaf_fall",
             "seasons.bees_stay_home_in_cold",
             "climate.snow_melt_speed", "climate.snow_meltwater",
-            "ice.spawn_rarity",
+            "ice.spawn_rarity", "ice.icicle_growth_speed",
             "lightning_growths.vitrified_lightning",
             "water_erosion.enabled", "water_erosion.source_break",
             "water_soaking.enabled",

@@ -8,22 +8,15 @@ import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
-import net.minecraft.tags.FluidTags;
 import net.minecraft.util.ParticleUtils;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.FallingBlockEntity;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.*;
 import net.minecraft.world.level.block.Fallable;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
-import java.util.Iterator;
 
-/** Sandy farmland: a soil farmland (sandy dirt, sand crops, water 2 blocks away) that falls like sand. */
+/** Sandy farmland: a soil farmland (sandy dirt, sand crops, water 2 blocks away) that falls like sand, as sandy dirt. */
 public class SandyFarmlandBlock extends SoilFarmlandBlock implements Fallable {
 
     public SandyFarmlandBlock(Properties properties) {
@@ -33,10 +26,9 @@ public class SandyFarmlandBlock extends SoilFarmlandBlock implements Fallable {
     @Override
     public void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource randomSource) {
         if (isFree(level.getBlockState(pos.below())) && pos.getY() >= level.getMinBuildHeight()) {
-            FallingBlockEntity fallingBlockEntity = FallingBlockEntity.fall(level, pos, state);
-            this.falling(fallingBlockEntity);
-        }
-        if (!state.canSurvive(level, pos)) {
+            // it falls as plain sandy dirt, and what grew on it breaks off
+            FallingBlockEntity.fall(level, pos, ModBlocks.SANDY_DIRT.get().defaultBlockState());
+        } else if (!state.canSurvive(level, pos)) {
             turnToSoil(state, level, pos);
         }
     }
@@ -48,9 +40,6 @@ public class SandyFarmlandBlock extends SoilFarmlandBlock implements Fallable {
     public BlockState updateShape(BlockState state, Direction direction, BlockState neighborState, LevelAccessor level, BlockPos pos, BlockPos neighborPos) {
         level.scheduleTick(pos, this, this.getDelayAfterPlace());
         return super.updateShape(state, direction, neighborState, level, pos, neighborPos);
-    }
-
-    protected void falling(FallingBlockEntity entity) {
     }
 
     protected int getDelayAfterPlace() {
