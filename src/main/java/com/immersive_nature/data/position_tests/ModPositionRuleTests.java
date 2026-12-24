@@ -22,11 +22,6 @@ public class ModPositionRuleTests {
         TYPES = b;
     }
 
-    public static <B extends IPositionRuleTest.Type<?>> B register(B newType){
-        TYPES.put(newType.name(), newType);
-        return newType;
-    }
-
 
     public static Optional<? extends IPositionRuleTest.Type<? extends IPositionRuleTest>> get(String name) {
         return Optional.ofNullable(TYPES.get(name));

@@ -20,22 +20,6 @@ public interface IPositionRuleTest {
             .dispatch("type", IPositionRuleTest::getType, IPositionRuleTest.Type::codec);
 
 
-    //just loads the class and registers its stuff
-    static void register(){}
-
-    IPositionRuleTest EMPTY = new IPositionRuleTest() {
-
-        @Override
-        public boolean test(Supplier<Holder<Biome>> biome, BlockPos pos, Level level) {
-            return false;
-        }
-
-        @Override
-        public Type<?> getType() {
-            return null;
-        }
-    };
-
     boolean test(Supplier<Holder<Biome>> biome, BlockPos pos, Level level);
 
     Type<?> getType();

@@ -68,7 +68,7 @@ public abstract class FireBlockMixin extends BaseFireBlock {
                     target = "Lnet/minecraft/world/level/Level;removeBlock(Lnet/minecraft/core/BlockPos;Z)Z"))
     private boolean immersiveNature$fireConsume(Level level, BlockPos pos, boolean isMoving, Operation<Boolean> original,
                                                 @Local BlockState oldState, @Local(argsOnly = true) net.minecraft.core.Direction face) {
-        var event = new com.immersive_nature.events.FireConsumeEvent(pos, level, oldState, face);
+        var event = new com.immersive_nature.events.FireConsumeEvent(pos, level, oldState);
         com.immersive_nature.events.ModEvents.onFireConsume(event);
         BlockState newState = event.getFinalState();
         if (newState != null) return level.setBlockAndUpdate(pos, newState);

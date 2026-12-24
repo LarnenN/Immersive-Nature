@@ -31,7 +31,6 @@ public class FlowingFluids {
    public static boolean pistonTick = false;
    @Nullable
    public static Direction lastPistonMoveDirection = null;
-   public static boolean CREATE = false;
    public static boolean TWILIGHT_FOREST = false;
    public static Map<Fluid, List<TagKey<Block>>> nonDisplacerTags = new Object2ObjectOpenHashMap();
    public static Map<Fluid, List<Block>> nonDisplacers = new Object2ObjectOpenHashMap();
@@ -42,10 +41,6 @@ public class FlowingFluids {
 
    public static void info(String str) {
       LOG.info("[Flowing Fluids] {}", str);
-   }
-
-   public static void warn(String str) {
-      LOG.warn("[Flowing Fluids] {}", str);
    }
 
    public static void error(String str) {
@@ -71,7 +66,6 @@ public class FlowingFluids {
       nonDisplacers.put(Fluids.WATER, waterBlockList);
       nonDisplacers.put(Fluids.LAVA, lavaBlockList);
       nonDisplacerIds.put(Fluids.WATER, waterBlockListIds);
-      CREATE = isThisModLoaded("create");
       TWILIGHT_FOREST = isThisModLoaded("twilightforest");
    }
 

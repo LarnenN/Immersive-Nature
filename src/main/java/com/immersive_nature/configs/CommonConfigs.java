@@ -112,7 +112,6 @@ public class CommonConfigs {
     public static final Supplier<Double> RUSTING_RATE;
     public static final Supplier<Double> MOSS_SPREAD_SPEED;
     public static final Supplier<Boolean> BEES_STAY_HOME_IN_COLD;
-    public static final Supplier<Integer> CONFIG_VERSION;
     public static final Supplier<Double> LIT_WEATHERING;
     public static final Supplier<Integer> LIT_LIGHT_LEVEL;
     public static final Supplier<Boolean> WEBS_NEED_DARKNESS;
@@ -174,7 +173,7 @@ public class CommonConfigs {
 
         builder.setSynced();
 
-        CONFIG_VERSION = builder.comment("Version of the default values. When a newer Immersive Nature changes a default, the options of this file that still have the old default are moved to the new one once. Don't change this")
+        builder.comment("Version of the default values. When a newer Immersive Nature changes a default, the options of this file that still have the old default are moved to the new one once. Don't change this")
                 .define("config_version", CommonConfigs.CURRENT_CONFIG_VERSION, 1, 1000);
         builder.migrate(CommonConfigs::migrate);
 

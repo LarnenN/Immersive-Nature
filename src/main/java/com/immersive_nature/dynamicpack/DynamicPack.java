@@ -68,10 +68,6 @@ public class DynamicPack implements PackResources {
         resources.put(location, bytes);
     }
 
-    public boolean contains(ResourceLocation location) {
-        return resources.containsKey(location);
-    }
-
     private void prepare() {
         if (beforeRead != null) beforeRead.run();
     }

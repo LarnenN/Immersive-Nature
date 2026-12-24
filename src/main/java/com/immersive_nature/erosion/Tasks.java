@@ -45,6 +45,15 @@ public class Tasks {
       VECTOR_SOUTH_EAST, VECTOR_SOUTH, VECTOR_SOUTH_WEST, VECTOR_WEST, VECTOR_NORTH_WEST);
 
 
+  // Water levels, https://minecraft.gamepedia.com/Water#Block_states
+  // Water source block.
+  private static final int SOURCE = 0;
+  // 1-7: the distance from a water source or falling water block.
+  private static final int FLOW7 = 7;
+  // 8-15: falling water. This level is equal to the falling water above, and if it's non-falling,
+  // equal to 8 plus the level of the non-falling water above it.
+  private static final int FALLING7 = 15;
+
   // Primary run function
   public static final Tasks INSTANCE = new Tasks();
 
@@ -67,7 +76,7 @@ public class Tasks {
       return;
     }
     // Skip source blocks, only flowing water.
-    if (level == FluidLevel.SOURCE) {
+    if (level == SOURCE) {
       return;
     }
 
@@ -134,7 +143,7 @@ public class Tasks {
 
     // Return if we are not a water edge block and not level 7. Level 7, the
     // last one, is allowed to dig down to extend the water flow.
-    if (!isEdge(world, pos) && level != FluidLevel.FLOW7) {
+    if (!isEdge(world, pos) && level != FLOW7) {
       return false;
     }
     // Remaining blocks are Edges of FLOW1-FLOW6 or any FLOW7
@@ -142,11 +151,11 @@ public class Tasks {
     Block decayBlock = ErodableBlocks.maybeDecay(rand, underBlock);
     if (decayBlock == Blocks.AIR) {
       // Removing the block under the water block.
-      Integer underBlocklevel = level < FluidLevel.FALLING7 ? level + 1 : FluidLevel.FALLING7;
+      Integer underBlocklevel = level < FALLING7 ? level + 1 : FALLING7;
 
       if (FLOWING_FLUIDS) {
         // Finite water: the water drops into the eroded hole, nothing is created or destroyed.
-        if (state.getValue(LiquidBlock.LEVEL) == FluidLevel.SOURCE) {
+        if (state.getValue(LiquidBlock.LEVEL) == SOURCE) {
           return false;
         }
         world.setBlockAndUpdate(underPos, state);
@@ -168,7 +177,7 @@ public class Tasks {
       return true;
     }
     // Don't delete source blocks
-    if (state.getValue(LiquidBlock.LEVEL) == FluidLevel.SOURCE) {
+    if (state.getValue(LiquidBlock.LEVEL) == SOURCE) {
       // Technically this should never happen.
       return false;
     }
@@ -189,7 +198,7 @@ public class Tasks {
       if (upDeleteCount > 3) {
         break;
       }
-      if (com.immersive_nature.util.TickingChunk.state(world, posUp).getValue(LiquidBlock.LEVEL) == FluidLevel.SOURCE) {
+      if (com.immersive_nature.util.TickingChunk.state(world, posUp).getValue(LiquidBlock.LEVEL) == SOURCE) {
         break;
       }
       world.setBlockAndUpdate(posUp, Blocks.AIR.defaultBlockState());
@@ -245,9 +254,6 @@ public class Tasks {
     return false;
   }
 
-  private static List<Integer> wallBreakers = Arrays.asList(FluidLevel.FLOW1, FluidLevel.FLOW2, FluidLevel.FLOW3,
-      FluidLevel.FLOW4, FluidLevel.FLOW5, FluidLevel.FLOW6, FluidLevel.FLOW7);
-
   private class wallBreakOption {
     Vec3i dir;
     Integer distance;
@@ -258,12 +264,8 @@ public class Tasks {
     }
   }
 
-  protected boolean maybeFlowingWall(Level world, BlockState state, BlockPos pos, RandomSource rand, Integer level) {
-    return maybeFlowingWall(world, state, pos, rand, level, new Vec3[1]);
-  }
-
   protected boolean maybeFlowingWall(Level world, BlockState state, BlockPos pos, RandomSource rand, Integer level, Vec3[] flow) {
-    if (!wallBreakers.contains(level)) {
+    if (level == SOURCE || level > FLOW7) {
       // level Flow7 goes down, never to the side.
       return false;
     }
@@ -281,7 +283,7 @@ public class Tasks {
       return false;
     }
     Integer Flow7Adjust = 0;
-    if (level == FluidLevel.FLOW7) {
+    if (level == FLOW7) {
       // Level7 must dig down one block
       Flow7Adjust = -1;
     }
@@ -385,7 +387,7 @@ public class Tasks {
 
   protected msb maybeSourceBreak(Level world, BlockState state, BlockPos pos, RandomSource rand, Integer level) {
     // Source blocks only.
-    if (level != FluidLevel.SOURCE) {
+    if (level != SOURCE) {
       return msb.NOT_SOURCE;
     }
 
@@ -473,7 +475,7 @@ public class Tasks {
   // Trace the flow path from the current position given the flow level to find
   // the distance to the closest open space: air, cave air, water, or leaves.
   protected Integer distanceToAirWaterInFlowPath(Level world, BlockPos pos, Vec3i dir, Integer level) {
-    if (level > FluidLevel.FLOW7) {
+    if (level > FLOW7) {
       return AIR_WATER_NOT_FOUND;
     }
     // level is now [0,1,2,3,4,5,6,7]
@@ -530,13 +532,9 @@ public class Tasks {
     return AIR_WATER_NOT_FOUND;
   }
 
-  protected boolean maybeDecayUnder(Level world, BlockState state, BlockPos pos, RandomSource rand, Integer level) {
-    return maybeDecayUnder(world, state, pos, rand, level, new Vec3[1]);
-  }
-
   protected boolean maybeDecayUnder(Level world, BlockState state, BlockPos pos, RandomSource rand, Integer level, Vec3[] flow) {
     // return if water is source or falling or FLOW7
-    if (level == FluidLevel.SOURCE || level > FluidLevel.FLOW7) {
+    if (level == SOURCE || level > FLOW7) {
       return false;
     }
     // Get the block under us.

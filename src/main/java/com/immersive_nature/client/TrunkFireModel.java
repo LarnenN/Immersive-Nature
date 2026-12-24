@@ -16,6 +16,7 @@ import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.FireBlock;
+import net.minecraft.world.level.block.PipeBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraftforge.client.event.ModelEvent;
@@ -59,15 +60,6 @@ public class TrunkFireModel extends BakedModelWrapper<BakedModel> {
             BakedModel model = models.get(loc);
             if (model != null && !(model instanceof TrunkFireModel)) models.put(loc, new TrunkFireModel(model));
         }
-    }
-
-    private static BooleanProperty sideProperty(Direction d) {
-        return switch (d) {
-            case NORTH -> FireBlock.NORTH;
-            case SOUTH -> FireBlock.SOUTH;
-            case EAST -> FireBlock.EAST;
-            default -> FireBlock.WEST;
-        };
     }
 
     @Override
@@ -123,7 +115,7 @@ public class TrunkFireModel extends BakedModelWrapper<BakedModel> {
         BlockState base = state;
         boolean hadSides = false;
         for (Direction d : Direction.Plane.HORIZONTAL) {
-            BooleanProperty p = sideProperty(d);
+            BooleanProperty p = PipeBlock.PROPERTY_BY_DIRECTION.get(d);
             if (!base.hasProperty(p)) continue;
             hadSides |= base.getValue(p);
             if ((trunkSides & (1 << d.get2DDataValue())) != 0) base = base.setValue(p, false);

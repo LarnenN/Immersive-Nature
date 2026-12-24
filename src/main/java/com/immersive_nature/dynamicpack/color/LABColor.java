@@ -8,11 +8,6 @@ public class LABColor extends BaseColor<LABColor> {
         //LAB can have a,b negative getValues
     }
 
-    @Override
-    public String toString() {
-        return String.format("L: %s, A: %s, B %s", (int) (255 * luminance()), (int) (255 * a()), (int) (255 * b()));
-    }
-
     //same as HCL chroma
     public float luminance() {
         return v0;
@@ -28,16 +23,6 @@ public class LABColor extends BaseColor<LABColor> {
 
     public float alpha() {
         return v3;
-    }
-
-    public LABColor withLuminance(float luminance) {
-        return new LABColor(luminance, a(), b(), alpha());
-    }
-
-
-
-    public LABColor withAlpha(float alpha) {
-        return new LABColor(luminance(), a(), b(), alpha);
     }
 
     public static LABColor averageColors(LABColor... colors) {
@@ -62,20 +47,7 @@ public class LABColor extends BaseColor<LABColor> {
         return ColorSpaces.XYZtoRGB(ColorSpaces.LABtoXYZ(this));
     }
 
-    @Override
-    public LABColor multiply( float luminance, float a, float b, float alpha) {
-        return new LABColor(
-                luminance * this.luminance(),
-                a * this.a(),
-                b * this.b(),
-                alpha * this.alpha());
-    }
-    @Deprecated(forRemoval = true)
-    public LABColor multiply(LABColor color, float hue, float chroma, float luminance, float alpha) {
-        return multiply(hue, chroma, luminance, alpha);
-    }
-
-    @Override
+    /** a mix of two colors, bias = how much of the second one */
     public LABColor mixWith(LABColor color, float bias) {
         float i = 1 - bias;
         float r = this.luminance() * i + color.luminance() * bias;
@@ -84,10 +56,5 @@ public class LABColor extends BaseColor<LABColor> {
         float a = this.alpha() * i + color.alpha() * bias;
 
         return new LABColor(r, g, b, a);
-    }
-
-    @Override
-    public LABColor fromRGB(RGBColor rgb) {
-        return rgb.asLAB();
     }
 }

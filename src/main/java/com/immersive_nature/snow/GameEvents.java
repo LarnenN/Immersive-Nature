@@ -12,7 +12,6 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LevelEvent;
 import net.minecraft.world.level.block.SnowLayerBlock;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import com.immersive_nature.snow.block.SnowVariant;
@@ -65,9 +64,4 @@ public final class GameEvents {
 		level.levelEvent(LevelEvent.PARTICLES_DESTROY_BLOCK, pos, Block.getId(snowState));
 		return layers > 0 || !state.hasProperty(SnowVariant.OPTIONAL_LAYERS);
 	}
-
-	public static boolean onDestroyedByPlayer(Level world, Player player, BlockPos pos, BlockState state, BlockEntity blockEntity) {
-		return state.onDestroyedByPlayer(world, pos, player, false, state.getFluidState());
-	}
-
 }

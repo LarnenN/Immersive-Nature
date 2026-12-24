@@ -241,8 +241,6 @@ public class WeatheringHelper {
         return builder.build();
     });
 
-    public static final Supplier<BiMap<Block, Block>> STRIPPED_TO_RAW = Suppliers.memoize(() -> RAW_TO_STRIPPED.get().inverse());
-
     /**
      * optimized version of BlockPos.withinManhattanStream / BlockPos.expandOutwards that tries to limit level.getBlockState calls
      * Remember to call  "if (!level.isAreaLoaded(pos, radius)) return" before calling this
@@ -262,11 +260,6 @@ public class WeatheringHelper {
         });
     }
 
-
-    public static boolean hasEnoughBlocksAround(BlockPos centerPos, int radius, Level level,
-                                                Predicate<BlockState> blockPredicate, int requiredAmount) {
-        return hasEnoughBlocksAround(centerPos, radius, radius, radius, level, blockPredicate, requiredAmount);
-    }
 
 
     public static boolean isLog(BlockState state) {

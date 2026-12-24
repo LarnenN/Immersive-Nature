@@ -32,10 +32,6 @@ public abstract class BlockType {
         this.id = id;
     }
 
-    public ResourceLocation getId() {
-        return id;
-    }
-
     public String getTypeName() {
         String path = id.getPath();
         if (path.contains("/")) {

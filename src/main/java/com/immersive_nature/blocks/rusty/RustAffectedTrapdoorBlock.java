@@ -27,40 +27,26 @@ public class RustAffectedTrapdoorBlock extends TrapDoorBlock {
     public void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, BlockPos fromPos, boolean notify) {
         boolean hasPower = level.hasNeighborSignal(pos);
         if (hasPower != state.getValue(POWERED)) { // checks if redstone input has changed
-            switch (this.getAge()) {
-                case UNAFFECTED -> {
-                    if (!this.defaultBlockState().is(block) && hasPower != state.getValue(POWERED)) {
-                        if (hasPower != state.getValue(OPEN)) {
-                            this.playOpenCloseSound(level, pos, hasPower);
-                            level.gameEvent(null, hasPower ? GameEvent.BLOCK_OPEN : GameEvent.BLOCK_CLOSE, pos);
-                        }
-                        level.setBlock(pos, state.setValue(POWERED, hasPower).setValue(OPEN, hasPower), 2);
+            Rustable.RustLevel age = this.getAge();
+            if (age == Rustable.RustLevel.UNAFFECTED) {
+                if (!this.defaultBlockState().is(block) && hasPower != state.getValue(POWERED)) {
+                    if (hasPower != state.getValue(OPEN)) {
+                        this.playOpenCloseSound(level, pos, hasPower);
+                        level.gameEvent(null, hasPower ? GameEvent.BLOCK_OPEN : GameEvent.BLOCK_CLOSE, pos);
                     }
+                    level.setBlock(pos, state.setValue(POWERED, hasPower).setValue(OPEN, hasPower), 2);
                 }
-                case EXPOSED -> {
-                    if (hasPower) { // if the door is now being powered, open right away
-                        level.scheduleTick(pos, this, 1); // 1-tick
-                    } else {
-                        level.scheduleTick(pos, this, 10); // 1 second
-                    }
-                    level.setBlock(pos, state.setValue(POWERED, hasPower), Block.UPDATE_CLIENTS);
+            } else if (age != Rustable.RustLevel.RUSTED) {
+                // opens in the next tick, closes after 0.5 seconds (exposed) or 1 second (weathered)
+                level.scheduleTick(pos, this, hasPower ? 1 : age == Rustable.RustLevel.EXPOSED ? 10 : 20);
+                level.setBlock(pos, state.setValue(POWERED, hasPower), Block.UPDATE_CLIENTS);
+            } else {
+                if (hasPower && !state.getValue(POWERED)) { // if its recieving power but the blockstate says unpowered, that means it has just been powered on this tick
+                    state = state.cycle(OPEN);
+                    this.playOpenCloseSound(level, pos, state.getValue(OPEN));
+                    level.gameEvent(null, state.getValue(OPEN) ? GameEvent.BLOCK_OPEN : GameEvent.BLOCK_CLOSE, pos);
                 }
-                case WEATHERED -> {
-                    if (hasPower) { // if the door is now being powered, open right away
-                        level.scheduleTick(pos, this, 1); // 1-tick
-                    } else {
-                        level.scheduleTick(pos, this, 20); // 1 second
-                    }
-                    level.setBlock(pos, state.setValue(POWERED, hasPower), Block.UPDATE_CLIENTS);
-                }
-                case RUSTED -> {
-                    if (hasPower && !state.getValue(POWERED)) { // if its recieving power but the blockstate says unpowered, that means it has just been powered on this tick
-                        state = state.cycle(OPEN);
-                        this.playOpenCloseSound(level, pos, state.getValue(OPEN));
-                        level.gameEvent(null, state.getValue(OPEN) ? GameEvent.BLOCK_OPEN : GameEvent.BLOCK_CLOSE, pos);
-                    }
-                    level.setBlock(pos, state.setValue(POWERED, hasPower).setValue(OPEN, state.getValue(OPEN)), Block.UPDATE_CLIENTS);
-                }
+                level.setBlock(pos, state.setValue(POWERED, hasPower).setValue(OPEN, state.getValue(OPEN)), Block.UPDATE_CLIENTS);
             }
         }
     }

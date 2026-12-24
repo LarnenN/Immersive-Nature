@@ -44,16 +44,25 @@ public class DynamicTreesCompat {
    private static Method findSpeciesSloppy;
    private static final Map<String, Object> SPECIES_BY_NAME = new ConcurrentHashMap<>();
 
-   /** Dynamic Trees aerial (mangrove) root blocks. */
-   private static final ClassValue<Boolean> AERIAL_ROOTY = new ClassValue<>() {
+   /** Remembers for every block class whether it is this Dynamic Trees block or comes from it. */
+   private static final class IsBlock extends ClassValue<Boolean> {
+      private final String name;
+
+      IsBlock(String name) {
+         this.name = "com.ferreusveritas.dynamictrees.block." + name;
+      }
+
       @Override
       protected Boolean computeValue(Class<?> type) {
          for (Class<?> c = type; c != null; c = c.getSuperclass()) {
-            if (c.getName().equals("com.ferreusveritas.dynamictrees.block.rooty.AerialRootsSoilProperties$RootRootyBlock")) return true;
+            if (c.getName().equals(name)) return true;
          }
          return false;
       }
-   };
+   }
+
+   /** Dynamic Trees aerial (mangrove) root blocks. */
+   private static final ClassValue<Boolean> AERIAL_ROOTY = new IsBlock("rooty.AerialRootsSoilProperties$RootRootyBlock");
 
    /**
     * Immersive Nature fix for Dynamic Trees: the aerial root block under a mangrove trunk copies the light
@@ -80,24 +89,8 @@ public class DynamicTreesCompat {
    }
 
    /** Dynamic Trees branch blocks (all families, thin and thick). */
-   private static final ClassValue<Boolean> BRANCH = new ClassValue<>() {
-      @Override
-      protected Boolean computeValue(Class<?> type) {
-         for (Class<?> c = type; c != null; c = c.getSuperclass()) {
-            if (c.getName().equals("com.ferreusveritas.dynamictrees.block.branch.BranchBlock")) return true;
-         }
-         return false;
-      }
-   };
-   private static final ClassValue<Boolean> TRUNK_SHELL = new ClassValue<>() {
-      @Override
-      protected Boolean computeValue(Class<?> type) {
-         for (Class<?> c = type; c != null; c = c.getSuperclass()) {
-            if (c.getName().equals("com.ferreusveritas.dynamictrees.block.branch.TrunkShellBlock")) return true;
-         }
-         return false;
-      }
-   };
+   private static final ClassValue<Boolean> BRANCH = new IsBlock("branch.BranchBlock");
+   private static final ClassValue<Boolean> TRUNK_SHELL = new IsBlock("branch.TrunkShellBlock");
 
    /** True for the shell blocks around a thick Dynamic Trees trunk. */
    public static boolean isTrunkShell(BlockState state) {
@@ -402,15 +395,7 @@ public class DynamicTreesCompat {
       return count;
    }
 
-   private static final ClassValue<Boolean> ROOTY = new ClassValue<>() {
-      @Override
-      protected Boolean computeValue(Class<?> type) {
-         for (Class<?> c = type; c != null; c = c.getSuperclass()) {
-            if (c.getName().equals("com.ferreusveritas.dynamictrees.block.rooty.RootyBlock")) return true;
-         }
-         return false;
-      }
-   };
+   private static final ClassValue<Boolean> ROOTY = new IsBlock("rooty.RootyBlock");
 
    /**
     * Called right before the trunk piece at branchPos chars. Dynamic Trees only keeps the species in a rooty block

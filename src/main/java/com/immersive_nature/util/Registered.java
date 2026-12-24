@@ -1,6 +1,5 @@
 package com.immersive_nature.util;
 
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -25,10 +24,6 @@ public final class Registered<T> implements Supplier<T> {
     @Override
     public T get() {
         return object.get();
-    }
-
-    public ResourceLocation id() {
-        return object.getId();
     }
 
     /** true when the block state, block, item stack, item or entity type is this object */

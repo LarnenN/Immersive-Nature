@@ -4,6 +4,7 @@
 package com.immersive_nature.lib;
 
 import com.immersive_nature.ImmersiveNature;
+import com.mojang.datafixers.util.Function3;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.BlockItem;
@@ -35,19 +36,9 @@ import java.util.function.Supplier;
  */
 public final class BlockTypes {
 
-    public static final Registry<WoodType> WOOD = new Registry<>("wood_type") {
-        @Override
-        protected Optional<WoodType> detect(Block block, ResourceLocation id) {
-            return detectWood(this, block, id);
-        }
-    };
+    public static final Registry<WoodType> WOOD = new Registry<>("wood_type", BlockTypes::detectWood);
 
-    public static final Registry<LeavesType> LEAVES = new Registry<>("leaves_type") {
-        @Override
-        protected Optional<LeavesType> detect(Block block, ResourceLocation id) {
-            return detectLeaves(this, block, id);
-        }
-    };
+    public static final Registry<LeavesType> LEAVES = new Registry<>("leaves_type", BlockTypes::detectLeaves);
 
     /** Minecraft's oak leaves, known from the start (the azalea flower pile uses it) */
     public static final LeavesType OAK_LEAVES = new LeavesType(new ResourceLocation("oak"), Blocks.OAK_LEAVES);
@@ -400,22 +391,18 @@ public final class BlockTypes {
 
     // ------------------------------------------------------------------------------------------------------- registry
 
-    public abstract static class Registry<T extends BlockType> {
+    public static final class Registry<T extends BlockType> {
         private final String name;
+        private final Function3<Registry<T>, Block, ResourceLocation, Optional<T>> detect;
         private final List<Supplier<Optional<T>>> finders = new ArrayList<>();
         private final Map<ResourceLocation, T> values = new LinkedHashMap<>();
         private final Map<Object, T> childrenToType = new HashMap<>();
         private boolean frozen;
 
-        Registry(String name) {
+        Registry(String name, Function3<Registry<T>, Block, ResourceLocation, Optional<T>> detect) {
             this.name = name;
+            this.detect = detect;
         }
-
-        public String typeName() {
-            return name;
-        }
-
-        protected abstract Optional<T> detect(Block block, ResourceLocation id);
 
         boolean contains(ResourceLocation id) {
             return values.containsKey(id);
@@ -433,7 +420,7 @@ public final class BlockTypes {
         void buildAll() {
             finders.forEach(f -> f.get().ifPresent(this::register));
             for (Block b : BuiltInRegistries.BLOCK) {
-                detect(b, BuiltInRegistries.BLOCK.getKey(b)).ifPresent(this::register);
+                detect.apply(this, b, BuiltInRegistries.BLOCK.getKey(b)).ifPresent(this::register);
             }
             finders.clear();
         }

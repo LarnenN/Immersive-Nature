@@ -17,7 +17,6 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.BlockPos.MutableBlockPos;
 import net.minecraft.core.Direction.Plane;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
@@ -42,7 +41,6 @@ import net.minecraft.world.level.material.LavaFluid;
 import net.minecraft.world.level.material.WaterFluid;
 import net.minecraft.world.level.redstone.NeighborUpdater;
 import net.minecraftforge.event.ForgeEventFactory;
-import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 public class FFFluidUtils {
@@ -61,16 +59,6 @@ public class FFFluidUtils {
       if (level instanceof net.minecraft.world.level.Level l) return l.dimension().location().toString();
       if (level instanceof net.minecraft.world.level.ServerLevelAccessor a) return a.getLevel().dimension().location().toString();
       return "";
-   }
-
-   @NotNull
-   public static ResourceLocation res(String fullPath) {
-      return new ResourceLocation(fullPath);
-   }
-
-   @NotNull
-   public static ResourceLocation res(String namespace, String path) {
-      return new ResourceLocation(namespace, path);
    }
 
    public static boolean dimensionEvaporatesWaterVanilla(LevelReader level) {

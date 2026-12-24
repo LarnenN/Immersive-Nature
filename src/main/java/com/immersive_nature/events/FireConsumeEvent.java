@@ -1,7 +1,6 @@
 package com.immersive_nature.events;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
@@ -11,15 +10,13 @@ public final class FireConsumeEvent {
     private final BlockPos pos;
     private final Level level;
     private final BlockState state;
-    private final Direction face;
     @Nullable
     private BlockState finalState;
 
-    public FireConsumeEvent(BlockPos pos, Level level, BlockState state, Direction face) {
+    public FireConsumeEvent(BlockPos pos, Level level, BlockState state) {
         this.pos = pos;
         this.level = level;
         this.state = state;
-        this.face = face;
     }
 
     public BlockPos getPos() {
@@ -32,10 +29,6 @@ public final class FireConsumeEvent {
 
     public BlockState getState() {
         return state;
-    }
-
-    public Direction getFace() {
-        return face;
     }
 
     public void setFinalState(BlockState state) {

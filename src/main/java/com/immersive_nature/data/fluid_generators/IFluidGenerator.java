@@ -97,10 +97,6 @@ public interface IFluidGenerator extends Comparable<IFluidGenerator> {
             this.name = name;
         }
 
-        public String getName() {
-            return this.name;
-        }
-
 
         @Override
         public String getSerializedName() {

@@ -51,10 +51,4 @@ public class MossyStairsBlock extends ModStairBlock implements Mossable, Bonemea
     public boolean isWeathering(BlockState state) {
         return false;
     }
-
-    @Override
-    public MossLevel getMossLevel() {
-        return mossLevel;
-    }
-
 }

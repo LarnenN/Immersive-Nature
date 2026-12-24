@@ -94,10 +94,6 @@ public final class SnowRules {
 		return Snow.snowAccumulationDuringSnowfall;
 	}
 
-	public static boolean shouldMeltByTemperature(Level level, BlockPos pos) {
-		return shouldMeltByTemperature(level, pos, com.immersive_nature.util.TickingChunk.biome(level, pos), 1);
-	}
-
 	/** too warm for snow here now (Serene Seasons) in a world where snow and ice melt */
 	public static boolean shouldMeltByTemperature(Level level, BlockPos pos, Holder<Biome> biome, int layers) {
 		if (Snow.snowNeverMelt) {
@@ -109,10 +105,6 @@ public final class SnowRules {
 	/** snow and ice can melt here at all: Serene Seasons makes snow and ice, the biome and dimension have seasons */
 	public static boolean snowAndIceMeltInWarmBiomes(ResourceKey<Level> dimension, Holder<Biome> biome) {
 		return ModConfig.seasons.generateSnowAndIce && com.immersive_nature.seasons.SeasonNow.seasonalBiome(dimension, biome, true);
-	}
-
-	public static boolean skyLightEnoughToMelt(Level level, BlockPos pos, int layers) {
-		return level.getBrightness(LightLayer.SKY, layers == 8 ? pos.above() : pos) > 2;
 	}
 
 	public static boolean blockLightEnoughToMelt(Level level, BlockPos pos) {

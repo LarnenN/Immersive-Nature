@@ -109,7 +109,7 @@ public class ModBlocks {
     //layer stuff
 
     public static final Supplier<Block> SAND_LAYER_BLOCK = regWithItem("sand_layer_block", () ->
-        new SandLayerBlock(14406560, () -> Blocks.SAND, Properties.copy(Blocks.SAND).strength(0.5f)
+        new SandLayerBlock(() -> Blocks.SAND, Properties.copy(Blocks.SAND).strength(0.5f)
             .sound(SoundType.SAND).isSuffocating(NEVER)
             .isViewBlocking((blockState, blockView, blockPos) -> blockState.getValue(LayerBlock.LAYERS_8) >= 8)
             .noOcclusion().requiresCorrectToolForDrops()));
@@ -119,7 +119,7 @@ public class ModBlocks {
             .lightLevel(s -> s.getValue(ModBlockProperties.SMOLDERING) ? 3 : 0)
             .isViewBlocking((blockState, blockView, blockPos) -> blockState.getValue(LayerBlock.LAYERS_8) >= 8)));
     public static final Supplier<Block> RED_SAND_LAYER_BLOCK = regWithItem("red_sand_layer_block", () ->
-        new SandLayerBlock(11098145, () -> Blocks.RED_SAND, Properties.copy(Blocks.RED_SAND).strength(0.5f)
+        new SandLayerBlock(() -> Blocks.RED_SAND, Properties.copy(Blocks.RED_SAND).strength(0.5f)
             .sound(SoundType.SAND).isSuffocating(NEVER)
             .isViewBlocking((blockState, blockView, blockPos) -> blockState.getValue(LayerBlock.LAYERS_8) >= 8)
             .noOcclusion().requiresCorrectToolForDrops()));
@@ -463,13 +463,13 @@ public class ModBlocks {
         new RustAffectedTrapdoorBlock(Rustable.RustLevel.RUSTED, noTick(Blocks.IRON_TRAPDOOR), BlockSetType.IRON));
 
     public static final Supplier<Block> WAXED_IRON_BARS = regWithItem("waxed_iron_bars", () ->
-        new IronBarsBlock(noTick(Blocks.IRON_BARS)) {});
+        new IronBarsBlock(noTick(Blocks.IRON_BARS)));
     public static final Supplier<Block> WAXED_EXPOSED_IRON_BARS = regWithItem("waxed_exposed_iron_bars", () ->
-        new IronBarsBlock(noTick(Blocks.IRON_BARS)) {});
+        new IronBarsBlock(noTick(Blocks.IRON_BARS)));
     public static final Supplier<Block> WAXED_WEATHERED_IRON_BARS = regWithItem("waxed_weathered_iron_bars", () ->
-        new IronBarsBlock(noTick(Blocks.IRON_BARS)) {});
+        new IronBarsBlock(noTick(Blocks.IRON_BARS)));
     public static final Supplier<Block> WAXED_RUSTED_IRON_BARS = regWithItem("waxed_rusted_iron_bars", () ->
-        new IronBarsBlock(noTick(Blocks.IRON_BARS)) {});
+        new IronBarsBlock(noTick(Blocks.IRON_BARS)));
 
 
     //vanilla completion blocks

@@ -24,10 +24,5 @@ public class ModFluidGenerators {
         return Optional.ofNullable(TYPES.get(name));
     }
 
-    public static <B extends IFluidGenerator.Type<?>> B register(B newType){
-        TYPES.put(newType.name(), newType);
-        return newType;
-    }
-
 
 }

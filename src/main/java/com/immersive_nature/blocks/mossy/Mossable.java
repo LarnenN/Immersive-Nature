@@ -95,8 +95,6 @@ public interface Mossable extends Weatherable {
         return this.getMossSpreader().getWantedWeatheringState(false, pos, level);
     }
 
-    MossLevel getMossLevel();
-
     boolean isWeathering(BlockState state);
 
     enum MossLevel {
