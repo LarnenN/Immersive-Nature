@@ -7,7 +7,6 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
@@ -33,7 +32,7 @@ public class FrostItem extends BlockItem {
         if (frosty.isPresent()) {
             Player player = context.getPlayer();
             level.playSound(player, pos, SoundEvents.POWDER_SNOW_BREAK, SoundSource.BLOCKS, 1.0f, 1.0f);
-            if (level.isClientSide()) ParticleUtil.spawnParticlesOnBlockFaces(level, pos, ParticleTypes.SNOWFLAKE, UniformInt.of(3, 5), -0.05f, 0.05f, false);
+            if (level.isClientSide()) ParticleUtil.drift(level, pos, ParticleTypes.SNOWFLAKE);
             if (player instanceof ServerPlayer) {
                 if (!player.getAbilities().instabuild) {
                     context.getItemInHand().shrink(1);

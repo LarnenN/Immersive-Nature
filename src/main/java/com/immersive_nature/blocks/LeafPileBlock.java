@@ -4,7 +4,7 @@ import com.immersive_nature.configs.CommonConfigs;
 import com.immersive_nature.entities.FallingLayerEntity;
 import com.immersive_nature.reg.ModBlocks;
 import com.immersive_nature.reg.ModTags;
-import com.immersive_nature.lib.LeavesType;
+import com.immersive_nature.trees.Leaves;
 import net.minecraft.world.level.block.FireBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -62,18 +62,19 @@ public class LeafPileBlock extends LayerBlock implements BonemealableBlock {
     private final boolean canBeBonemealed; //if it can be boneMealed
     private final boolean hasThorns; //if it can hurt
 
-    private final LeavesType leafType;
+    /** the leaves this is a pile of */
+    private final Leaves leaves;
 
     // the pile of the same tree in flower (azalea and flowering azalea, oak and Biomes O' Plenty's flowering oak):
     // the two stack on each other, and the pile that lies there keeps its kind
     @Nullable
     private LeafPileBlock pairedPile;
 
-    public LeafPileBlock(Properties settings, LeavesType leafType) {
+    public LeafPileBlock(Properties settings, Leaves leaves) {
         super(settings);
-        this.leafType = leafType;
+        this.leaves = leaves;
         this.registerDefaultState(this.stateDefinition.any().setValue(LAYERS, 1).setValue(AGE, 0));
-        String name = leafType.id.getPath();
+        String name = leaves.id().getPath();
         this.canBeBonemealed = name.contains("flower");
         this.hasThorns = name.equals("spruce");
         ((FireBlock) Blocks.FIRE).setFlammable(this, FIRE_SPREAD, FLAMMABILITY);
@@ -85,8 +86,8 @@ public class LeafPileBlock extends LayerBlock implements BonemealableBlock {
         builder.add(AGE);
     }
 
-    public LeavesType getLeafType() {
-        return leafType;
+    public Leaves getLeaves() {
+        return leaves;
     }
 
     public static void pair(LeafPileBlock plain, LeafPileBlock flowering) {
@@ -154,8 +155,8 @@ public class LeafPileBlock extends LayerBlock implements BonemealableBlock {
             RandomSource random = level.getRandom();
             if (random.nextBoolean()) {
                 double y = pos.getY() + SHAPE_BY_LAYER_L[layers].max(net.minecraft.core.Direction.Axis.Y) + 0.0625;
-                BlockState leaves = this.leafType.leaves.defaultBlockState();
-                level.addParticle(new net.minecraft.core.particles.BlockParticleOption(net.minecraft.core.particles.ParticleTypes.BLOCK, leaves),
+                BlockState leaf = this.leaves.block().defaultBlockState();
+                level.addParticle(new net.minecraft.core.particles.BlockParticleOption(net.minecraft.core.particles.ParticleTypes.BLOCK, leaf),
                         entity.getX() + net.minecraft.util.Mth.randomBetween(random, -0.2F, 0.2F), y,
                         entity.getZ() + net.minecraft.util.Mth.randomBetween(random, -0.2F, 0.2F),
                         net.minecraft.util.Mth.randomBetween(random, -0.05F, 0.05F),

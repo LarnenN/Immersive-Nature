@@ -21,8 +21,8 @@ import com.immersive_nature.blocks.snowy.SnowyStairsBlock;
 import com.immersive_nature.blocks.snowy.SnowyWallBlock;
 import com.immersive_nature.blocks.soil_types.*;
 import com.immersive_nature.items.FuelBlockItem;
-import com.immersive_nature.lib.BlockTypes;
-import com.immersive_nature.lib.LeavesType;
+import com.immersive_nature.trees.Leaves;
+import com.immersive_nature.trees.Trees;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
@@ -33,6 +33,8 @@ import net.minecraft.world.level.block.state.BlockBehaviour.Properties;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockSetType;
 
+import net.minecraftforge.registries.ForgeRegistries;
+
 import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -42,8 +44,8 @@ import java.util.function.ToIntFunction;
 @SuppressWarnings("unused")
 public class ModBlocks {
 
+    /** loads this class: the fields below queue what is registered */
     public static void init() {
-        BlockTypes.addDynamicBlockRegistration(BlockTypes.LEAVES, ModBlocks::registerLeafPiles);
     }
 
     public static <T extends Block> Supplier<T> regBlock(String name, Supplier<T> block) {
@@ -56,7 +58,7 @@ public class ModBlocks {
         return block;
     }
 
-    public static <T extends Block> Supplier<T> regWithBurnableItem(String name, Supplier<T> blockFactory, Supplier<Integer> time) {
+    public static <T extends Block> Supplier<T> regWithBurnableItem(String name, Supplier<T> blockFactory, int time) {
         Supplier<T> block = regBlock(name, blockFactory);
         regBurnableBlockItem(name, block, new Item.Properties(), time);
         return block;
@@ -66,7 +68,7 @@ public class ModBlocks {
         return Registration.item(name, () -> new BlockItem(blockSup.get(), properties));
     }
 
-    public static Supplier<BlockItem> regBurnableBlockItem(String name, Supplier<? extends Block> blockSup, Item.Properties properties, Supplier<Integer> time) {
+    public static Supplier<BlockItem> regBurnableBlockItem(String name, Supplier<? extends Block> blockSup, Item.Properties properties, int time) {
         return Registration.item(name, () -> new FuelBlockItem(blockSup.get(), properties, time));
     }
 
@@ -97,14 +99,14 @@ public class ModBlocks {
     }
 
 
-    public static final Map<LeavesType, LeafPileBlock> LEAF_PILES = new LinkedHashMap<>();
+    public static final Map<Leaves, LeafPileBlock> LEAF_PILES = new LinkedHashMap<>();
 
     public static final Supplier<LeafPileBlock> AZALEA_FLOWER_PILE = regBlock("azalea_flower_pile", () ->
-        new LeafPileBlock(leafPileProperties(SoundType.AZALEA), BlockTypes.OAK_LEAVES));
+        new LeafPileBlock(leafPileProperties(SoundType.AZALEA), Trees.OAK));
 
     // the flowers of the flowering oak (Biomes O' Plenty), like the azalea flower pile
     public static final Supplier<LeafPileBlock> OAK_FLOWER_PILE = regBlock("oak_flower_pile", () ->
-        new LeafPileBlock(leafPileProperties(SoundType.AZALEA), BlockTypes.OAK_LEAVES));
+        new LeafPileBlock(leafPileProperties(SoundType.AZALEA), Trees.OAK));
 
     //layer stuff
 
@@ -407,17 +409,17 @@ public class ModBlocks {
     public static final Supplier<Block> CHARRED_LOG = regWithBurnableItem("charred_log", () ->
         new CharredPillarBlock(Properties.copy(Blocks.BASALT)
             .strength(1.5f, 0.5f).sound(SoundType.BASALT)
-            .lightLevel(litLightLevel(4)).randomTicks()), () -> 1600);
+            .lightLevel(litLightLevel(4)).randomTicks()), 1600);
     public static final Supplier<Block> CHARRED_PLANKS = regWithBurnableItem("charred_planks", () ->
-        new CharredBlock(Properties.copy(CHARRED_LOG.get())), () -> 400);
+        new CharredBlock(Properties.copy(CHARRED_LOG.get())), 400);
     public static final Supplier<Block> CHARRED_SLAB = regWithBurnableItem("charred_slab", () ->
-        new CharredSlabBlock(Properties.copy(CHARRED_LOG.get())), () -> 200);
+        new CharredSlabBlock(Properties.copy(CHARRED_LOG.get())), 200);
     public static final Supplier<Block> CHARRED_STAIRS = regWithBurnableItem("charred_stairs", () ->
-        new CharredStairsBlock(CHARRED_PLANKS, Properties.copy(CHARRED_LOG.get())), () -> 200);
+        new CharredStairsBlock(CHARRED_PLANKS, Properties.copy(CHARRED_LOG.get())), 200);
     public static final Supplier<Block> CHARRED_FENCE = regWithBurnableItem("charred_fence", () ->
-        new CharredFenceBlock(Properties.copy(CHARRED_LOG.get())), () -> 200);
+        new CharredFenceBlock(Properties.copy(CHARRED_LOG.get())), 200);
     public static final Supplier<Block> CHARRED_FENCE_GATE = regWithBurnableItem("charred_fence_gate", () ->
-        new CharredFenceGateBlock(Properties.copy(CHARRED_LOG.get())), () -> 200);
+        new CharredFenceGateBlock(Properties.copy(CHARRED_LOG.get())), 200);
 
 
     //iron decor
@@ -497,18 +499,16 @@ public class ModBlocks {
             {"azalea_leaf_pile", "flowering_azalea_leaf_pile"},
             {"oak_leaf_pile", "biomesoplenty/flowering_oak_leaf_pile"}};
 
-    private static void registerLeafPiles(java.util.function.BiConsumer<net.minecraft.resources.ResourceLocation, Block> event, Collection<LeavesType> leavesTypes) {
+    /** a leaf pile for every kind of leaves in the game (called by Trees once all leaves are known) */
+    public static void registerLeafPiles(Collection<Leaves> allLeaves) {
         Map<String, LeafPileBlock> byName = new java.util.HashMap<>();
-        for (LeavesType type : leavesTypes) {
-            if (NO_LEAF_PILE.contains(type.id.toString())) continue;
-            String name = type.getVariantId("leaf_pile", false);
-
-            LeafPileBlock block = new LeafPileBlock(LEAF_PILE_PROPERTIES, type);
-            event.accept(ImmersiveNature.res(name), block);
-
-            LEAF_PILES.put(type, block);
-            type.addChild("immersive_nature:leaf_pile", block);
-            byName.put(name, block);
+        for (Leaves leaves : allLeaves) {
+            if (NO_LEAF_PILE.contains(leaves.id().toString())) continue;
+            String name = leaves.nameOf("leaf_pile");
+            LeafPileBlock pile = new LeafPileBlock(LEAF_PILE_PROPERTIES, leaves);
+            ForgeRegistries.BLOCKS.register(ImmersiveNature.res(name), pile);
+            LEAF_PILES.put(leaves, pile);
+            byName.put(name, pile);
         }
         for (String[] pair : PAIRED_LEAF_PILES) {
             LeafPileBlock plain = byName.get(pair[0]), flowering = byName.get(pair[1]);

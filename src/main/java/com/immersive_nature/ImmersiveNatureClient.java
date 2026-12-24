@@ -10,9 +10,9 @@ import com.immersive_nature.reg.ModBlocks;
 import com.immersive_nature.reg.ModEntities;
 import com.immersive_nature.reg.ModItems;
 import com.immersive_nature.reg.ModParticles;
-import com.immersive_nature.client.FallingBlockRendererGeneric;
-import com.immersive_nature.dynamicpack.color.RGBColor;
-import com.immersive_nature.lib.LeavesType;
+import com.immersive_nature.client.FallingNatureRenderer;
+import com.immersive_nature.dynamicpack.Shade;
+import com.immersive_nature.trees.Leaves;
 import net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.minecraft.client.color.block.BlockColors;
 import net.minecraft.client.color.item.ItemColors;
@@ -41,7 +41,7 @@ public class ImmersiveNatureClient {
     public static void init() {
         IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
         modBus.addListener((FMLClientSetupEvent event) -> event.enqueueWork(ImmersiveNatureClient::setup));
-        ClientDynamicResourcesHandler.INSTANCE.register(modBus);
+        ClientDynamicResourcesHandler.register(modBus);
 
 
         modBus.addListener(ImmersiveNatureClient::registerEntityRenderers);
@@ -127,9 +127,9 @@ public class ImmersiveNatureClient {
 
 
     private static void registerEntityRenderers(EntityRenderersEvent.RegisterRenderers event) {
-        event.registerEntityRenderer(ModEntities.FALLING_ICICLE.get(), FallingBlockRendererGeneric::new);
-        event.registerEntityRenderer(ModEntities.FALLING_LAYER.get(), FallingBlockRendererGeneric::new);
-        event.registerEntityRenderer(ModEntities.FALLING_PROPAGULE.get(), FallingBlockRendererGeneric::new);
+        event.registerEntityRenderer(ModEntities.FALLING_ICICLE.get(), FallingNatureRenderer::new);
+        event.registerEntityRenderer(ModEntities.FALLING_LAYER.get(), FallingNatureRenderer::new);
+        event.registerEntityRenderer(ModEntities.FALLING_PROPAGULE.get(), FallingNatureRenderer::new);
     }
 
     private static void registerParticles(RegisterParticleProvidersEvent event) {
@@ -184,9 +184,8 @@ public class ImmersiveNatureClient {
 
     private static void registerBlockColors(RegisterColorHandlersEvent.Block event) {
         BlockColors colors = event.getBlockColors();
-        ModBlocks.LEAF_PILES.forEach((type, leafPile) ->
-                event.register((blockState, blockAndTintGetter, blockPos, i) ->
-                getLeafTypeColor(colors, type, blockState, blockAndTintGetter, blockPos, i), leafPile));
+        ModBlocks.LEAF_PILES.forEach((leaves, pile) ->
+                event.register((state, level, pos, i) -> leafPileColor(colors, leaves, state, level, pos, i), pile));
 
         event.register((blockState, level, blockPos, i) -> {
                 if (i == 0) return -1;
@@ -202,16 +201,13 @@ public class ImmersiveNatureClient {
             ModBlocks.FROSTY_FERN.get());
     }
 
-    private static int getLeafTypeColor(BlockColors colors, LeavesType type, BlockState state, BlockAndTintGetter level, BlockPos pos, int i) {
-        int original = colors.getColor(type.leaves.defaultBlockState(), level, pos, i);
-        int age = state.getValue(LeafPileBlock.AGE);
-        // fresh piles have the colour of their leaves: no colour space mixing for them
-        if (age == 0) return original;
+    private static final Shade BROWN = Shade.of(0x7D5212);
 
-        //interpolate between color and brown
-        float percentage = age / 10f;
-        int brown = 0x7D5212;
-        return new RGBColor(original).asLAB().mixWith(new RGBColor(brown).asLAB(), percentage).asRGB().toInt();
+    /** The older a pile gets, the browner it is: at age 10 all brown. */
+    private static int leafPileColor(BlockColors colors, Leaves leaves, BlockState state, BlockAndTintGetter level, BlockPos pos, int i) {
+        int fresh = colors.getColor(leaves.block().defaultBlockState(), level, pos, i);
+        int age = state.getValue(LeafPileBlock.AGE);
+        return age == 0 ? fresh : Shade.of(fresh).mix(BROWN, age / 10f).toInt();
     }
 
 
@@ -225,10 +221,8 @@ public class ImmersiveNatureClient {
             ModBlocks.GRASSY_SANDY_DIRT.get(),
             ModBlocks.GRASSY_EARTHEN_CLAY.get());
 
-        ModItems.LEAF_PILES.forEach((type, leafPile) -> {
-            event.register((itemStack, i) -> colors.getColor(type.leaves.asItem().getDefaultInstance(), i), leafPile);
-        });
-
+        ModItems.LEAF_PILES.forEach((leaves, pile) ->
+                event.register((stack, i) -> colors.getColor(leaves.block().asItem().getDefaultInstance(), i), pile));
     }
 
 }

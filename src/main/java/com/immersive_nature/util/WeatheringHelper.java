@@ -8,8 +8,9 @@ import com.mojang.datafixers.util.Pair;
 import com.immersive_nature.blocks.LeafPileBlock;
 import com.immersive_nature.configs.CommonConfigs;
 import com.immersive_nature.reg.ModBlocks;
-import com.immersive_nature.lib.BlockTypes;
-import com.immersive_nature.lib.WoodType;
+import com.immersive_nature.reg.ModItems;
+import com.immersive_nature.trees.Trees;
+import com.immersive_nature.trees.Wood;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -49,8 +50,7 @@ public class WeatheringHelper {
         var builder = ImmutableBiMap.<Block, Block>builder()
                 .put(Blocks.FLOWERING_AZALEA, Blocks.AZALEA)
                 .put(Blocks.FLOWERING_AZALEA_LEAVES, Blocks.AZALEA_LEAVES)
-                .put(ModBlocks.LEAF_PILES.get(BlockTypes.LEAVES.get(new ResourceLocation("flowering_azalea"))),
-                        ModBlocks.LEAF_PILES.get(BlockTypes.LEAVES.get(new ResourceLocation("azalea"))));
+                .put(pileOf("minecraft", "flowering_azalea"), pileOf("minecraft", "azalea"));
         addOptional(builder, "quark:flowering_azalea_hedge", "quark:azalea_hedge");
         addOptional(builder, "quark:flowering_azalea_leaf_carpet", "quark:azalea_leaf_carpet");
         return builder.build();
@@ -62,20 +62,22 @@ public class WeatheringHelper {
         var builder = ImmutableBiMap.<Block, Block>builder();
         addOptional(builder, "biomesoplenty:flowering_oak_leaves", "minecraft:oak_leaves");
         addOptional(builder, "biomesoplenty:flowering_oak_sapling", "minecraft:oak_sapling");
-        LeafPileBlock floweringPile = ModBlocks.LEAF_PILES.get(BlockTypes.LEAVES.get(new ResourceLocation("biomesoplenty", "flowering_oak")));
-        LeafPileBlock oakPile = ModBlocks.LEAF_PILES.get(BlockTypes.LEAVES.get(new ResourceLocation("oak")));
+        LeafPileBlock floweringPile = pileOf("biomesoplenty", "flowering_oak");
+        LeafPileBlock oakPile = pileOf("minecraft", "oak");
         if (floweringPile != null && oakPile != null) builder.put(floweringPile, oakPile);
         return builder.build();
     });
 
+    @Nullable
+    private static LeafPileBlock pileOf(String mod, String tree) {
+        return ModBlocks.LEAF_PILES.get(Trees.leaves(new ResourceLocation(mod, tree)));
+    }
+
     public static final Supplier<Map<Block, LeafPileBlock>> LEAVES_TO_PILES = Suppliers.memoize(() -> {
-                var b = ImmutableMap.<Block, LeafPileBlock>builder();
-                ModBlocks.LEAF_PILES.forEach((key, value) -> b.put(key.leaves, value));
-                return b.build();
-            }
-    );
-
-
+        var b = ImmutableMap.<Block, LeafPileBlock>builder();
+        ModBlocks.LEAF_PILES.forEach((leaves, pile) -> b.put(leaves.block(), pile));
+        return b.build();
+    });
 
     /** The pile that falls from these leaves. makesNoPiles says whether it may. */
     public static Optional<Block> getFallenLeafPile(BlockState state) {
@@ -91,7 +93,7 @@ public class WeatheringHelper {
      */
     public static boolean makesNoPiles(Block leaves, Block pile) {
         return !CommonConfigs.Hot.treesWithoutPiles.isEmpty() && (makesNoPiles(BuiltInRegistries.BLOCK.getKey(leaves))
-                || pile instanceof LeafPileBlock p && makesNoPiles(p.getLeafType().id));
+                || pile instanceof LeafPileBlock p && makesNoPiles(p.getLeaves().id()));
     }
 
     /** The same for the id of a tree, of its leaves or of its leaf pile. */
@@ -137,64 +139,37 @@ public class WeatheringHelper {
         return state.is(DT_BRANCHES);
     }
 
-    /** The bark of a wood: its own bark item, or the generic bark (config) for woods without one. */
+    /** The bark of a wood: its own, or the generic bark (config) for woods without one. */
     @Nullable
-    private static Item barkOf(WoodType woodType) {
-        Item own = woodType.getItemOfThis("immersive_nature:bark");
+    private static Item barkOf(Wood wood) {
+        Item own = ModItems.BARK.get(wood);
         if (own != null) return own;
-        String s = CommonConfigs.GENERIC_BARK.get();
-        if (s.isEmpty()) return null;
-        return BuiltInRegistries.ITEM.getOptional(new ResourceLocation(s)).orElse(null);
+        String generic = CommonConfigs.GENERIC_BARK.get();
+        return generic.isEmpty() ? null : BuiltInRegistries.ITEM.getOptional(new ResourceLocation(generic)).orElse(null);
     }
 
+    /** The bark that comes off when an axe strips this log. */
     @Nullable
-    public static Item getBarkToStrip(BlockState normalLog) {
-        WoodType woodType = BlockTypes.getBlockTypeOf(normalLog.getBlock(), WoodType.class);
-        if (woodType != null) {
-            boolean log = false;
-
-            String childKey = woodType.getChildKey(normalLog.getBlock());
-            if (("log".equals(childKey) && woodType.getChild("stripped_log") != null)
-                || ("wood".equals(childKey)  && woodType.getChild("stripped_wood") != null)) {
-                log = true;
-            }
-            if (log) {
-                return barkOf(woodType);
-            }
-        }
-        return null;
+    public static Item getBarkToStrip(BlockState log) {
+        Wood wood = Trees.woodOf(log.getBlock());
+        return wood != null && wood.strip(log.getBlock()) != null ? barkOf(wood) : null;
     }
 
+    /** The bark this stripped log takes, and the block it becomes with it. */
     public static Optional<Pair<Item, Block>> getBarkForStrippedLog(BlockState stripped) {
-        WoodType woodType = BlockTypes.getBlockTypeOf(stripped.getBlock(), WoodType.class);
-        if (woodType != null) {
-            Object log = null;
-            if (woodType.getChild("stripped_log") == stripped.getBlock()) {
-                log = woodType.getChild("log");
-            } else if (woodType.getChild("stripped_wood") == stripped.getBlock()) {
-                log = woodType.getChild("wood");
-            }
-            if (log instanceof Block unStripped) {
-                Item bark = barkOf(woodType);
-                if (bark != null) return Optional.of(Pair.of(bark, unStripped));
-            }
-        }
-        return Optional.empty();
+        Wood wood = Trees.woodOf(stripped.getBlock());
+        return wood == null ? Optional.empty() : withBark(wood, wood.unstrip(stripped.getBlock()));
     }
 
-    public static Optional<Pair<Item, Block>> getWoodFromLog(BlockState sourceLog) {
-        WoodType woodType = BlockTypes.getBlockTypeOf(sourceLog.getBlock(), WoodType.class);
-        if (woodType != null) {
-            Object log = null;
-            if (woodType.getChild("log") == sourceLog.getBlock()) {
-                log = woodType.getChild("wood");
-            }
-            if (log instanceof Block unStripped) {
-                Item bark = barkOf(woodType);
-                if (bark != null) return Optional.of(Pair.of(bark, unStripped));
-            }
-        }
-        return Optional.empty();
+    /** The bark a log takes to become the block with bark on all sides, and that block. */
+    public static Optional<Pair<Item, Block>> getWoodFromLog(BlockState log) {
+        Wood wood = Trees.woodOf(log.getBlock());
+        return wood == null || wood.log() != log.getBlock() ? Optional.empty() : withBark(wood, wood.wood());
+    }
+
+    private static Optional<Pair<Item, Block>> withBark(Wood wood, @Nullable Block result) {
+        Item bark = result == null ? null : barkOf(wood);
+        return bark == null ? Optional.empty() : Optional.of(Pair.of(bark, result));
     }
 
     public static final Supplier<Map<Block, Block>> SOIL_TO_GRASSY = Suppliers.memoize(() ->

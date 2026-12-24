@@ -6,20 +6,18 @@ import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.block.Block;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.function.Supplier;
-
-/** A block item that burns in a furnace for the given time. */
+/** The item of a block that burns in a furnace for so many ticks. */
 public class FuelBlockItem extends BlockItem {
 
-    private final Supplier<Integer> burnTime;
+    private final int ticks;
 
-    public FuelBlockItem(Block block, Properties properties, Supplier<Integer> burnTime) {
+    public FuelBlockItem(Block block, Properties properties, int ticks) {
         super(block, properties);
-        this.burnTime = burnTime;
+        this.ticks = ticks;
     }
 
     @Override
-    public int getBurnTime(ItemStack itemStack, @Nullable RecipeType<?> recipeType) {
-        return burnTime.get();
+    public int getBurnTime(ItemStack fuel, @Nullable RecipeType<?> furnace) {
+        return ticks;
     }
 }

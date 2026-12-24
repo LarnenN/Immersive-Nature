@@ -17,6 +17,9 @@ accessible method net/minecraft/server/level/ChunkMap getChunks ()Ljava/lang/Ite
 # block growths: the probability of a random block match that targets the block itself
 accessible field net/minecraft/world/level/levelgen/structure/templatesystem/RandomBlockMatchTest probability F
 
+# icicles, layers and propagules that fall
+accessible field net/minecraft/world/entity/item/FallingBlockEntity blockState Lnet/minecraft/world/level/block/state/BlockState;
+
 # farm_animals growth (entity spawning)
 accessible field net/minecraft/server/level/ServerLevel entityManager Lnet/minecraft/world/level/entity/PersistentEntitySectionManager;
 accessible field net/minecraft/world/level/entity/LevelEntityGetterAdapter sectionStorage Lnet/minecraft/world/level/entity/EntitySectionStorage;

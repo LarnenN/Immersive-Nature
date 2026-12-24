@@ -18,7 +18,7 @@ import com.immersive_nature.data.block_growths.growths.builtin.BuiltinBlockGrowt
 import com.immersive_nature.data.block_growths.growths.builtin.LeavesGrowth;
 import com.immersive_nature.data.block_growths.growths.builtin.NoOpBlockGrowth;
 import net.minecraft.world.level.block.LeavesBlock;
-import com.immersive_nature.lib.RegistryJsonReloadListener;
+import com.immersive_nature.data.WorldFiles;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.RegistryAccess;
@@ -35,7 +35,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import java.util.*;
 import java.util.function.Supplier;
 
-public class BlockGrowthHandler extends RegistryJsonReloadListener {
+public class BlockGrowthHandler extends WorldFiles {
 
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
 
@@ -207,7 +207,7 @@ public class BlockGrowthHandler extends RegistryJsonReloadListener {
     }
 
     @Override
-    public void parse(Map<ResourceLocation, JsonElement> jsonMap, RegistryAccess registryAccess) {
+    protected void use(Map<ResourceLocation, JsonElement> jsonMap, RegistryAccess registryAccess) {
         Map<ResourceLocation, JsonElement> map = new HashMap<>();
         for (var e : jsonMap.entrySet()) {
             map.put(e.getKey(), e.getValue().deepCopy());

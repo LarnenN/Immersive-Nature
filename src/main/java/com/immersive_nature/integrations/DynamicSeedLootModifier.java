@@ -40,9 +40,9 @@ public class DynamicSeedLootModifier extends LootModifier {
          boolean gentle = tool != null && (tool.is(Items.SHEARS) || EnchantmentHelper.getItemEnchantmentLevel(Enchantments.SILK_TOUCH, tool) > 0);
          // only the leaf pile of a tree can drop its seed: not the azalea and oak flower piles (they count as oak)
          LeafPileBlock pile = (LeafPileBlock)state.getBlock();
-         boolean ofTree = com.immersive_nature.reg.ModBlocks.LEAF_PILES.get(pile.getLeafType()) == pile;
+         boolean ofTree = com.immersive_nature.reg.ModBlocks.LEAF_PILES.get(pile.getLeaves()) == pile;
          if (ofTree && !gentle && DynamicTreesCompat.isLoaded() && context.getRandom().nextFloat() < 0.1F) {
-            ItemStack seed = DynamicTreesCompat.seedForTree(((LeafPileBlock)state.getBlock()).getLeafType().getTypeName());
+            ItemStack seed = DynamicTreesCompat.seedForTree(pile.getLeaves().id().getPath());
             if (!seed.isEmpty()) {
                loot.add(seed);
             }

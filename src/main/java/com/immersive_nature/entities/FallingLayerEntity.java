@@ -5,15 +5,12 @@ import com.immersive_nature.blocks.LeafPileBlock;
 import com.immersive_nature.reg.ModEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.protocol.game.ClientboundBlockUpdatePacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MoverType;
-import net.minecraft.world.entity.item.FallingBlockEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.DirectionalPlaceContext;
@@ -24,52 +21,24 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
-public class FallingLayerEntity extends FallingBlockEntity {
-
+public class FallingLayerEntity extends FallingNatureEntity {
 
     public FallingLayerEntity(EntityType<FallingLayerEntity> type, Level level) {
         super(type, level);
     }
 
-    public FallingLayerEntity(Level level) {
-        this(ModEntities.FALLING_LAYER.get(), level);
-    }
-
-    public FallingLayerEntity(Level level, BlockPos pos,
-                              BlockState blockState) {
-        super(ModEntities.FALLING_LAYER.get(), level);
-        this.blocksBuilding = true;
-        this.xo = pos.getX() + 0.5D;
-        this.yo = pos.getY();
-        this.zo = pos.getZ() + 0.5D;
-        this.setPos(xo, yo + (double) ((1.0F - this.getBbHeight()) / 2.0F), zo);
-        this.setDeltaMovement(Vec3.ZERO);
-        this.setStartPos(this.blockPosition());
-        this.setBlockState(blockState);
-    }
-
-    public void setBlockState(BlockState state) {
-        if (state.hasProperty(BlockStateProperties.WATERLOGGED)) {
-            state = state.setValue(BlockStateProperties.WATERLOGGED, false);
-        }
-        CompoundTag tag = new CompoundTag();
-        tag.put("BlockState", NbtUtils.writeBlockState(state));
-        tag.putInt("Time", this.time);
-        this.readAdditionalSaveData(tag);
+    private FallingLayerEntity(Level level, BlockPos pos, BlockState state) {
+        super(ModEntities.FALLING_LAYER.get(), level, pos, state);
     }
 
     public static FallingLayerEntity fall(Level level, BlockPos pos, BlockState state) {
-        FallingLayerEntity entity = new FallingLayerEntity(level, pos, state);
-        level.setBlock(pos, state.getFluidState().createLegacyBlock(), 3);
-        level.addFreshEntity(entity);
-        return entity;
+        return start(new FallingLayerEntity(level, pos, state), pos, state);
     }
 
     @Nullable

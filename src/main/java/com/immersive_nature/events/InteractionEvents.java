@@ -1,5 +1,6 @@
 package com.immersive_nature.events;
 
+import com.immersive_nature.blocks.charred.Charred;
 import com.immersive_nature.items.CeilingAndWallBlockItem;
 import com.immersive_nature.reg.ModBlocks;
 import net.minecraft.resources.ResourceLocation;
@@ -44,14 +45,16 @@ public final class InteractionEvents {
         // like vanilla tools (axe stripping, hoe tilling...), these block changes need a player who may build:
         // not in adventure mode
         if (!event.getEntity().getAbilities().mayBuild) return;
-        // flint and steel / fire charge light a charred Dynamic Trees branch, extinguishing items put it out
+        // flint and steel or a fire charge lights a charred Dynamic Trees branch
         var clicked = event.getLevel().getBlockState(event.getPos());
         if (com.immersive_nature.integrations.DynamicTreesCompat.isCharredBranch(clicked.getBlock())) {
-            var lit = com.immersive_nature.integrations.DynamicTreesCompat.CHARRED_BRANCH_LIGHT.interactWithPlayer(clicked, event.getLevel(), event.getPos(), event.getEntity(), event.getHand());
-            if (lit != InteractionResult.PASS) {
-                event.setCanceled(true);
-                event.setCancellationResult(lit);
-                return;
+            if (!com.immersive_nature.integrations.DynamicTreesCompat.isSmolderingBranch(clicked.getBlock())) {
+                var lit = com.immersive_nature.integrations.DynamicTreesCompat.withSmoldering(clicked, true);
+                if (lit != null && Charred.light(event.getLevel(), event.getPos(), lit, event.getEntity(), event.getHand())) {
+                    event.setCanceled(true);
+                    event.setCancellationResult(InteractionResult.sidedSuccess(event.getLevel().isClientSide()));
+                    return;
+                }
             }
             // a plain right click (anything but a block to place or something that lights fire) puts a smoldering
             // branch out

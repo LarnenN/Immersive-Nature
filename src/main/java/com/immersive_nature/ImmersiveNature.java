@@ -13,18 +13,15 @@ import com.immersive_nature.events.FireEvents;
 import com.immersive_nature.events.InteractionEvents;
 import com.immersive_nature.events.ModLootInjects;
 import com.immersive_nature.fluids.FlowingFluidsInit;
-import com.immersive_nature.fluids.RainWater;
 import com.immersive_nature.integrations.DynamicSeedLootModifier;
 import com.immersive_nature.integrations.Weather2Compat;
-import com.immersive_nature.lib.BlockTypes;
-import com.immersive_nature.lib.RegistryJsonReloadListener;
 import com.immersive_nature.network.ModNetwork;
 import com.immersive_nature.reg.*;
 import com.immersive_nature.seasons.Climate;
-import com.immersive_nature.seasons.SeasonClock;
 import com.immersive_nature.seasons.SeasonalAnimals;
 import com.immersive_nature.snow.SnowRules;
 import com.immersive_nature.snow.memory.SnowMemory;
+import com.immersive_nature.trees.Trees;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.TagsUpdatedEvent;
@@ -40,7 +37,7 @@ import org.apache.logging.log4j.Logger;
 
 /**
  * Immersive Nature: the one place everything starts from. Authors of the mods it grew from: MehVahdJukaar, Ordana,
- * Keybounce (Immersive Weathering), Snownee (Snow! Real Magic), Traben (Flowing Fluids) and the others in ATTRIBUTIONS.
+ * Keybounce (Immersive Weathering), Snownee (Snow! Real Magic), Traben (Flowing Fluids) and the others in LICENSE.
  */
 @Mod(ImmersiveNature.MOD_ID)
 public class ImmersiveNature {
@@ -86,12 +83,11 @@ public class ImmersiveNature {
                 com.mojang.serialization.Codec<DynamicSeedLootModifier>>register(
                 "dynamic_tree_seeds", DynamicSeedLootModifier.CODEC, ForgeRegistries.Keys.GLOBAL_LOOT_MODIFIER_SERIALIZERS);
         Registration.register(modBus);
-        BlockTypes.init(modBus);
+        Trees.init(modBus);
 
-        // block_growths and fluid_generators data files
+        // block_growths and fluid_generators data files: these classes start to listen when they load
         BlockGrowthHandler.RELOAD_INSTANCE.getClass();
         FluidGeneratorsHandler.RELOAD_INSTANCE.getClass();
-        RegistryJsonReloadListener.init();
 
         // snow (based on Snow! Real Magic) and fluids (based on Flowing Fluids)
         SnowRules.init();

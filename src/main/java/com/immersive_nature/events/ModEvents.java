@@ -122,7 +122,7 @@ public class ModEvents {
                     level.playSound(player, pos, SoundEvents.AXE_SCRAPE, SoundSource.BLOCKS, 1.0f, 1.0f);
                     level.playSound(player, pos, SoundEvents.SHIELD_BREAK, SoundSource.BLOCKS, 1.0f, 1.0f);
                     ParticleUtils.spawnParticlesOnBlockFaces(level, pos, ModParticles.SCRAPE_RUST.get(), UniformInt.of(3, 5));
-                    if (level.isClientSide()) ParticleUtil.spawnParticlesOnBlockFaces(level, pos, ParticleTypes.SMOKE, UniformInt.of(3, 5), -0.05f, 0.05f, false);
+                    if (level.isClientSide()) ParticleUtil.drift(level, pos, ParticleTypes.SMOKE);
                     if (player instanceof ServerPlayer serverPlayer) {
                         stack.hurtAndBreak(1, player, (l) -> l.broadcastBreakEvent(hand));
                         player.awardStat(Stats.ITEM_USED.get(item));
@@ -246,7 +246,7 @@ public class ModEvents {
             if (newBlock != state) {
                 newBlock = Weatherable.setStable(newBlock);
                 if (level.isClientSide) {
-                    ParticleUtil.spawnParticlesOnBlockFaces(level, pos, ParticleTypes.FLAME, UniformInt.of(3, 5), -0.05f, 0.05f, false);
+                    ParticleUtil.drift(level, pos, ParticleTypes.FLAME);
                     level.playSound(player, pos, SoundEvents.FLINTANDSTEEL_USE, SoundSource.BLOCKS, 1.0f, 1.0f);
                 } else {
                     CriteriaTriggers.ITEM_USED_ON_BLOCK.trigger((ServerPlayer) player, pos, stack);
@@ -436,8 +436,8 @@ public class ModEvents {
             if (n.isAir()) continue;
             BlockPos p = m.immutable();
             BlockState out = null;
-            if (n.getBlock() instanceof com.immersive_nature.blocks.charred.Charred charred && charred.isLitUp(n)) {
-                out = charred.toggleLitState(n, false);
+            if (n.getBlock() instanceof com.immersive_nature.blocks.charred.Charred && n.getValue(CharredBlock.SMOLDERING)) {
+                out = n.setValue(CharredBlock.SMOLDERING, false);
             } else if (com.immersive_nature.integrations.DynamicTreesCompat.isSmolderingBranch(n.getBlock())) {
                 out = com.immersive_nature.integrations.DynamicTreesCompat.withSmoldering(n, false);
             } else if (n.is(net.minecraft.tags.BlockTags.FIRE)) {
@@ -497,7 +497,7 @@ public class ModEvents {
     }
 
     private static boolean isSmolderingWood(BlockState state) {
-        if (state.getBlock() instanceof com.immersive_nature.blocks.charred.CharredPillarBlock pillar) return pillar.isLitUp(state);
+        if (state.getBlock() instanceof com.immersive_nature.blocks.charred.CharredPillarBlock) return state.getValue(CharredBlock.SMOLDERING);
         return com.immersive_nature.integrations.DynamicTreesCompat.isSmolderingBranch(state.getBlock());
     }
 
@@ -556,49 +556,28 @@ public class ModEvents {
         return charred.setValue(CharredBlock.SMOLDERING, level.random.nextBoolean());
     }
 
-    /** fire burnt a block away (FireCharBranchMixin) */
-    public static void onFireConsume(FireConsumeEvent event) {
-        var level = event.getLevel();
-        if (level instanceof ServerLevel serverLevel) {
-
-            var state = event.getState();
-            // a shell of a thick Dynamic Trees trunk: the trunk chars, the shell stays
-            if (com.immersive_nature.integrations.DynamicTreesCompat.isTrunkShell(state)
-                    && com.immersive_nature.integrations.DynamicTreesCompat.burnShell(serverLevel, event.getPos(), state)) {
-                event.setFinalState(state);
-                return;
-            }
-            double charChance = CommonConfigs.FIRE_CHARS_WOOD_CHANCE.get();
-            // Dynamic Trees: a burning branch turns into a charred branch of the same thickness
-            BlockState charredBranch = com.immersive_nature.integrations.DynamicTreesCompat.getCharredBranch(state);
-            if (charredBranch != null) {
-                BlockState charredNow = com.immersive_nature.integrations.DynamicTreesCompat.tryCharBranch(serverLevel, event.getPos(), state);
-                if (charredNow != null) {
-                    event.setFinalState(charredNow);
-                    afterBurn(serverLevel, event.getPos(), state, charredNow);
-                }
-                return;
-            }
-            BlockState charred = WeatheringHelper.getCharredState(state);
-            if (charred == null) {
-                double ashChance = CommonConfigs.ASH_SPAWN_CHANCE.get();
-                if (ashChance > 0 && serverLevel.random.nextFloat() < ashChance && !state.isAir() && state.getFluidState().isEmpty()) {
-                    event.setFinalState(ModBlocks.ASH_LAYER_BLOCK.get().defaultBlockState()
-                            .setValue(AshLayerBlock.SMOLDERING, true)
-                            .setValue(LayerBlock.LAYERS_8, 1 + serverLevel.random.nextInt(2)));
-                }
-                afterBurn(serverLevel, event.getPos(), state, Blocks.AIR.defaultBlockState());
-                return;
-            }
-            if (charChance == 0) return;
-
-            if (serverLevel.random.nextFloat() < charChance) {
-                BlockState result = charred.setValue(CharredBlock.SMOLDERING, serverLevel.random.nextBoolean());
-                event.setFinalState(result);
-                afterBurn(serverLevel, event.getPos(), state, result);
-            }
-
+    /** Fire burnt a block away: the charred wood or the ash it leaves behind, null for nothing (FireBlockMixin). */
+    @org.jetbrains.annotations.Nullable
+    public static BlockState leftByFire(ServerLevel level, BlockPos pos, BlockState burnt) {
+        // a shell of a thick Dynamic Trees trunk: the trunk chars, the shell stays
+        if (com.immersive_nature.integrations.DynamicTreesCompat.isTrunkShell(burnt)
+                && com.immersive_nature.integrations.DynamicTreesCompat.burnShell(level, pos, burnt)) return burnt;
+        BlockState charred = WeatheringHelper.getCharredState(burnt), left = null;
+        if (com.immersive_nature.integrations.DynamicTreesCompat.getCharredBranch(burnt) != null) {
+            // Dynamic Trees: a branch turns into a charred branch of the same thickness
+            left = com.immersive_nature.integrations.DynamicTreesCompat.tryCharBranch(level, pos, burnt);
+            if (left == null) return null;
+        } else if (charred != null) {
+            if (level.random.nextFloat() >= CommonConfigs.FIRE_CHARS_WOOD_CHANCE.get()) return null;
+            left = charred.setValue(CharredBlock.SMOLDERING, level.random.nextBoolean());
+        } else if (level.random.nextFloat() < CommonConfigs.ASH_SPAWN_CHANCE.get() && !burnt.isAir() && burnt.getFluidState().isEmpty()) {
+            BlockState ash = ModBlocks.ASH_LAYER_BLOCK.get().defaultBlockState()
+                    .setValue(AshLayerBlock.SMOLDERING, true).setValue(LayerBlock.LAYERS_8, 1 + level.random.nextInt(2));
+            afterBurn(level, pos, burnt, Blocks.AIR.defaultBlockState());
+            return ash;
         }
+        afterBurn(level, pos, burnt, left != null ? left : Blocks.AIR.defaultBlockState());
+        return left;
     }
 
 }

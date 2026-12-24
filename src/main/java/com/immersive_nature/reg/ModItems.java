@@ -5,11 +5,8 @@ import com.immersive_nature.blocks.LeafPileBlock;
 import com.immersive_nature.items.*;
 import com.immersive_nature.items.materials.FlowerCrownMaterial;
 import com.immersive_nature.items.materials.IcicleToolMaterial;
-import com.immersive_nature.items.FuelItem;
-import net.minecraft.resources.ResourceLocation;
-import com.immersive_nature.lib.BlockTypes;
-import com.immersive_nature.lib.LeavesType;
-import com.immersive_nature.lib.WoodType;
+import com.immersive_nature.trees.Leaves;
+import com.immersive_nature.trees.Wood;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraft.world.item.*;
 import net.minecraft.world.level.block.Blocks;
@@ -21,10 +18,8 @@ import java.util.function.Supplier;
 
 public class ModItems {
 
+    /** loads this class: the fields below queue what is registered */
     public static void init() {
-        BlockTypes.addDynamicItemRegistration(BlockTypes.LEAVES, ModItems::registerLeafPilesItems);
-        BlockTypes.addDynamicItemRegistration(BlockTypes.WOOD, ModItems::registerBark);
-
     }
 
     public static <T extends Item> Supplier<T> regItem(String name, Supplier<T> itemSup) {
@@ -43,7 +38,7 @@ public class ModItems {
             ModBlocks.ICICLE.get(), new Item.Properties()));
 
     //leaf pile
-    public static final Map<LeavesType, BlockItem> LEAF_PILES = new LinkedHashMap<>();
+    public static final Map<Leaves, BlockItem> LEAF_PILES = new LinkedHashMap<>();
     public static final Supplier<BlockItem> AZALEA_FLOWER_PILE = regLeafPile("azalea_flower_pile", ModBlocks.AZALEA_FLOWER_PILE);
     public static final Supplier<BlockItem> OAK_FLOWER_PILE = regLeafPile("oak_flower_pile", ModBlocks.OAK_FLOWER_PILE);
 
@@ -89,7 +84,7 @@ public class ModItems {
 
     //bark
 
-    public static final Map<WoodType, Item> BARK = new LinkedHashMap<>();
+    public static final Map<Wood, Item> BARK = new LinkedHashMap<>();
 
     public static final Supplier<Item> TALLOW = regItem("tallow",
             () -> new HoneycombItem(new Item.Properties()));
@@ -113,27 +108,18 @@ public class ModItems {
         new BlockItem(Blocks.SOUL_FIRE, new Item.Properties().stacksTo(1)));
 
 
-    private static void registerBark(java.util.function.BiConsumer<ResourceLocation, Item> event, Collection<WoodType> woodTypes) {
-        for (WoodType type : woodTypes) {
-            // a wood that can't be stripped (like Immersive Nature's own charred wood) has no bark to give
-            if (type.getChild("stripped_log") == null && type.getChild("stripped_wood") == null) continue;
-            String name = !type.canBurn() ? type.getVariantId("scales", false) : type.getVariantId("bark", false);
-
-            // burns like wood, except the bark (scales) of woods that don't burn
-            Item item = new FuelItem(new Item.Properties(), type.canBurn() ? () -> 200 : () -> 0);
-            event.accept(ImmersiveNature.res(name), item);
-            BARK.put(type, item);
-            type.addChild("immersive_nature:bark", item);
-        }
-    }
-
-    private static void registerLeafPilesItems(java.util.function.BiConsumer<ResourceLocation, Item> event, Collection<LeavesType> leavesTypes) {
-        for (LeavesType type : leavesTypes) {
-            var b = ModBlocks.LEAF_PILES.get(type);
-            if (b == null) continue; // leaves without a leaf pile
-            BlockItem i = new LeafPileBlockItem(b, new Item.Properties());
-            event.accept(ForgeRegistries.BLOCKS.getKey(b), i);
-            LEAF_PILES.put(type, i);
+    /** the items of the leaf piles, and a bark for every wood an axe can strip (called by Trees once all are known) */
+    public static void registerOfTrees(Collection<Wood> woods) {
+        ModBlocks.LEAF_PILES.forEach((leaves, pile) -> {
+            BlockItem item = new LeafPileBlockItem(pile, new Item.Properties());
+            ForgeRegistries.ITEMS.register(ForgeRegistries.BLOCKS.getKey(pile), item);
+            LEAF_PILES.put(leaves, item);
+        });
+        for (Wood wood : woods) {
+            if (!wood.hasBark()) continue; // like Immersive Nature's own charred wood
+            Item bark = new FuelItem(new Item.Properties(), wood.burns() ? 200 : 0);
+            ForgeRegistries.ITEMS.register(ImmersiveNature.res(wood.nameOf(wood.barkName())), bark);
+            BARK.put(wood, bark);
         }
     }
 }
