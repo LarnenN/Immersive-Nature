@@ -13,7 +13,7 @@ logoFile = "icon.png"
 displayURL = "https://github.com/LarnenN/Immersive-Nature"
 description = '''
 A living, realistic world: weathering, falling leaves, ash, water erosion and slowly overgrowing nature.
-Combines Immersive Weathering, Water Erosion, Overgrowth, Snow! Real Magic and Flowing Fluids, with compatibility for Dynamic Trees.
+Combines Immersive Weathering, Water Erosion, Snow! Real Magic and Flowing Fluids, with compatibility for Dynamic Trees.
 '''
 
 [[dependencies.immersive_nature]]
