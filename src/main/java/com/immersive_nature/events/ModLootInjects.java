@@ -23,14 +23,8 @@ public class ModLootInjects {
         if (name.equals(EntityType.HOGLIN.getDefaultLootTable())) {
             addTableReference(event, ImmersiveNature.res("injects/hoglin_tallow"));
         }
-        if (name.equals(new ResourceLocation("minecraft", "chests/buried_treasure"))) {
-            addTableReference(event, ImmersiveNature.res("injects/buried_treasure"));
-        }
         if (name.equals(new ResourceLocation("minecraft", "chests/shipwreck_supply"))) {
             addTableReference(event, ImmersiveNature.res("injects/shipwreck_supply"));
-        }
-        if (name.equals(new ResourceLocation("minecraft", "chests/shipwreck_treasure"))) {
-            addTableReference(event, ImmersiveNature.res("injects/shipwreck_treasure"));
         }
         if (name.equals(new ResourceLocation("minecraft", "gameplay/hero_of_the_village/farmer_gift"))) {
             addTableReference(event, ImmersiveNature.res("injects/farmer_gift"));

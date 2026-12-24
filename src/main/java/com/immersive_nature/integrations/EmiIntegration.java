@@ -243,6 +243,8 @@ public class EmiIntegration implements EmiPlugin {
                 .output(input)
                 .build());
         }
+        // an item of the addon Immersive Nature: Ethereal (deco), empty without it
+        EmiStack goldenMoss = EmiStack.of(BuiltInRegistries.ITEM.get(new ResourceLocation("immersive_nature_ethereal", "enchanted_golden_moss_clump")));
         for (Block key : moss.keySet()) {
             ResourceLocation blockId = BuiltInRegistries.ITEM.getKey(key.asItem());
             EmiStack input = EmiStack.of(key);
@@ -253,10 +255,11 @@ public class EmiIntegration implements EmiPlugin {
                 .rightInput(EmiStack.of(ModItems.MOSS_CLUMP.get()), false)
                 .output(output)
                 .build());
+            if (goldenMoss.isEmpty()) continue;
             registry.addRecipe(EmiWorldInteractionRecipe.builder()
                 .id(new ResourceLocation(com.immersive_nature.ImmersiveNature.MOD_ID, "/gold_mossing/" + blockId.getNamespace() + "/" + blockId.getPath()))
                 .leftInput(input)
-                .rightInput(EmiStack.of(ModItems.ENCHANTED_GOLDEN_MOSS_CLUMP.get()), true)
+                .rightInput(goldenMoss, true)
                 .output(output)
                 .build());
         }

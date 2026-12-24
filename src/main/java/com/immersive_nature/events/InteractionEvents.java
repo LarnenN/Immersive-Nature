@@ -1,6 +1,8 @@
 package com.immersive_nature.events;
 
 import com.immersive_nature.blocks.charred.Charred;
+import com.immersive_nature.blocks.mossy.Mossable;
+import com.immersive_nature.configs.CommonConfigs;
 import com.immersive_nature.items.CeilingAndWallBlockItem;
 import com.immersive_nature.reg.ModBlocks;
 import net.minecraft.resources.ResourceLocation;
@@ -19,6 +21,9 @@ import net.minecraftforge.registries.RegisterEvent;
  * interactions) and axe stripping (bark), plus the vanilla hanging roots item placing wall roots too.
  */
 public final class InteractionEvents {
+
+    /** Asked for by the enchanted golden moss clump of the addon Immersive Nature: Ethereal (deco): the mossy form of a block. */
+    private static final net.minecraftforge.common.ToolAction GROW_MOSS = net.minecraftforge.common.ToolAction.get("immersive_nature:grow_moss");
 
     private InteractionEvents() {
     }
@@ -86,6 +91,10 @@ public final class InteractionEvents {
     private static void onToolModification(net.minecraftforge.event.level.BlockEvent.BlockToolModificationEvent event) {
         if (event.getToolAction() == net.minecraftforge.common.ToolActions.SHOVEL_FLATTEN) {
             flattenSoil(event);
+            return;
+        }
+        if (event.getToolAction() == GROW_MOSS) {
+            if (CommonConfigs.MOSS_SHEARING.get()) event.setFinalState(Mossable.getMossyBlock(event.getState()));
             return;
         }
         if (event.isSimulated() || event.getToolAction() != net.minecraftforge.common.ToolActions.AXE_STRIP) return;
