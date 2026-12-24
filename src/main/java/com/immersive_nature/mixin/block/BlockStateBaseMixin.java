@@ -1,6 +1,7 @@
 package com.immersive_nature.mixin.block;
 
 import com.immersive_nature.blocks.cracked.Crackable;
+import com.immersive_nature.reg.ModTags;
 import com.immersive_nature.snow.block.WaterLoggableSnowVariant;
 import com.immersive_nature.util.WeatherAgents;
 import net.minecraft.core.BlockPos;
@@ -12,6 +13,7 @@ import net.minecraft.world.level.block.AbstractFurnaceBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.CandleBlock;
+import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.RedstoneTorchBlock;
 import net.minecraft.world.level.block.TorchBlock;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -54,11 +56,13 @@ public abstract class BlockStateBaseMixin implements WeatherAgents.Known {
     private boolean immersiveNature$onlyAirCracks;
 
     /**
-     * Fire sources (torches, campfires, furnaces, candles) set blocks around them on fire from their random ticks
-     * (the ignite growths), so they tick randomly; their own random tick, which they never had, is skipped.
+     * Blocks that tick randomly only for our growths: fire sources (torches, campfires, furnaces, candles) set blocks
+     * around them on fire, leaves fall, cobwebs appear next to planks. Minecraft passes over a chunk section (16 blocks
+     * high) without a single ticking block: in a wooden attic or a treetop alone in its section nothing ever happened.
+     * Their own random tick, which they never had, is skipped.
      */
     @Unique
-    private boolean immersiveNature$onlyIgnites;
+    private boolean immersiveNature$onlyGrows;
 
     /** Whether this block makes stones next to it weather (WeatherAgents). */
     @Unique
@@ -83,10 +87,10 @@ public abstract class BlockStateBaseMixin implements WeatherAgents.Known {
         Block block = getBlock();
         boolean fireSource = (block instanceof TorchBlock && !(block instanceof RedstoneTorchBlock))
                 || block instanceof CampfireBlock || block instanceof AbstractFurnaceBlock || block instanceof CandleBlock;
-        if (fireSource && !isRandomlyTicking) {
-            immersiveNature$onlyIgnites = true;
-            isRandomlyTicking = true;
-        }
+        // (the tags are there when a world loads: initCache runs again then)
+        boolean grows = fireSource || block instanceof LeavesBlock || asState().is(ModTags.SPIDER_WEB_WALLS);
+        immersiveNature$onlyGrows = grows && !isRandomlyTicking;
+        if (grows) isRandomlyTicking = true;
     }
 
     /** Campfire fuel: a lit campfire running out of fuel gets darker. Once per state: initCache runs again on every /reload. */
@@ -102,7 +106,7 @@ public abstract class BlockStateBaseMixin implements WeatherAgents.Known {
 
     @Inject(method = "randomTick", at = @At("HEAD"), cancellable = true)
     private void immersiveNature$airCrack(ServerLevel level, BlockPos pos, RandomSource random, CallbackInfo ci) {
-        if (immersiveNature$onlyIgnites) {
+        if (immersiveNature$onlyGrows) {
             ci.cancel();
             return;
         }
