@@ -112,19 +112,26 @@ public final class CampfireFuel {
                 && ForgeHooks.getBurnTime(stack, null) > 0;
     }
 
+    /** How fast a campfire burns its fuel in this moment's weather: rain or snow falling on it makes it burn faster (config campfires.rain_fuel_multiplier). */
+    private static double burnSpeed(Level level, BlockPos pos) {
+        BlockPos above = pos.above();
+        return level.isRainingAt(above) || com.immersive_nature.seasons.Climate.snowsOn(level, above) ? CommonConfigs.CAMPFIRE_RAIN_FUEL.get() : 1;
+    }
+
+    /** For how many more seconds this fuel burns here if the weather stays as it is now. */
+    public static int secondsLeft(Level level, BlockPos pos, int fuel) {
+        double speed = burnSpeed(level, pos);
+        return (int) Math.ceil(fuel / (speed > 0 ? speed : 1) / 20);
+    }
+
     /** Called every tick while the campfire is lit, on the server. Returns false if it burnt out. */
     public static boolean burn(Level level, BlockPos pos, BlockState state, CampfireBlockEntity campfire) {
         Holder holder = (Holder) campfire;
         int fuel = holder.immersiveNature$getFuel();
         if (fuel < 0 || !state.hasProperty(FLAME)) return true;
-        // rain or snow falling on it makes it burn faster (config campfires.rain_fuel_multiplier, 2 = twice as fast)
-        if (level.isRainingAt(pos.above()) || com.immersive_nature.seasons.Climate.snowsOn(level, pos.above())) {
-            double m = CommonConfigs.CAMPFIRE_RAIN_FUEL.get();
-            int whole = (int) m;
-            fuel -= whole + (level.random.nextDouble() < m - whole ? 1 : 0);
-        } else {
-            fuel -= 1;
-        }
+        double speed = burnSpeed(level, pos);
+        int whole = (int) speed;
+        fuel -= whole + (speed > whole && level.random.nextDouble() < speed - whole ? 1 : 0);
         // the time skipped by sleeping
         long skipped = SLEEP_SKIPPED.getOrDefault(level.dimension(), 0L);
         long burnt = holder.immersiveNature$getSleepBurnt();
