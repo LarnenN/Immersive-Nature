@@ -47,10 +47,4 @@ public class MossyWallBlock extends WallBlock implements Mossable, BonemealableB
     public boolean isWeathering(BlockState state) {
         return false;
     }
-
-    @Override
-    public MossLevel getMossLevel() {
-        return mossLevel;
-    }
-
 }

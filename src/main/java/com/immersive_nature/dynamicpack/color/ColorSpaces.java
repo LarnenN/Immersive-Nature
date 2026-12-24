@@ -2,12 +2,6 @@
 package com.immersive_nature.dynamicpack.color;
 
 public final class ColorSpaces {
-
-
-
-
-
-
     /**
      * getValues from https://en.wikipedia.org/wiki/SRGB#The_sRGB_transfer_function_.28.22gamma.22.29
      */
@@ -19,7 +13,6 @@ public final class ColorSpaces {
         double r = ((red > 0.04045f) ? Math.pow((red + 0.055f) / 1.055f, 2.4f) : (red / 12.92f));
         double g = ((green > 0.04045f) ? Math.pow((green + 0.055f) / 1.055f, 2.4f) : (green / 12.92f));
         double b = ((blue > 0.04045f) ? Math.pow((blue + 0.055f) / 1.055f, 2.4f) : (blue / 12.92f));
-
 
         float x = (float) (0.4124f * r + 0.3576f * g + 0.1805f * b);
         float y = (float) (0.2126f * r + 0.7152f * g + 0.0722f * b);
@@ -93,11 +86,6 @@ public final class ColorSpaces {
         h = (float) (h / (Math.PI * 2));
         while (h < 0) ++h;
 
-        if (c < 0 || h < 0 || c > 1 || h > 1) {
-
-            int aa = 1;
-        }
-
         return new HCLColor(h, c, l, color.alpha());
     }
 
@@ -110,11 +98,6 @@ public final class ColorSpaces {
         float a = (float) (c * Math.cos(h * Math.PI * 2));
         float b = (float) (c * Math.sin(h * Math.PI * 2));
 
-
         return new LABColor(l, a, b, color.alpha());
     }
-
-
-
-
 }

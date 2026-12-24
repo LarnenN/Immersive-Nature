@@ -84,11 +84,8 @@ public class LayerBlock extends FallingBlock {
 
     @Override
     public boolean isPathfindable(BlockState state, BlockGetter level, BlockPos pos, PathComputationType type) {
-        return switch (type) {
-            case LAND -> getLayers(state) < 5;
-            case WATER -> getLayers(state) == 0;
-            case AIR -> false;
-        };
+        if (type == PathComputationType.LAND) return getLayers(state) < 5;
+        return type == PathComputationType.WATER && getLayers(state) == 0;
     }
 
     @Override

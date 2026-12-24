@@ -18,10 +18,6 @@ public enum TickSource implements StringRepresentable {
         this.name = name;
     }
 
-    public String getName() {
-        return this.name;
-    }
-
     @Override
     public String getSerializedName() {
         return this.name;

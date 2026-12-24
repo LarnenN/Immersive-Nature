@@ -6,7 +6,6 @@ import com.immersive_nature.data.block_growths.growths.ConfigurableBlockGrowth;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
 
-import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 
@@ -33,10 +32,9 @@ public interface AreaCondition {
             .dispatch("type", AreaCondition::getType, AreaConditionType::codec);
 
 
-    Map<String, AreaConditionType<? extends AreaCondition>> TYPES = new HashMap<>() {{
-        put(AreaCheck.TYPE.name, AreaCheck.TYPE);
-        put(NeighborCheck.TYPE.name, NeighborCheck.TYPE);
-    }};
+    Map<String, AreaConditionType<? extends AreaCondition>> TYPES = Map.of(
+            AreaCheck.TYPE.name, AreaCheck.TYPE,
+            NeighborCheck.TYPE.name, NeighborCheck.TYPE);
 
 
     static Optional<AreaConditionType<? extends AreaCondition>> get(String name) {

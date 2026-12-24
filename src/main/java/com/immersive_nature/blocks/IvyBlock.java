@@ -53,10 +53,6 @@ public class IvyBlock extends MultifaceBlock implements BonemealableBlock {
 		builder.add(AGE);
 	}
 
-	protected BlockState age(BlockState state) {
-		return state.hasProperty(AGE) ? state.cycle(AGE) : state;
-	}
-
 	@Override
 	@Nullable
 	public BlockState getStateForPlacement(BlockPlaceContext ctx) {

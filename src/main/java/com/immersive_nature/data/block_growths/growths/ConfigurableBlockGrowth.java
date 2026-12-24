@@ -25,7 +25,6 @@ import com.immersive_nature.reg.ModTags;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraft.world.level.levelgen.structure.templatesystem.AlwaysTrueTest;
 import net.minecraft.world.level.levelgen.structure.templatesystem.RuleTest;
 import org.jetbrains.annotations.Nullable;
 
@@ -38,10 +37,6 @@ import java.util.stream.Collectors;
  */
 @SuppressWarnings("OptionalUsedAsFieldOrParameterType")
 public class ConfigurableBlockGrowth implements IBlockGrowth {
-
-    public static final ConfigurableBlockGrowth EMPTY = new ConfigurableBlockGrowth(List.of(), 1,
-            AlwaysTrueTest.INSTANCE, AreaCondition.EMPTY, List.of(), Optional.of(HolderSet.direct(Holder.direct(Blocks.AIR))),
-            List.of(), false, false);
 
     public static final Codec<ConfigurableBlockGrowth> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             StrOpt.of(TickSource.CODEC.listOf(), "tick_sources", List.of(TickSource.BLOCK_TICK)).forGetter(ConfigurableBlockGrowth::getTickSources),
@@ -169,10 +164,6 @@ public class ConfigurableBlockGrowth implements IBlockGrowth {
     @Override
     public List<TickSource> getTickSources() {
         return tickSources;
-    }
-
-    public boolean isEmpty() {
-        return this.possibleBlocks.isEmpty();
     }
 
     // Immersive Nature: plant growth on grass (grass, ferns, flowers...) can be sped up from the config

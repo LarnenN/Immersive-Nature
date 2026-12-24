@@ -47,7 +47,6 @@ public final class ConfigFile {
     private final ForgeConfigSpec spec;
     private final ModConfig modConfig;
     private final ModContainer modContainer;
-    private final ModConfig.Type type;
     private final boolean synced;
     @Nullable
     private final Runnable changeCallback;
@@ -66,7 +65,6 @@ public final class ConfigFile {
     ConfigFile(String fileName, ForgeConfigSpec spec, ModConfig.Type type, boolean synced, @Nullable Runnable onChange) {
         this.fileName = fileName;
         this.spec = spec;
-        this.type = type;
         this.synced = synced;
         this.changeCallback = onChange;
         this.modContainer = ModLoadingContext.get().getActiveContainer();

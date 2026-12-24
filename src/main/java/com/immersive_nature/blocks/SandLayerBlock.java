@@ -14,18 +14,12 @@ import java.util.function.Supplier;
 
 public class SandLayerBlock extends LayerBlock {
 
-    private final int particleColor;
     /** The full block a pile of 8 layers turns into (sand for sand piles); null = stays a pile. */
     @Nullable
     private final Supplier<Block> fullBlock;
 
-    public SandLayerBlock(int particleColor, Properties properties) {
-        this(particleColor, null, properties);
-    }
-
-    public SandLayerBlock(int particleColor, @Nullable Supplier<Block> fullBlock, Properties properties) {
+    public SandLayerBlock(@Nullable Supplier<Block> fullBlock, Properties properties) {
         super(properties);
-        this.particleColor = particleColor;
         this.fullBlock = fullBlock;
     }
 

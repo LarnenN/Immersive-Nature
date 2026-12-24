@@ -21,7 +21,6 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.material.Fluids;
 
-import javax.swing.text.html.BlockView;
 import java.util.Random;
 
 public class ModPropaguleBlock extends MangrovePropaguleBlock implements Fallable {
@@ -87,10 +86,6 @@ public class ModPropaguleBlock extends MangrovePropaguleBlock implements Fallabl
             }
         }
 
-    }
-
-    public int color(BlockState state, BlockView level, BlockPos pos) {
-        return -16777216;
     }
 
     static {

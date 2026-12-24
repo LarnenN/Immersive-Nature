@@ -8,22 +8,25 @@ package com.immersive_nature.util;
  */
 public final class Stats {
     public enum Part {
-        CHUNK_RANDOM_TICKS,
-        BLOCK_RANDOM_TICKS,
-        FLUID_RANDOM_TICKS,
-        FLUID_FLOW,
-        FLUID_INTERACTIONS,
-        EROSION,
-        GROWTHS,
-        SKY_GROWTHS,
-        SNOW_WEATHER,
-        RAIN_WATER,
-        SNOW_MEMORY,
-        SEASON_CLOCK,
-        DESIRE_PATHS;
+        CHUNK_RANDOM_TICKS("random ticks (all)"),
+        BLOCK_RANDOM_TICKS("block random ticks"),
+        FLUID_RANDOM_TICKS("fluid random ticks"),
+        FLUID_FLOW("fluid flow"),
+        FLUID_INTERACTIONS("fluid interactions"),
+        EROSION("erosion"),
+        GROWTHS("growths"),
+        SKY_GROWTHS("sky growths"),
+        SNOW_WEATHER("snow weather"),
+        RAIN_WATER("rain water"),
+        SNOW_MEMORY("snow memory"),
+        SEASON_CLOCK("season clock"),
+        DESIRE_PATHS("desire paths");
 
-        public String key() {
-            return name().toLowerCase(java.util.Locale.ROOT);
+        /** the name in /immersive_nature stats */
+        public final String title;
+
+        Part(String title) {
+            this.title = title;
         }
     }
 

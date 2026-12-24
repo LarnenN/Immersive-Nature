@@ -42,16 +42,6 @@ public class LeafParticle extends TextureSheetParticle {
         return ParticleRenderType.PARTICLE_SHEET_OPAQUE;
     }
 
-    public record ColoredLeafParticle(SpriteSet spriteProvider) implements ParticleProvider<SimpleParticleType> {
-
-        @Override
-        public Particle createParticle(SimpleParticleType particleType, ClientLevel clientlevel, double x, double y, double z, double g, double color, double i) {
-
-            return new LeafParticle(clientlevel, this.spriteProvider, x, y, z, 0.0D, -1D, 0.0D,
-                    (int) color);
-        }
-    }
-
     public record SimpleLeafParticle(SpriteSet spriteProvider) implements ParticleProvider<SimpleParticleType> {
 
         @Override

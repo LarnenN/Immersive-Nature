@@ -46,10 +46,6 @@ public interface Frosty {
     Supplier<BiMap<Block, Block>> FROSTY_TO_UNFROSTY = Suppliers.memoize(() -> UNFROSTY_TO_FROSTY.get().inverse());
 
 
-    default Optional<BlockState> getFrosty(BlockState state) {
-        return getFrosty(state.getBlock()).map(block -> block.withPropertiesOf(state));
-    }
-
     default Optional<BlockState> getUnfrosty(BlockState state) {
         return getUnfrosty(state.getBlock()).map(block -> block.withPropertiesOf(state));
     }

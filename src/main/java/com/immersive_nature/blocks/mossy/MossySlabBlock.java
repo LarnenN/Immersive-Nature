@@ -46,10 +46,5 @@ public class MossySlabBlock extends SlabBlock implements Mossable, BonemealableB
     public boolean isWeathering(BlockState state) {
         return false;
     }
-
-    @Override
-    public MossLevel getMossLevel() {
-        return mossLevel;
-    }
 }
 

@@ -46,9 +46,5 @@ public class MossyBlock extends Block implements Mossable, BonemealableBlock {
     public boolean isWeathering(BlockState state) {
         return false;
     }
-
-    public MossLevel getMossLevel() {
-        return mossLevel;
-    }
 }
 

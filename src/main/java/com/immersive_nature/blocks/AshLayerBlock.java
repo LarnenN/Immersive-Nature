@@ -26,7 +26,7 @@ public class AshLayerBlock extends SandLayerBlock {
    public static final BooleanProperty SMOLDERING = ModBlockProperties.SMOLDERING;
 
    public AshLayerBlock(Properties properties) {
-      super(10129552, properties);
+      super(null, properties);
       this.registerDefaultState((BlockState)this.defaultBlockState().setValue(SMOLDERING, false));
    }
 

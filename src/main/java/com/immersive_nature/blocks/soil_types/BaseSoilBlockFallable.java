@@ -1,33 +1,20 @@
 package com.immersive_nature.blocks.soil_types;
 
-import com.immersive_nature.configs.CommonConfigs;
-import com.immersive_nature.util.WeatheringHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.Holder;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.data.worldgen.placement.VegetationPlacements;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
-import net.minecraft.tags.FluidTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
-import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
-import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
-import net.minecraft.world.level.levelgen.feature.configurations.RandomPatchConfiguration;
-import net.minecraft.world.level.levelgen.placement.PlacedFeature;
-import net.minecraft.world.level.lighting.LightEngine;
 
-import java.util.List;
-import java.util.Optional;
 
 public class BaseSoilBlockFallable extends FallingBlock implements BonemealableBlock {
 
@@ -45,10 +32,6 @@ public class BaseSoilBlockFallable extends FallingBlock implements BonemealableB
 
     public static boolean canBeGrass(BlockState state, LevelReader levelReader, BlockPos pos) {
         return BaseSoilBlock.canBeGrass(state, levelReader, pos);
-    }
-
-    public static boolean canPropagate(BlockState state, LevelReader level, BlockPos pos) {
-        return BaseSoilBlock.canPropagate(state, level, pos);
     }
 
     public void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {

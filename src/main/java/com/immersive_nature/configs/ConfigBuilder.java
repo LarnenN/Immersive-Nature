@@ -1,12 +1,10 @@
 package com.immersive_nature.configs;
 
-import com.immersive_nature.ImmersiveNature;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.common.ForgeConfigSpec;
 import net.minecraftforge.fml.config.ModConfig;
 
 import java.util.List;
-import java.util.function.Predicate;
 import java.util.function.Supplier;
 
 /**
@@ -30,10 +28,6 @@ public final class ConfigBuilder {
     /** the file is (namespace)-(path).toml, e.g. immersive_nature-common.toml */
     public static ConfigBuilder create(ResourceLocation name, ModConfig.Type type) {
         return new ConfigBuilder(name, type);
-    }
-
-    public static ConfigBuilder create(String path, ModConfig.Type type) {
-        return create(ImmersiveNature.res(path), type);
     }
 
     public ConfigBuilder push(String category) {
@@ -67,19 +61,9 @@ public final class ConfigBuilder {
         return builder.define(name, defaultValue, o -> o instanceof String);
     }
 
-    public ForgeConfigSpec.ConfigValue<String> define(String name, String defaultValue, Predicate<Object> validator) {
-        return builder.define(name, defaultValue, validator);
-    }
-
     @SuppressWarnings("unchecked")
     public <T extends String> Supplier<List<String>> define(String name, List<? extends T> defaultValue) {
         var value = builder.defineList(name, defaultValue, s -> true);
-        return () -> (List<String>) value.get();
-    }
-
-    @SuppressWarnings("unchecked")
-    public <T extends String> Supplier<List<String>> define(String name, List<? extends T> defaultValue, Predicate<Object> predicate) {
-        var value = builder.defineList(name, defaultValue, predicate);
         return () -> (List<String>) value.get();
     }
 

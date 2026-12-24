@@ -31,10 +31,6 @@ public class NormalizeLoot extends LootPoolSingletonContainer {
 		super(weightIn, qualityIn, conditionsIn, functionsIn);
 	}
 
-	public static LootPoolSingletonContainer.Builder<?> builder() {
-		return simpleBuilder(NormalizeLoot::new);
-	}
-
 	@Override
 	protected void createItemStack(Consumer<ItemStack> consumer, LootContext context) {
 		// snow lying on a plant drops what Minecraft's snow of the same height drops (snowballs, the layers with

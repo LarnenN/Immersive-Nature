@@ -117,25 +117,6 @@ public final class ConfigCommand {
         return 1;
     }
 
-    /** Short English names of the measured parts. */
-    private static String statsName(Stats.Part part) {
-        return switch (part) {
-            case CHUNK_RANDOM_TICKS -> "random ticks (all)";
-            case BLOCK_RANDOM_TICKS -> "block random ticks";
-            case FLUID_RANDOM_TICKS -> "fluid random ticks";
-            case FLUID_FLOW -> "fluid flow";
-            case FLUID_INTERACTIONS -> "fluid interactions";
-            case EROSION -> "erosion";
-            case GROWTHS -> "growths";
-            case SKY_GROWTHS -> "sky growths";
-            case SNOW_WEATHER -> "snow weather";
-            case RAIN_WATER -> "rain water";
-            case SNOW_MEMORY -> "snow memory";
-            case SEASON_CLOCK -> "season clock";
-            case DESIRE_PATHS -> "desire paths";
-        };
-    }
-
     private static String count(double perSecond) {
         if (perSecond >= 1_000_000) return String.format("%.1fM", perSecond / 1_000_000);
         if (perSecond >= 1_000) return String.format("%.1fk", perSecond / 1_000);
@@ -163,7 +144,7 @@ public final class ConfigCommand {
             long calls = Stats.calls(part);
             if (calls == 0) continue;
             double nanos = Stats.nanos(part);
-            out.append(String.format("%n%s: %.2f ms/s, %.1f%%, %s/s, %.1f us", statsName(part), nanos / 1e6 / seconds,
+            out.append(String.format("%n%s: %.2f ms/s, %.1f%%, %s/s, %.1f us", part.title, nanos / 1e6 / seconds,
                     statsTickNanos == 0 ? 0 : nanos * 100.0 / statsTickNanos, count(calls / seconds), nanos / 1e3 / calls));
             if (part == Stats.Part.FLUID_FLOW && com.immersive_nature.fluids.FluidTimeLimit.fullTicks > 0) {
                 out.append(String.format(", time limit reached in %.0f%% of ticks", com.immersive_nature.fluids.FluidTimeLimit.fullTicks * 100.0 / Math.max(1, statsTicks)));
