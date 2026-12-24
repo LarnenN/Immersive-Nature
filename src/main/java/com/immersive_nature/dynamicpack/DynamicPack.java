@@ -51,7 +51,9 @@ public final class DynamicPack implements PackResources {
     public void register(IEventBus modBus) {
         modBus.addListener((AddPackFindersEvent event) -> {
             if (event.getPackType() != type) return;
-            var info = new Pack.Info(ABOUT, SharedConstants.getCurrentVersion().getPackVersion(type), FeatureFlagSet.of());
+            int version = SharedConstants.getCurrentVersion().getPackVersion(type);
+            // hidden: not in the list of packs, it can't be switched off
+            var info = new Pack.Info(ABOUT, version, version, FeatureFlagSet.of(), true);
             event.addRepositorySource(packs -> packs.accept(Pack.create(id, Component.literal(ID), true, name -> this, info,
                     type, Pack.Position.TOP, false, PackSource.BUILT_IN)));
         });
@@ -120,7 +122,6 @@ public final class DynamicPack implements PackResources {
         return true;
     }
 
-    /** not shown in the list of packs: it can't be switched off */
     @Override
     public boolean isHidden() {
         return true;

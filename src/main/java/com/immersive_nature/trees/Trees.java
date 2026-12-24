@@ -10,7 +10,6 @@ import net.minecraft.world.item.AxeItem;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LeavesBlock;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.IEventBus;
@@ -165,9 +164,8 @@ public final class Trees {
     private static Map<Block, Block> stripped() {
         Map<Block, Block> stripped = new LinkedHashMap<>();
         for (Block block : BuiltInRegistries.BLOCK) {
-            BlockState state = block.defaultBlockState();
-            BlockState bare = state.hasProperty(BlockStateProperties.AXIS) ? AxeItem.getAxeStrippingState(state) : null;
-            if (bare != null) stripped.put(block, bare.getBlock());
+            Block bare = block.defaultBlockState().hasProperty(BlockStateProperties.AXIS) ? AxeItem.STRIPPABLES.get(block) : null;
+            if (bare != null) stripped.put(block, bare);
         }
         for (Block bare : BuiltInRegistries.BLOCK) {
             ResourceLocation id = idOf(bare);

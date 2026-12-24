@@ -63,7 +63,7 @@ public final class ConfigBuilder {
 
     @SuppressWarnings("unchecked")
     public <T extends String> Supplier<List<String>> define(String name, List<? extends T> defaultValue) {
-        var value = builder.defineList(name, defaultValue, s -> true);
+        var value = builder.defineList(name, defaultValue, o -> o instanceof String);
         return () -> (List<String>) value.get();
     }
 

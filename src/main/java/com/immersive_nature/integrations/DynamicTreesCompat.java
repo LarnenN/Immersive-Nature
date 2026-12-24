@@ -291,7 +291,9 @@ public class DynamicTreesCompat {
       // a missing method is remembered too (as an empty Optional), so it is not looked up again on every call
       return METHODS_BY_NAME.computeIfAbsent(key.toString(), k -> {
          try {
-            return Optional.of(target.getClass().getMethod(name, types));
+            Method method = target.getClass().getMethod(name, types);
+            method.trySetAccessible(); // "no species" and the like are of classes nobody else may use, only their methods are public
+            return Optional.of(method);
          } catch (NoSuchMethodException e) {
             return Optional.empty();
          }
@@ -458,8 +460,14 @@ public class DynamicTreesCompat {
    }
 
    private static Object registryName(Object entry) throws ReflectiveOperationException {
-      Method m = call(entry, "getRegistryName");
-      return m == null ? null : m.invoke(entry);
+      return ask(entry, "getRegistryName");
+   }
+
+   /** What a method without parameters says, null if there is none of this name. */
+   @Nullable
+   public static Object ask(Object target, String name) throws ReflectiveOperationException {
+      Method m = call(target, name);
+      return m == null ? null : m.invoke(target);
    }
 
    /** The charred branch blocks (charred, stripped, smoldering, stripped smoldering), looked up once. */
