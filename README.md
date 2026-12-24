@@ -9,7 +9,6 @@ Forge 1.20.1 mod that makes the world feel alive: weathering, falling leaves, as
 | [Water Erosion](https://github.com/13rac1/Minecraft-Water-Erosion) | 13rac1 | GPL-3.0 | water erosion (`erosion` package) |
 | [Overgrowth](https://github.com/ldtteam/Overgrowth) | ldtteam | GPL-3.0 (per its mods.toml) | ideas only: its world decay/overgrowth mechanics were rewritten as our own block growths |
 | [Moonlight Lib](https://github.com/MehVahdJukaar/Moonlight) | MehVahdJukaar | GPL-3.0 (version 1.20-2.13.48) | idea only: leaf piles and barks for the trees of other mods, our own code since 2.4.0 (`trees`, `dynamicpack`) |
-| [Kiwi](https://github.com/Snownee/Kiwi) | Snownee | MIT | the block entity sync base class of the snow blocks (`snow/block/entity/SyncedBlockEntity`) |
 | [Better Burning](https://www.curseforge.com/minecraft/mc-mods/better-burning) | Darkhax | LGPL-2.1 | idea only: water bottles put fire out, punching fire hurts (`events/FireEvents`) |
 | [Fire Arrows Ignite Fire](https://www.curseforge.com/minecraft/mc-mods/fire-arrows-ignite-fire) | Mars | MIT | idea only: burning arrows light fire where they hit (`events/FireEvents`) |
 | [Ignition](https://www.curseforge.com/minecraft/mc-mods/ignition) | Mrbysco | MIT | idea only: torches, campfires, furnaces and candles set flammable blocks on fire (`IgniteGrowth`) |

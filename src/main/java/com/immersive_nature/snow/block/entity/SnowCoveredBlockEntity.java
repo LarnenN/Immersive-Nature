@@ -45,12 +45,12 @@ public class SnowCoveredBlockEntity extends SnowBlockEntity {
 			changed |= setContainedState(NbtUtils.readBlockState(BuiltInRegistries.BLOCK.asLookup(), data.getCompound("State")), network);
 		}
 		if (changed && network) {
-			refresh();
+			saveAndShow();
 		}
 	}
 
 	@Override
-	public void saveState(CompoundTag data, boolean network) {
+	public void saveState(CompoundTag data) {
 		data.putString("Block", BuiltInRegistries.BLOCK.getKey(getContainedState().getBlock()).toString());
 	}
 
@@ -59,15 +59,6 @@ public class SnowCoveredBlockEntity extends SnowBlockEntity {
 	public void setBlockState(BlockState blockState) {
 		super.setBlockState(blockState);
 		setContainedState(Hooks.copyProperties(getBlockState(), state), false);
-	}
-
-	@Override
-	public void refresh() {
-		super.refresh();
-		if (hasLevel() && level.isClientSide) {
-			setChanged();
-			level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 11);
-		}
 	}
 
 	@Override
