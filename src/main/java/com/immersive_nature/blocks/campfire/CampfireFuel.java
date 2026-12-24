@@ -1,5 +1,6 @@
 package com.immersive_nature.blocks.campfire;
 
+import com.immersive_nature.blocks.AshLayerBlock;
 import com.immersive_nature.blocks.LayerBlock;
 import com.immersive_nature.configs.CommonConfigs;
 import com.immersive_nature.reg.ModBlocks;
@@ -30,7 +31,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * A campfire placed by a player starts unlit with some fuel (config "campfires", 6000 ticks by default); every burnable
  * item thrown in adds more (500), up to a limit (20000). Soul campfires burn the same. A lit campfire
  * uses 1 tick of fuel per tick, 2 in the rain (config), and also the time skipped by sleeping. Over its last 1000 ticks it slowly
- * gets darker, and with no fuel left it turns into a layer of ash; the food on it burns too. Campfires that were not
+ * gets darker, and with no fuel left it turns into a layer of glowing ash; the food on it burns too. Campfires that were not
  * placed by a player (villages and other structures, old worlds, commands) have no fuel count and never go out.
  */
 public final class CampfireFuel {
@@ -41,6 +42,8 @@ public final class CampfireFuel {
 
     /** Over the last this many ticks the campfire gets darker. */
     public static final int FADE_TICKS = 1000;
+    /** The light left at the very end, before only glowing ash is left. */
+    public static final int LAST_LIGHT = 5;
     /** No fuel count: the campfire never goes out. */
     public static final int INFINITE = -1;
 
@@ -101,9 +104,9 @@ public final class CampfireFuel {
         return fuel * (FULL_FLAME + 1) / FADE_TICKS;
     }
 
-    /** Light of a lit campfire at this flame: full light at 7, about half at 0 (15 -> 7, soul 10 -> 5). */
+    /** Light of a lit campfire at this flame: full light at 7, LAST_LIGHT at 0. */
     public static int lightFor(int fullLight, int flame) {
-        return Math.max(1, Math.round(fullLight * (0.4f + 0.6f * (flame + 1) / (FULL_FLAME + 1))));
+        return fullLight <= LAST_LIGHT ? fullLight : LAST_LIGHT + Math.round((fullLight - LAST_LIGHT) * flame / (float) FULL_FLAME);
     }
 
     /** A burnable item that can go into a campfire: not a tool and nothing is left of it (no lava bucket). */
@@ -143,7 +146,8 @@ public final class CampfireFuel {
             // the food on it burns with it
             holder.immersiveNature$setFuel(0);
             campfire.getItems().clear();
-            level.setBlock(pos, ModBlocks.ASH_LAYER_BLOCK.get().defaultBlockState().setValue(LayerBlock.LAYERS_8, 1), Block.UPDATE_ALL);
+            level.setBlock(pos, ModBlocks.ASH_LAYER_BLOCK.get().defaultBlockState()
+                    .setValue(LayerBlock.LAYERS_8, 1).setValue(AshLayerBlock.SMOLDERING, true), Block.UPDATE_ALL);
             return false;
         }
         holder.immersiveNature$setFuel(fuel);

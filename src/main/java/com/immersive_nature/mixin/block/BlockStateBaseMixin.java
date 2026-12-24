@@ -87,11 +87,16 @@ public abstract class BlockStateBaseMixin implements WeatherAgents.Known {
             immersiveNature$onlyIgnites = true;
             isRandomlyTicking = true;
         }
+    }
 
-        // campfire fuel: a lit campfire running out of fuel gets darker
-        BlockState state = asState();
-        if (block instanceof CampfireBlock && state.hasProperty(CampfireFuel.FLAME) && state.getValue(CampfireBlock.LIT)) {
-            lightEmission = CampfireFuel.lightFor(lightEmission, state.getValue(CampfireFuel.FLAME));
+    /** Campfire fuel: a lit campfire running out of fuel gets darker. Once per state: initCache runs again on every /reload. */
+    @Inject(method = "<init>", at = @At("TAIL"))
+    private void immersiveNature$campfireLight(CallbackInfo ci) {
+        if (getBlock() instanceof CampfireBlock) {
+            BlockState state = asState();
+            if (state.hasProperty(CampfireFuel.FLAME) && state.getValue(CampfireBlock.LIT)) {
+                lightEmission = CampfireFuel.lightFor(lightEmission, state.getValue(CampfireFuel.FLAME));
+            }
         }
     }
 

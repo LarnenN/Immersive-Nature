@@ -1,6 +1,7 @@
 // Flowing Fluids by Traben (https://github.com/Traben-0/flowing_fluids), LGPL-3.0. Built into Immersive Nature.
 package com.immersive_nature.fluids;
 
+import com.immersive_nature.blocks.ThinIceBlock;
 import com.immersive_nature.configs.CommonConfigs.FiniteFluids;
 import com.google.common.collect.Collections2;
 import it.unimi.dsi.fastutil.Pair;
@@ -400,7 +401,7 @@ public class FFFluidUtils {
             }
 
             FluidState state = levelAccessor.getFluidState(pos);
-            if (fluid.isSame(state.getType())) {
+            if (fluid.isSame(state.getType()) && !(levelAccessor.getBlockState(pos).getBlock() instanceof ThinIceBlock)) {
                int amount = state.getAmount();
                if (amount > 0) {
                   foundAmount += amount;

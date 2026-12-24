@@ -1,5 +1,6 @@
 package com.immersive_nature.blocks;
 
+import com.immersive_nature.data.block_growths.growths.builtin.IceGrowth;
 import com.immersive_nature.reg.ModSoundEvents;
 import com.immersive_nature.reg.ModTags;
 import net.minecraft.core.BlockPos;
@@ -91,16 +92,32 @@ public class ThinIceBlock extends IceBlock implements LiquidBlockContainer {
 
     @Override
     public void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+        // in the Nether it goes up in steam like all ice there
+        if (level.dimensionType().ultraWarm()) {
+            IceGrowth.steam(level, pos);
+            level.setBlockAndUpdate(pos, under(level));
+            return;
+        }
 
         if (level.getBrightness(LightLayer.BLOCK, pos) > 11 - state.getLightBlock(level, pos)) {
             this.melt(state, level, pos);
         }
 
-        // thin ice melts in the Nether, on warm (not freezing) days without rain, and where it is too bright
+        // thin ice melts on warm (not freezing) days without rain, and where it is too bright
         boolean warmDay = !level.isRaining() && level.isDay() && !com.immersive_nature.seasons.Climate.isCold(level, pos);
-        if (level.dimensionType().ultraWarm() || warmDay || !isDimEnoughToForm(state, level, pos)) {
+        if (warmDay || !isDimEnoughToForm(state, level, pos)) {
             level.setBlockAndUpdate(pos, Blocks.WATER.defaultBlockState());
         }
+    }
+
+    /** What is left where thin ice breaks or melts: the water under it, in the Nether nothing. */
+    private static BlockState under(Level level) {
+        return (level.dimensionType().ultraWarm() ? Blocks.AIR : Blocks.WATER).defaultBlockState();
+    }
+
+    @Override
+    public boolean onDestroyedByPlayer(BlockState state, Level level, BlockPos pos, Player player, boolean willHarvest, FluidState fluid) {
+        return super.onDestroyedByPlayer(state, level, pos, player, willHarvest, under(level).getFluidState());
     }
 
     private boolean isDimEnoughToForm(BlockState state, LevelReader level, BlockPos pos) {
@@ -116,13 +133,13 @@ public class ThinIceBlock extends IceBlock implements LiquidBlockContainer {
         }
         if (!level.isClientSide && level.random.nextFloat() < fallDistance - 0.5f && (entity instanceof Player || level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)) && entity.getBbWidth() * entity.getBbWidth() * entity.getBbHeight() > 0.512f) {
             if (level.random.nextBoolean()) {
-                level.setBlockAndUpdate(pos, ThinIceBlock.pushEntitiesUp(state, Blocks.WATER.defaultBlockState(), level, pos));
+                level.setBlockAndUpdate(pos, ThinIceBlock.pushEntitiesUp(state, under(level), level, pos));
                 level.playSound(null, pos, SoundEvents.GLASS_BREAK, SoundSource.BLOCKS, 1.0f, 1.0f);
             } else if (i < 3) {
                 level.setBlockAndUpdate(pos, state.setValue(CRACKED, i + 1));
                 level.playSound(null, pos, ModSoundEvents.ICICLE_CRACK.get(), SoundSource.BLOCKS, 1.0f, 1.0f);
             } else if (i == 3) {
-                level.setBlockAndUpdate(pos, ThinIceBlock.pushEntitiesUp(state, Blocks.WATER.defaultBlockState(), level, pos));
+                level.setBlockAndUpdate(pos, ThinIceBlock.pushEntitiesUp(state, under(level), level, pos));
                 level.playSound(null, pos, SoundEvents.GLASS_BREAK, SoundSource.BLOCKS, 1.0f, 1.0f);
             }
         }
@@ -151,7 +168,7 @@ public class ThinIceBlock extends IceBlock implements LiquidBlockContainer {
                     level.setBlockAndUpdate(pos, state.setValue(CRACKED, i + 1));
                     level.playSound(null, pos, ModSoundEvents.ICICLE_CRACK.get(), SoundSource.BLOCKS, 1.0f, 1.0f);
                 } else if (i == 3) {
-                    level.setBlockAndUpdate(pos, ThinIceBlock.pushEntitiesUp(state, Blocks.WATER.defaultBlockState(), level, pos));
+                    level.setBlockAndUpdate(pos, ThinIceBlock.pushEntitiesUp(state, under(level), level, pos));
                     level.playSound(null, pos, SoundEvents.GLASS_BREAK, SoundSource.BLOCKS, 1.0f, 1.0f);
                 }
             }
@@ -159,12 +176,7 @@ public class ThinIceBlock extends IceBlock implements LiquidBlockContainer {
         super.stepOn(level, pos, state, entity);
     }
 
-    @Override
-    public BlockState updateShape(BlockState state, Direction direction, BlockState neighborState, LevelAccessor level, BlockPos pos, BlockPos neighborPos) {
-        level.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
-        return super.updateShape(state, direction, neighborState, level, pos, neighborPos);
-    }
-
+    /** The water drawn under the ice. It stays there until the ice breaks: it doesn't flow and no bucket gets it. */
     @Override
     public FluidState getFluidState(BlockState blockState) {
         return Fluids.WATER.getSource(false);

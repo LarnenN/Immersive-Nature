@@ -61,6 +61,8 @@ public class CommonConfigs {
 
 
     public static final Supplier<Integer> ICICLE_RARITY;
+    public static final Supplier<Double> ICICLE_GROWTH_SPEED;
+    public static final Supplier<Integer> ICICLE_MAX_LENGTH;
 
 
     public static final Supplier<Double> FIRE_CHARS_WOOD_CHANCE;
@@ -393,8 +395,12 @@ public class CommonConfigs {
         builder.pop();
 
         builder.push("ice");
-        ICICLE_RARITY = builder.comment("Icicles grow under leaves and roofs in the cold at 1 in this many spots (higher = fewer icicles). 0 = icicles never grow. Icicles in caves from world generation are not affected")
+        ICICLE_RARITY = builder.comment("Icicles appear under leaves, ice and the edges of roofs in the cold at 1 in this many spots (higher = fewer icicles). 0 = no new icicles. Icicles in caves from world generation are not affected")
                 .define("spawn_rarity", 12, 0, 100);
+        ICICLE_GROWTH_SPEED = builder.comment("How fast hanging icicles grow on clear cold days: 1 = about a block in half an hour, 0 = they don't grow. With water above the block they hang from they grow 4 times as fast")
+                .define("icicle_growth_speed", 1.0, 0, 1000);
+        ICICLE_MAX_LENGTH = builder.comment("Hanging icicles grow to between 1 and this many blocks, each to its own length, and leave 2 blocks of air below them. With water above the block they hang from they get up to 8 blocks long and can reach the ground")
+                .define("icicle_max_length", 3, 1, 256);
         builder.pop();
 
         builder.push("lightning_growths");

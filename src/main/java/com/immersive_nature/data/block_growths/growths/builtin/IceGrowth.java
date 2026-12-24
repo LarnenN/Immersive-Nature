@@ -57,17 +57,16 @@ public class IceGrowth extends BuiltinBlockGrowth {
         //melt ice
         if (state.getBlock() instanceof IceBlock ice) {
             if (level.dimensionType().ultraWarm()) {
-                level.playSound(null, pos, SoundEvents.LAVA_EXTINGUISH, SoundSource.BLOCKS, 0.3F, 2.9F + (random.nextFloat() - random.nextFloat()) * 0.6F);
-
-                float i = pos.getX() + 0.5f;
-                float j = pos.getY() + 0.5f;
-                float k = pos.getZ() + 0.5f;
-                level.sendParticles(ParticleTypes.LARGE_SMOKE, i, j, k, 12, 0.2D, 0.2D, 0.2D, 0);
+                steam(level, pos);
                 ice.melt(state, level, pos);
             }
         }
     }
 
-
-
+    /** The hiss and the steam of ice in a world too hot for water. */
+    public static void steam(ServerLevel level, BlockPos pos) {
+        RandomSource random = level.random;
+        level.playSound(null, pos, SoundEvents.LAVA_EXTINGUISH, SoundSource.BLOCKS, 0.3F, 2.9F + (random.nextFloat() - random.nextFloat()) * 0.6F);
+        level.sendParticles(ParticleTypes.LARGE_SMOKE, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 12, 0.2D, 0.2D, 0.2D, 0);
+    }
 }
