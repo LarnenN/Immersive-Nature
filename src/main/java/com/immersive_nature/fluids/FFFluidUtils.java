@@ -243,18 +243,6 @@ public class FFFluidUtils {
       }
    }
 
-   public static int addAmountToFluidAtPosWithRemainderAndTrySpreadIfFull(
-      LevelAccessor levelAccessor, BlockPos pos, FlowingFluid fluid, int addAmount, boolean canSpreadUp, boolean canSpreadDown
-   ) {
-      Pair<Integer, Runnable> data = placeConnectedFluidAmountAndPlaceAction(levelAccessor, pos, addAmount, fluid, 80, canSpreadUp, canSpreadDown);
-      if ((Integer)data.first() != addAmount) {
-         ((Runnable)data.second()).run();
-         return (Integer)data.first();
-      } else {
-         return addAmount;
-      }
-   }
-
    public static int addAmountToFluidAtPosWithRemainder(LevelAccessor levelAccessor, BlockPos pos, Fluid fluid, int addAmount) {
       FluidState state = levelAccessor.getFluidState(pos);
       if (state.isEmpty() || state.getType().isSame(fluid)) {

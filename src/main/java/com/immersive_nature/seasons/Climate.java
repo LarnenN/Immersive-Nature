@@ -7,8 +7,6 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.biome.Biome;
 import com.immersive_nature.configs.CommonConfigs;
 import sereneseasons.api.season.Season;
-import sereneseasons.api.season.SeasonHelper;
-import sereneseasons.init.ModConfig;
 import sereneseasons.init.ModTags;
 import sereneseasons.season.SeasonHooks;
 

@@ -138,13 +138,13 @@ public class ImmersiveNature {
 
     /**
      * The flower crown, the ice sickle and the golden moss clumps are in the addon Immersive Nature: Ethereal (deco)
-     * since 2.5.0, it takes them over in worlds from before. Without the addon they are gone, but the world opens: Forge
-     * would stop and ask first.
+     * since 2.5.0, it takes them over in worlds from before. Without the addon (or with one that does not have the item
+     * yet) they are gone, but the world opens: Forge would stop and ask first.
      */
     private static void onMissingItems(MissingMappingsEvent event) {
-        if (ModList.get().isLoaded("immersive_nature_ethereal")) return;
         for (var item : event.getMappings(Registries.ITEM, MOD_ID)) {
-            if (!IN_ADDON.contains(item.getKey().getPath())) continue;
+            String name = item.getKey().getPath();
+            if (!IN_ADDON.contains(name) || ForgeRegistries.ITEMS.containsKey(new ResourceLocation("immersive_nature_ethereal", name))) continue;
             LOGGER.warn("{} is now in the addon Immersive Nature: Ethereal (deco). Without it this item disappears from the world", item.getKey());
             item.ignore();
         }

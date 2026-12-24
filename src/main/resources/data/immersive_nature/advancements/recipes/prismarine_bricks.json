@@ -30,7 +30,7 @@
     "has_the_recipe": {
       "trigger": "minecraft:recipe_unlocked",
       "conditions": {
-        "recipe": "immersive_nature:prismarine_bricks_repair"
+        "recipe": "immersive_nature:prismarine_bricks_from_brick"
       }
     }
   },

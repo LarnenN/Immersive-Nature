@@ -9,7 +9,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import glitchcore.event.TickEvent;
 import net.minecraft.world.level.Level;
 import sereneseasons.api.season.Season;
-import sereneseasons.api.season.SeasonHelper;
 import sereneseasons.season.RandomUpdateHandler;
 
 @Mixin(value = RandomUpdateHandler.class, remap = false)
