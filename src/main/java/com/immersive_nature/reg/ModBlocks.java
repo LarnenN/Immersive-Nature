@@ -22,15 +22,18 @@ import com.immersive_nature.blocks.soil_types.*;
 import com.immersive_nature.items.FuelBlockItem;
 import com.immersive_nature.trees.Leaves;
 import com.immersive_nature.trees.Trees;
+import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockBehaviour.Properties;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockSetType;
+import net.minecraft.world.level.material.PushReaction;
 
 import net.minecraftforge.registries.ForgeRegistries;
 
@@ -85,6 +88,7 @@ public class ModBlocks {
         t == EntityType.OCELOT || t == EntityType.PARROT;
 
     private static final BlockBehaviour.StatePredicate NEVER = (s, w, p) -> false;
+    private static final BlockBehaviour.StateArgumentPredicate<EntityType<?>> NO_SPAWN = (s, w, p, e) -> false;
 
 
     public static final Properties LEAF_PILE_PROPERTIES = leafPileProperties(SoundType.GRASS);
@@ -288,7 +292,12 @@ public class ModBlocks {
 
 
     public static final Supplier<Block> CRACKED_PRISMARINE_BRICKS = regWithItem("cracked_prismarine_bricks", () ->
-        new StoneBlock(Stone.cracked(ModItems.PRISMARINE_BRICK), Properties.copy(Blocks.PRISMARINE)));
+        new StoneBlock(Stone.cracked(ModItems.PRISMARINE_BRICK), Properties.copy(Blocks.PRISMARINE)) {
+            @Override // a conduit goes on working when the bricks around it crack
+            public boolean isConduitFrame(BlockState state, LevelReader level, BlockPos pos, BlockPos conduit) {
+                return true;
+            }
+        });
     public static final Supplier<Block> CRACKED_PRISMARINE_BRICK_STAIRS = regWithItem("cracked_prismarine_brick_stairs", () ->
         new StoneStairsBlock(Stone.cracked(ModItems.PRISMARINE_BRICK), CRACKED_PRISMARINE_BRICKS, Properties.copy(Blocks.PRISMARINE)));
     public static final Supplier<Block> CRACKED_PRISMARINE_BRICK_SLAB = regWithItem("cracked_prismarine_brick_slab", () ->
@@ -361,10 +370,10 @@ public class ModBlocks {
 
     public static final Supplier<Block> ICICLE = regBlock("icicle", () ->
         new IcicleBlock(Properties.copy(Blocks.ICE).randomTicks().instabreak()
-            .sound(SoundType.GLASS).noOcclusion().dynamicShape()));
+            .sound(SoundType.GLASS).noOcclusion().dynamicShape().pushReaction(PushReaction.DESTROY)));
     public static final Supplier<Block> THIN_ICE = regBlock("thin_ice", () ->
         new ThinIceBlock(Properties.copy(Blocks.ICE)
-            .isViewBlocking(NEVER).isSuffocating(NEVER).isViewBlocking(NEVER)));
+            .isValidSpawn(NO_SPAWN).isSuffocating(NEVER).isViewBlocking(NEVER)));
 
     public static final Supplier<Block> FROST = regBlock("frost", () ->
         // like snow, but no tool needed (any silk touch item takes it) and as quick to break as a carpet
@@ -377,7 +386,8 @@ public class ModBlocks {
     public static final Supplier<Block> FROSTY_FERN = regWithItem("frosty_fern", () ->
         new FrostyGrassBlock(Properties.copy(FROSTY_GRASS.get())));
     public static final Supplier<Block> FROSTY_GLASS = regWithItem("frosty_glass", () ->
-        new FrostyGlassBlock(Properties.copy(Blocks.GLASS).randomTicks()));
+        new FrostyGlassBlock(Properties.copy(Blocks.GLASS).randomTicks() // (copy leaves out what follows)
+            .isValidSpawn(NO_SPAWN).isRedstoneConductor(NEVER).isSuffocating(NEVER).isViewBlocking(NEVER)));
     public static final Supplier<Block> FROSTY_GLASS_PANE = regWithItem("frosty_glass_pane", () ->
         new FrostyGlassPaneBlock(Properties.copy(Blocks.GLASS_PANE).randomTicks()));
 
@@ -412,11 +422,11 @@ public class ModBlocks {
         new RustableDoorBlock(Rustable.RustLevel.RUSTED, Properties.copy(Blocks.IRON_DOOR)));
 
     public static final Supplier<Block> EXPOSED_IRON_TRAPDOOR = regWithItem("exposed_iron_trapdoor", () ->
-        new RustableTrapdoorBlock(Rustable.RustLevel.EXPOSED, Properties.copy(Blocks.IRON_TRAPDOOR)));
+        new RustableTrapdoorBlock(Rustable.RustLevel.EXPOSED, Properties.copy(Blocks.IRON_TRAPDOOR).isValidSpawn(NO_SPAWN)));
     public static final Supplier<Block> WEATHERED_IRON_TRAPDOOR = regWithItem("weathered_iron_trapdoor", () ->
-        new RustableTrapdoorBlock(Rustable.RustLevel.WEATHERED, Properties.copy(Blocks.IRON_TRAPDOOR)));
+        new RustableTrapdoorBlock(Rustable.RustLevel.WEATHERED, Properties.copy(Blocks.IRON_TRAPDOOR).isValidSpawn(NO_SPAWN)));
     public static final Supplier<Block> RUSTED_IRON_TRAPDOOR = regWithItem("rusted_iron_trapdoor", () ->
-        new RustableTrapdoorBlock(Rustable.RustLevel.RUSTED, Properties.copy(Blocks.IRON_TRAPDOOR)));
+        new RustableTrapdoorBlock(Rustable.RustLevel.RUSTED, Properties.copy(Blocks.IRON_TRAPDOOR).isValidSpawn(NO_SPAWN)));
 
     public static final Supplier<Block> EXPOSED_IRON_BARS = regWithItem("exposed_iron_bars", () ->
         new RustableBarsBlock(Rustable.RustLevel.EXPOSED, Properties.copy(Blocks.IRON_BARS)));
@@ -436,13 +446,13 @@ public class ModBlocks {
         new RustAffectedDoorBlock(Rustable.RustLevel.RUSTED, noTick(Blocks.IRON_DOOR)));
 
     public static final Supplier<Block> WAXED_IRON_TRAPDOOR = regWithItem("waxed_iron_trapdoor", () ->
-        new RustAffectedTrapdoorBlock(Rustable.RustLevel.UNAFFECTED, noTick(Blocks.IRON_TRAPDOOR),BlockSetType.IRON));
+        new RustAffectedTrapdoorBlock(Rustable.RustLevel.UNAFFECTED, noTick(Blocks.IRON_TRAPDOOR).isValidSpawn(NO_SPAWN),BlockSetType.IRON));
     public static final Supplier<Block> WAXED_EXPOSED_IRON_TRAPDOOR = regWithItem("waxed_exposed_iron_trapdoor", () ->
-        new RustAffectedTrapdoorBlock(Rustable.RustLevel.EXPOSED, noTick(Blocks.IRON_TRAPDOOR), BlockSetType.IRON));
+        new RustAffectedTrapdoorBlock(Rustable.RustLevel.EXPOSED, noTick(Blocks.IRON_TRAPDOOR).isValidSpawn(NO_SPAWN), BlockSetType.IRON));
     public static final Supplier<Block> WAXED_WEATHERED_IRON_TRAPDOOR = regWithItem("waxed_weathered_iron_trapdoor", () ->
-        new RustAffectedTrapdoorBlock(Rustable.RustLevel.WEATHERED, noTick(Blocks.IRON_TRAPDOOR), BlockSetType.IRON));
+        new RustAffectedTrapdoorBlock(Rustable.RustLevel.WEATHERED, noTick(Blocks.IRON_TRAPDOOR).isValidSpawn(NO_SPAWN), BlockSetType.IRON));
     public static final Supplier<Block> WAXED_RUSTED_IRON_TRAPDOOR = regWithItem("waxed_rusted_iron_trapdoor", () ->
-        new RustAffectedTrapdoorBlock(Rustable.RustLevel.RUSTED, noTick(Blocks.IRON_TRAPDOOR), BlockSetType.IRON));
+        new RustAffectedTrapdoorBlock(Rustable.RustLevel.RUSTED, noTick(Blocks.IRON_TRAPDOOR).isValidSpawn(NO_SPAWN), BlockSetType.IRON));
 
     public static final Supplier<Block> WAXED_IRON_BARS = regWithItem("waxed_iron_bars", () ->
         new IronBarsBlock(noTick(Blocks.IRON_BARS)));

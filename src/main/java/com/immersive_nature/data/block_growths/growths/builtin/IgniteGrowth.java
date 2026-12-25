@@ -24,7 +24,7 @@ import java.util.function.Supplier;
  * A lit fire source sets flammable blocks around it on fire (idea from Ignition by Mrbysco, MIT).
  * Each tick one block around the source is tried: if it can burn, fire appears in the air next to it.
  * "ignite_nearby" (campfires; torches with a low growth_chance) tries blocks up to 2 blocks away; "ignite_touching"
- * (candles; furnaces, smokers and blast furnaces with a low growth_chance) only the 6 blocks the source touches.
+ * (candles, furnaces, smokers and blast furnaces, with a low growth_chance too) only the 6 blocks the source touches.
  */
 public class IgniteGrowth extends BuiltinBlockGrowth {
 

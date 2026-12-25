@@ -38,13 +38,12 @@ public final class ClientPacketHandlers {
             if (ClientConfigs.LEAF_DECAY_PARTICLES.get()) {
                 BlockState state = Block.stateById(stateId);
                 var leafParticle = new BlockParticleOption(ParticleTypes.BLOCK, state);
-                int color = Minecraft.getInstance().getBlockColors().getColor(state, level, pos, 0);
 
                 for (int i = 0; i < 20; i++) {
                     double d = pos.getX() + level.random.nextDouble();
                     double e = pos.getY() - 0.05;
                     double f = pos.getZ() + level.random.nextDouble();
-                    level.addParticle(leafParticle, d, e, f, 0.0, color, 0.0);
+                    level.addParticle(leafParticle, d, e, f, 0.0, 0.0, 0.0);
                 }
             }
 

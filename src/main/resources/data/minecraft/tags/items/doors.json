@@ -1,0 +1,12 @@
+{
+  "replace": false,
+  "values": [
+    "immersive_nature:exposed_iron_door",
+    "immersive_nature:weathered_iron_door",
+    "immersive_nature:rusted_iron_door",
+    "immersive_nature:waxed_iron_door",
+    "immersive_nature:waxed_exposed_iron_door",
+    "immersive_nature:waxed_weathered_iron_door",
+    "immersive_nature:waxed_rusted_iron_door"
+  ]
+}

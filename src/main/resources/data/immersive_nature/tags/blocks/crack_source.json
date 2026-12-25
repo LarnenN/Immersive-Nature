@@ -2,7 +2,6 @@
   "replace": false,
   "values": [
     "minecraft:lava",
-    "minecraft:fire",
-    "#immersive_nature:cracked"
+    "minecraft:fire"
   ]
 }

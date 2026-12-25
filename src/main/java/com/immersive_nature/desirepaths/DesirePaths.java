@@ -18,6 +18,7 @@ import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraftforge.common.MinecraftForge;
@@ -146,7 +147,10 @@ public final class DesirePaths {
     }
 
     /** One wear step of a block with its own options. needed == 0 means that step is turned off. */
-    private record Step(@Nullable BlockState result, int needed) {
+    private record Step(@Nullable BlockState result, int needed, boolean isSand) {
+        Step(@Nullable BlockState result, int needed) {
+            this(result, needed, false);
+        }
     }
 
     private static final Step NONE = null;
@@ -172,9 +176,14 @@ public final class DesirePaths {
         }
         if (block == Blocks.SAND || block == Blocks.RED_SAND || block == ModBlocks.SAND_LAYER_BLOCK.get() || block == ModBlocks.RED_SAND_LAYER_BLOCK.get()) {
             BlockState pressed = CommonConfigs.DESIRE_PATHS_SAND.get() ? pressSand(ground) : null;
-            return new Step(pressed, pressed == null ? 0 : CommonConfigs.DESIRE_PATHS_SAND_WEAR.get());
+            return new Step(pressed, pressed == null ? 0 : CommonConfigs.DESIRE_PATHS_SAND_WEAR.get(), true);
         }
         return NONE;
+    }
+
+    /** Something stands on the sand (rails, redstone, a torch, a door...): it would lose its hold if the sand were pressed down. */
+    private static boolean carries(BlockState above) {
+        return !above.isAir() && !above.is(TRAMPLED_PLANTS) && !(above.getBlock() instanceof LiquidBlock);
     }
 
     private static void trample(Level level, BlockPos pos, LivingEntity entity) {
@@ -215,6 +224,7 @@ public final class DesirePaths {
                 }
                 if (step != null) {
                     if (step.result() == null || step.needed() <= 0) continue; // turned off
+                    if (step.isSand() && carries(level.getBlockState(pos.above()))) continue;
                     result = step.result();
                     needed = step.needed();
                 } else {

@@ -52,7 +52,7 @@ public final class WeatherAgents {
 
     private static boolean workOut(BlockState state) {
         FluidState fluid = state.getFluidState();
-        return state.is(ModTags.MOSSY) || state.is(ModTags.MOSS_SOURCE) || state.is(ModTags.CRACKED) || state.is(ModTags.CRACK_SOURCE)
+        return state.is(ModTags.MOSSY) || state.is(ModTags.MOSS_SOURCE) || state.is(ModTags.CRACK_SOURCE)
                 || fluid.is(FluidTags.WATER) || fluid.is(FluidTags.LAVA) || state.getBlock() instanceof FireBlock
                 || Stone.isWeathering(state);
     }

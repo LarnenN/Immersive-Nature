@@ -105,8 +105,9 @@ public class WorldChangeGrowth extends BuiltinBlockGrowth {
         }
     }
 
-    /** Lava with fewer than 5 lava or netherrack neighbours: a small pool. */
+    /** Lava with fewer than 5 lava or netherrack neighbours: a small pool. In the heat of the Nether it stays liquid. */
     private static void lavaCooling(ServerLevel level, BlockPos pos) {
+        if (level.dimensionType().ultraWarm()) return;
         if (countAround(level, pos, Blocks.LAVA, Blocks.NETHERRACK) < 5) {
             level.setBlock(pos, Blocks.COBBLESTONE.defaultBlockState(), Block.UPDATE_ALL_IMMEDIATE);
         }

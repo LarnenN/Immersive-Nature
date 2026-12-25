@@ -127,16 +127,12 @@ public interface Stone extends BonemealableBlock {
         float roll = random.nextFloat();
         boolean moss = kind.moss() && roll < Moss.chance(level, pos), cracks = kind.cracks() && roll < Cracks.chance();
         if (!moss && !cracks || BuildingWeathering.slowed(level, pos, random)) return;
-        boolean all = moss == kind.moss() && cracks == kind.cracks();
-        // in the frost moss waits for spring (bricks, which can also crack, calm down)
-        if (moss && Moss.stopsInCold(level, pos, random)) {
-            if (!cracks) return;
-            moss = false;
-        }
+        // in the frost moss waits (the stone does not calm down: the moss comes in spring)
+        if (moss && Moss.stopsInCold(level, pos, random)) moss = false;
         BlockState now = moss && Moss.INSTANCE.comesNow(level, pos) ? Moss.mossy(state)
                 : cracks && Cracks.INSTANCE.comesNow(level, pos) ? Cracks.cracked(state) : state;
         if (now != state) level.setBlock(pos, now, Block.UPDATE_CLIENTS);
-        else if (all) level.setBlock(pos, state.setValue(WEATHERING, Weathering.FALSE), UNSEEN);
+        else if (moss == kind.moss() && cracks == kind.cracks()) level.setBlock(pos, state.setValue(WEATHERING, Weathering.FALSE), UNSEEN);
     }
 
     // bone meal on a mossy stone

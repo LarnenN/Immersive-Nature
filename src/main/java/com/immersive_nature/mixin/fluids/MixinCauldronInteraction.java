@@ -5,7 +5,6 @@ import com.immersive_nature.configs.CommonConfigs.FiniteFluids;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.cauldron.CauldronInteraction;
 import net.minecraft.server.Bootstrap;
-import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
@@ -70,7 +69,7 @@ public abstract class MixinCauldronInteraction {
                      return prev.interact(blockState, level, blockPos, player, interactionHand, itemStack);
                   } else {
                      return !level.isClientSide()
-                        ? fillCauldron(blockState, level, blockPos, player, interactionHand, itemStack, Blocks.WATER_CAULDRON.defaultBlockState())
+                        ? pour(blockState, level, blockPos, player, interactionHand, itemStack, true)
                         : result(true);
                   }
                }
@@ -83,8 +82,8 @@ public abstract class MixinCauldronInteraction {
                      return prev.interact(blockState, level, blockPos, player, interactionHand, itemStack);
                   } else {
                      return !level.isClientSide()
-                           && fillCauldron(blockState, level, blockPos, player, interactionHand, itemStack, Blocks.WATER_CAULDRON.defaultBlockState()) != result(true)
-                        ? emptyCauldron(blockState, level, blockPos, player, interactionHand, itemStack, Items.WATER_BUCKET.getDefaultInstance(), SoundEvents.BUCKET_FILL)
+                           && pour(blockState, level, blockPos, player, interactionHand, itemStack, true) != result(true)
+                        ? pour(blockState, level, blockPos, player, interactionHand, itemStack, false)
                         : result(true);
                   }
                }
@@ -111,7 +110,7 @@ public abstract class MixinCauldronInteraction {
                      return prev.interact(blockState, level, blockPos, player, interactionHand, itemStack);
                   } else {
                      return !level.isClientSide()
-                        ? emptyCauldron(blockState, level, blockPos, player, interactionHand, itemStack, Items.WATER_BUCKET.getDefaultInstance(), SoundEvents.BUCKET_FILL)
+                        ? pour(blockState, level, blockPos, player, interactionHand, itemStack, false)
                         : result(true);
                   }
                }
@@ -167,117 +166,30 @@ public abstract class MixinCauldronInteraction {
       return pass ? InteractionResult.SUCCESS : InteractionResult.FAIL;
    }
 
+   /**
+    * Immersive Nature: pours from the bucket into the cauldron or back. A cauldron holds 3 levels of water, one at each
+    * of its marks, just as a bottle holds one: no water comes from nowhere and none is lost.
+    */
    @Unique
-   private static InteractionResult fillCauldron(
-      BlockState cauldron,
-      Level level,
-      BlockPos blockPos,
-      Player player,
-      InteractionHand interactionHand,
-      ItemStack bucket,
-      BlockState defaultFilledCauldronState
+   private static InteractionResult pour(
+      BlockState cauldron, Level level, BlockPos blockPos, Player player, InteractionHand interactionHand, ItemStack bucket, boolean in
    ) {
-      int bucketAmount = 8 - bucket.getDamageValue();
-      int ogAmount = bucketAmount;
-      int cauldronNeeds = cauldron.is(Blocks.CAULDRON) ? 3 : 3 - (Integer)cauldron.getValue(LayeredCauldronBlock.LEVEL);
-      switch (cauldronNeeds) {
-         case 1:
-            if (bucketAmount >= 3) {
-               bucketAmount -= 3;
-               level.setBlockAndUpdate(blockPos, (BlockState)defaultFilledCauldronState.setValue(LayeredCauldronBlock.LEVEL, 3));
-            }
-            break;
-         case 2:
-            if (bucketAmount >= 6) {
-               bucketAmount -= 6;
-               level.setBlockAndUpdate(blockPos, (BlockState)defaultFilledCauldronState.setValue(LayeredCauldronBlock.LEVEL, 3));
-            } else if (bucketAmount >= 3) {
-               bucketAmount -= 3;
-               level.setBlockAndUpdate(blockPos, (BlockState)defaultFilledCauldronState.setValue(LayeredCauldronBlock.LEVEL, 2));
-            }
-            break;
-         case 3:
-            if (bucketAmount >= 8) {
-               bucketAmount -= 8;
-               level.setBlockAndUpdate(blockPos, (BlockState)defaultFilledCauldronState.setValue(LayeredCauldronBlock.LEVEL, 3));
-            } else if (bucketAmount >= 5) {
-               bucketAmount -= 5;
-               level.setBlockAndUpdate(blockPos, (BlockState)defaultFilledCauldronState.setValue(LayeredCauldronBlock.LEVEL, 2));
-            } else if (bucketAmount >= 2) {
-               bucketAmount -= 2;
-               level.setBlockAndUpdate(blockPos, (BlockState)defaultFilledCauldronState.setValue(LayeredCauldronBlock.LEVEL, 1));
-            }
-      }
-
-      if (bucketAmount != ogAmount) {
-         player.awardStat(Stats.FILL_CAULDRON);
-         player.awardStat(Stats.ITEM_USED.get(bucket.getItem()));
-         player.setItemInHand(interactionHand, ItemUtils.createFilledResult(
-            bucket, player, ((FFBucketItem)bucket.getItem()).ff$bucketOfAmount(bucket, bucketAmount)
-         ));
-         level.playSound(null, blockPos, SoundEvents.BUCKET_EMPTY, SoundSource.BLOCKS, 1.0F, 1.0F);
-         level.gameEvent(null, GameEvent.FLUID_PLACE, blockPos);
-         return result(true);
-      } else {
-         return result(false);
-      }
-   }
-
-   @Unique
-   private static InteractionResult emptyCauldron(
-      BlockState cauldron,
-      Level level,
-      BlockPos blockPos,
-      Player player,
-      InteractionHand interactionHand,
-      ItemStack bucket,
-      ItemStack defaultFilledBucket,
-      SoundEvent soundEvent
-   ) {
-      int bucketAmount = bucket.is(Items.BUCKET) ? 0 : 8 - bucket.getDamageValue();
-      int ogAmount = bucketAmount;
-      int cauldronHas = (Integer)cauldron.getValue(LayeredCauldronBlock.LEVEL);
-      switch (cauldronHas) {
-         case 1:
-            if (bucketAmount <= 6) {
-               bucketAmount += 2;
-               level.setBlockAndUpdate(blockPos, Blocks.CAULDRON.defaultBlockState());
-            }
-            break;
-         case 2:
-            if (bucketAmount <= 3) {
-               bucketAmount += 5;
-               level.setBlockAndUpdate(blockPos, Blocks.CAULDRON.defaultBlockState());
-            } else if (bucketAmount <= 6) {
-               bucketAmount += 2;
-               level.setBlockAndUpdate(blockPos, (BlockState)cauldron.setValue(LayeredCauldronBlock.LEVEL, 1));
-            }
-            break;
-         case 3:
-            if (bucketAmount <= 0) {
-               bucketAmount += 8;
-               level.setBlockAndUpdate(blockPos, Blocks.CAULDRON.defaultBlockState());
-            } else if (bucketAmount <= 3) {
-               bucketAmount += 5;
-               level.setBlockAndUpdate(blockPos, (BlockState)cauldron.setValue(LayeredCauldronBlock.LEVEL, 1));
-            } else if (bucketAmount <= 6) {
-               bucketAmount += 2;
-               level.setBlockAndUpdate(blockPos, (BlockState)cauldron.setValue(LayeredCauldronBlock.LEVEL, 2));
-            }
-      }
-
-      if (bucketAmount != ogAmount) {
-         player.awardStat(Stats.USE_CAULDRON);
-         player.awardStat(Stats.ITEM_USED.get(bucket.getItem()));
-         // Immersive Nature: one bucket of the stack is filled (the others were gone)
-         player.setItemInHand(interactionHand, ItemUtils.createFilledResult(
-            bucket, player, ((FFBucketItem)defaultFilledBucket.getItem()).ff$bucketOfAmount(defaultFilledBucket, bucketAmount)
-         ));
-         level.playSound(null, blockPos, soundEvent, SoundSource.BLOCKS, 1.0F, 1.0F);
-         level.gameEvent(null, GameEvent.FLUID_PICKUP, blockPos);
-         return result(true);
-      } else {
-         return result(false);
-      }
+      int held = bucket.is(Items.BUCKET) ? 0 : 8 - bucket.getDamageValue();
+      int mark = cauldron.is(Blocks.CAULDRON) ? 0 : cauldron.getValue(LayeredCauldronBlock.LEVEL);
+      int moved = in ? Math.min(held, 3 - mark) : -Math.min(mark, 8 - held);
+      if (moved == 0) return result(false);
+      mark += moved;
+      level.setBlockAndUpdate(blockPos, mark == 0 ? Blocks.CAULDRON.defaultBlockState()
+         : Blocks.WATER_CAULDRON.defaultBlockState().setValue(LayeredCauldronBlock.LEVEL, mark));
+      player.awardStat(in ? Stats.FILL_CAULDRON : Stats.USE_CAULDRON);
+      player.awardStat(Stats.ITEM_USED.get(bucket.getItem()));
+      // one bucket of a stack of empty ones is filled, the others stay in the hand
+      ItemStack water = bucket.is(Items.BUCKET) ? Items.WATER_BUCKET.getDefaultInstance() : bucket;
+      player.setItemInHand(interactionHand, ItemUtils.createFilledResult(
+         bucket, player, ((FFBucketItem) water.getItem()).ff$bucketOfAmount(water, held - moved)
+      ));
+      level.playSound(null, blockPos, in ? SoundEvents.BUCKET_EMPTY : SoundEvents.BUCKET_FILL, SoundSource.BLOCKS, 1.0F, 1.0F);
+      level.gameEvent(null, in ? GameEvent.FLUID_PLACE : GameEvent.FLUID_PICKUP, blockPos);
+      return result(true);
    }
 }

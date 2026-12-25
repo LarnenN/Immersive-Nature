@@ -594,7 +594,8 @@ public class FFFluidUtils {
       if (FiniteFluids.flowSoundChance != 0.0F) {
          if (!(level.getRandom().nextFloat() > FiniteFluids.flowSoundChance)) {
             long currentTime = level.getGameTime();
-            if (lastFlowSoundTime + 60L <= currentTime) {
+            // (the time of another world may be earlier than that of the last one)
+            if (Math.abs(currentTime - lastFlowSoundTime) >= 60L) {
                boolean lava = fluid.isSame(Fluids.LAVA);
                level.playSound(null, blockPos, lava ? SoundEvents.LAVA_AMBIENT : SoundEvents.WATER_AMBIENT, SoundSource.BLOCKS, 1.0F, 1.0F);
                lastFlowSoundTime = currentTime;

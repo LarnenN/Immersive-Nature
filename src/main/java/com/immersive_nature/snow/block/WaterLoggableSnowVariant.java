@@ -4,6 +4,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.SimpleWaterloggedBlock;
@@ -43,6 +44,12 @@ public interface WaterLoggableSnowVariant extends EntityBlock, SnowVariant, Simp
 	@Override
 	default BlockEntity newBlockEntity(BlockPos pos, BlockState blockState) {
 		return new SnowCoveredBlockEntity(pos, blockState);
+	}
+
+	/** Snow makes a block neither weaker nor stronger against explosions. */
+	@Override
+	default float getExplosionResistance(BlockState state, BlockGetter level, BlockPos pos, Explosion explosion) {
+		return getRaw(state, level, pos).getExplosionResistance(level, pos, explosion);
 	}
 
 	@Override

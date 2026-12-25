@@ -72,14 +72,13 @@ public class RustAffectedDoorBlock extends DoorBlock{
 
     @Override
     public void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
-        if (this.getAge() == Rustable.RustLevel.EXPOSED || this.getAge() == Rustable.RustLevel.WEATHERED) {
-            state = state.cycle(OPEN);
-            this.playSound(level, pos, state.getValue(OPEN)); // if it is powered, play open sound, else play close sound
-            level.gameEvent(null,state.getValue(OPEN) ? GameEvent.BLOCK_OPEN : GameEvent.BLOCK_CLOSE, pos); // same principle here
-            level.setBlock(pos, state.setValue(OPEN, state.getValue(OPEN)), Block.UPDATE_CLIENTS); // set open to match the powered state (powered true, open true)
-        }
+        // late, but as the signal is now: after short pulses it is not left open without one or closed with one
+        boolean open = state.getValue(POWERED);
+        if (this.getAge() == Rustable.RustLevel.UNAFFECTED || this.getAge() == Rustable.RustLevel.RUSTED || open == state.getValue(OPEN)) return;
+        this.playSound(level, pos, open);
+        level.gameEvent(null, open ? GameEvent.BLOCK_OPEN : GameEvent.BLOCK_CLOSE, pos);
+        level.setBlock(pos, state.setValue(OPEN, open), Block.UPDATE_CLIENTS);
     }
-
 
     public Rustable.RustLevel getAge() {
         return rustLevel;

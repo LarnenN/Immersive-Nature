@@ -15,7 +15,7 @@ import net.minecraft.world.level.block.FireBlock;
 import net.minecraft.world.level.block.state.BlockState;
 
 
-/** Cracks in bricks: from lava, fire, cracked bricks and crack sources, and slowly from the air. */
+/** Cracks in bricks: near lava, fire and other crack sources, and slowly from the air. */
 public final class Cracks extends Spreading {
 
     static final Cracks INSTANCE = new Cracks();
@@ -69,9 +69,10 @@ public final class Cracks extends Spreading {
         return kind.cracks();
     }
 
+    /** Cracks don't go on from a cracked brick: the few that come from the air would soon run through the whole wall. */
     @Override
     protected boolean hasIt(BlockState state) {
-        return state.is(ModTags.CRACKED);
+        return false;
     }
 
     @Override

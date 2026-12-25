@@ -2,7 +2,7 @@
 package com.immersive_nature.mixin.fluids;
 
 import com.immersive_nature.configs.CommonConfigs.FiniteFluids;
-import com.immersive_nature.erosion.Tasks;
+import com.immersive_nature.erosion.WaterErosion;
 import com.immersive_nature.erosion.WaterSoaking;
 import com.immersive_nature.fluids.FFFluidUtils;
 import com.immersive_nature.fluids.FluidTriggers;
@@ -40,7 +40,7 @@ public abstract class LiquidBlockMixin extends Block implements BucketPickup {
     // Fluid generators (basalt, tuff, granite...) run in Forge's fluid interaction check, FluidInteractionRegistryMixin:
     // Forge never calls LiquidBlock#shouldSpreadLiquid, so they are not hooked here.
 
-    // Water Erosion: water blocks receive random ticks that erode the terrain around them
+    // water ticks at random: it washes the land around it and soaks into the ground
     @Inject(method = "isRandomlyTicking", at = @At("HEAD"), cancellable = true)
     private void immersiveNature$waterTicks(BlockState state, CallbackInfoReturnable<Boolean> cir) {
         if (state.getBlock() == Blocks.WATER) cir.setReturnValue(true);
@@ -50,7 +50,7 @@ public abstract class LiquidBlockMixin extends Block implements BucketPickup {
     private void immersiveNature$erode(BlockState state, ServerLevel level, BlockPos pos, RandomSource random, CallbackInfo ci) {
         if (state.getBlock() == Blocks.WATER) {
             long t = com.immersive_nature.util.Stats.start();
-            Tasks.INSTANCE.run(level, state, pos, random);
+            WaterErosion.tick(level, state, pos, random);
             BlockState now = com.immersive_nature.util.TickingChunk.state(level, pos);
             if (now.getBlock() == Blocks.WATER) WaterSoaking.tick(now, level, pos, random);
             com.immersive_nature.util.Stats.end(com.immersive_nature.util.Stats.Part.EROSION, t);

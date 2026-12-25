@@ -9,6 +9,7 @@ import net.minecraft.world.level.block.TrapDoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockSetType;
 import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.level.material.Fluids;
 
 //affected by rust but cannot rust itself (waxed)
 public class RustAffectedTrapdoorBlock extends TrapDoorBlock {
@@ -35,6 +36,7 @@ public class RustAffectedTrapdoorBlock extends TrapDoorBlock {
                         level.gameEvent(null, hasPower ? GameEvent.BLOCK_OPEN : GameEvent.BLOCK_CLOSE, pos);
                     }
                     level.setBlock(pos, state.setValue(POWERED, hasPower).setValue(OPEN, hasPower), 2);
+                    letWaterFlow(state, level, pos);
                 }
             } else if (age != Rustable.RustLevel.RUSTED) {
                 // opens in the next tick, closes after 0.5 seconds (exposed) or 1 second (weathered)
@@ -47,18 +49,25 @@ public class RustAffectedTrapdoorBlock extends TrapDoorBlock {
                     level.gameEvent(null, state.getValue(OPEN) ? GameEvent.BLOCK_OPEN : GameEvent.BLOCK_CLOSE, pos);
                 }
                 level.setBlock(pos, state.setValue(POWERED, hasPower).setValue(OPEN, state.getValue(OPEN)), Block.UPDATE_CLIENTS);
+                letWaterFlow(state, level, pos);
             }
         }
     }
 
     @Override
     public void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
-        if (this.getAge() == Rustable.RustLevel.EXPOSED || this.getAge() == Rustable.RustLevel.WEATHERED) {
-            state = state.cycle(OPEN);
-            this.playOpenCloseSound(level, pos, state.getValue(OPEN)); // if it is powered, play open sound, else play close sound
-            level.gameEvent(null, state.getValue(OPEN) ? GameEvent.BLOCK_OPEN : GameEvent.BLOCK_CLOSE, pos); // same principle here
-            level.setBlock(pos, state.setValue(OPEN, state.getValue(OPEN)), Block.UPDATE_CLIENTS); // set open to match the powered state (powered true, open true)
-        }
+        // late, but as the signal is now (see RustAffectedDoorBlock)
+        boolean open = state.getValue(POWERED);
+        if (this.getAge() == Rustable.RustLevel.UNAFFECTED || this.getAge() == Rustable.RustLevel.RUSTED || open == state.getValue(OPEN)) return;
+        this.playOpenCloseSound(level, pos, open);
+        level.gameEvent(null, open ? GameEvent.BLOCK_OPEN : GameEvent.BLOCK_CLOSE, pos);
+        level.setBlock(pos, state.setValue(OPEN, open), Block.UPDATE_CLIENTS);
+        letWaterFlow(state, level, pos);
+    }
+
+    /** The water in a trapdoor may flow out when it opens, as from vanilla trapdoors. */
+    private static void letWaterFlow(BlockState state, Level level, BlockPos pos) {
+        if (state.getValue(WATERLOGGED)) level.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
     }
 
     public Rustable.RustLevel getAge() {
