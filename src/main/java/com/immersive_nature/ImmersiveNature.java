@@ -12,7 +12,7 @@ import com.immersive_nature.dynamicpack.ServerDynamicResourcesHandler;
 import com.immersive_nature.events.FireEvents;
 import com.immersive_nature.events.InteractionEvents;
 import com.immersive_nature.events.ModLootInjects;
-import com.immersive_nature.fluids.FlowingFluidsInit;
+import com.immersive_nature.fluids.FlowingFluids;
 import com.immersive_nature.integrations.DynamicSeedLootModifier;
 import com.immersive_nature.integrations.Weather2Compat;
 import com.immersive_nature.network.ModNetwork;
@@ -102,7 +102,7 @@ public class ImmersiveNature {
         // snow (based on Snow! Real Magic) and fluids (based on Flowing Fluids)
         SnowRules.init();
         SnowMemory.init(modBus);
-        new FlowingFluidsInit();
+        FlowingFluids.start();
         Weather2Compat.init();
         DesirePaths.init();
 
@@ -132,6 +132,15 @@ public class ImmersiveNature {
         // chunks in which only nature changed something are written to the disk less often
         com.immersive_nature.util.NatureSaves.init();
         MinecraftForge.EVENT_BUS.addListener(ImmersiveNature::onMissingItems);
+        MinecraftForge.EVENT_BUS.addListener(ImmersiveNature::onMissingBlocks);
+    }
+
+    /** Charred branches of Dynamic Trees that were peeled with an axe: they looked like the others and are the others now. */
+    private static void onMissingBlocks(MissingMappingsEvent event) {
+        for (var block : event.getMappings(Registries.BLOCK, MOD_ID)) {
+            ResourceLocation id = block.getKey().withPath(path -> path.replace("stripped_", ""));
+            if (block.getKey().getPath().endsWith("charred_branch") && ForgeRegistries.BLOCKS.containsKey(id)) block.remap(ForgeRegistries.BLOCKS.getValue(id));
+        }
     }
 
     private static final Set<String> IN_ADDON = Set.of("flower_crown", "ice_sickle", "golden_moss_clump", "enchanted_golden_moss_clump");

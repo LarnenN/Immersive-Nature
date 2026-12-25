@@ -1,12 +1,17 @@
 package com.immersive_nature.events;
 
-import com.mojang.datafixers.util.Pair;
+import com.immersive_nature.blocks.stone.Cracks;
+import com.immersive_nature.blocks.stone.Moss;
+import com.immersive_nature.blocks.stone.Stone;
+import org.jetbrains.annotations.Nullable;
+import net.minecraft.world.level.ItemLike;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.core.particles.ParticleOptions;
+import com.immersive_nature.util.Flowering;
 import com.immersive_nature.blocks.AshLayerBlock;
 import com.immersive_nature.blocks.LayerBlock;
 import com.immersive_nature.blocks.ModBlockProperties;
 import com.immersive_nature.blocks.charred.CharredBlock;
-import com.immersive_nature.blocks.cracked.Crackable;
-import com.immersive_nature.blocks.mossy.Mossable;
 import com.immersive_nature.blocks.rusty.Rustable;
 import com.immersive_nature.blocks.sandy.Sandy;
 import com.immersive_nature.blocks.snowy.Snowy;
@@ -14,7 +19,6 @@ import com.immersive_nature.configs.CommonConfigs;
 import com.immersive_nature.data.block_growths.BlockGrowthHandler;
 import com.immersive_nature.data.block_growths.TickSource;
 import com.immersive_nature.reg.*;
-import com.immersive_nature.util.Weatherable;
 import com.immersive_nature.util.WeatheringHelper;
 import com.immersive_nature.util.ParticleUtil;
 import net.minecraft.advancements.CriteriaTriggers;
@@ -44,371 +48,198 @@ import net.minecraft.world.phys.BlockHitResult;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 
 
 public class ModEvents {
 
+    private static final UniformInt SOME = UniformInt.of(3, 5);
+
+    /** Asked in this order: the first one that has something to do with the item and the block does it. */
+    private static final List<Use> USES = List.of(ModEvents::crackWithPickaxe, ModEvents::repairBricks, ModEvents::burnMoss, ModEvents::shear,
+            ModEvents::stripBark, ModEvents::putBarkBack, ModEvents::scrapeRust, ModEvents::rustWithSponge, ModEvents::putSand, ModEvents::putSnow);
+
     @FunctionalInterface
-    public interface InteractionEvent {
-        InteractionResult run(Item i, ItemStack stack,
-                              BlockPos pos,
-                              BlockState state,
-                              Player player, Level level,
-                              InteractionHand hand,
-                              BlockHitResult hit);
+    private interface Use {
+        /** What the item in the hand did to the block, null for nothing. */
+        @Nullable
+        InteractionResult on(Click click);
     }
 
-    private static final List<InteractionEvent> EVENTS = new ArrayList<>();
+    /** A player uses the item in the hand on a block (on the client and on the server). */
+    private record Click(Level level, BlockPos pos, BlockState state, Player player, InteractionHand hand, ItemStack stack, Direction side) {
 
-    static {
-        EVENTS.add(ModEvents::pickaxeCracking);
-        EVENTS.add(ModEvents::brickRepair);
-        EVENTS.add(ModEvents::burnMoss);
-        EVENTS.add(ModEvents::shearShearing);
-        EVENTS.add(ModEvents::axeStripping);
-        EVENTS.add(ModEvents::barkRepairing);
-        EVENTS.add(ModEvents::rustScraping);
-        EVENTS.add(ModEvents::rustSponging);
-        EVENTS.add(ModEvents::blockSanding);
-        EVENTS.add(ModEvents::blockSnowing);
+        boolean isItem(Item item) {
+            return stack.is(item);
+        }
+
+        void petals(ParticleOptions particle) {
+            ParticleUtils.spawnParticlesOnBlockFaces(level, pos, particle, SOME);
+        }
+
+        /** It worked: the block changes (if it does), a tool wears a little, anything else is used up by one. */
+        InteractionResult done(BlockState now, SoundEvent sound, boolean tool) {
+            level.playSound(player, pos, sound, SoundSource.BLOCKS, 1.0f, 1.0f);
+            if (player instanceof ServerPlayer serverPlayer) {
+                CriteriaTriggers.ITEM_USED_ON_BLOCK.trigger(serverPlayer, pos, stack);
+                player.awardStat(Stats.ITEM_USED.get(stack.getItem()));
+                if (tool) stack.hurtAndBreak(1, player, p -> p.broadcastBreakEvent(hand));
+                else if (!player.getAbilities().instabuild) stack.shrink(1);
+                if (now != state) level.setBlockAndUpdate(pos, now);
+            }
+            return InteractionResult.sidedSuccess(level.isClientSide);
+        }
+
+        /** Something falls off the side of the block that was clicked. */
+        void drops(ItemLike item) {
+            if (!level.isClientSide) Block.popResourceFromFace(level, pos, side, new ItemStack(item));
+        }
     }
 
-
-    public static InteractionResult onBlockCLicked(ItemStack stack, Player player, Level level, InteractionHand hand, BlockHitResult hitResult) {
+    public static InteractionResult onBlockCLicked(ItemStack stack, Player player, Level level, InteractionHand hand, BlockHitResult hit) {
         if (stack.isEmpty()) return InteractionResult.PASS;
-        Item i = stack.getItem();
-        BlockPos pos = hitResult.getBlockPos();
-        BlockState state = level.getBlockState(pos);
-        for (var event : EVENTS) {
-            var result = event.run(i, stack, pos, state, player, level, hand, hitResult);
-            if (result != InteractionResult.PASS) return result;
+        Click click = new Click(level, hit.getBlockPos(), level.getBlockState(hit.getBlockPos()), player, hand, stack, hit.getDirection());
+        for (Use use : USES) {
+            InteractionResult result = use.on(click);
+            if (result != null) return result;
         }
         return InteractionResult.PASS;
     }
 
-    private static InteractionResult rustSponging(Item item, ItemStack stack, BlockPos pos, BlockState state,
-                                                  Player player, Level level, InteractionHand hand, BlockHitResult hitResult) {
-        if (item == Items.WET_SPONGE && CommonConfigs.SPONGE_RUSTING.get()) {
-            if (state.getBlock() instanceof Rustable rustable) {
-                var rusted = rustable.getNext(state);
-
-                if (rusted.isPresent()) {
-                    level.playSound(player, pos, SoundEvents.AMBIENT_UNDERWATER_ENTER, SoundSource.BLOCKS, 1.0f, 1.0f);
-                    ParticleUtils.spawnParticlesOnBlockFaces(level, pos, ModParticles.SCRAPE_RUST.get(), UniformInt.of(3, 5));
-                    ParticleUtils.spawnParticlesOnBlockFaces(level, pos, ParticleTypes.SPLASH, UniformInt.of(3, 5));
-                    if (player instanceof ServerPlayer serverPlayer) {
-                        if (CommonConfigs.SPONGE_RUST_DRYING.get()) {
-                            ItemStack itemStack2 = ItemUtils.createFilledResult(stack, player, Items.SPONGE.getDefaultInstance());
-                            player.setItemInHand(hand, itemStack2);
-                        }
-                        CriteriaTriggers.ITEM_USED_ON_BLOCK.trigger(serverPlayer, pos, stack);
-                        level.setBlockAndUpdate(pos, rusted.get());
-                    }
-                    return InteractionResult.sidedSuccess(level.isClientSide);
-                }
-            }
+    private static InteractionResult rustWithSponge(Click c) {
+        if (!c.isItem(Items.WET_SPONGE) || !CommonConfigs.SPONGE_RUSTING.get() || !(c.state.getBlock() instanceof Rustable rustable)) return null;
+        BlockState rusted = rustable.getNext(c.state).orElse(null);
+        if (rusted == null) return null;
+        c.petals(ModParticles.SCRAPE_RUST.get());
+        c.petals(ParticleTypes.SPLASH);
+        if (c.player instanceof ServerPlayer serverPlayer) {
+            CriteriaTriggers.ITEM_USED_ON_BLOCK.trigger(serverPlayer, c.pos, c.stack);
+            if (CommonConfigs.SPONGE_RUST_DRYING.get()) c.player.setItemInHand(c.hand, ItemUtils.createFilledResult(c.stack, c.player, new ItemStack(Items.SPONGE)));
+            c.level.setBlockAndUpdate(c.pos, rusted);
         }
-        return InteractionResult.PASS;
+        c.level.playSound(c.player, c.pos, SoundEvents.AMBIENT_UNDERWATER_ENTER, SoundSource.BLOCKS, 1.0f, 1.0f);
+        return InteractionResult.sidedSuccess(c.level.isClientSide);
     }
 
-    private static InteractionResult rustScraping(Item item, ItemStack stack, BlockPos pos, BlockState state,
-                                                  Player player, Level level, InteractionHand hand, BlockHitResult hitResult) {
-        if (CommonConfigs.AXE_SCRAPING.get()) {
-
-            if (item instanceof AxeItem && state.getBlock() instanceof Rustable rustable && !state.is(ModTags.WAXED_BLOCKS)) {
-                Rustable.RustLevel rustLevel = rustable.getAge();
-                if (!rustLevel.canScrape()) {
-                    level.playSound(player, pos, SoundEvents.AXE_SCRAPE, SoundSource.BLOCKS, 1.0f, 1.0f);
-                    level.playSound(player, pos, SoundEvents.SHIELD_BREAK, SoundSource.BLOCKS, 1.0f, 1.0f);
-                    ParticleUtils.spawnParticlesOnBlockFaces(level, pos, ModParticles.SCRAPE_RUST.get(), UniformInt.of(3, 5));
-                    if (level.isClientSide()) ParticleUtil.drift(level, pos, ParticleTypes.SMOKE);
-                    if (player instanceof ServerPlayer serverPlayer) {
-                        stack.hurtAndBreak(1, player, (l) -> l.broadcastBreakEvent(hand));
-                        player.awardStat(Stats.ITEM_USED.get(item));
-                        CriteriaTriggers.ITEM_USED_ON_BLOCK.trigger( serverPlayer, pos, stack);
-                    }
-                    return InteractionResult.sidedSuccess(level.isClientSide);
-                }
-
-                if (rustLevel != Rustable.RustLevel.UNAFFECTED) {
-                    ParticleUtils.spawnParticlesOnBlockFaces(level, pos, ModParticles.SCRAPE_RUST.get(), UniformInt.of(3, 5));
-                    level.playSound(player, pos, SoundEvents.AXE_SCRAPE, SoundSource.BLOCKS, 1.0f, 1.0f);
-
-                    if (player instanceof ServerPlayer serverPlayer) {
-                        stack.hurtAndBreak(1, player, (l) -> l.broadcastBreakEvent(hand));
-                        player.awardStat(Stats.ITEM_USED.get(item));
-                        level.setBlockAndUpdate(pos, rustable.getPrevious(state).get());
-                        CriteriaTriggers.ITEM_USED_ON_BLOCK.trigger(serverPlayer, pos, stack);
-                    }
-                    return InteractionResult.sidedSuccess(level.isClientSide);
-                }
-            } else if (item == ModItems.STEEL_WOOL.get()) {
-                if (state.getBlock() instanceof Rustable rustable && !state.is(ModTags.WAXED_BLOCKS)) {
-                    Rustable.RustLevel rustLevel = rustable.getAge();
-                    if (rustLevel != Rustable.RustLevel.UNAFFECTED) {
-                        level.playSound(player, pos, SoundEvents.AXE_SCRAPE, SoundSource.BLOCKS, 1.0f, 1.0f);
-                        ParticleUtils.spawnParticlesOnBlockFaces(level, pos, ModParticles.SCRAPE_RUST.get(), UniformInt.of(3, 5));
-                        if (player instanceof ServerPlayer serverPlayer) {
-                            stack.hurtAndBreak(1, player, (l) -> l.broadcastBreakEvent(hand));
-                            CriteriaTriggers.ITEM_USED_ON_BLOCK.trigger(serverPlayer, pos, stack);
-                            player.awardStat(Stats.ITEM_USED.get(item));
-                            level.setBlockAndUpdate(pos, rustable.getPrevious(state).get());
-                        }
-                        return InteractionResult.sidedSuccess(level.isClientSide);
-                    }
-                }
-
-                if (state.is(ModTags.WAXED_BLOCKS)) {
-                    level.playSound(player, pos, SoundEvents.AXE_WAX_OFF, SoundSource.BLOCKS, 1.0f, 1.0f);
-                    ParticleUtils.spawnParticlesOnBlockFaces(level, pos, ParticleTypes.WAX_OFF, UniformInt.of(3, 5));
-                    if (player instanceof ServerPlayer serverPlayer) {
-                        stack.hurtAndBreak(1, player, (l) -> l.broadcastBreakEvent(hand));
-                        CriteriaTriggers.ITEM_USED_ON_BLOCK.trigger(serverPlayer, pos, stack);
-                        player.awardStat(Stats.ITEM_USED.get(item));
-                        level.setBlockAndUpdate(pos, Objects.requireNonNull(ModWaxables.getUnWaxed(state).orElse(null)));
-                    }
-                    return InteractionResult.sidedSuccess(level.isClientSide);
-                }
-                if (state.is(ModTags.COPPER)) {
-                    level.playSound(player, pos, SoundEvents.AXE_SCRAPE, SoundSource.BLOCKS, 1.0f, 1.0f);
-                    ParticleUtils.spawnParticlesOnBlockFaces(level, pos, ParticleTypes.SCRAPE, UniformInt.of(3, 5));
-                    if (player instanceof ServerPlayer serverPlayer) {
-                        stack.hurtAndBreak(1, player, (l) -> l.broadcastBreakEvent(hand));
-                        CriteriaTriggers.ITEM_USED_ON_BLOCK.trigger(serverPlayer, pos, stack);
-                        player.awardStat(Stats.ITEM_USED.get(item));
-                        WeatheringCopper.getPrevious(state).ifPresent(o -> level.setBlockAndUpdate(pos, o));
-                    }
-                    return InteractionResult.sidedSuccess(level.isClientSide);
-                }
+    /** An axe or steel wool takes rust off iron, steel wool also wax and the green of copper. */
+    private static InteractionResult scrapeRust(Click c) {
+        boolean wool = c.isItem(ModItems.STEEL_WOOL.get());
+        if (!CommonConfigs.AXE_SCRAPING.get() || !wool && !(c.stack.getItem() instanceof AxeItem)) return null;
+        boolean waxed = c.state.is(ModTags.WAXED_BLOCKS);
+        if (!waxed && c.state.getBlock() instanceof Rustable rustable && rustable.getAge() != Rustable.RustLevel.UNAFFECTED) {
+            c.petals(ModParticles.SCRAPE_RUST.get());
+            if (!wool && !rustable.getAge().canScrape()) {
+                // rusted through: the axe only slips off
+                c.level.playSound(c.player, c.pos, SoundEvents.SHIELD_BREAK, SoundSource.BLOCKS, 1.0f, 1.0f);
+                if (c.level.isClientSide()) ParticleUtil.drift(c.level, c.pos, ParticleTypes.SMOKE);
+                return c.done(c.state, SoundEvents.AXE_SCRAPE, true);
             }
+            return c.done(rustable.getPrevious(c.state).orElse(c.state), SoundEvents.AXE_SCRAPE, true);
         }
-        return InteractionResult.PASS;
+        if (!wool) return null;
+        if (waxed) {
+            c.petals(ParticleTypes.WAX_OFF);
+            return c.done(ModWaxables.getUnWaxed(c.state).orElse(c.state), SoundEvents.AXE_WAX_OFF, true);
+        }
+        if (!c.state.is(ModTags.COPPER)) return null;
+        c.petals(ParticleTypes.SCRAPE);
+        return c.done(WeatheringCopper.getPrevious(c.state).orElse(c.state), SoundEvents.AXE_SCRAPE, true);
     }
 
-    private static InteractionResult shearShearing(Item item, ItemStack stack, BlockPos pos, BlockState state,
-                                                   Player player, Level level, InteractionHand hand, BlockHitResult hitResult) {
-        if (item instanceof ShearsItem) {
-            //azalea and oak flowers shearing
-            BlockState newState = null;
-            com.immersive_nature.util.Flowering flowering = com.immersive_nature.util.Flowering.of(state.getBlock());
-            if (CommonConfigs.AZALEA_SHEARING.get() && flowering != null) {
-                newState = flowering.sheared(state).orElse(null);
-                if (newState != null) {
-                    if (level.isClientSide) {
-                        ParticleUtils.spawnParticlesOnBlockFaces(level, pos, flowering.particle(), UniformInt.of(4, 6));
-                    } else {
-                        CriteriaTriggers.ITEM_USED_ON_BLOCK.trigger((ServerPlayer) player, pos, stack);
-                        {
-                            Block.popResourceFromFace(level, pos, hitResult.getDirection(), new ItemStack(flowering.flowers()));
-                        }
-                    }
-                }
-            }
-            //moss shearing
-            if (newState == null && CommonConfigs.MOSS_SHEARING.get()) {
-                newState = Mossable.getUnaffectedMossBlock(state);
-                if (newState != state) {
-                    if (level.isClientSide) {
-                        ParticleUtils.spawnParticlesOnBlockFaces(level, pos, ModParticles.MOSS.get(), UniformInt.of(3, 5));
-                    } else {
-                        CriteriaTriggers.ITEM_USED_ON_BLOCK.trigger((ServerPlayer) player, pos, stack);
-                        {
-                            Block.popResourceFromFace(level, pos, hitResult.getDirection(), new ItemStack(ModItems.MOSS_CLUMP.get()));
-                        }
-                    }
-                } else newState = null;
-            }
-            //common logic
-            if (newState != null) {
-                level.playSound(player, pos, SoundEvents.GROWING_PLANT_CROP, SoundSource.BLOCKS, 1.0f, 1.0f);
-                level.setBlockAndUpdate(pos, newState);
-
-                stack.hurtAndBreak(1, player, (l) -> l.broadcastBreakEvent(hand));
-
-                if (player instanceof ServerPlayer serverPlayer) {
-                    CriteriaTriggers.ITEM_USED_ON_BLOCK.trigger( serverPlayer, pos, stack);
-                    level.gameEvent(player, GameEvent.SHEAR, pos);
-                    player.awardStat(Stats.ITEM_USED.get(item));
-                }
-                return InteractionResult.sidedSuccess(level.isClientSide);
-            }
+    /** Shears take the flowers off leaves and the moss off stone. */
+    private static InteractionResult shear(Click c) {
+        if (!(c.stack.getItem() instanceof ShearsItem)) return null;
+        Flowering flowering = CommonConfigs.AZALEA_SHEARING.get() ? Flowering.of(c.state.getBlock()) : null;
+        BlockState now = flowering != null ? flowering.sheared(c.state).orElse(c.state) : c.state;
+        if (now != c.state) {
+            ParticleUtils.spawnParticlesOnBlockFaces(c.level, c.pos, flowering.particle(), UniformInt.of(4, 6));
+            c.drops(flowering.flowers());
+        } else if (CommonConfigs.MOSS_SHEARING.get()) {
+            now = Moss.clean(c.state);
+            if (now == c.state) return null;
+            c.petals(ModParticles.MOSS.get());
+            c.drops(ModItems.MOSS_CLUMP.get());
+        } else {
+            return null;
         }
-        return InteractionResult.PASS;
+        if (!c.level.isClientSide) c.level.gameEvent(c.player, GameEvent.SHEAR, c.pos);
+        return c.done(now, SoundEvents.GROWING_PLANT_CROP, true);
     }
 
-
-    private static InteractionResult burnMoss(Item item, ItemStack stack, BlockPos pos, BlockState state,
-                                              Player player, Level level, InteractionHand hand, BlockHitResult hitResult) {
-
-        if (item instanceof FlintAndSteelItem && CommonConfigs.MOSS_BURNING.get()) {
-            BlockState newBlock = Mossable.getUnaffectedMossBlock(state);
-            if (newBlock != state) {
-                newBlock = Weatherable.setStable(newBlock);
-                level.playSound(player, pos, SoundEvents.FLINTANDSTEEL_USE, SoundSource.BLOCKS, 1.0f, 1.0f);
-                if (level.isClientSide) {
-                    ParticleUtil.drift(level, pos, ParticleTypes.FLAME);
-                } else {
-                    CriteriaTriggers.ITEM_USED_ON_BLOCK.trigger((ServerPlayer) player, pos, stack);
-                    stack.hurtAndBreak(1, player, (l) -> l.broadcastBreakEvent(hand));
-                    player.awardStat(Stats.ITEM_USED.get(item));
-                    level.setBlockAndUpdate(pos, newBlock);
-                }
-                return InteractionResult.sidedSuccess(level.isClientSide);
-            }
-        }
-        return InteractionResult.PASS;
+    private static InteractionResult burnMoss(Click c) {
+        if (!(c.stack.getItem() instanceof FlintAndSteelItem) || !CommonConfigs.MOSS_BURNING.get()) return null;
+        BlockState clean = Moss.clean(c.state);
+        if (clean == c.state) return null;
+        if (c.level.isClientSide) ParticleUtil.drift(c.level, c.pos, ParticleTypes.FLAME);
+        return c.done(Stone.stable(clean), SoundEvents.FLINTANDSTEEL_USE, true);
     }
 
-
-    private static InteractionResult pickaxeCracking(Item item, ItemStack stack, BlockPos pos, BlockState state,
-                                                     Player player, Level level, InteractionHand hand, BlockHitResult hitResult) {
-        if (item instanceof PickaxeItem && CommonConfigs.PICKAXE_CRACKING.get()) {
-            if (!player.isSecondaryUseActive() && CommonConfigs.PICKAXE_CRACKING_SHIFT.get())
-                return InteractionResult.PASS;
-
-            BlockState newBlock = Crackable.getCrackedBlock(state);
-            if (newBlock != state) {
-                level.playSound(player, pos, newBlock.getSoundType().getHitSound(), SoundSource.BLOCKS, 1.0f, 1.0f);
-                if (level.isClientSide) {
-                    ParticleUtils.spawnParticlesOnBlockFaces(level, pos, new BlockParticleOption(ParticleTypes.BLOCK, state), UniformInt.of(3, 5));
-                } else {
-                    CriteriaTriggers.ITEM_USED_ON_BLOCK.trigger((ServerPlayer) player, pos, stack);
-                    if (state.getBlock() instanceof Crackable crackable) {
-                        stack.hurtAndBreak(1, player, (l) -> l.broadcastBreakEvent(hand));
-                        player.awardStat(Stats.ITEM_USED.get(item));
-                        level.setBlockAndUpdate(pos, newBlock);
-                        {
-                            if (CommonConfigs.CRACKING_DROPS_BRICK.get()) Block.popResourceFromFace(level, pos, hitResult.getDirection(), crackable.getRepairItem(state).getDefaultInstance());
-                        }
-                    }
-                }
-                return InteractionResult.sidedSuccess(level.isClientSide);
-            }
-        }
-        return InteractionResult.PASS;
+    private static InteractionResult crackWithPickaxe(Click c) {
+        if (!(c.stack.getItem() instanceof PickaxeItem) || !CommonConfigs.PICKAXE_CRACKING.get()
+                || CommonConfigs.PICKAXE_CRACKING_SHIFT.get() && !c.player.isSecondaryUseActive()) return null;
+        BlockState cracked = Cracks.cracked(c.state);
+        if (cracked == c.state) return null;
+        c.petals(new BlockParticleOption(ParticleTypes.BLOCK, c.state));
+        Item brick = Stone.brickOf(c.state.getBlock());
+        if (brick != null && CommonConfigs.CRACKING_DROPS_BRICK.get()) c.drops(brick);
+        return c.done(cracked, cracked.getSoundType().getHitSound(), true);
     }
 
-
-    private static InteractionResult brickRepair(Item item, ItemStack stack, BlockPos pos, BlockState state, Player
-        player, Level level, InteractionHand hand, BlockHitResult hitResult) {
-        if (state.getBlock() instanceof Crackable crackable && state.is(ModTags.CRACKED) && (crackable.getRepairItem(state) == item || item.getDefaultInstance().is(ModItems.MORTAR.get()))) {
-            BlockState newBlock = Crackable.getUncrackedCrackBlock(state);
-            if (newBlock != null) {
-                newBlock = Weatherable.setStable(newBlock);
-                level.playSound(player, pos, newBlock.getSoundType().getPlaceSound(), SoundSource.BLOCKS, 1.0f, 1.0f);
-                if (!level.isClientSide) {
-                    CriteriaTriggers.ITEM_USED_ON_BLOCK.trigger((ServerPlayer) player, pos, stack);
-                    player.awardStat(Stats.ITEM_USED.get(item));
-                    level.setBlockAndUpdate(pos, newBlock);
-                    if (!player.getAbilities().instabuild) {
-                        stack.shrink(1);
-                    }
-                }
-                return InteractionResult.sidedSuccess(level.isClientSide);
-            }
-        }
-        return InteractionResult.PASS;
+    /** Its own brick or mortar mends a cracked block. */
+    private static InteractionResult repairBricks(Click c) {
+        Item brick = Stone.brickOf(c.state.getBlock());
+        if (brick == null || !c.state.is(ModTags.CRACKED) || !c.isItem(brick) && !c.isItem(ModItems.MORTAR.get())) return null;
+        BlockState whole = Stone.stable(Cracks.whole(c.state));
+        return c.done(whole, whole.getSoundType().getPlaceSound(), false);
     }
 
-
-    private static InteractionResult axeStripping(Item item, ItemStack stack, BlockPos pos, BlockState state,
-                                                  Player player, Level level, InteractionHand hand, BlockHitResult hitResult) {
-        // bits of bark flying off a log being stripped (client). The bark item itself drops when the log is really
-        // stripped (see the axe strip tool event of the platform), never on a click that strips nothing.
-        if (item instanceof AxeItem && level.isClientSide && CommonConfigs.AXE_STRIPPING.get() && WeatheringHelper.getBarkToStrip(state) != null) {
-            ParticleUtils.spawnParticlesOnBlockFaces(level, pos, new BlockParticleOption(ParticleTypes.BLOCK, state), UniformInt.of(3, 5));
+    /**
+     * Bits of bark flying off a log being stripped (client). The bark item itself drops when the log is really stripped
+     * (onLogStripped), never on a click that strips nothing.
+     */
+    private static InteractionResult stripBark(Click c) {
+        if (c.stack.getItem() instanceof AxeItem && c.level.isClientSide && CommonConfigs.AXE_STRIPPING.get() && WeatheringHelper.getBarkToStrip(c.state) != null) {
+            c.petals(new BlockParticleOption(ParticleTypes.BLOCK, c.state));
         }
-        return InteractionResult.PASS;
+        return null;
     }
 
     /**
      * An axe really stripped a log (server): its bark drops on the clicked side.
      * Called from the platform's tool modification event, after other mods could cancel it.
      */
-    public static void onLogStripped(Level level, BlockPos pos, BlockState log, @org.jetbrains.annotations.Nullable Player player, Direction face) {
+    public static void onLogStripped(Level level, BlockPos pos, BlockState log, @Nullable Player player, Direction face) {
         if (level.isClientSide || !CommonConfigs.AXE_STRIPPING.get()) return;
         Item bark = WeatheringHelper.getBarkToStrip(log);
         if (bark != null) Block.popResourceFromFace(level, pos, face, bark.getDefaultInstance());
     }
 
-
-    private static InteractionResult barkRepairing(Item item, ItemStack stack, BlockPos pos, BlockState state, Player
-        player, Level level, InteractionHand hand, BlockHitResult hitResult) {
-        if (stack.is(ModTags.BARK)) {
-            Pair<Item, Block> fixedLog = WeatheringHelper.getBarkForStrippedLog(state).orElse(null);
-            Pair<Item, Block> woodFromLog = WeatheringHelper.getWoodFromLog(state).orElse(null);
-
-            if (fixedLog != null && stack.getItem() == fixedLog.getFirst()) {
-                BlockState newBlock = fixedLog.getSecond().withPropertiesOf(state);
-                level.playSound(player, pos, newBlock.getSoundType().getPlaceSound(), SoundSource.BLOCKS, 1.0f, 1.0f);
-                if (!level.isClientSide) {
-                    if (!player.getAbilities().instabuild) stack.shrink(1);
-                    CriteriaTriggers.ITEM_USED_ON_BLOCK.trigger((ServerPlayer) player, pos, stack);
-                    player.awardStat(Stats.ITEM_USED.get(item));
-                    level.setBlockAndUpdate(pos, newBlock);
-                }
-                return InteractionResult.sidedSuccess(level.isClientSide);
-            }
-            else if (woodFromLog != null && stack.getItem() == woodFromLog.getFirst()) {
-                if (state.hasProperty(BlockStateProperties.AXIS) && hitResult.getDirection().getAxis() == state.getValue(BlockStateProperties.AXIS)) {
-                    BlockState newBlock = woodFromLog.getSecond().withPropertiesOf(state);
-                    level.playSound(player, pos, newBlock.getSoundType().getPlaceSound(), SoundSource.BLOCKS, 1.0f, 1.0f);
-                    if (!level.isClientSide) {
-                        if (!player.getAbilities().instabuild) stack.shrink(1);
-                        CriteriaTriggers.ITEM_USED_ON_BLOCK.trigger((ServerPlayer) player, pos, stack);
-                        player.awardStat(Stats.ITEM_USED.get(item));
-                        level.setBlockAndUpdate(pos, newBlock);
-                    }
-                    return InteractionResult.sidedSuccess(level.isClientSide);
-
-                }
-            }
-        }
-        return InteractionResult.PASS;
+    /** Bark on a stripped log makes it whole again, on the cut end of a log it covers that too. */
+    private static InteractionResult putBarkBack(Click c) {
+        if (!c.stack.is(ModTags.BARK)) return null;
+        var barked = WeatheringHelper.getBarkForStrippedLog(c.state).filter(bark -> c.isItem(bark.getFirst()))
+                .or(() -> WeatheringHelper.getWoodFromLog(c.state).filter(bark -> c.isItem(bark.getFirst())
+                        && c.state.hasProperty(BlockStateProperties.AXIS) && c.side.getAxis() == c.state.getValue(BlockStateProperties.AXIS)));
+        if (barked.isEmpty()) return null;
+        BlockState now = barked.get().getSecond().withPropertiesOf(c.state);
+        return c.done(now, now.getSoundType().getPlaceSound(), false);
     }
 
-    private static InteractionResult blockSanding(Item item, ItemStack stack, BlockPos pos, BlockState state, Player
-        player, Level level, InteractionHand hand, BlockHitResult hitResult) {
-
-        var sandy = Sandy.getSandy(state);
-        if (stack.is(ModBlocks.SAND_LAYER_BLOCK.get().asItem()) && (sandy.isPresent() ||
-            (state.getBlock() instanceof Sandy && state.getValue(ModBlockProperties.SANDINESS) == 0))) {
-            level.playSound(player, pos, SoundEvents.SAND_PLACE, SoundSource.BLOCKS, 1.0f, 1.0f);
-            ParticleUtils.spawnParticlesOnBlockFaces(level, pos, new BlockParticleOption(ParticleTypes.FALLING_DUST, Blocks.SAND.defaultBlockState()), UniformInt.of(3, 5));
-            stack.hurtAndBreak(1, player, (l) -> l.broadcastBreakEvent(hand));
-            if (player instanceof ServerPlayer serverPlayer) {
-                if (!player.getAbilities().instabuild) stack.shrink(1);
-                CriteriaTriggers.ITEM_USED_ON_BLOCK.trigger(serverPlayer, pos, stack);
-                if (sandy.isPresent()) {
-                    level.setBlockAndUpdate(pos, sandy.get());
-                } else {
-                    level.setBlockAndUpdate(pos, state.setValue(ModBlockProperties.SANDINESS, 1));
-                }
-                player.awardStat(Stats.ITEM_USED.get(item));
-            }
-            return InteractionResult.sidedSuccess(level.isClientSide);
+    private static InteractionResult putSand(Click c) {
+        if (!c.isItem(ModBlocks.SAND_LAYER_BLOCK.get().asItem())) return null;
+        BlockState sandy = Sandy.getSandy(c.state).orElse(c.state);
+        if (sandy == c.state) {
+            if (!(c.state.getBlock() instanceof Sandy) || c.state.getValue(ModBlockProperties.SANDINESS) != 0) return null;
+            sandy = c.state.setValue(ModBlockProperties.SANDINESS, 1);
         }
-        return InteractionResult.PASS;
+        c.petals(new BlockParticleOption(ParticleTypes.FALLING_DUST, Blocks.SAND.defaultBlockState()));
+        return c.done(sandy, SoundEvents.SAND_PLACE, false);
     }
 
-    private static InteractionResult blockSnowing(Item item, ItemStack stack, BlockPos pos, BlockState state, Player
-        player, Level level, InteractionHand hand, BlockHitResult hitResult) {
-
-        var snowy = Snowy.getSnowy(state);
-        if (stack.is(Items.SNOWBALL) && snowy.isPresent()) {
-            level.playSound(player, pos, SoundEvents.SNOW_PLACE, SoundSource.BLOCKS, 1.0f, 1.0f);
-            ParticleUtils.spawnParticlesOnBlockFaces(level, pos, new BlockParticleOption(ParticleTypes.FALLING_DUST, Blocks.SNOW_BLOCK.defaultBlockState()), UniformInt.of(3, 5));
-            stack.hurtAndBreak(1, player, (l) -> l.broadcastBreakEvent(hand));
-            if (player instanceof ServerPlayer serverPlayer) {
-                CriteriaTriggers.ITEM_USED_ON_BLOCK.trigger(serverPlayer, pos, stack);
-                if (!player.getAbilities().instabuild) stack.shrink(1);
-                level.setBlockAndUpdate(pos, snowy.get());
-                player.awardStat(Stats.ITEM_USED.get(item));
-            }
-            return InteractionResult.sidedSuccess(level.isClientSide);
-        }
-        return InteractionResult.PASS;
+    private static InteractionResult putSnow(Click c) {
+        BlockState snowy = c.isItem(Items.SNOWBALL) ? Snowy.getSnowy(c.state).orElse(null) : null;
+        if (snowy == null) return null;
+        c.petals(new BlockParticleOption(ParticleTypes.FALLING_DUST, Blocks.SNOW_BLOCK.defaultBlockState()));
+        return c.done(snowy, SoundEvents.SNOW_PLACE, false);
     }
 
     /** lightning struck the block at blockPos (LightningBoltMixin) */
@@ -538,7 +369,7 @@ public class ModEvents {
      * Fire can also burn a block by putting fire in its place instead of removing it (that way has no fire consume
      * event). Wood still chars that way, with the same chances; returns the charred state or null if it burns.
      */
-    @org.jetbrains.annotations.Nullable
+    @Nullable
     public static BlockState charInsteadOfFire(ServerLevel level, BlockPos pos, BlockState state) {
         // a shell of a thick Dynamic Trees trunk: the trunk chars, the shell stays
         if (com.immersive_nature.integrations.DynamicTreesCompat.isTrunkShell(state)
@@ -554,7 +385,7 @@ public class ModEvents {
     }
 
     /** Fire burnt a block away: the charred wood or the ash it leaves behind, null for nothing (FireBlockMixin). */
-    @org.jetbrains.annotations.Nullable
+    @Nullable
     public static BlockState leftByFire(ServerLevel level, BlockPos pos, BlockState burnt) {
         // a shell of a thick Dynamic Trees trunk: the trunk chars, the shell stays
         if (com.immersive_nature.integrations.DynamicTreesCompat.isTrunkShell(burnt)

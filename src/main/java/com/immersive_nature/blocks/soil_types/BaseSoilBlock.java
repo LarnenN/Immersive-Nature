@@ -67,13 +67,12 @@ public class BaseSoilBlock extends SnowyDirtBlock implements BonemealableBlock {
             for(int i = 0; i < 4; ++i) {
                 BlockPos blockPos = pos.offset(random.nextInt(3) - 1, random.nextInt(5) - 3, random.nextInt(3) - 1);
                 BlockState s = level.getBlockState(blockPos);
-                var soil = WeatheringHelper.getGrassySoil(s);
-                if ((CommonConfigs.GRASS_OVER_MYCELIUM.get() && (s.is(Blocks.MYCELIUM))) && canPropagate(state, level, blockPos)) {
-                    level.setBlockAndUpdate(blockPos, self.defaultBlockState().setValue(BlockStateProperties.SNOWY, level.getBlockState(blockPos.above()).is(Blocks.SNOW)));
-                } else if (soil.isPresent() && canPropagate(state, level, blockPos)) {
-                    if (soil.get().hasProperty(BlockStateProperties.SNOWY)) level.setBlockAndUpdate(blockPos, soil.get().setValue(BlockStateProperties.SNOWY, level.getBlockState(blockPos.above()).is(Blocks.SNOW)));
-                    else level.setBlockAndUpdate(blockPos, soil.get());
+                BlockState grown = s.is(Blocks.MYCELIUM) && CommonConfigs.GRASS_OVER_MYCELIUM.get() ? self.defaultBlockState() : WeatheringHelper.SOILS.next(s).orElse(null);
+                if (grown == null || !canPropagate(state, level, blockPos)) continue;
+                if (grown.hasProperty(BlockStateProperties.SNOWY)) {
+                    grown = grown.setValue(BlockStateProperties.SNOWY, level.getBlockState(blockPos.above()).is(Blocks.SNOW));
                 }
+                level.setBlockAndUpdate(blockPos, grown);
             }
         }
     }

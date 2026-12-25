@@ -1,8 +1,6 @@
 package com.immersive_nature.blocks.sandy;
 
-import com.google.common.base.Suppliers;
-import com.google.common.collect.BiMap;
-import com.google.common.collect.ImmutableBiMap;
+import com.immersive_nature.util.BlockPairs;
 import com.immersive_nature.blocks.ModBlockProperties;
 import com.immersive_nature.reg.ModBlocks;
 import com.immersive_nature.reg.ModTags;
@@ -36,49 +34,34 @@ import net.minecraft.world.phys.BlockHitResult;
 
 import java.util.Optional;
 import java.util.Random;
-import java.util.function.Supplier;
 
 public interface Sandy {
 
     IntegerProperty SANDINESS = ModBlockProperties.SANDINESS;
     IntegerProperty SAND_AGE = ModBlockProperties.SAND_AGE;
 
-    Supplier<BiMap<Block, Block>> NORMAL_TO_SANDY = Suppliers.memoize(() -> {
-        var builder = ImmutableBiMap.<Block, Block>builder()
-                .put(Blocks.STONE, ModBlocks.SANDY_STONE.get())
-                .put(Blocks.STONE_STAIRS, ModBlocks.SANDY_STONE_STAIRS.get())
-                .put(Blocks.STONE_SLAB, ModBlocks.SANDY_STONE_SLAB.get())
-                .put(ModBlocks.STONE_WALL.get(), ModBlocks.SANDY_STONE_WALL.get())
-                .put(Blocks.COBBLESTONE, ModBlocks.SANDY_COBBLESTONE.get())
-                .put(Blocks.COBBLESTONE_STAIRS, ModBlocks.SANDY_COBBLESTONE_STAIRS.get())
-                .put(Blocks.COBBLESTONE_SLAB, ModBlocks.SANDY_COBBLESTONE_SLAB.get())
-                .put(Blocks.COBBLESTONE_WALL, ModBlocks.SANDY_COBBLESTONE_WALL.get())
-                .put(Blocks.STONE_BRICKS, ModBlocks.SANDY_STONE_BRICKS.get())
-                .put(Blocks.CHISELED_STONE_BRICKS, ModBlocks.SANDY_CHISELED_STONE_BRICKS.get())
-                .put(Blocks.STONE_BRICK_STAIRS, ModBlocks.SANDY_STONE_BRICK_STAIRS.get())
-                .put(Blocks.STONE_BRICK_SLAB, ModBlocks.SANDY_STONE_BRICK_SLAB.get())
-                .put(Blocks.STONE_BRICK_WALL, ModBlocks.SANDY_STONE_BRICK_WALL.get());
-        return builder.build();
-    });
-
-    //reverse map for reverse access in descending order
-    Supplier<BiMap<Block, Block>> SANDY_TO_NORMAL = Suppliers.memoize(() -> NORMAL_TO_SANDY.get().inverse());
-
+    /** Clean stone and what it is with sand on it. */
+    BlockPairs CLEAN_AND_SANDY = new BlockPairs(pairs -> pairs
+            .put(Blocks.STONE, ModBlocks.SANDY_STONE.get())
+            .put(Blocks.STONE_STAIRS, ModBlocks.SANDY_STONE_STAIRS.get())
+            .put(Blocks.STONE_SLAB, ModBlocks.SANDY_STONE_SLAB.get())
+            .put(ModBlocks.STONE_WALL.get(), ModBlocks.SANDY_STONE_WALL.get())
+            .put(Blocks.COBBLESTONE, ModBlocks.SANDY_COBBLESTONE.get())
+            .put(Blocks.COBBLESTONE_STAIRS, ModBlocks.SANDY_COBBLESTONE_STAIRS.get())
+            .put(Blocks.COBBLESTONE_SLAB, ModBlocks.SANDY_COBBLESTONE_SLAB.get())
+            .put(Blocks.COBBLESTONE_WALL, ModBlocks.SANDY_COBBLESTONE_WALL.get())
+            .put(Blocks.STONE_BRICKS, ModBlocks.SANDY_STONE_BRICKS.get())
+            .put(Blocks.CHISELED_STONE_BRICKS, ModBlocks.SANDY_CHISELED_STONE_BRICKS.get())
+            .put(Blocks.STONE_BRICK_STAIRS, ModBlocks.SANDY_STONE_BRICK_STAIRS.get())
+            .put(Blocks.STONE_BRICK_SLAB, ModBlocks.SANDY_STONE_BRICK_SLAB.get())
+            .put(Blocks.STONE_BRICK_WALL, ModBlocks.SANDY_STONE_BRICK_WALL.get()));
 
     static Optional<BlockState> getSandy(BlockState state) {
-        return getSandy(state.getBlock()).map(block -> block.withPropertiesOf(state));
+        return CLEAN_AND_SANDY.next(state);
     }
 
     static Optional<BlockState> getUnSandy(BlockState state) {
-        return getUnSandy(state.getBlock()).map(block -> block.withPropertiesOf(state));
-    }
-
-    static Optional<Block> getUnSandy(Block block) {
-        return Optional.ofNullable(SANDY_TO_NORMAL.get().get(block));
-    }
-
-    static Optional<Block> getSandy(Block block) {
-        return Optional.ofNullable(NORMAL_TO_SANDY.get().get(block));
+        return CLEAN_AND_SANDY.previous(state);
     }
 
     default boolean interactWithPlayer(BlockState state, Level level, BlockPos pos, Player player,
@@ -121,28 +104,20 @@ public interface Sandy {
         return posRandom.nextInt(5) > 2;
     }
 
-    default int getAge(BlockState state) {
-        return state.getValue(this.getAgeProperty());
-    }
-
-    default IntegerProperty getAgeProperty() {
-        return SAND_AGE;
-    }
-
     default void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         BlockPos belowPos = pos.below();
         BlockState belowState = level.getBlockState(belowPos);
         Optional<BlockState> unSandy = getUnSandy(state);
-        Optional<BlockState> Sandy = getSandy(belowState);
+        Optional<BlockState> sandy = getSandy(belowState);
         if (belowState.isAir() && state.getValue(SAND_AGE) > 0) {
             // the sand age shows nowhere: change it on the server only (players get it with the next visible change)
-            level.setBlock(pos, state.setValue(SAND_AGE, getAge(state) - 1), Block.UPDATE_KNOWN_SHAPE);
+            level.setBlock(pos, state.setValue(SAND_AGE, state.getValue(SAND_AGE) - 1), Block.UPDATE_KNOWN_SHAPE);
             level.setBlockAndUpdate(belowPos, ModBlocks.SAND_LAYER_BLOCK.get().defaultBlockState());
         }
-        else if (belowState.is(ModTags.DOUBLE_SANDABLE) && isRandomSandyPos(pos) && Sandy.isPresent()) {
+        else if (belowState.is(ModTags.DOUBLE_SANDABLE) && isRandomSandyPos(pos) && sandy.isPresent()) {
             if (state.getValue(SANDINESS) == 1) level.setBlockAndUpdate(pos, state.setValue(SANDINESS, 0));
             if (state.getValue(SANDINESS) == 0 && unSandy.isPresent()) level.setBlockAndUpdate(pos, unSandy.get());
-            level.setBlockAndUpdate(belowPos, Sandy.get());
+            level.setBlockAndUpdate(belowPos, sandy.get());
         }
     }
 

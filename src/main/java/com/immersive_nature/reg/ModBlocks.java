@@ -1,15 +1,14 @@
 package com.immersive_nature.reg;
 
 
+import com.immersive_nature.blocks.stone.*;
 import com.immersive_nature.ImmersiveNature;
 import com.immersive_nature.blocks.*;
 import com.immersive_nature.blocks.charred.*;
-import com.immersive_nature.blocks.cracked.*;
 import com.immersive_nature.blocks.frosted.FrostBlock;
 import com.immersive_nature.blocks.frosted.FrostyGlassBlock;
 import com.immersive_nature.blocks.frosted.FrostyGlassPaneBlock;
 import com.immersive_nature.blocks.frosted.FrostyGrassBlock;
-import com.immersive_nature.blocks.mossy.*;
 import com.immersive_nature.blocks.rusty.*;
 import com.immersive_nature.blocks.sandy.SandyBlock;
 import com.immersive_nature.blocks.sandy.SandySlabBlock;
@@ -149,25 +148,25 @@ public class ModBlocks {
     //mossy blocks
 
     public static final Supplier<Block> MOSSY_BRICKS = regWithItem("mossy_bricks", () ->
-        new MossyBlock(Mossable.MossLevel.MOSSY, Properties.copy(Blocks.BRICKS)
+        new StoneBlock(Stone.MOSSY, Properties.copy(Blocks.BRICKS)
             .requiresCorrectToolForDrops().strength(2f, 6f)));
     public static final Supplier<Block> MOSSY_BRICK_STAIRS = regWithItem("mossy_brick_stairs", () ->
-        new MossyStairsBlock(Mossable.MossLevel.MOSSY, MOSSY_BRICKS, Properties.copy(MOSSY_BRICKS.get())));
+        new StoneStairsBlock(Stone.MOSSY, MOSSY_BRICKS, Properties.copy(MOSSY_BRICKS.get())));
     public static final Supplier<Block> MOSSY_BRICK_SLAB = regWithItem("mossy_brick_slab", () ->
-        new MossySlabBlock(Mossable.MossLevel.MOSSY, Properties.copy(MOSSY_BRICKS.get())));
+        new StoneSlabBlock(Stone.MOSSY, Properties.copy(MOSSY_BRICKS.get())));
     public static final Supplier<Block> MOSSY_BRICK_WALL = regWithItem("mossy_brick_wall", () ->
-        new MossyWallBlock(Mossable.MossLevel.MOSSY, Properties.copy(MOSSY_BRICKS.get())));
+        new StoneWallBlock(Stone.MOSSY, Properties.copy(MOSSY_BRICKS.get())));
 
     public static final Supplier<Block> MOSSY_STONE = regWithItem("mossy_stone", () ->
-        new MossyBlock(Mossable.MossLevel.MOSSY, Properties.copy(Blocks.STONE).requiresCorrectToolForDrops().strength(1.5f, 6f)));
+        new StoneBlock(Stone.MOSSY, Properties.copy(Blocks.STONE).requiresCorrectToolForDrops().strength(1.5f, 6f)));
     public static final Supplier<Block> MOSSY_CHISELED_STONE_BRICKS = regWithItem("mossy_chiseled_stone_bricks", () ->
-        new MossyBlock(Mossable.MossLevel.MOSSY, Properties.copy(MOSSY_STONE.get())));
+        new StoneBlock(Stone.MOSSY, Properties.copy(MOSSY_STONE.get())));
     public static final Supplier<Block> MOSSY_STONE_STAIRS = regWithItem("mossy_stone_stairs", () ->
-        new MossyStairsBlock(Mossable.MossLevel.MOSSY, MOSSY_STONE, Properties.copy(MOSSY_STONE.get())));
+        new StoneStairsBlock(Stone.MOSSY, MOSSY_STONE, Properties.copy(MOSSY_STONE.get())));
     public static final Supplier<Block> MOSSY_STONE_SLAB = regWithItem("mossy_stone_slab", () ->
-        new MossySlabBlock(Mossable.MossLevel.MOSSY, Properties.copy(MOSSY_STONE.get())));
+        new StoneSlabBlock(Stone.MOSSY, Properties.copy(MOSSY_STONE.get())));
     public static final Supplier<Block> MOSSY_STONE_WALL = regWithItem("mossy_stone_wall", () ->
-        new MossyWallBlock(Mossable.MossLevel.MOSSY, Properties.copy(Blocks.COBBLESTONE_WALL)));
+        new StoneWallBlock(Stone.MOSSY, Properties.copy(Blocks.COBBLESTONE_WALL)));
 
 
     //snowy blocks
@@ -235,86 +234,67 @@ public class ModBlocks {
     //cracked blocks
 
     public static final Supplier<Block> CRACKED_BRICKS = regWithItem("cracked_bricks", () ->
-        new CrackedBlock(Crackable.CrackLevel.CRACKED, () -> Items.BRICK,
-            Properties.copy(Blocks.BRICKS).requiresCorrectToolForDrops().strength(2f, 6f)));
+        new StoneBlock(Stone.cracked(() -> Items.BRICK), Properties.copy(Blocks.BRICKS).requiresCorrectToolForDrops().strength(2f, 6f)));
     public static final Supplier<Block> CRACKED_BRICK_STAIRS = regWithItem("cracked_brick_stairs", () ->
-        new CrackedStairsBlock(Crackable.CrackLevel.CRACKED, CRACKED_BRICKS, () -> Items.BRICK,
-            Properties.copy(CRACKED_BRICKS.get())));
+        new StoneStairsBlock(Stone.cracked(() -> Items.BRICK), CRACKED_BRICKS, Properties.copy(CRACKED_BRICKS.get())));
     public static final Supplier<Block> CRACKED_BRICK_SLAB = regWithItem("cracked_brick_slab", () ->
-        new CrackedSlabBlock(Crackable.CrackLevel.CRACKED, () -> Items.BRICK,
-            Properties.copy(CRACKED_BRICKS.get())));
+        new StoneSlabBlock(Stone.cracked(() -> Items.BRICK), Properties.copy(CRACKED_BRICKS.get())));
     public static final Supplier<Block> CRACKED_BRICK_WALL = regWithItem("cracked_brick_wall", () ->
-        new CrackedWallBlock(Crackable.CrackLevel.CRACKED, () -> Items.BRICK,
-            Properties.copy(CRACKED_BRICKS.get())));
+        new StoneWallBlock(Stone.cracked(() -> Items.BRICK), Properties.copy(CRACKED_BRICKS.get())));
 
     public static final Supplier<Block> CRACKED_STONE_BRICK_STAIRS = regWithItem("cracked_stone_brick_stairs", () ->
-        new CrackedStairsBlock(Crackable.CrackLevel.CRACKED, () -> Blocks.CRACKED_STONE_BRICKS, ModItems.STONE_BRICK,
-            Properties.copy(Blocks.CRACKED_STONE_BRICKS)));
+        new StoneStairsBlock(Stone.cracked(ModItems.STONE_BRICK), () -> Blocks.CRACKED_STONE_BRICKS, Properties.copy(Blocks.CRACKED_STONE_BRICKS)));
     public static final Supplier<Block> CRACKED_STONE_BRICK_SLAB = regWithItem("cracked_stone_brick_slab", () ->
-        new CrackedSlabBlock(Crackable.CrackLevel.CRACKED, ModItems.STONE_BRICK,
-            Properties.copy(Blocks.CRACKED_STONE_BRICKS)));
+        new StoneSlabBlock(Stone.cracked(ModItems.STONE_BRICK), Properties.copy(Blocks.CRACKED_STONE_BRICKS)));
     public static final Supplier<Block> CRACKED_STONE_BRICK_WALL = regWithItem("cracked_stone_brick_wall", () ->
-        new CrackedWallBlock(Crackable.CrackLevel.CRACKED, ModItems.STONE_BRICK,
-            Properties.copy(Blocks.CRACKED_STONE_BRICKS)));
+        new StoneWallBlock(Stone.cracked(ModItems.STONE_BRICK), Properties.copy(Blocks.CRACKED_STONE_BRICKS)));
 
     public static final Supplier<Block> CRACKED_POLISHED_BLACKSTONE_BRICK_STAIRS = regWithItem("cracked_polished_blackstone_brick_stairs", () ->
-        new CrackedStairsBlock(Crackable.CrackLevel.CRACKED, () -> Blocks.CRACKED_POLISHED_BLACKSTONE_BRICKS, ModItems.BLACKSTONE_BRICK,
-            Properties.copy(Blocks.CRACKED_POLISHED_BLACKSTONE_BRICKS)));
+        new StoneStairsBlock(Stone.cracked(ModItems.BLACKSTONE_BRICK), () -> Blocks.CRACKED_POLISHED_BLACKSTONE_BRICKS, Properties.copy(Blocks.CRACKED_POLISHED_BLACKSTONE_BRICKS)));
     public static final Supplier<Block> CRACKED_POLISHED_BLACKSTONE_BRICK_SLAB = regWithItem("cracked_polished_blackstone_brick_slab", () ->
-        new CrackedSlabBlock(Crackable.CrackLevel.CRACKED, ModItems.BLACKSTONE_BRICK,
-            Properties.copy(Blocks.CRACKED_POLISHED_BLACKSTONE_BRICKS)));
+        new StoneSlabBlock(Stone.cracked(ModItems.BLACKSTONE_BRICK), Properties.copy(Blocks.CRACKED_POLISHED_BLACKSTONE_BRICKS)));
     public static final Supplier<Block> CRACKED_POLISHED_BLACKSTONE_BRICK_WALL = regWithItem("cracked_polished_blackstone_brick_wall", () ->
-        new CrackedWallBlock(Crackable.CrackLevel.CRACKED, ModItems.BLACKSTONE_BRICK,
-            Properties.copy(Blocks.CRACKED_POLISHED_BLACKSTONE_BRICKS)));
+        new StoneWallBlock(Stone.cracked(ModItems.BLACKSTONE_BRICK), Properties.copy(Blocks.CRACKED_POLISHED_BLACKSTONE_BRICKS)));
 
     public static final Supplier<Block> CRACKED_NETHER_BRICK_STAIRS = regWithItem("cracked_nether_brick_stairs", () ->
-        new CrackedStairsBlock(Crackable.CrackLevel.CRACKED, () -> Blocks.CRACKED_NETHER_BRICKS, () -> Items.NETHER_BRICK,
-            Properties.copy(Blocks.NETHER_BRICKS)));
+        new StoneStairsBlock(Stone.cracked(() -> Items.NETHER_BRICK), () -> Blocks.CRACKED_NETHER_BRICKS, Properties.copy(Blocks.NETHER_BRICKS)));
     public static final Supplier<Block> CRACKED_NETHER_BRICK_SLAB = regWithItem("cracked_nether_brick_slab", () ->
-        new CrackedSlabBlock(Crackable.CrackLevel.CRACKED, () -> Items.NETHER_BRICK,
-            Properties.copy(Blocks.NETHER_BRICKS)));
+        new StoneSlabBlock(Stone.cracked(() -> Items.NETHER_BRICK), Properties.copy(Blocks.NETHER_BRICKS)));
     public static final Supplier<Block> CRACKED_NETHER_BRICK_WALL = regWithItem("cracked_nether_brick_wall", () ->
-        new CrackedWallBlock(Crackable.CrackLevel.CRACKED, () -> Items.NETHER_BRICK,
-            Properties.copy(Blocks.NETHER_BRICKS)));
+        new StoneWallBlock(Stone.cracked(() -> Items.NETHER_BRICK), Properties.copy(Blocks.NETHER_BRICKS)));
 
     public static final Supplier<Block> CRACKED_DEEPSLATE_BRICK_STAIRS = regWithItem("cracked_deepslate_brick_stairs", () ->
-        new CrackedStairsBlock(Crackable.CrackLevel.CRACKED, () -> Blocks.CRACKED_DEEPSLATE_BRICKS, ModItems.DEEPSLATE_BRICK,
-            Properties.copy(Blocks.CRACKED_DEEPSLATE_BRICKS)));
+        new StoneStairsBlock(Stone.cracked(ModItems.DEEPSLATE_BRICK), () -> Blocks.CRACKED_DEEPSLATE_BRICKS, Properties.copy(Blocks.CRACKED_DEEPSLATE_BRICKS)));
     public static final Supplier<Block> CRACKED_DEEPSLATE_BRICK_SLAB = regWithItem("cracked_deepslate_brick_slab", () ->
-        new CrackedSlabBlock(Crackable.CrackLevel.CRACKED, ModItems.DEEPSLATE_BRICK,
-            Properties.copy(Blocks.CRACKED_DEEPSLATE_BRICKS)));
+        new StoneSlabBlock(Stone.cracked(ModItems.DEEPSLATE_BRICK), Properties.copy(Blocks.CRACKED_DEEPSLATE_BRICKS)));
     public static final Supplier<Block> CRACKED_DEEPSLATE_BRICK_WALL = regWithItem("cracked_deepslate_brick_wall", () ->
-        new CrackedWallBlock(Crackable.CrackLevel.CRACKED, ModItems.DEEPSLATE_BRICK,
-            Properties.copy(Blocks.CRACKED_DEEPSLATE_BRICKS)));
+        new StoneWallBlock(Stone.cracked(ModItems.DEEPSLATE_BRICK), Properties.copy(Blocks.CRACKED_DEEPSLATE_BRICKS)));
 
     public static final Supplier<Block> CRACKED_DEEPSLATE_TILE_STAIRS = regWithItem("cracked_deepslate_tile_stairs", () ->
-        new CrackedStairsBlock(Crackable.CrackLevel.CRACKED, () -> Blocks.CRACKED_DEEPSLATE_TILES, ModItems.DEEPSLATE_TILE,
-            Properties.copy(Blocks.CRACKED_DEEPSLATE_TILES)));
+        new StoneStairsBlock(Stone.cracked(ModItems.DEEPSLATE_TILE), () -> Blocks.CRACKED_DEEPSLATE_TILES, Properties.copy(Blocks.CRACKED_DEEPSLATE_TILES)));
     public static final Supplier<Block> CRACKED_DEEPSLATE_TILE_SLAB = regWithItem("cracked_deepslate_tile_slab", () ->
-        new CrackedSlabBlock(Crackable.CrackLevel.CRACKED, ModItems.DEEPSLATE_TILE,
-            Properties.copy(Blocks.CRACKED_DEEPSLATE_TILES)));
+        new StoneSlabBlock(Stone.cracked(ModItems.DEEPSLATE_TILE), Properties.copy(Blocks.CRACKED_DEEPSLATE_TILES)));
     public static final Supplier<Block> CRACKED_DEEPSLATE_TILE_WALL = regWithItem("cracked_deepslate_tile_wall", () ->
-        new CrackedWallBlock(Crackable.CrackLevel.CRACKED, ModItems.DEEPSLATE_TILE,
-            Properties.copy(Blocks.CRACKED_DEEPSLATE_TILES)));
+        new StoneWallBlock(Stone.cracked(ModItems.DEEPSLATE_TILE), Properties.copy(Blocks.CRACKED_DEEPSLATE_TILES)));
 
     public static final Supplier<Block> CRACKED_END_STONE_BRICKS = regWithItem("cracked_end_stone_bricks", () ->
-        new CrackedBlock(Crackable.CrackLevel.CRACKED, ModItems.END_STONE_BRICK, Properties.copy(Blocks.END_STONE)));
+        new StoneBlock(Stone.cracked(ModItems.END_STONE_BRICK), Properties.copy(Blocks.END_STONE)));
     public static final Supplier<Block> CRACKED_END_STONE_BRICK_STAIRS = regWithItem("cracked_end_stone_brick_stairs", () ->
-        new CrackedStairsBlock(Crackable.CrackLevel.CRACKED, CRACKED_END_STONE_BRICKS, ModItems.END_STONE_BRICK, Properties.copy(Blocks.END_STONE)));
+        new StoneStairsBlock(Stone.cracked(ModItems.END_STONE_BRICK), CRACKED_END_STONE_BRICKS, Properties.copy(Blocks.END_STONE)));
     public static final Supplier<Block> CRACKED_END_STONE_BRICK_SLAB = regWithItem("cracked_end_stone_brick_slab", () ->
-        new CrackedSlabBlock(Crackable.CrackLevel.CRACKED, ModItems.END_STONE_BRICK, Properties.copy(Blocks.END_STONE)));
+        new StoneSlabBlock(Stone.cracked(ModItems.END_STONE_BRICK), Properties.copy(Blocks.END_STONE)));
     public static final Supplier<Block> CRACKED_END_STONE_BRICK_WALL = regWithItem("cracked_end_stone_brick_wall", () ->
-        new CrackedWallBlock(Crackable.CrackLevel.CRACKED, ModItems.END_STONE_BRICK, Properties.copy(Blocks.END_STONE)));
+        new StoneWallBlock(Stone.cracked(ModItems.END_STONE_BRICK), Properties.copy(Blocks.END_STONE)));
 
 
     public static final Supplier<Block> CRACKED_PRISMARINE_BRICKS = regWithItem("cracked_prismarine_bricks", () ->
-        new CrackedBlock(Crackable.CrackLevel.CRACKED, ModItems.PRISMARINE_BRICK, Properties.copy(Blocks.PRISMARINE)));
+        new StoneBlock(Stone.cracked(ModItems.PRISMARINE_BRICK), Properties.copy(Blocks.PRISMARINE)));
     public static final Supplier<Block> CRACKED_PRISMARINE_BRICK_STAIRS = regWithItem("cracked_prismarine_brick_stairs", () ->
-        new CrackedStairsBlock(Crackable.CrackLevel.CRACKED, CRACKED_PRISMARINE_BRICKS, ModItems.PRISMARINE_BRICK, Properties.copy(Blocks.PRISMARINE)));
+        new StoneStairsBlock(Stone.cracked(ModItems.PRISMARINE_BRICK), CRACKED_PRISMARINE_BRICKS, Properties.copy(Blocks.PRISMARINE)));
     public static final Supplier<Block> CRACKED_PRISMARINE_BRICK_SLAB = regWithItem("cracked_prismarine_brick_slab", () ->
-        new CrackedSlabBlock(Crackable.CrackLevel.CRACKED, ModItems.PRISMARINE_BRICK, Properties.copy(Blocks.PRISMARINE)));
+        new StoneSlabBlock(Stone.cracked(ModItems.PRISMARINE_BRICK), Properties.copy(Blocks.PRISMARINE)));
     public static final Supplier<Block> CRACKED_PRISMARINE_BRICK_WALL = regWithItem("cracked_prismarine_brick_wall", () ->
-        new CrackedWallBlock(Crackable.CrackLevel.CRACKED, ModItems.PRISMARINE_BRICK, Properties.copy(Blocks.PRISMARINE)));
+        new StoneWallBlock(Stone.cracked(ModItems.PRISMARINE_BRICK), Properties.copy(Blocks.PRISMARINE)));
 
 
 
@@ -476,13 +456,13 @@ public class ModBlocks {
 
     //vanilla completion blocks
     public static final Supplier<Block> STONE_WALL = regWithItem("stone_wall", () ->
-        new MossableWallBlock(Mossable.MossLevel.UNAFFECTED, Properties.copy(Blocks.COBBLESTONE_WALL)));
+        new WeatheringStoneWallBlock(Stone.GROWS_MOSS, Properties.copy(Blocks.COBBLESTONE_WALL)));
 
     public static final Supplier<Block> CHISELED_PRISMARINE_BRICKS = regWithItem("chiseled_prismarine_bricks", () ->
         new Block(Properties.copy(Blocks.PRISMARINE)));
 
     public static final Supplier<Block> PRISMARINE_BRICK_WALL = regWithItem("prismarine_brick_wall", () ->
-        new CrackableWallBlock(Crackable.CrackLevel.UNCRACKED, ModItems.PRISMARINE_BRICK, Properties.copy(Blocks.PRISMARINE)));
+        new WeatheringStoneWallBlock(Stone.cracks(ModItems.PRISMARINE_BRICK), Properties.copy(Blocks.PRISMARINE)));
 
     public static final Supplier<Block> DARK_PRISMARINE_WALL = regWithItem("dark_prismarine_wall", () ->
         new WallBlock(Properties.copy(Blocks.DARK_PRISMARINE)));

@@ -1,5 +1,6 @@
 package com.immersive_nature.util;
 
+import com.immersive_nature.blocks.stone.Stone;
 import com.immersive_nature.reg.ModTags;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -11,7 +12,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
 
 /**
- * Which blocks can make the stones and bricks next to them weather (see MossSpreader and CrackSpreader): mossy and
+ * Which blocks can make the stones and bricks next to them weather (see Moss and Cracks): mossy and
  * cracked blocks, sources of moss and cracks, water, lava, fire and stones that are weathering themselves. A stone with
  * none of them around never weathers, and nearly every stone that hears of a change next to it (redstone, building,
  * digging) has none: then there is nothing more to work out, and redstone on bricks costs about what it costs without
@@ -53,7 +54,7 @@ public final class WeatherAgents {
         FluidState fluid = state.getFluidState();
         return state.is(ModTags.MOSSY) || state.is(ModTags.MOSS_SOURCE) || state.is(ModTags.CRACKED) || state.is(ModTags.CRACK_SOURCE)
                 || fluid.is(FluidTags.WATER) || fluid.is(FluidTags.LAVA) || state.getBlock() instanceof FireBlock
-                || state.getBlock() instanceof Weatherable weatherable && weatherable.isWeathering(state);
+                || Stone.isWeathering(state);
     }
 
     /** After /reload: the tags may have changed. */

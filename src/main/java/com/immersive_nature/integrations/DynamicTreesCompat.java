@@ -19,7 +19,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
-import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -28,29 +27,12 @@ import org.jetbrains.annotations.Nullable;
 public class DynamicTreesCompat {
    private static final boolean LOADED = net.minecraftforge.fml.ModList.get().isLoaded("dynamictrees");
    private static boolean broken = false;
-   private static Method getDatabase;
-   private static Method getSelector;
-   private static Method selectorGet;
-   private static Method selectionSpecies;
-   private static Method plantSapling;
-   private static Object nullSpecies;
-   private static Map<?, ?> saplingReplacers;
-   private static Method getSeedStack;
-   private static Method canBeStripped;
-   private static Method getFamily;
-   private static Method primitiveLog;
-   private static Class<?> leavesClass;
-   private static final Map<String, String> TREE_ALIASES = Map.of("magic", "magic_poplar", "origin", "oak", "cypress", "cypress_willow",
-      "flowering_azalea", "azalea");
-   private static Method findSpeciesSloppy;
-   private static final Map<String, Object> SPECIES_BY_NAME = new ConcurrentHashMap<>();
-
    /** Remembers for every block class whether it is this Dynamic Trees block or comes from it. */
    private static final class IsBlock extends ClassValue<Boolean> {
       private final String name;
 
       IsBlock(String name) {
-         this.name = "com.ferreusveritas.dynamictrees.block." + name;
+         this.name = PACKAGE + "block." + name;
       }
 
       @Override
@@ -65,17 +47,17 @@ public class DynamicTreesCompat {
    /** Dynamic Trees aerial (mangrove) root blocks. */
    private static final ClassValue<Boolean> AERIAL_ROOTY = new IsBlock("rooty.AerialRootsSoilProperties$RootRootyBlock");
 
+   /** A Dynamic Trees aerial root block (mangrove roots), whatever its radius. */
+   public static boolean isAerialRootyBlock(net.minecraft.world.level.block.Block block) {
+      return LOADED && AERIAL_ROOTY.get(block.getClass());
+   }
+
    /**
     * Immersive Nature fix for Dynamic Trees: the aerial root block under a mangrove trunk copies the light
     * blocking of a full mangrove log, even when it is thinner than a full block (radius below 8). No light
     * then reaches its inside, and its sides, which sit inside the block space, are drawn black.
     * A thin root block lets light through like any other non-full block.
     */
-   /** A Dynamic Trees aerial root block (mangrove roots), whatever its radius. */
-   public static boolean isAerialRootyBlock(net.minecraft.world.level.block.Block block) {
-      return LOADED && AERIAL_ROOTY.get(block.getClass());
-   }
-
    public static boolean isThinAerialRoot(BlockState state) {
       if (!LOADED || !AERIAL_ROOTY.get(state.getBlock().getClass())) return false;
       var radius = state.getBlock().getStateDefinition().getProperty("radius");
@@ -274,9 +256,7 @@ public class DynamicTreesCompat {
    }
 
    private static final ResourceLocation CHARRED_BRANCH = new ResourceLocation(ImmersiveNature.MOD_ID, "charred_branch");
-   private static final ResourceLocation STRIPPED_CHARRED_BRANCH = new ResourceLocation(ImmersiveNature.MOD_ID, "stripped_charred_branch");
    private static final ResourceLocation SMOLDERING_BRANCH = new ResourceLocation(ImmersiveNature.MOD_ID, "smoldering_charred_branch");
-   private static final ResourceLocation STRIPPED_SMOLDERING_BRANCH = new ResourceLocation(ImmersiveNature.MOD_ID, "stripped_smoldering_charred_branch");
 
    /** True for the branches of Immersive Nature's charred Dynamic Trees family. */
    private static final ResourceLocation CHARRED_FAMILY = new ResourceLocation(ImmersiveNature.MOD_ID, "charred");
@@ -444,7 +424,7 @@ public class DynamicTreesCompat {
       if (!LOADED || broken) return;
       try {
          if (findRootNode == null) {
-            findRootNode = Class.forName("com.ferreusveritas.dynamictrees.api.TreeHelper").getMethod("findRootNode", Level.class, BlockPos.class);
+            findRootNode = Class.forName(PACKAGE + "api.TreeHelper").getMethod("findRootNode", Level.class, BlockPos.class);
          }
          Object found = findRootNode.invoke(null, level, branchPos);
          if (!(found instanceof BlockPos root) || root.equals(BlockPos.ZERO)) return;
@@ -471,46 +451,32 @@ public class DynamicTreesCompat {
       return m == null ? null : m.invoke(target);
    }
 
-   /** The charred branch blocks (charred, stripped, smoldering, stripped smoldering), looked up once. */
-   private static volatile Block[] charredBranches;
-
-   private static Block[] charredBranches() {
-      Block[] b = charredBranches;
-      if (b == null) {
-         b = new Block[]{BuiltInRegistries.BLOCK.get(CHARRED_BRANCH), BuiltInRegistries.BLOCK.get(STRIPPED_CHARRED_BRANCH),
-               BuiltInRegistries.BLOCK.get(SMOLDERING_BRANCH), BuiltInRegistries.BLOCK.get(STRIPPED_SMOLDERING_BRANCH)};
-         // kept only once all of them are registered (asked earlier, it looks again next time)
-         if (b[0] != Blocks.AIR && b[1] != Blocks.AIR && b[2] != Blocks.AIR && b[3] != Blocks.AIR) charredBranches = b;
-      }
-      return b;
-   }
+   /** The charred branch and the smoldering one, looked up once. */
+   private static volatile Block charredBranch, smolderingBranch;
 
    public static boolean isCharredBranch(Block block) {
       if (!LOADED || block == Blocks.AIR) return false;
-      Block[] b = charredBranches();
-      return block == b[0] || block == b[1] || block == b[2] || block == b[3];
+      if (smolderingBranch == null) {
+         Block charred = BuiltInRegistries.BLOCK.get(CHARRED_BRANCH), smoldering = BuiltInRegistries.BLOCK.get(SMOLDERING_BRANCH);
+         // (asked before they are registered it looks again next time)
+         if (charred == Blocks.AIR || smoldering == Blocks.AIR) return block == charred || block == smoldering;
+         charredBranch = charred;
+         smolderingBranch = smoldering;
+      }
+      return block == charredBranch || block == smolderingBranch;
    }
 
    /** True for the glowing (smoldering) charred branches. */
    public static boolean isSmolderingBranch(Block block) {
-      if (!LOADED || block == Blocks.AIR) return false;
-      Block[] b = charredBranches();
-      return block == b[2] || block == b[3];
+      return isCharredBranch(block) && block == smolderingBranch;
    }
 
-   /**
-    * The same charred branch (same thickness, water, stripped or not), smoldering or put out;
-    * null if the block is no charred branch.
-    */
+   /** The same charred branch (same thickness and water), smoldering or put out; null if the block is no charred branch. */
    @Nullable
    public static BlockState withSmoldering(BlockState state, boolean lit) {
       if (!isCharredBranch(state.getBlock())) return null;
-      ResourceLocation id = BuiltInRegistries.BLOCK.getKey(state.getBlock());
-      boolean stripped = id.equals(STRIPPED_CHARRED_BRANCH) || id.equals(STRIPPED_SMOLDERING_BRANCH);
-      ResourceLocation targetId = lit ? (stripped ? STRIPPED_SMOLDERING_BRANCH : SMOLDERING_BRANCH) : (stripped ? STRIPPED_CHARRED_BRANCH : CHARRED_BRANCH);
-      if (targetId.equals(id)) return state;
-      Block target = BuiltInRegistries.BLOCK.get(targetId);
-      if (target == Blocks.AIR) return null;
+      Block target = lit ? smolderingBranch : charredBranch;
+      if (target == null || target == state.getBlock()) return state;
       return copyBranchProperties(state, target.defaultBlockState());
    }
 
@@ -592,200 +558,107 @@ public class DynamicTreesCompat {
       return result;
    }
 
-   /** Radius of a block with a "radius" property (Dynamic Trees branches), or 0. */
    public static boolean isLoaded() {
       return LOADED && !broken;
    }
 
-   private static boolean init() {
-      if (getDatabase != null) {
-         return true;
-      } else {
-         try {
-            Class<?> dbs = Class.forName("com.ferreusveritas.dynamictrees.worldgen.BiomeDatabases");
-            Class<?> db = Class.forName("com.ferreusveritas.dynamictrees.worldgen.BiomeDatabase");
-            Class<?> selector = Class.forName("com.ferreusveritas.dynamictrees.api.worldgen.BiomePropertySelectors$SpeciesSelector");
-            Class<?> selection = Class.forName("com.ferreusveritas.dynamictrees.api.worldgen.BiomePropertySelectors$SpeciesSelection");
-            Class<?> species = Class.forName("com.ferreusveritas.dynamictrees.tree.species.Species");
-            Class<?> registry = Class.forName("com.ferreusveritas.dynamictrees.api.TreeRegistry");
-            getSelector = db.getMethod("getSpecies", Holder.class);
-            selectorGet = selector.getMethod("getSpecies", BlockPos.class, BlockState.class, RandomSource.class);
-            selectionSpecies = selection.getMethod("getSpecies");
-            plantSapling = species.getMethod("plantSapling", LevelAccessor.class, BlockPos.class, boolean.class);
-            nullSpecies = species.getField("NULL_SPECIES").get(null);
-            saplingReplacers = (Map<?, ?>)registry.getField("SAPLING_REPLACERS").get(null);
-            getDatabase = dbs.getMethod("getDimensionalOrDefault", ResourceLocation.class);
-            return true;
-         } catch (Exception | LinkageError var6) {
-            broken = true;
-            ImmersiveNature.LOGGER.error("Failed to set up Dynamic Trees compat, saplings will stay vanilla", var6);
-            return false;
-         }
-      }
+   private static final String PACKAGE = "com.ferreusveritas.dynamictrees.";
+   /** "No tree", a tree like the others for Dynamic Trees. */
+   private static Object noSpecies;
+
+   private static Object noSpecies() throws ReflectiveOperationException {
+      if (noSpecies == null) noSpecies = Class.forName(PACKAGE + "tree.species.Species").getField("NULL_SPECIES").get(null);
+      return noSpecies;
    }
 
+   /** Dynamic Trees is another version than this code knows: it is left alone from now on. */
+   private static void giveUp(Throwable e) {
+      broken = true;
+      ImmersiveNature.LOGGER.error("Dynamic Trees compat failed, disabling it", e);
+   }
+
+   /** A sapling that grew by itself (a block growth) becomes a tree of Dynamic Trees: one the biome has, or the one the sapling stands for. */
    public static void onBlockGrown(ServerLevel level, BlockPos pos, BlockState placed) {
-      if (isLoaded() && placed.is(BlockTags.SAPLINGS)) {
-         if (!BuiltInRegistries.BLOCK.getKey(placed.getBlock()).getNamespace().startsWith("dynamictrees")) {
-            if (init()) {
-               try {
-                  BlockPos groundPos = pos.below();
-                  BlockState ground = level.getBlockState(groundPos);
-                  Object species = biomeSpecies(level, pos, ground);
-                  if (species == null) {
-                     species = saplingReplacers.get(placed.getBlock());
-                  }
-
-                  if (species == null || species == nullSpecies) {
-                     return;
-                  }
-
-                  level.setBlock(pos, Blocks.AIR.defaultBlockState(), 2);
-                  boolean ok = (Boolean)plantSapling.invoke(species, level, pos, false);
-                  if (!ok && isNonVanillaGrass(ground)) {
-                     level.setBlock(groundPos, Blocks.GRASS_BLOCK.defaultBlockState(), 3);
-                     ok = (Boolean)plantSapling.invoke(species, level, pos, false);
-                     if (!ok) {
-                        level.setBlock(groundPos, ground, 3);
-                     }
-                  }
-               } catch (Exception | LinkageError var7) {
-                  broken = true;
-                  ImmersiveNature.LOGGER.error("Dynamic Trees compat failed, disabling it", var7);
-                  if (level.getBlockState(pos).isAir()) {
-                     level.setBlock(pos, placed, 3);
-                  }
-               }
-            }
+      if (!isLoaded() || !placed.is(BlockTags.SAPLINGS)
+         || BuiltInRegistries.BLOCK.getKey(placed.getBlock()).getNamespace().startsWith("dynamictrees")) return;
+      try {
+         BlockPos groundPos = pos.below();
+         BlockState ground = level.getBlockState(groundPos);
+         Object species = speciesOfBiome(level, pos, ground);
+         if (species == null || species == noSpecies()) {
+            species = ((Map<?, ?>) Class.forName(PACKAGE + "api.TreeRegistry").getField("SAPLING_REPLACERS").get(null)).get(placed.getBlock());
          }
+         if (species == null || species == noSpecies()) return;
+         Method plant = call(species, "plantSapling", LevelAccessor.class, BlockPos.class, boolean.class);
+         level.setBlock(pos, Blocks.AIR.defaultBlockState(), 2);
+         if (!(Boolean) plant.invoke(species, level, pos, false) && isOurGrass(ground)) {
+            // Dynamic Trees does not know this soil: the tree stands on grass
+            level.setBlock(groundPos, Blocks.GRASS_BLOCK.defaultBlockState(), 3);
+            if (!(Boolean) plant.invoke(species, level, pos, false)) level.setBlock(groundPos, ground, 3);
+         }
+      } catch (Exception | LinkageError e) {
+         giveUp(e);
+         if (level.getBlockState(pos).isAir()) level.setBlock(pos, placed, 3);
       }
    }
 
+   /** The tree Dynamic Trees would grow at this place when it makes the world, or null. */
+   @Nullable
+   private static Object speciesOfBiome(ServerLevel level, BlockPos pos, BlockState ground) throws ReflectiveOperationException {
+      Object trees = Class.forName(PACKAGE + "worldgen.BiomeDatabases").getMethod("getDimensionalOrDefault", ResourceLocation.class)
+         .invoke(null, level.dimension().location());
+      Object selector = trees == null ? null : call(trees, "getSpecies", Holder.class).invoke(trees, level.getBiome(pos));
+      Object selection = selector == null ? null
+         : call(selector, "getSpecies", BlockPos.class, BlockState.class, RandomSource.class).invoke(selector, pos, ground, level.random);
+      return selection == null ? null : ask(selection, "getSpecies");
+   }
+
+   private static boolean isOurGrass(BlockState ground) {
+      ResourceLocation id = BuiltInRegistries.BLOCK.getKey(ground.getBlock());
+      return id.getNamespace().equals(ImmersiveNature.MOD_ID) && id.getPath().contains("grass");
+   }
+
+   /** The bark an axe takes off this branch, or null. */
    @Nullable
    public static Item getBranchBark(BlockState state, Level level, BlockPos pos, Player player, ItemStack stack) {
-      if (!isLoaded()) {
-         return null;
-      } else {
-         Block block = state.getBlock();
-         if (!isLoaded()) {
-            return null;
-         } else {
-            try {
-               if (canBeStripped == null) {
-                  Class<?> branch = Class.forName("com.ferreusveritas.dynamictrees.block.branch.BranchBlock");
-                  canBeStripped = branch.getMethod("canBeStripped", BlockState.class, Level.class, BlockPos.class, Player.class, ItemStack.class);
-                  getFamily = branch.getMethod("getFamily");
-                  primitiveLog = Class.forName("com.ferreusveritas.dynamictrees.tree.family.Family").getMethod("getPrimitiveLog");
-               }
-
-               if (!canBeStripped.getDeclaringClass().isInstance(block)) {
-                  return null;
-               }
-
-               if (!(Boolean)canBeStripped.invoke(block, state, level, pos, player, stack)) {
-                  return null;
-               }
-
-               Object family = getFamily.invoke(block);
-               if (family == null) {
-                  return null;
-               }
-
-               if (primitiveLog.invoke(family) instanceof Optional<?> o && o.isPresent() && o.get() instanceof Block logBlock) {
-                  return WeatheringHelper.getBarkToStrip(logBlock.defaultBlockState());
-               }
-            } catch (Exception | LinkageError var11) {
-               broken = true;
-               ImmersiveNature.LOGGER.error("Dynamic Trees compat failed, disabling it", var11);
-            }
-
-            return null;
+      Block block = state.getBlock();
+      if (!isLoaded() || !BRANCH.get(block.getClass())) return null;
+      try {
+         Method canBeStripped = call(block, "canBeStripped", BlockState.class, Level.class, BlockPos.class, Player.class, ItemStack.class);
+         if (!(Boolean) canBeStripped.invoke(block, state, level, pos, player, stack)) return null;
+         Object family = ask(block, "getFamily");
+         if (family != null && ask(family, "getPrimitiveLog") instanceof Optional<?> log && log.orElse(null) instanceof Block logBlock) {
+            return WeatheringHelper.getBarkToStrip(logBlock.defaultBlockState());
          }
+      } catch (Exception | LinkageError e) {
+         giveUp(e);
       }
+      return null;
    }
+
+   private static final ClassValue<Boolean> LEAVES = new IsBlock("leaves.DynamicLeavesBlock");
 
    public static boolean isDynamicLeaves(Block block) {
-      if (!isLoaded()) {
-         return false;
-      } else {
-         try {
-            if (leavesClass == null) {
-               leavesClass = Class.forName("com.ferreusveritas.dynamictrees.block.leaves.DynamicLeavesBlock");
-            }
-
-            return leavesClass.isInstance(block);
-         } catch (Exception | LinkageError var2) {
-            com.immersive_nature.util.OnceLog.warn("dt:is-leaves", "Dynamic Trees: could not check whether a block is Dynamic Trees leaves, treating it as plain", var2);
-            return false;
-         }
-      }
+      return LOADED && LEAVES.get(block.getClass());
    }
 
-   public static ItemStack seedForTree(String treeName) {
-      if (isLoaded() && init()) {
-         try {
-            Object species = SPECIES_BY_NAME.computeIfAbsent(treeName, n -> {
-               n = TREE_ALIASES.getOrDefault(n, n);
+   private static final Map<String, String> TREE_ALIASES = Map.of("magic", "magic_poplar", "origin", "oak", "cypress", "cypress_willow",
+      "flowering_azalea", "azalea");
+   private static final Map<String, Object> SPECIES_BY_NAME = new ConcurrentHashMap<>();
 
-               try {
-                  if (findSpeciesSloppy == null) {
-                     findSpeciesSloppy = Class.forName("com.ferreusveritas.dynamictrees.api.TreeRegistry").getMethod("findSpeciesSloppy", String.class);
-                  }
-
-                  Object sp = findSpeciesSloppy.invoke(null, n);
-                  return sp == null ? nullSpecies : sp;
-               } catch (Exception | LinkageError var2x) {
-                  com.immersive_nature.util.OnceLog.warn("dt:species", "Dynamic Trees: could not look up a tree species, using none", var2x);
-                  return nullSpecies;
-               }
-            });
-            if (species == nullSpecies) {
-               return ItemStack.EMPTY;
-            }
-
-            if (getSeedStack == null) {
-               getSeedStack = Class.forName("com.ferreusveritas.dynamictrees.tree.species.Species").getMethod("getSeedStack", int.class);
-            }
-
-            Object seed = getSeedStack.invoke(species, 1);
-            if (seed instanceof ItemStack) {
-               return (ItemStack)seed;
-            }
-         } catch (Exception | LinkageError var4) {
-            broken = true;
-            ImmersiveNature.LOGGER.error("Dynamic Trees compat failed, disabling it", var4);
+   /** The seed of the tree with this name, nothing if Dynamic Trees has no such tree. */
+   public static ItemStack seedForTree(String name) {
+      if (!isLoaded()) return ItemStack.EMPTY;
+      try {
+         Object species = SPECIES_BY_NAME.get(name);
+         if (species == null) {
+            species = Class.forName(PACKAGE + "api.TreeRegistry").getMethod("findSpeciesSloppy", String.class).invoke(null, TREE_ALIASES.getOrDefault(name, name));
+            SPECIES_BY_NAME.put(name, species = species == null ? noSpecies() : species);
          }
-
-         return ItemStack.EMPTY;
-      } else {
-         return ItemStack.EMPTY;
+         if (species != noSpecies() && call(species, "getSeedStack", int.class).invoke(species, 1) instanceof ItemStack seed) return seed;
+      } catch (Exception | LinkageError e) {
+         giveUp(e);
       }
-   }
-
-   private static Object biomeSpecies(ServerLevel level, BlockPos pos, BlockState ground) throws Exception {
-      Holder<Biome> biome = level.getBiome(pos);
-      Object db = getDatabase.invoke(null, level.dimension().location());
-      if (db == null) {
-         return null;
-      } else {
-         Object selector = getSelector.invoke(db, biome);
-         if (selector == null) {
-            return null;
-         } else {
-            Object selection = selectorGet.invoke(selector, pos, ground, level.random);
-            if (selection == null) {
-               return null;
-            } else {
-               Object species = selectionSpecies.invoke(selection);
-               return species == nullSpecies ? null : species;
-            }
-         }
-      }
-   }
-
-   private static boolean isNonVanillaGrass(BlockState ground) {
-      Block b = ground.getBlock();
-      ResourceLocation id = BuiltInRegistries.BLOCK.getKey(b);
-      return id.getNamespace().equals(ImmersiveNature.MOD_ID) && id.getPath().contains("grass");
+      return ItemStack.EMPTY;
    }
 }

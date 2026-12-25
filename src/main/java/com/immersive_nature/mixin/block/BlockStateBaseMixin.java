@@ -1,6 +1,7 @@
 package com.immersive_nature.mixin.block;
 
-import com.immersive_nature.blocks.cracked.Crackable;
+import com.immersive_nature.blocks.stone.Cracks;
+import com.immersive_nature.blocks.stone.Stone;
 import com.immersive_nature.reg.ModTags;
 import com.immersive_nature.snow.block.WaterLoggableSnowVariant;
 import com.immersive_nature.util.WeatherAgents;
@@ -80,7 +81,7 @@ public abstract class BlockStateBaseMixin implements WeatherAgents.Known {
 
     @Inject(method = "initCache", at = @At("TAIL"))
     private void immersiveNature$airCrackTicks(CallbackInfo ci) {
-        immersiveNature$airCracks = getBlock() instanceof Crackable c && c.getCrackLevel() == Crackable.CrackLevel.UNCRACKED;
+        immersiveNature$airCracks = getBlock() instanceof Stone stone && stone.kind().cracks();
         immersiveNature$onlyAirCracks = immersiveNature$airCracks && !isRandomlyTicking;
         if (immersiveNature$airCracks) isRandomlyTicking = true;
 
@@ -111,7 +112,7 @@ public abstract class BlockStateBaseMixin implements WeatherAgents.Known {
             return;
         }
         if (!immersiveNature$airCracks) return;
-        Crackable.crackNextToAir(asState(), level, pos, random);
+        Cracks.nextToAir(asState(), level, pos, random);
         if (immersiveNature$onlyAirCracks) ci.cancel();
     }
 

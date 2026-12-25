@@ -1,7 +1,7 @@
 package com.immersive_nature.events;
 
+import com.immersive_nature.blocks.stone.Moss;
 import com.immersive_nature.blocks.charred.Charred;
-import com.immersive_nature.blocks.mossy.Mossable;
 import com.immersive_nature.configs.CommonConfigs;
 import com.immersive_nature.items.CeilingAndWallBlockItem;
 import com.immersive_nature.reg.ModBlocks;
@@ -94,7 +94,7 @@ public final class InteractionEvents {
             return;
         }
         if (event.getToolAction() == GROW_MOSS) {
-            if (CommonConfigs.MOSS_SHEARING.get()) event.setFinalState(Mossable.getMossyBlock(event.getState()));
+            if (CommonConfigs.MOSS_SHEARING.get()) event.setFinalState(Moss.mossy(event.getState()));
             return;
         }
         if (event.isSimulated() || event.getToolAction() != net.minecraftforge.common.ToolActions.AXE_STRIP) return;

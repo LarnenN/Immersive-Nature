@@ -28,7 +28,7 @@ public class SnowGrowth extends BuiltinBlockGrowth {
 
     @Override
     public @Nullable Iterable<Block> getOwners() {
-        return new ArrayList<>(Snowy.NORMAL_TO_SNOWY.get().keySet());
+        return new ArrayList<>(Snowy.CLEAN_AND_SNOWY.map().keySet());
     }
 
     @Override

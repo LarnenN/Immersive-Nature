@@ -1,7 +1,7 @@
 package com.immersive_nature.data.block_growths.growths.builtin;
 
+import com.immersive_nature.blocks.stone.Cracks;
 import com.immersive_nature.blocks.FulguriteBlock;
-import com.immersive_nature.blocks.cracked.Crackable;
 import com.immersive_nature.configs.CommonConfigs;
 import com.immersive_nature.data.block_growths.TickSource;
 import com.immersive_nature.reg.ModBlocks;
@@ -85,8 +85,8 @@ public class LightningGrowth extends BuiltinBlockGrowth {
 
         var state = level.getBlockState(pos);
         // bricks near the strike crack (this checked the block state instead of its block, so it never ran)
-        if (Crackable.getIncreasedCrackBlock(state.getBlock()).isPresent()) {
-            level.setBlock(pos, Crackable.getCrackedBlock(state), 3);
+        if (Cracks.cracked(state) != state) {
+            level.setBlock(pos, Cracks.cracked(state), 3);
         } else if (state.is(BlockTags.SAND)) {
             level.setBlock(pos, ModBlocks.VITRIFIED_SAND.get().defaultBlockState(), 3);
             if (level.random.nextFloat() < 0.6f) { // 60% of strikes on sand make fulgurite

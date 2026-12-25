@@ -1,9 +1,9 @@
 package com.immersive_nature.data.fluid_generators.builtin;
 
+import com.immersive_nature.blocks.stone.Moss;
+import com.immersive_nature.blocks.stone.Stone;
 import com.mojang.serialization.Codec;
-import com.immersive_nature.blocks.mossy.Mossable;
 import com.immersive_nature.data.fluid_generators.IFluidGenerator;
-import com.immersive_nature.util.Weatherable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
@@ -30,11 +30,10 @@ public class BurnMossGenerator implements IFluidGenerator {
 
         for (Direction d : possibleFlowDir) {
             BlockState state = IFluidGenerator.neighbor(neighborCache, level, pos, d);
-            var s = Mossable.getUnaffectedMossBlock(state);
+            var s = Moss.clean(state);
             if (s != state) {
                 BlockPos p = pos.relative(d);
-                // (the vertical slabs of Quark have no such property: the game stopped here)
-                level.setBlockAndUpdate(p, s.hasProperty(Mossable.WEATHERABLE) ? s.setValue(Mossable.WEATHERABLE, Weatherable.WeatheringState.STABLE) : s);
+                level.setBlockAndUpdate(p, Stone.stable(s));
                 return Optional.of(p);
             }
         }
@@ -43,7 +42,7 @@ public class BurnMossGenerator implements IFluidGenerator {
 
     @Override
     public java.util.function.Predicate<BlockState> trigger() {
-        return state -> Mossable.getUnaffectedMossBlock(state) != state;
+        return state -> Moss.clean(state) != state;
     }
 
     @Override
