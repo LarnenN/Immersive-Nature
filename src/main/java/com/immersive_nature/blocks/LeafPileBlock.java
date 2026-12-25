@@ -33,6 +33,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.EntityCollisionContext;
@@ -165,6 +166,12 @@ public class LeafPileBlock extends LayerBlock implements BonemealableBlock {
                         net.minecraft.util.Mth.randomBetween(random, -0.05F, 0.05F));
             }
         }
+    }
+
+    /** Nobody bumps into a pile, however high it is: animals go through it. */
+    @Override
+    public boolean isPathfindable(BlockState state, BlockGetter level, BlockPos pos, PathComputationType type) {
+        return type == PathComputationType.LAND || super.isPathfindable(state, level, pos, type);
     }
 
     @Override

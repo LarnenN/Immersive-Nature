@@ -2,9 +2,11 @@ package com.immersive_nature.mixin.entity;
 
 import com.immersive_nature.blocks.snowy.Snowy;
 import com.immersive_nature.reg.ModTags;
+import com.immersive_nature.util.WeatheringHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.ParticleUtils;
 import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.entity.EntityType;
@@ -29,16 +31,16 @@ public abstract class SnowballMixin extends ThrowableItemProjectile {
 
     @Inject(method = "onHit", at = @At("TAIL"))
     protected void onCollision(HitResult hitResult, CallbackInfo ci) {
-        HitResult.Type type = hitResult.getType();
-        if (type == HitResult.Type.BLOCK) {
-            BlockHitResult blockHitResult = (BlockHitResult) hitResult;
-            BlockPos blockPos = blockHitResult.getBlockPos();
-            BlockState hitState = this.level().getBlockState(blockPos);
-            var snowy = Snowy.getSnowy(hitState);
-            if (hitState.is(ModTags.SNOWABLE) && snowy.isPresent()) {
-                ParticleUtils.spawnParticlesOnBlockFaces(level(), blockPos, new BlockParticleOption(ParticleTypes.FALLING_DUST, Blocks.SNOW_BLOCK.defaultBlockState()), UniformInt.of(3, 5));
-                this.level().setBlockAndUpdate(blockPos, snowy.get());
-            }
+        if (!(hitResult instanceof BlockHitResult hit) || hit.getType() == HitResult.Type.MISS) return;
+        Level level = this.level();
+        BlockPos pos = hit.getBlockPos();
+        BlockState state = level.getBlockState(pos);
+        var snowy = Snowy.getSnowy(state);
+        if (!state.is(ModTags.SNOWABLE) || snowy.isEmpty()) return;
+        if (!(level instanceof ServerLevel serverLevel)) {
+            ParticleUtils.spawnParticlesOnBlockFaces(level, pos, new BlockParticleOption(ParticleTypes.FALLING_DUST, Blocks.SNOW_BLOCK.defaultBlockState()), UniformInt.of(3, 5));
+        } else if (WeatheringHelper.mayChange(this, serverLevel, pos, hit.getDirection())) {
+            level.setBlockAndUpdate(pos, snowy.get());
         }
     }
 }

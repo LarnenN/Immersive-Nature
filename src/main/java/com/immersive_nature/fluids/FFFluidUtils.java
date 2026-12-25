@@ -29,6 +29,7 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.block.BaseFireBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.BucketPickup;
@@ -93,6 +94,17 @@ public class FFFluidUtils {
    }
 
    private static final Direction[] SHAPE_ORDER = {Direction.WEST, Direction.EAST, Direction.NORTH, Direction.SOUTH, Direction.DOWN, Direction.UP};
+
+   /**
+    * Immersive Nature: one level of water washes nothing away: rails, redstone, torches, carpets and plants stay where they
+    * are, and the water goes another way. Only fire it puts out, and snow it melts. (What can hold water in itself is
+    * never washed away.)
+    */
+   public static boolean withstandsOneLevel(BlockState state) {
+      Block block = state.getBlock();
+      return !state.isAir() && !state.blocksMotion() && block != Blocks.SNOW
+         && !(block instanceof LiquidBlock || block instanceof LiquidBlockContainer || block instanceof BaseFireBlock);
+   }
 
    /**
     * Immersive Nature: only the level of water or lava changes here (it comes into air, gets higher or lower, or is
