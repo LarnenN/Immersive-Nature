@@ -44,9 +44,6 @@ import java.util.Arrays;
 
 public class LeafPileBlock extends LayerBlock implements BonemealableBlock {
 
-    private static final int FIRE_SPREAD = 30;
-    private static final int FLAMMABILITY = 60;
-
     public static final IntegerProperty LAYERS = ModBlockProperties.LEAF_LAYERS;
     public static final IntegerProperty AGE = ModBlockProperties.AGE;
 
@@ -78,7 +75,7 @@ public class LeafPileBlock extends LayerBlock implements BonemealableBlock {
         String name = leaves.id().getPath();
         this.canBeBonemealed = name.contains("flower");
         this.hasThorns = name.equals("spruce");
-        ((FireBlock) Blocks.FIRE).setFlammable(this, FIRE_SPREAD, FLAMMABILITY);
+        ((FireBlock) Blocks.FIRE).setFlammable(this, 30, 60);
     }
 
     /**
@@ -108,12 +105,6 @@ public class LeafPileBlock extends LayerBlock implements BonemealableBlock {
     /** Whether a pile of the given block makes this pile grow instead of replacing it. */
     public boolean stacksWith(Block other) {
         return other == this || (other != null && other == this.pairedPile);
-    }
-    public int getFireSpreadSpeed(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
-        return FIRE_SPREAD;
-    }
-    public int getFlammability(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
-        return FLAMMABILITY;
     }
 
     @Override
@@ -259,16 +250,7 @@ public class LeafPileBlock extends LayerBlock implements BonemealableBlock {
     public void performBonemeal(ServerLevel level, RandomSource random, BlockPos pos, BlockState state) {
         // the blocks around flower like this pile: azalea or oak (Biomes O' Plenty's flowering oak)
         com.immersive_nature.util.Flowering flowering = com.immersive_nature.util.Flowering.of(this);
-        if (flowering == null) flowering = com.immersive_nature.util.Flowering.AZALEA;
-        for (var direction : Direction.values()) {
-            if (random.nextFloat() > 0.5f) {
-                var targetPos = pos.relative(direction);
-                BlockState targetBlock = level.getBlockState(targetPos);
-                flowering.flowering(targetBlock).ifPresent(s ->
-                        level.setBlockAndUpdate(targetPos, s)
-                );
-            }
-        }
+        (flowering != null ? flowering : com.immersive_nature.util.Flowering.AZALEA).spread(level, random, pos);
     }
 
 

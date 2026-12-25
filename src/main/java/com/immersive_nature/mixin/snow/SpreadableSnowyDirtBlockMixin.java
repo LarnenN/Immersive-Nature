@@ -51,7 +51,7 @@ public abstract class SpreadableSnowyDirtBlockMixin {
 						result = blockstate;
 					} else if (blockstate.is(Blocks.GRASS_BLOCK)) {
 						// Immersive Nature: grass also spreads onto silt, sandy dirt, earthen clay, permafrost and rooted dirt
-						result = WeatheringHelper.getGrassySoil(target).orElse(null);
+						result = WeatheringHelper.SOILS.next(target).orElse(null);
 					}
 					if (result != null && canPropagate(blockstate, level, blockPos2)) {
 						if (result.hasProperty(SnowyDirtBlock.SNOWY)) {

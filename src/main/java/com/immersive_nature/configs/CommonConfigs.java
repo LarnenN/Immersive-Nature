@@ -192,51 +192,51 @@ public class CommonConfigs {
                 .define("plant_growth_multiplier", 1.0, 0, 100);
         GRASS_SEEDING_CHANCE = builder.comment("Chance per random tick that a grass plant sprouts on a grass block with no plants within 2 blocks (the grass_block_seeding growth). 0 = off. Needs /reload or a restart to apply")
                 .define("grass_seeding_chance", 0.00022, 0, 1);
-        GRASS_OVER_MYCELIUM = builder.define("grass_over_mycelium", true);
-        AZALEA_SHEARING = builder.define("azalea_shearing", true);
-        LEGGINGS_PREVENTS_THORN_DAMAGE = builder.define("leggings_prevents_thorn_damage", true);
+        GRASS_OVER_MYCELIUM = builder.comment("Grass of the soils of this mod (silt, sandy dirt, earthen clay, permafrost, rooted grass) also grows over mycelium").define("grass_over_mycelium", true);
+        AZALEA_SHEARING = builder.comment("Shears take the flowers off flowering azaleas, their leaves and leaf piles (also off Biomes O' Plenty's flowering oak), and the flowers can be put back on").define("azalea_shearing", true);
+        LEGGINGS_PREVENTS_THORN_DAMAGE = builder.comment("Clothes protect against the thorns of weeds").define("leggings_prevents_thorn_damage", true);
         builder.pop();
 
         builder.push("leaf_piles");
-        LEAF_PILES_SLOW = builder.define("leaf_piles_slow", true);
-        LEAF_PILES_FROM_DECAY_CHANCE = builder.define("spawn_entity_from_decay", 0.3, 0, 1);
-        LEAF_PILES_REACH = builder.define("reach", 12, 1, 256);
-        LEAF_PILE_MAX_HEIGHT = builder.define("max_pile_height", 3, 1, 8);
+        LEAF_PILES_SLOW = builder.comment("Leaf piles slow down whoever walks through them").define("leaf_piles_slow", true);
+        LEAF_PILES_FROM_DECAY_CHANCE = builder.comment("Chance that leaves that decay (their tree was cut down) leave a leaf pile on the ground under them").define("spawn_entity_from_decay", 0.3, 0, 1);
+        LEAF_PILES_REACH = builder.comment("How many blocks down leaves can fall: a leaf pile appears on the ground at most this far below the leaves").define("reach", 12, 1, 256);
+        LEAF_PILE_MAX_HEIGHT = builder.comment("How many layers high fallen leaves pile up by themselves (players can pile up to 8)").define("max_pile_height", 3, 1, 8);
         LEAF_PILES_BLACKLIST = builder.comment("Trees whose leaves never fall into leaf piles, for example [\"oak\", \"fir\", \"biomesoplenty:red_maple\"]: the name of the tree, with or without its mod. The same name also stops the leaves of Dynamic Trees and, in new chunks, Biomes O' Plenty's own maple leaf piles. Piles that already lie there stay until they rot")
                 .define("leaf_piles_blacklist", List.of());
         builder.pop();
 
         builder.push("mossy_blocks");
-        MOSS_SPREADING_ENABLED = builder.define("enabled", true);
+        MOSS_SPREADING_ENABLED = builder.comment("Moss grows on stones by itself").define("enabled", true);
         MOSS_RAIN_MULTIPLIER = builder.comment("Moss spreads this many times faster while it rains on the block or right next to it (1 = no change)")
                 .define("rain_multiplier", 3.0, 1, 100);
         MOSS_SPREAD_SPEED = builder.comment("How fast moss spreads onto the next block: 1 = the old Immersive Weathering speed (about half an in-game day per block), 0.2 = five times slower (about 3 days, 1 in the rain), 0 = it doesn't spread")
                 .define("spread_speed", 0.2, 0, 10);
         WATER_EROSION_MOSS = builder.comment("Cobblestone and stone bricks next to flowing water slowly turn mossy")
                 .define("moss_near_water", true);
-        MOSS_SHEARING = builder.define("moss_shearing", true);
+        MOSS_SHEARING = builder.comment("Shears take the moss off stones, a moss clump puts it on").define("moss_shearing", true);
         builder.pop();
 
         builder.push("cracked_blocks");
-        CRACK_SPREADING_ENABLED = builder.define("enabled", true);
+        CRACK_SPREADING_ENABLED = builder.comment("Bricks crack by themselves").define("enabled", true);
         CRACK_SPREAD_SPEED = builder.comment("How fast cracks spread from lava, fire and other cracked blocks: 1 = normal, 2 = twice as fast, 0.5 = half as fast, 0 = they don't spread")
                 .define("spread_speed", 1.0, 0, 10);
         CRACK_NEXT_TO_AIR_MINUTES = builder.comment("Bricks, stone bricks, tiles and their stairs, slabs and walls that touch air crack on their own, on average once in this many minutes of game time (1440 = 72 in-game days; 4 times longer where lit_buildings applies). 0 = only near lava, fire and other cracks")
                 .define("crack_next_to_air_minutes", 1440, 0, 100000);
-        PICKAXE_CRACKING = builder.define("pickaxe_cracking", true);
-        PICKAXE_CRACKING_SHIFT = builder.define("pickaxe_cracking_shift", false);
-        CRACKING_DROPS_BRICK = builder.define("cracking_drops_brick", true);
+        PICKAXE_CRACKING = builder.comment("A right click with a pickaxe cracks bricks").define("pickaxe_cracking", true);
+        PICKAXE_CRACKING_SHIFT = builder.comment("Cracking bricks with a pickaxe needs sneaking").define("pickaxe_cracking_shift", false);
+        CRACKING_DROPS_BRICK = builder.comment("A brick falls out of bricks cracked with a pickaxe").define("cracking_drops_brick", true);
         builder.pop();
 
         builder.push("rusting");
-        RUSTING = builder.define("rusting", true);
-        RUSTING_INFLUENCE_RADIUS = builder.define("rusting_influence_radius", 4, 1, 8);
+        RUSTING = builder.comment("Iron doors, trapdoors and bars rust in water and rain").define("rusting", true);
+        RUSTING_INFLUENCE_RADIUS = builder.comment("Iron rusts slower while cleaner iron is within this many blocks around it, faster next to rustier iron (as with copper)").define("rusting_influence_radius", 4, 1, 8);
         RUSTING_RATE = builder.comment("How fast iron rusts: the chance per random tick when water, rain or (clean iron only) air touches it. 0.06 = the old speed, 0.015 = four times slower")
                 .define("rusting_rate", 0.015, 0, 1);
-        RUST_STREAKING = builder.define("rust_streaking", true);
-        SPONGE_RUSTING = builder.define("sponge_rusting", true);
-        SPONGE_RUST_DRYING = builder.define("sponge_rust_drying", true);
-        AXE_SCRAPING = builder.define("axe_rusting", true);
+        RUST_STREAKING = builder.comment("Rain running down from rusty iron makes the iron below it rust").define("rust_streaking", true);
+        SPONGE_RUSTING = builder.comment("A wet sponge makes iron rust a step further").define("sponge_rusting", true);
+        SPONGE_RUST_DRYING = builder.comment("A wet sponge that made iron rust is dry afterwards").define("sponge_rust_drying", true);
+        AXE_SCRAPING = builder.comment("Axes and steel wool scrape rust off iron, steel wool also takes off wax and the green of copper").define("axe_rusting", true);
         builder.pop();
 
         builder.comment("Lived-in places weather slower: blocks lit by torches, lanterns and other light sources (not the sun)").push("lit_buildings");
@@ -249,7 +249,7 @@ public class CommonConfigs {
         builder.pop();
 
         builder.push("bark");
-        AXE_STRIPPING = builder.define("axe_stripping", true);
+        AXE_STRIPPING = builder.comment("The bark falls off a log that is stripped with an axe").define("axe_stripping", true);
         GENERIC_BARK = builder.comment("Bark item that logs from other mods without their own bark drop when stripped. Empty = no bark from them")
                 .define("generic_bark", "immersive_nature:oak_bark");
         builder.pop();
@@ -258,7 +258,7 @@ public class CommonConfigs {
 
         builder.comment("Fire: what it burns and leaves behind, what lights it and what puts it out").push("fire");
             builder.push("charring");
-            FIRE_CHARS_WOOD_CHANCE = builder.define("fire_chars_wood", 0.6, 0, 1);
+            FIRE_CHARS_WOOD_CHANCE = builder.comment("Chance that burnt wood becomes charred wood instead of disappearing").define("fire_chars_wood", 0.6, 0, 1);
             MOSS_BURNING = builder.comment("Flint and steel burns the moss off mossy blocks").define("moss_burning", true);
             ASH_SPAWN_CHANCE = builder.comment("Chance for a pile of ash to be left when fire burns a block that has no charred variant")
                     .define("ash_spawn", 0.3, 0, 1);
@@ -404,7 +404,7 @@ public class CommonConfigs {
         builder.pop();
 
         builder.push("lightning_growths");
-        VITRIFIED_LIGHTNING = builder.define("vitrified_lightning", true);
+        VITRIFIED_LIGHTNING = builder.comment("Lightning turns the sand it strikes into vitrified sand and fulgurite, and cracks bricks").define("vitrified_lightning", true);
         builder.pop();
 
         builder.push("water_erosion");

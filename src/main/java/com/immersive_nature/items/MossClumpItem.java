@@ -1,6 +1,6 @@
 package com.immersive_nature.items;
 
-import com.immersive_nature.blocks.mossy.Mossable;
+import com.immersive_nature.blocks.stone.Moss;
 import com.immersive_nature.configs.CommonConfigs;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
@@ -29,7 +29,7 @@ public class MossClumpItem extends BlockItem {
             Level level = context.getLevel();
             BlockPos pos = context.getClickedPos();
             BlockState state = level.getBlockState(pos);
-            BlockState newBlock = Mossable.getMossyBlock(state);
+            BlockState newBlock = Moss.mossy(state);
             if (newBlock != state) {
                 ItemStack stack = context.getItemInHand();
                 Player player = context.getPlayer(); // null when a machine of another mod uses the clump

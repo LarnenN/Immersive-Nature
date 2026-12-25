@@ -28,7 +28,7 @@ public class FrostItem extends BlockItem {
         BlockPos pos = context.getClickedPos();
         BlockState state = level.getBlockState(pos);
 
-        var frosty = Frosty.getFrosty(state.getBlock());
+        var frosty = Frosty.CLEAN_AND_FROSTY.next(state);
         if (frosty.isPresent()) {
             Player player = context.getPlayer();
             level.playSound(player, pos, SoundEvents.POWDER_SNOW_BREAK, SoundSource.BLOCKS, 1.0f, 1.0f);
@@ -37,7 +37,7 @@ public class FrostItem extends BlockItem {
                 if (!player.getAbilities().instabuild) {
                     context.getItemInHand().shrink(1);
                 }
-                level.setBlockAndUpdate(pos, frosty.get().withPropertiesOf(state));
+                level.setBlockAndUpdate(pos, frosty.get());
             }
             return InteractionResult.SUCCESS;
         }

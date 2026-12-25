@@ -25,6 +25,6 @@ public abstract class EatBlockGoalMixin {
     @WrapOperation(method = "tick", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/world/level/Level;setBlock(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;I)Z"))
     private boolean immersiveNature$soilStays(Level level, BlockPos pos, BlockState dirt, int flags, Operation<Boolean> original) {
-        return original.call(level, pos, WeatheringHelper.getBareSoil(level.getBlockState(pos)).orElse(dirt), flags);
+        return original.call(level, pos, WeatheringHelper.SOILS.previous(level.getBlockState(pos)).orElse(dirt), flags);
     }
 }

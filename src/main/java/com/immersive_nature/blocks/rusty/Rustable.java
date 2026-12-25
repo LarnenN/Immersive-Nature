@@ -1,8 +1,12 @@
 package com.immersive_nature.blocks.rusty;
 
-import com.google.common.base.Suppliers;
-import com.google.common.collect.BiMap;
-import com.google.common.collect.ImmutableBiMap;
+import com.immersive_nature.util.BlockPairs;
+import org.jetbrains.annotations.Nullable;
+import net.minecraftforge.common.extensions.IForgeBlock;
+import net.minecraftforge.common.ToolActions;
+import net.minecraftforge.common.ToolAction;
+import net.minecraft.world.item.context.UseOnContext;
+import com.immersive_nature.reg.ModWaxables;
 import com.immersive_nature.configs.CommonConfigs;
 import com.immersive_nature.reg.ModBlocks;
 import com.immersive_nature.reg.ModTags;
@@ -18,11 +22,10 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.Optional;
-import java.util.function.Supplier;
 
-public interface Rustable extends ChangeOverTimeBlock<Rustable.RustLevel> {
-    Supplier<BiMap<Block, Block>> RUST_LEVEL_INCREASES = Suppliers.memoize(() -> ImmutableBiMap.<Block, Block>builder()
-
+public interface Rustable extends ChangeOverTimeBlock<Rustable.RustLevel>, IForgeBlock {
+    /** Iron and what it is a step rustier. */
+    BlockPairs RUST = new BlockPairs(pairs -> pairs
             .put(Blocks.IRON_DOOR, ModBlocks.EXPOSED_IRON_DOOR.get())
             .put(ModBlocks.EXPOSED_IRON_DOOR.get(), ModBlocks.WEATHERED_IRON_DOOR.get())
             .put(ModBlocks.WEATHERED_IRON_DOOR.get(), ModBlocks.RUSTED_IRON_DOOR.get())
@@ -32,7 +35,6 @@ public interface Rustable extends ChangeOverTimeBlock<Rustable.RustLevel> {
             .put(Blocks.IRON_BARS, ModBlocks.EXPOSED_IRON_BARS.get())
             .put(ModBlocks.EXPOSED_IRON_BARS.get(), ModBlocks.WEATHERED_IRON_BARS.get())
             .put(ModBlocks.WEATHERED_IRON_BARS.get(), ModBlocks.RUSTED_IRON_BARS.get())
-
             .put(ModBlocks.WAXED_IRON_DOOR.get(), ModBlocks.WAXED_EXPOSED_IRON_DOOR.get())
             .put(ModBlocks.WAXED_EXPOSED_IRON_DOOR.get(), ModBlocks.WAXED_WEATHERED_IRON_DOOR.get())
             .put(ModBlocks.WAXED_WEATHERED_IRON_DOOR.get(), ModBlocks.WAXED_RUSTED_IRON_DOOR.get())
@@ -41,27 +43,15 @@ public interface Rustable extends ChangeOverTimeBlock<Rustable.RustLevel> {
             .put(ModBlocks.WAXED_WEATHERED_IRON_TRAPDOOR.get(), ModBlocks.WAXED_RUSTED_IRON_TRAPDOOR.get())
             .put(ModBlocks.WAXED_IRON_BARS.get(), ModBlocks.WAXED_EXPOSED_IRON_BARS.get())
             .put(ModBlocks.WAXED_EXPOSED_IRON_BARS.get(), ModBlocks.WAXED_WEATHERED_IRON_BARS.get())
-            .put(ModBlocks.WAXED_WEATHERED_IRON_BARS.get(), ModBlocks.WAXED_RUSTED_IRON_BARS.get())
-
-            .build());
-
-    Supplier<BiMap<Block, Block>> RUST_LEVEL_DECREASES = Suppliers.memoize(() -> RUST_LEVEL_INCREASES.get().inverse());
-
-    static Optional<Block> getDecreasedRustBlock(Block block) {
-        return Optional.ofNullable(RUST_LEVEL_DECREASES.get().get(block));
-    }
+            .put(ModBlocks.WAXED_WEATHERED_IRON_BARS.get(), ModBlocks.WAXED_RUSTED_IRON_BARS.get()));
 
     default Optional<BlockState> getPrevious(BlockState state) {
-        return Rustable.getDecreasedRustBlock(state.getBlock()).map(block -> block.withPropertiesOf(state));
-    }
-
-    static Optional<Block> getIncreasedRustBlock(Block block) {
-        return Optional.ofNullable(RUST_LEVEL_INCREASES.get().get(block));
+        return RUST.previous(state);
     }
 
     @Override
     default Optional<BlockState> getNext(BlockState state) {
-        return Rustable.getIncreasedRustBlock(state.getBlock()).map(block -> block.withPropertiesOf(state));
+        return RUST.next(state);
     }
 
     default float getChanceModifier() {
@@ -167,6 +157,16 @@ public interface Rustable extends ChangeOverTimeBlock<Rustable.RustLevel> {
         if (canWeather && !com.immersive_nature.util.BuildingWeathering.slowed(level, pos, random)) {
             applyChangeOverTime(state, level, pos, random);
         }
+    }
+
+    /** What an axe makes of it, also for other mods that ask (machines): fresh rust and wax come off. */
+    @Nullable
+    @Override
+    default BlockState getToolModifiedState(BlockState state, UseOnContext context, ToolAction action, boolean simulate) {
+        if (action == ToolActions.AXE_SCRAPE && (this.getAge() == RustLevel.UNAFFECTED || this.getAge() == RustLevel.EXPOSED)) {
+            return this.getPrevious(state).orElse(null);
+        }
+        return action == ToolActions.AXE_WAX_OFF ? ModWaxables.getUnWaxed(state).orElse(null) : IForgeBlock.super.getToolModifiedState(state, context, action, simulate);
     }
 
     static BlockBehaviour.Properties setRandomTicking(BlockBehaviour.Properties properties, RustLevel rustLevel) {

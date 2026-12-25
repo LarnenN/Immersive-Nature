@@ -1,8 +1,6 @@
 package com.immersive_nature.blocks.snowy;
 
-import com.google.common.base.Suppliers;
-import com.google.common.collect.BiMap;
-import com.google.common.collect.ImmutableBiMap;
+import com.immersive_nature.util.BlockPairs;
 import com.immersive_nature.reg.ModBlocks;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
@@ -33,46 +31,31 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 
 import java.util.Optional;
-import java.util.function.Supplier;
 
 public interface Snowy {
 
-    Supplier<BiMap<Block, Block>> NORMAL_TO_SNOWY = Suppliers.memoize(() -> {
-        var builder = ImmutableBiMap.<Block, Block>builder()
-                .put(Blocks.STONE, ModBlocks.SNOWY_STONE.get())
-                .put(Blocks.STONE_STAIRS, ModBlocks.SNOWY_STONE_STAIRS.get())
-                .put(Blocks.STONE_SLAB, ModBlocks.SNOWY_STONE_SLAB.get())
-                .put(ModBlocks.STONE_WALL.get(), ModBlocks.SNOWY_STONE_WALL.get())
-                .put(Blocks.COBBLESTONE, ModBlocks.SNOWY_COBBLESTONE.get())
-                .put(Blocks.COBBLESTONE_STAIRS, ModBlocks.SNOWY_COBBLESTONE_STAIRS.get())
-                .put(Blocks.COBBLESTONE_SLAB, ModBlocks.SNOWY_COBBLESTONE_SLAB.get())
-                .put(Blocks.COBBLESTONE_WALL, ModBlocks.SNOWY_COBBLESTONE_WALL.get())
-                .put(Blocks.STONE_BRICKS, ModBlocks.SNOWY_STONE_BRICKS.get())
-                .put(Blocks.CHISELED_STONE_BRICKS, ModBlocks.SNOWY_CHISELED_STONE_BRICKS.get())
-                .put(Blocks.STONE_BRICK_STAIRS, ModBlocks.SNOWY_STONE_BRICK_STAIRS.get())
-                .put(Blocks.STONE_BRICK_SLAB, ModBlocks.SNOWY_STONE_BRICK_SLAB.get())
-                .put(Blocks.STONE_BRICK_WALL, ModBlocks.SNOWY_STONE_BRICK_WALL.get());
-        return builder.build();
-    });
-
-    //reverse map for reverse access in descending order
-    Supplier<BiMap<Block, Block>> SNOWY_TO_NORMAL = Suppliers.memoize(() -> NORMAL_TO_SNOWY.get().inverse());
-
+    /** Clean stone and what it is with snow on it. */
+    BlockPairs CLEAN_AND_SNOWY = new BlockPairs(pairs -> pairs
+            .put(Blocks.STONE, ModBlocks.SNOWY_STONE.get())
+            .put(Blocks.STONE_STAIRS, ModBlocks.SNOWY_STONE_STAIRS.get())
+            .put(Blocks.STONE_SLAB, ModBlocks.SNOWY_STONE_SLAB.get())
+            .put(ModBlocks.STONE_WALL.get(), ModBlocks.SNOWY_STONE_WALL.get())
+            .put(Blocks.COBBLESTONE, ModBlocks.SNOWY_COBBLESTONE.get())
+            .put(Blocks.COBBLESTONE_STAIRS, ModBlocks.SNOWY_COBBLESTONE_STAIRS.get())
+            .put(Blocks.COBBLESTONE_SLAB, ModBlocks.SNOWY_COBBLESTONE_SLAB.get())
+            .put(Blocks.COBBLESTONE_WALL, ModBlocks.SNOWY_COBBLESTONE_WALL.get())
+            .put(Blocks.STONE_BRICKS, ModBlocks.SNOWY_STONE_BRICKS.get())
+            .put(Blocks.CHISELED_STONE_BRICKS, ModBlocks.SNOWY_CHISELED_STONE_BRICKS.get())
+            .put(Blocks.STONE_BRICK_STAIRS, ModBlocks.SNOWY_STONE_BRICK_STAIRS.get())
+            .put(Blocks.STONE_BRICK_SLAB, ModBlocks.SNOWY_STONE_BRICK_SLAB.get())
+            .put(Blocks.STONE_BRICK_WALL, ModBlocks.SNOWY_STONE_BRICK_WALL.get()));
 
     static Optional<BlockState> getSnowy(BlockState state) {
-        return getSnowy(state.getBlock()).map(block -> block.withPropertiesOf(state));
+        return CLEAN_AND_SNOWY.next(state);
     }
 
     static Optional<BlockState> getUnSnowy(BlockState state) {
-        return getUnSnowy(state.getBlock()).map(block -> block.withPropertiesOf(state));
-    }
-
-    static Optional<Block> getUnSnowy(Block block) {
-        return Optional.ofNullable(SNOWY_TO_NORMAL.get().get(block));
-    }
-
-    static Optional<Block> getSnowy(Block block) {
-        return Optional.ofNullable(NORMAL_TO_SNOWY.get().get(block));
+        return CLEAN_AND_SNOWY.previous(state);
     }
 
     default boolean interactWithPlayer(BlockState state, Level level, BlockPos pos, Player player,

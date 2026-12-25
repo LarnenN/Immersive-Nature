@@ -5,7 +5,6 @@ import com.immersive_nature.reg.ModTags;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.FireBlock;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
@@ -22,18 +21,9 @@ import net.minecraft.world.level.block.state.BlockState;
 
 public class WeedsBlock extends CropBlock {
 
-    private static final int FIRE_SPREAD = 60;
-    private static final int FLAMMABILITY = 100;
-
     public WeedsBlock(Properties settings) {
         super(settings);
-        ((FireBlock) Blocks.FIRE).setFlammable(this, FIRE_SPREAD, FLAMMABILITY);
-    }
-    public int getFireSpreadSpeed(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
-        return FIRE_SPREAD;
-    }
-    public int getFlammability(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
-        return FLAMMABILITY;
+        ((FireBlock) Blocks.FIRE).setFlammable(this, 60, 100);
     }
 
     @Override

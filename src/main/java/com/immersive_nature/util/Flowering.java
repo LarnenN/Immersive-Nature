@@ -1,5 +1,9 @@
 package com.immersive_nature.util;
 
+import net.minecraft.util.RandomSource;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.core.Direction;
+import net.minecraft.core.BlockPos;
 import com.google.common.collect.BiMap;
 import com.immersive_nature.reg.ModItems;
 import com.immersive_nature.reg.ModParticles;
@@ -22,9 +26,9 @@ public enum Flowering {
 
     private final Supplier<Item> flowers;
     private final Supplier<? extends ParticleOptions> particle;
-    private final Supplier<BiMap<Block, Block>> floweringToPlain;
+    private final BlockPairs floweringToPlain;
 
-    Flowering(Supplier<Item> flowers, Supplier<? extends ParticleOptions> particle, Supplier<BiMap<Block, Block>> floweringToPlain) {
+    Flowering(Supplier<Item> flowers, Supplier<? extends ParticleOptions> particle, BlockPairs floweringToPlain) {
         this.flowers = flowers;
         this.particle = particle;
         this.floweringToPlain = floweringToPlain;
@@ -41,17 +45,26 @@ public enum Flowering {
 
     /** flowering block -> the same block without flowers */
     public BiMap<Block, Block> blocks() {
-        return floweringToPlain.get();
+        return floweringToPlain.map();
     }
 
     /** the block in flower, if these flowers can be put on it */
     public Optional<BlockState> flowering(BlockState plain) {
-        return Optional.ofNullable(blocks().inverse().get(plain.getBlock())).map(block -> block.withPropertiesOf(plain));
+        return floweringToPlain.previous(plain);
     }
 
     /** the block without its flowers, if it is a block in flower of these flowers */
     public Optional<BlockState> sheared(BlockState flowering) {
-        return Optional.ofNullable(blocks().get(flowering.getBlock())).map(block -> block.withPropertiesOf(flowering));
+        return floweringToPlain.next(flowering);
+    }
+
+    /** bone meal: the blocks around come into flower too, each with a chance of one half */
+    public void spread(ServerLevel level, RandomSource random, BlockPos pos) {
+        for (Direction direction : Direction.values()) {
+            if (random.nextFloat() <= 0.5f) continue;
+            BlockPos side = pos.relative(direction);
+            flowering(level.getBlockState(side)).ifPresent(flowers -> level.setBlockAndUpdate(side, flowers));
+        }
     }
 
     /** the flowers this block is in flower with, if any */

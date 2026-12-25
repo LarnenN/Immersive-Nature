@@ -1,8 +1,6 @@
 package com.immersive_nature.util;
 
 import com.google.common.base.Suppliers;
-import com.google.common.collect.BiMap;
-import com.google.common.collect.ImmutableBiMap;
 import com.google.common.collect.ImmutableMap;
 import com.mojang.datafixers.util.Pair;
 import com.immersive_nature.blocks.LeafPileBlock;
@@ -37,35 +35,23 @@ import java.util.function.Supplier;
 
 public class WeatheringHelper {
 
-    public static void addOptional(ImmutableBiMap.Builder<Block, Block> map,
-                                   String moddedId, String moddedId2) {
-        var o1 = BuiltInRegistries.BLOCK.getOptional(new ResourceLocation(moddedId));
-        var o2 = BuiltInRegistries.BLOCK.getOptional(new ResourceLocation(moddedId2));
-        if (o1.isPresent() && o2.isPresent()) {
-            map.put(o1.get(), o2.get());
-        }
-    }
-
-    public static final Supplier<BiMap<Block, Block>> FLOWERY_BLOCKS = Suppliers.memoize(() -> {
-        var builder = ImmutableBiMap.<Block, Block>builder()
+    public static final BlockPairs FLOWERY_BLOCKS = new BlockPairs(pairs -> {
+        pairs
                 .put(Blocks.FLOWERING_AZALEA, Blocks.AZALEA)
                 .put(Blocks.FLOWERING_AZALEA_LEAVES, Blocks.AZALEA_LEAVES)
                 .put(pileOf("minecraft", "flowering_azalea"), pileOf("minecraft", "azalea"));
-        addOptional(builder, "quark:flowering_azalea_hedge", "quark:azalea_hedge");
-        addOptional(builder, "quark:flowering_azalea_leaf_carpet", "quark:azalea_leaf_carpet");
-        return builder.build();
+        BlockPairs.addOptional(pairs, "quark:flowering_azalea_hedge", "quark:azalea_hedge");
+        BlockPairs.addOptional(pairs, "quark:flowering_azalea_leaf_carpet", "quark:azalea_leaf_carpet");
     });
 
 
     // Biomes O' Plenty's flowering oak: oak flowers make oak leaves, the oak leaf pile and the oak sapling flower
-    public static final Supplier<BiMap<Block, Block>> FLOWERY_OAK_BLOCKS = Suppliers.memoize(() -> {
-        var builder = ImmutableBiMap.<Block, Block>builder();
-        addOptional(builder, "biomesoplenty:flowering_oak_leaves", "minecraft:oak_leaves");
-        addOptional(builder, "biomesoplenty:flowering_oak_sapling", "minecraft:oak_sapling");
+    public static final BlockPairs FLOWERY_OAK_BLOCKS = new BlockPairs(pairs -> {
+        BlockPairs.addOptional(pairs, "biomesoplenty:flowering_oak_leaves", "minecraft:oak_leaves");
+        BlockPairs.addOptional(pairs, "biomesoplenty:flowering_oak_sapling", "minecraft:oak_sapling");
         LeafPileBlock floweringPile = pileOf("biomesoplenty", "flowering_oak");
         LeafPileBlock oakPile = pileOf("minecraft", "oak");
-        if (floweringPile != null && oakPile != null) builder.put(floweringPile, oakPile);
-        return builder.build();
+        if (floweringPile != null && oakPile != null) pairs.put(floweringPile, oakPile);
     });
 
     @Nullable
@@ -172,55 +158,14 @@ public class WeatheringHelper {
         return bark == null ? Optional.empty() : Optional.of(Pair.of(bark, result));
     }
 
-    public static final Supplier<Map<Block, Block>> SOIL_TO_GRASSY = Suppliers.memoize(() ->
-            ImmutableMap.<Block, Block>builder()
-                    .put(ModBlocks.SANDY_DIRT.get(), ModBlocks.GRASSY_SANDY_DIRT.get())
-                    .put(ModBlocks.EARTHEN_CLAY.get(), ModBlocks.GRASSY_EARTHEN_CLAY.get())
-                    .put(ModBlocks.SILT.get(), ModBlocks.GRASSY_SILT.get())
-                    .put(ModBlocks.PERMAFROST.get(), ModBlocks.GRASSY_PERMAFROST.get())
-                    .put(Blocks.ROOTED_DIRT, ModBlocks.ROOTED_GRASS_BLOCK.get())
-                    .put(Blocks.DIRT, Blocks.GRASS_BLOCK)
-                    .build());
-
-    static Optional<Block> getGrassySoil(Block block) {
-        return Optional.ofNullable(SOIL_TO_GRASSY.get().get(block));
-    }
-
-    public static Optional<BlockState> getGrassySoil(BlockState state) {
-        return getGrassySoil(state.getBlock()).map(block -> block.withPropertiesOf(state));
-    }
-
-    /** The bare soil that is left when the grass of a grassy soil is gone. */
-    public static Optional<BlockState> getBareSoil(BlockState grassy) {
-        return SOIL_TO_GRASSY.get().entrySet().stream().filter(soil -> soil.getValue() == grassy.getBlock()).findFirst()
-                .map(soil -> soil.getKey().withPropertiesOf(grassy));
-    }
-
-    public static final Supplier<BiMap<Block, Block>> RAW_TO_STRIPPED = Suppliers.memoize(() -> {
-        var builder = ImmutableBiMap.<Block, Block>builder()
-            .put(Blocks.OAK_LOG, Blocks.STRIPPED_OAK_LOG)
-            .put(Blocks.BIRCH_LOG, Blocks.STRIPPED_BIRCH_LOG)
-            .put(Blocks.JUNGLE_LOG, Blocks.STRIPPED_JUNGLE_LOG)
-            .put(Blocks.SPRUCE_LOG, Blocks.STRIPPED_SPRUCE_LOG)
-            .put(Blocks.ACACIA_LOG, Blocks.STRIPPED_ACACIA_LOG)
-            .put(Blocks.DARK_OAK_LOG, Blocks.STRIPPED_DARK_OAK_LOG)
-            .put(Blocks.MANGROVE_LOG, Blocks.STRIPPED_MANGROVE_LOG)
-            .put(Blocks.CHERRY_LOG, Blocks.STRIPPED_CHERRY_LOG)
-            .put(Blocks.BAMBOO_BLOCK, Blocks.STRIPPED_BAMBOO_BLOCK)
-            .put(Blocks.CRIMSON_STEM, Blocks.STRIPPED_CRIMSON_STEM)
-            .put(Blocks.WARPED_STEM, Blocks.STRIPPED_WARPED_STEM)
-            .put(Blocks.OAK_WOOD, Blocks.STRIPPED_OAK_WOOD)
-            .put(Blocks.BIRCH_WOOD, Blocks.STRIPPED_BIRCH_WOOD)
-            .put(Blocks.JUNGLE_WOOD, Blocks.STRIPPED_JUNGLE_WOOD)
-            .put(Blocks.SPRUCE_WOOD, Blocks.STRIPPED_SPRUCE_WOOD)
-            .put(Blocks.ACACIA_WOOD, Blocks.STRIPPED_ACACIA_WOOD)
-            .put(Blocks.DARK_OAK_WOOD, Blocks.STRIPPED_DARK_OAK_WOOD)
-            .put(Blocks.MANGROVE_WOOD, Blocks.STRIPPED_MANGROVE_WOOD)
-            .put(Blocks.CHERRY_WOOD, Blocks.STRIPPED_CHERRY_WOOD)
-            .put(Blocks.CRIMSON_HYPHAE, Blocks.STRIPPED_CRIMSON_HYPHAE)
-            .put(Blocks.WARPED_HYPHAE, Blocks.STRIPPED_WARPED_HYPHAE);
-        return builder.build();
-    });
+    /** Bare soils and what they are with grass on them. */
+    public static final BlockPairs SOILS = new BlockPairs(pairs -> pairs
+            .put(ModBlocks.SANDY_DIRT.get(), ModBlocks.GRASSY_SANDY_DIRT.get())
+            .put(ModBlocks.EARTHEN_CLAY.get(), ModBlocks.GRASSY_EARTHEN_CLAY.get())
+            .put(ModBlocks.SILT.get(), ModBlocks.GRASSY_SILT.get())
+            .put(ModBlocks.PERMAFROST.get(), ModBlocks.GRASSY_PERMAFROST.get())
+            .put(Blocks.ROOTED_DIRT, ModBlocks.ROOTED_GRASS_BLOCK.get())
+            .put(Blocks.DIRT, Blocks.GRASS_BLOCK));
 
     /**
      * optimized version of BlockPos.withinManhattanStream / BlockPos.expandOutwards that tries to limit level.getBlockState calls
@@ -276,24 +221,11 @@ public class WeatheringHelper {
 
     @Nullable
     public static BlockState getCharredState(BlockState state) {
-        Block charred = null;
-        if (state.is(BlockTags.WOODEN_FENCES)) {
-            charred = ModBlocks.CHARRED_FENCE.get();
-        } else if (state.is(BlockTags.FENCE_GATES)) {
-            charred = ModBlocks.CHARRED_FENCE_GATE.get();
-        } else if (state.is(BlockTags.WOODEN_SLABS)) {
-            charred = ModBlocks.CHARRED_SLAB.get();
-        } else if (state.is(BlockTags.WOODEN_STAIRS)) {
-            charred = ModBlocks.CHARRED_STAIRS.get();
-        } else if (state.is(BlockTags.PLANKS)) {
-            charred = ModBlocks.CHARRED_PLANKS.get();
-        } else if (state.is(BlockTags.LOGS_THAT_BURN)) {
-            charred = ModBlocks.CHARRED_LOG.get();
+        for (var wood : WOOD_TO_CHARRED.get().entrySet()) {
+            if (state.is(wood.getKey())) return wood.getValue().withPropertiesOf(state);
         }
-        if (charred == null) return null;
-        return charred.withPropertiesOf(state);
+        return null;
     }
-
 
     public static void growHangingRoots(ServerLevel level, RandomSource random, BlockPos pos) {
         Direction dir = Direction.values()[1 + random.nextInt(5)].getOpposite();

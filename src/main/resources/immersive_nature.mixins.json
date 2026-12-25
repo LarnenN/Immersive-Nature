@@ -17,7 +17,6 @@
     "block.BubbleColumnMixin",
     "block.IceBlockMixin",
     "block.MudBlockHitboxMixin",
-    "block.SelfRustableMixin",
     "block.WebMixin",
     "compat.biomesoplenty.BopLeafPileFeatureMixin",
     "compat.create.FluidDrainingBehaviourAccessor",

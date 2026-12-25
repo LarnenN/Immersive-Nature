@@ -1,9 +1,10 @@
 package com.immersive_nature.integrations;
 
+import com.immersive_nature.blocks.stone.Cracks;
+import com.immersive_nature.blocks.stone.Moss;
+import com.immersive_nature.blocks.stone.Stone;
 import com.immersive_nature.ImmersiveNature;
-import com.immersive_nature.blocks.cracked.Crackable;
 import com.immersive_nature.blocks.frosted.Frosty;
-import com.immersive_nature.blocks.mossy.Mossable;
 import com.immersive_nature.blocks.rusty.Rustable;
 import com.immersive_nature.blocks.sandy.Sandy;
 import com.immersive_nature.blocks.snowy.Snowy;
@@ -61,36 +62,35 @@ public class EmiIntegration implements EmiPlugin {
                 use(prefix + plain.getDescriptionId(), of(flowering), shears, true, kind.flowers(), plain);
             });
         }
-        Frosty.UNFROSTY_TO_FROSTY.get().forEach((plain, frosty) -> {
+        Frosty.CLEAN_AND_FROSTY.map().forEach((plain, frosty) -> {
             if (plain == Blocks.AIR) return; // frost itself
             use("/block_frosting/" + name(plain), of(frosty), flintAndSteel, true, plain);
             use("/block_frosting/" + name(frosty), of(plain), of(ModItems.FROST_ITEM.get()), false, frosty);
         });
         WeatheringHelper.WOOD_TO_CHARRED.get().forEach((wood, charred) ->
             use("/block_charring/" + wood.location().toString().replace(':', '/'), EmiIngredient.of(wood), of(ModItems.FIRE.get()), true, charred));
-        Crackable.CRACK_LEVEL_INCREASES.get().forEach((whole, cracked) -> {
-            if (cracked instanceof Crackable c)
-                use("/brick_cracking/" + name(whole), of(whole), pickaxes, true, cracked, c.getRepairItem(cracked.defaultBlockState()));
-            if (whole instanceof Crackable c)
-                use("/brick_repair/" + name(whole), of(cracked), either(c.getRepairItem(whole.defaultBlockState()), ModItems.MORTAR.get()), false, whole);
+        Cracks.CRACKED.map().forEach((whole, cracked) -> {
+            Item brick = Stone.brickOf(cracked);
+            use("/brick_cracking/" + name(whole), of(whole), pickaxes, true, cracked, brick);
+            use("/brick_repair/" + name(whole), of(cracked), either(brick, ModItems.MORTAR.get()), false, whole);
         });
         // an item of the addon Immersive Nature: Ethereal (deco), empty without it
         EmiStack goldenMoss = of(BuiltInRegistries.ITEM.get(new ResourceLocation("immersive_nature_ethereal", "enchanted_golden_moss_clump")));
-        Mossable.MOSS_LEVEL_INCREASES.get().forEach((clean, mossy) -> {
+        Moss.GROWN.map().forEach((clean, mossy) -> {
             use("/moss_shear/" + name(clean), of(mossy), shears, true, clean, ModItems.MOSS_CLUMP.get());
             use("/moss_burn/" + name(clean), of(mossy), flintAndSteel, true, clean);
             use("/mossing/" + name(clean), of(clean), mossClump, false, mossy);
             if (!goldenMoss.isEmpty()) use("/gold_mossing/" + name(clean), of(clean), goldenMoss, true, mossy);
         });
-        Sandy.NORMAL_TO_SANDY.get().forEach((clean, sandy) -> {
+        Sandy.CLEAN_AND_SANDY.map().forEach((clean, sandy) -> {
             use("/unsanding/" + name(clean), of(sandy), shovels, true, clean, ModBlocks.SAND_LAYER_BLOCK.get());
             use("/block_sanding/" + name(clean), of(clean), of(ModBlocks.SAND_LAYER_BLOCK.get()), false, sandy);
         });
-        Snowy.NORMAL_TO_SNOWY.get().forEach((clean, snowy) -> {
+        Snowy.CLEAN_AND_SNOWY.map().forEach((clean, snowy) -> {
             use("/unsnowing/" + name(clean), of(snowy), shovels, true, clean, Items.SNOWBALL);
             use("/block_snowing/" + name(clean), of(clean), of(Items.SNOWBALL), false, snowy);
         });
-        Rustable.RUST_LEVEL_INCREASES.get().forEach((iron, rustier) ->
+        Rustable.RUST.map().forEach((iron, rustier) ->
             use("/sponge_rusting/" + name(iron), of(iron), of(Items.WET_SPONGE), true, rustier));
         ModItems.BARK.forEach((wood, bark) -> {
             stripping(wood.log(), wood.strippedLog(), bark, axes);

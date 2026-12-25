@@ -33,6 +33,8 @@ import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 
+import java.util.function.Supplier;
+
 public class ImmersiveNatureClient {
 
     public static void init() {
@@ -54,71 +56,30 @@ public class ImmersiveNatureClient {
                 (net.minecraftforge.client.event.ClientPlayerNetworkEvent.LoggingOut event) -> com.immersive_nature.configs.ConfigFile.restoreLocal());
     }
 
-    private static void registerRenderType(Block block, RenderType type) {
-        ItemBlockRenderTypes.setRenderLayer(block, type);
-    }
-
+    /** Which blocks have holes (cutout, or cutoutMipped where they get smaller far away) and which can be seen through. */
     public static void setup() {
-
-        registerRenderType(ModBlocks.GRASSY_PERMAFROST.get(), RenderType.cutoutMipped());
-        registerRenderType(ModBlocks.GRASSY_SILT.get(), RenderType.cutoutMipped());
-        registerRenderType(ModBlocks.GRASSY_EARTHEN_CLAY.get(), RenderType.cutoutMipped());
-        registerRenderType(ModBlocks.GRASSY_SANDY_DIRT.get(), RenderType.cutoutMipped());
-        registerRenderType(ModBlocks.ROOTED_GRASS_BLOCK.get(), RenderType.cutoutMipped());
-
-        registerRenderType(ModBlocks.VITRIFIED_SAND.get(), RenderType.translucent());
-
-        registerRenderType(ModBlocks.EXPOSED_IRON_DOOR.get(), RenderType.cutout());
-        registerRenderType(ModBlocks.WEATHERED_IRON_DOOR.get(), RenderType.cutout());
-        registerRenderType(ModBlocks.RUSTED_IRON_DOOR.get(), RenderType.cutout());
-
-        registerRenderType(ModBlocks.EXPOSED_IRON_TRAPDOOR.get(), RenderType.cutout());
-        registerRenderType(ModBlocks.WEATHERED_IRON_TRAPDOOR.get(), RenderType.cutout());
-        registerRenderType(ModBlocks.RUSTED_IRON_TRAPDOOR.get(), RenderType.cutout());
-
-        registerRenderType(ModBlocks.EXPOSED_IRON_BARS.get(), RenderType.cutoutMipped());
-        registerRenderType(ModBlocks.WEATHERED_IRON_BARS.get(), RenderType.cutoutMipped());
-        registerRenderType(ModBlocks.RUSTED_IRON_BARS.get(), RenderType.cutoutMipped());
-
-        registerRenderType(ModBlocks.WAXED_IRON_DOOR.get(), RenderType.cutout());
-        registerRenderType(ModBlocks.WAXED_EXPOSED_IRON_DOOR.get(), RenderType.cutout());
-        registerRenderType(ModBlocks.WAXED_WEATHERED_IRON_DOOR.get(), RenderType.cutout());
-        registerRenderType(ModBlocks.WAXED_RUSTED_IRON_DOOR.get(), RenderType.cutout());
-
-        registerRenderType(ModBlocks.WAXED_IRON_TRAPDOOR.get(), RenderType.cutout());
-        registerRenderType(ModBlocks.WAXED_EXPOSED_IRON_TRAPDOOR.get(), RenderType.cutout());
-        registerRenderType(ModBlocks.WAXED_WEATHERED_IRON_TRAPDOOR.get(), RenderType.cutout());
-        registerRenderType(ModBlocks.WAXED_RUSTED_IRON_TRAPDOOR.get(), RenderType.cutout());
-
-        registerRenderType(ModBlocks.WAXED_IRON_BARS.get(), RenderType.cutoutMipped());
-        registerRenderType(ModBlocks.WAXED_EXPOSED_IRON_BARS.get(), RenderType.cutoutMipped());
-        registerRenderType(ModBlocks.WAXED_WEATHERED_IRON_BARS.get(), RenderType.cutoutMipped());
-        registerRenderType(ModBlocks.WAXED_RUSTED_IRON_BARS.get(), RenderType.cutoutMipped());
-
-        registerRenderType(ModBlocks.ICICLE.get(), RenderType.cutout());
-        registerRenderType(ModBlocks.FULGURITE.get(), RenderType.cutout());
-
-        ModBlocks.LEAF_PILES.values().forEach(b -> registerRenderType(b, RenderType.cutoutMipped()));
-        registerRenderType(ModBlocks.AZALEA_FLOWER_PILE.get(), RenderType.cutoutMipped());
-        registerRenderType(ModBlocks.OAK_FLOWER_PILE.get(), RenderType.cutoutMipped());
-
-        registerRenderType(ModBlocks.WEEDS.get(), RenderType.cutoutMipped());
-        registerRenderType(ModBlocks.IVY.get(), RenderType.cutoutMipped());
-
-        registerRenderType(ModBlocks.MOSS.get(), RenderType.cutoutMipped());
-        registerRenderType(ModBlocks.DUNE_GRASS.get(), RenderType.cutoutMipped());
-        registerRenderType(ModBlocks.SOOT.get(), RenderType.translucent());
-        registerRenderType(ModBlocks.FROST.get(), RenderType.translucent());
-        registerRenderType(ModBlocks.FROSTY_GLASS.get(), RenderType.translucent());
-        registerRenderType(ModBlocks.FROSTY_GLASS_PANE.get(), RenderType.translucent());
-        registerRenderType(ModBlocks.FROSTY_GRASS.get(), RenderType.cutoutMipped());
-        registerRenderType(ModBlocks.FROSTY_FERN.get(), RenderType.cutoutMipped());
-        registerRenderType(ModBlocks.THIN_ICE.get(), RenderType.translucent());
-        registerRenderType(ModBlocks.TINTED_GLASS_PANE.get(), RenderType.translucent());
-
-        registerRenderType(ModBlocks.HANGING_ROOTS_WALL.get(), RenderType.cutoutMipped());
+        drawn(RenderType.cutout(),
+                ModBlocks.EXPOSED_IRON_DOOR, ModBlocks.WEATHERED_IRON_DOOR, ModBlocks.RUSTED_IRON_DOOR, ModBlocks.EXPOSED_IRON_TRAPDOOR,
+                ModBlocks.WEATHERED_IRON_TRAPDOOR, ModBlocks.RUSTED_IRON_TRAPDOOR, ModBlocks.WAXED_IRON_DOOR,
+                ModBlocks.WAXED_EXPOSED_IRON_DOOR, ModBlocks.WAXED_WEATHERED_IRON_DOOR, ModBlocks.WAXED_RUSTED_IRON_DOOR,
+                ModBlocks.WAXED_IRON_TRAPDOOR, ModBlocks.WAXED_EXPOSED_IRON_TRAPDOOR, ModBlocks.WAXED_WEATHERED_IRON_TRAPDOOR,
+                ModBlocks.WAXED_RUSTED_IRON_TRAPDOOR, ModBlocks.ICICLE, ModBlocks.FULGURITE);
+        drawn(RenderType.cutoutMipped(),
+                ModBlocks.GRASSY_PERMAFROST, ModBlocks.GRASSY_SILT, ModBlocks.GRASSY_EARTHEN_CLAY, ModBlocks.GRASSY_SANDY_DIRT,
+                ModBlocks.ROOTED_GRASS_BLOCK, ModBlocks.EXPOSED_IRON_BARS, ModBlocks.WEATHERED_IRON_BARS, ModBlocks.RUSTED_IRON_BARS,
+                ModBlocks.WAXED_IRON_BARS, ModBlocks.WAXED_EXPOSED_IRON_BARS, ModBlocks.WAXED_WEATHERED_IRON_BARS,
+                ModBlocks.WAXED_RUSTED_IRON_BARS, ModBlocks.AZALEA_FLOWER_PILE, ModBlocks.OAK_FLOWER_PILE, ModBlocks.WEEDS, ModBlocks.IVY,
+                ModBlocks.MOSS, ModBlocks.DUNE_GRASS, ModBlocks.FROSTY_GRASS, ModBlocks.FROSTY_FERN, ModBlocks.HANGING_ROOTS_WALL);
+        drawn(RenderType.translucent(),
+                ModBlocks.VITRIFIED_SAND, ModBlocks.SOOT, ModBlocks.FROST, ModBlocks.FROSTY_GLASS, ModBlocks.FROSTY_GLASS_PANE,
+                ModBlocks.THIN_ICE, ModBlocks.TINTED_GLASS_PANE);
+        ModBlocks.LEAF_PILES.values().forEach(pile -> ItemBlockRenderTypes.setRenderLayer(pile, RenderType.cutoutMipped()));
     }
 
+    @SafeVarargs
+    private static void drawn(RenderType type, Supplier<? extends Block>... blocks) {
+        for (var block : blocks) ItemBlockRenderTypes.setRenderLayer(block.get(), type);
+    }
 
     private static void registerEntityRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(ModEntities.FALLING_ICICLE.get(), FallingNatureRenderer::new);

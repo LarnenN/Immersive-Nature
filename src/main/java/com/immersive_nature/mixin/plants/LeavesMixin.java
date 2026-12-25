@@ -51,16 +51,7 @@ public abstract class LeavesMixin extends Block implements BonemealableBlock {
     @Override
     public void performBonemeal(ServerLevel level, RandomSource random, BlockPos pos, BlockState state) {
         Flowering flowering = Flowering.of(state.getBlock());
-        if (flowering == null) return;
-        for (var direction : Direction.values()) {
-            if (random.nextFloat() > 0.5f) {
-                var targetPos = pos.relative(direction);
-                BlockState targetBlock = level.getBlockState(targetPos);
-                flowering.flowering(targetBlock).ifPresent(s ->
-                        level.setBlockAndUpdate(targetPos, s)
-                );
-            }
-        }
+        if (flowering != null) flowering.spread(level, random, pos);
     }
 }
 

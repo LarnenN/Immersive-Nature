@@ -1,8 +1,7 @@
 package com.immersive_nature.mixin.block;
 
+import com.immersive_nature.blocks.stone.*;
 import com.immersive_nature.blocks.ModPropaguleBlock;
-import com.immersive_nature.blocks.cracked.*;
-import com.immersive_nature.blocks.mossy.*;
 import com.immersive_nature.blocks.rusty.Rustable;
 import com.immersive_nature.blocks.rusty.RustableBarsBlock;
 import com.immersive_nature.blocks.rusty.RustableDoorBlock;
@@ -52,7 +51,7 @@ public abstract class BlocksMixin {
             )
     )
     private static Block polishedBlackstoneBricks(BlockBehaviour.Properties settings) {
-        return new CrackableBlock(Crackable.CrackLevel.UNCRACKED, () -> ModItems.BLACKSTONE_BRICK.get(), settings);
+        return new WeatheringStoneBlock(Stone.cracks(() -> ModItems.BLACKSTONE_BRICK.get()), settings);
     }
 
     @Redirect(method = "<clinit>",
@@ -69,7 +68,7 @@ public abstract class BlocksMixin {
             )
     )
     private static SlabBlock polishedBlackstoneBrickSlab(BlockBehaviour.Properties settings) {
-        return new CrackableSlabBlock(Crackable.CrackLevel.UNCRACKED, () -> ModItems.BLACKSTONE_BRICK.get(), settings);
+        return new WeatheringStoneSlabBlock(Stone.cracks(() -> ModItems.BLACKSTONE_BRICK.get()), settings);
     }
 
     @Redirect(
@@ -87,7 +86,7 @@ public abstract class BlocksMixin {
             )
     )
     private static StairBlock polishedBlackstoneBricksStairs(BlockState baseBlockState, BlockBehaviour.Properties settings) {
-        return new CrackableStairsBlock(Crackable.CrackLevel.UNCRACKED, () -> Blocks.POLISHED_BLACKSTONE_BRICKS, () -> ModItems.BLACKSTONE_BRICK.get(), settings);
+        return new WeatheringStoneStairsBlock(Stone.cracks(() -> ModItems.BLACKSTONE_BRICK.get()), () -> Blocks.POLISHED_BLACKSTONE_BRICKS, settings);
     }
 
     @Redirect(
@@ -105,7 +104,7 @@ public abstract class BlocksMixin {
             )
     )
     private static WallBlock polishedBlackstoneBrickWall(BlockBehaviour.Properties settings) {
-        return new CrackableWallBlock(Crackable.CrackLevel.UNCRACKED, () -> ModItems.BLACKSTONE_BRICK.get(), settings);
+        return new WeatheringStoneWallBlock(Stone.cracks(() -> ModItems.BLACKSTONE_BRICK.get()), settings);
     }
 
 
@@ -126,7 +125,7 @@ public abstract class BlocksMixin {
                     )
     )
     private static Block crackedPolishedBlackstoneBricks(BlockBehaviour.Properties settings) {
-        return new CrackedBlock(Crackable.CrackLevel.CRACKED, () -> ModItems.BLACKSTONE_BRICK.get(), settings);
+        return new StoneBlock(Stone.cracked(() -> ModItems.BLACKSTONE_BRICK.get()), settings);
     }
 
     @Redirect(
@@ -146,7 +145,7 @@ public abstract class BlocksMixin {
                     )
     )
     private static Block crackedStoneBricks(BlockBehaviour.Properties settings) {
-        return new CrackedBlock(Crackable.CrackLevel.CRACKED, () -> ModItems.STONE_BRICK.get(), settings);
+        return new StoneBlock(Stone.cracked(() -> ModItems.STONE_BRICK.get()), settings);
     }
 
     @Redirect(
@@ -166,7 +165,7 @@ public abstract class BlocksMixin {
                     )
     )
     private static Block crackedDeepslateBricks(BlockBehaviour.Properties settings) {
-        return new CrackedBlock(Crackable.CrackLevel.CRACKED, () -> ModItems.DEEPSLATE_BRICK.get(), settings);
+        return new StoneBlock(Stone.cracked(() -> ModItems.DEEPSLATE_BRICK.get()), settings);
     }
 
     @Redirect(
@@ -186,7 +185,7 @@ public abstract class BlocksMixin {
                     )
     )
     private static Block crackedDeepslateTiles(BlockBehaviour.Properties settings) {
-        return new CrackedBlock(Crackable.CrackLevel.CRACKED, () -> ModItems.DEEPSLATE_TILE.get(), settings);
+        return new StoneBlock(Stone.cracked(() -> ModItems.DEEPSLATE_TILE.get()), settings);
     }
 
 
@@ -205,7 +204,7 @@ public abstract class BlocksMixin {
             )
     )
     private static Block deepslateBricks(BlockBehaviour.Properties settings) {
-        return new CrackableBlock(Crackable.CrackLevel.UNCRACKED, () -> ModItems.DEEPSLATE_BRICK.get(), settings);
+        return new WeatheringStoneBlock(Stone.cracks(() -> ModItems.DEEPSLATE_BRICK.get()), settings);
     }
 
     @Redirect(
@@ -223,7 +222,7 @@ public abstract class BlocksMixin {
             )
     )
     private static SlabBlock deepslateBrickSlab(BlockBehaviour.Properties settings) {
-        return new CrackableSlabBlock(Crackable.CrackLevel.UNCRACKED, () -> ModItems.DEEPSLATE_BRICK.get(), settings);
+        return new WeatheringStoneSlabBlock(Stone.cracks(() -> ModItems.DEEPSLATE_BRICK.get()), settings);
     }
 
     @Redirect(
@@ -242,7 +241,7 @@ public abstract class BlocksMixin {
                     )
     )
     private static StairBlock deepslateBrickStairs(BlockState baseBlockState, BlockBehaviour.Properties settings) {
-        return new CrackableStairsBlock(Crackable.CrackLevel.UNCRACKED, () -> Blocks.DEEPSLATE_BRICKS, () -> ModItems.DEEPSLATE_BRICK.get(), settings);
+        return new WeatheringStoneStairsBlock(Stone.cracks(() -> ModItems.DEEPSLATE_BRICK.get()), () -> Blocks.DEEPSLATE_BRICKS, settings);
     }
 
     @Redirect(
@@ -260,7 +259,7 @@ public abstract class BlocksMixin {
             )
     )
     private static WallBlock deepslateBrickWall(BlockBehaviour.Properties settings) {
-        return new CrackableWallBlock(Crackable.CrackLevel.UNCRACKED, () -> ModItems.DEEPSLATE_BRICK.get(), settings);
+        return new WeatheringStoneWallBlock(Stone.cracks(() -> ModItems.DEEPSLATE_BRICK.get()), settings);
     }
 
     @Redirect(
@@ -278,7 +277,7 @@ public abstract class BlocksMixin {
             )
     )
     private static Block deepslateTiles(BlockBehaviour.Properties settings) {
-        return new CrackableBlock(Crackable.CrackLevel.UNCRACKED, () -> ModItems.DEEPSLATE_TILE.get(), settings);
+        return new WeatheringStoneBlock(Stone.cracks(() -> ModItems.DEEPSLATE_TILE.get()), settings);
     }
 
     @Redirect(
@@ -296,7 +295,7 @@ public abstract class BlocksMixin {
             )
     )
     private static SlabBlock deepslateTileSlab(BlockBehaviour.Properties settings) {
-        return new CrackableSlabBlock(Crackable.CrackLevel.UNCRACKED, () -> ModItems.DEEPSLATE_TILE.get(), settings);
+        return new WeatheringStoneSlabBlock(Stone.cracks(() -> ModItems.DEEPSLATE_TILE.get()), settings);
     }
 
     @Redirect(
@@ -314,7 +313,7 @@ public abstract class BlocksMixin {
             )
     )
     private static StairBlock deepslateTileStairs(BlockState baseBlockState, BlockBehaviour.Properties settings) {
-        return new CrackableStairsBlock(Crackable.CrackLevel.UNCRACKED, () -> Blocks.DEEPSLATE_TILES, () -> ModItems.DEEPSLATE_TILE.get(), settings);
+        return new WeatheringStoneStairsBlock(Stone.cracks(() -> ModItems.DEEPSLATE_TILE.get()), () -> Blocks.DEEPSLATE_TILES, settings);
     }
 
     @Redirect(
@@ -332,7 +331,7 @@ public abstract class BlocksMixin {
             )
     )
     private static WallBlock deepslateTileWall(BlockBehaviour.Properties settings) {
-        return new CrackableWallBlock(Crackable.CrackLevel.UNCRACKED, () -> ModItems.DEEPSLATE_TILE.get(), settings);
+        return new WeatheringStoneWallBlock(Stone.cracks(() -> ModItems.DEEPSLATE_TILE.get()), settings);
     }
 
     @Redirect
@@ -351,7 +350,7 @@ public abstract class BlocksMixin {
                     )
             )
     private static Block netherBricks(BlockBehaviour.Properties settings) {
-        return new CrackableBlock(Crackable.CrackLevel.UNCRACKED, () -> Items.NETHER_BRICK, settings);
+        return new WeatheringStoneBlock(Stone.cracks(() -> Items.NETHER_BRICK), settings);
     }
 
     @Redirect(
@@ -369,7 +368,7 @@ public abstract class BlocksMixin {
             )
     )
     private static SlabBlock netherBrickSlab(BlockBehaviour.Properties settings) {
-        return new CrackableSlabBlock(Crackable.CrackLevel.UNCRACKED, () -> Items.NETHER_BRICK, settings);
+        return new WeatheringStoneSlabBlock(Stone.cracks(() -> Items.NETHER_BRICK), settings);
     }
 
     @Redirect(
@@ -389,7 +388,7 @@ public abstract class BlocksMixin {
                     )
     )
     private static StairBlock netherBrickStairs(BlockState baseBlockState, BlockBehaviour.Properties settings) {
-        return new CrackableStairsBlock(Crackable.CrackLevel.UNCRACKED, () -> Blocks.NETHER_BRICKS, () -> Items.NETHER_BRICK, settings);
+        return new WeatheringStoneStairsBlock(Stone.cracks(() -> Items.NETHER_BRICK), () -> Blocks.NETHER_BRICKS, settings);
     }
 
     @Redirect(
@@ -407,7 +406,7 @@ public abstract class BlocksMixin {
             )
     )
     private static WallBlock netherBrickWall(BlockBehaviour.Properties settings) {
-        return new CrackableWallBlock(Crackable.CrackLevel.UNCRACKED, () -> Items.NETHER_BRICK, settings);
+        return new WeatheringStoneWallBlock(Stone.cracks(() -> Items.NETHER_BRICK), settings);
     }
 
 
@@ -427,7 +426,7 @@ public abstract class BlocksMixin {
                     )
     )
     private static Block crackedNetherBricks(BlockBehaviour.Properties settings) {
-        return new CrackedBlock(Crackable.CrackLevel.CRACKED, () -> Items.NETHER_BRICK, settings);
+        return new StoneBlock(Stone.cracked(() -> Items.NETHER_BRICK), settings);
     }
 
 
@@ -446,7 +445,7 @@ public abstract class BlocksMixin {
             )
     )
     private static Block bricks(BlockBehaviour.Properties settings) {
-        return new CrackableMossableBlock(Mossable.MossLevel.UNAFFECTED, Crackable.CrackLevel.UNCRACKED, () -> Items.BRICK, settings);
+        return new WeatheringStoneBlock(Stone.mossAndCracks(() -> Items.BRICK), settings);
     }
 
     @Redirect(
@@ -464,7 +463,7 @@ public abstract class BlocksMixin {
             )
     )
     private static SlabBlock brickSlab(BlockBehaviour.Properties settings) {
-        return new CrackableMossableSlabBlock(Mossable.MossLevel.UNAFFECTED, Crackable.CrackLevel.UNCRACKED, () -> Items.BRICK, settings);
+        return new WeatheringStoneSlabBlock(Stone.mossAndCracks(() -> Items.BRICK), settings);
     }
 
     @Redirect(
@@ -482,7 +481,7 @@ public abstract class BlocksMixin {
             )
     )
     private static StairBlock brickStairs(BlockState baseBlockState, BlockBehaviour.Properties settings) {
-        return new CrackableMossableStairsBlock(Mossable.MossLevel.UNAFFECTED, Crackable.CrackLevel.UNCRACKED, () -> Items.BRICK, () -> Blocks.BRICKS, settings);
+        return new WeatheringStoneStairsBlock(Stone.mossAndCracks(() -> Items.BRICK), () -> Blocks.BRICKS, settings);
     }
 
     @Redirect(
@@ -500,7 +499,7 @@ public abstract class BlocksMixin {
             )
     )
     private static WallBlock brickWall(BlockBehaviour.Properties settings) {
-        return new CrackableMossableWallBlock(Mossable.MossLevel.UNAFFECTED, Crackable.CrackLevel.UNCRACKED, () -> Items.BRICK, settings);
+        return new WeatheringStoneWallBlock(Stone.mossAndCracks(() -> Items.BRICK), settings);
     }
 
 
@@ -519,7 +518,7 @@ public abstract class BlocksMixin {
             )
     )
     private static Block stoneBricks(BlockBehaviour.Properties settings) {
-        return new CrackableMossableBlock(Mossable.MossLevel.UNAFFECTED, Crackable.CrackLevel.UNCRACKED, () -> ModItems.STONE_BRICK.get(), settings);
+        return new WeatheringStoneBlock(Stone.mossAndCracks(() -> ModItems.STONE_BRICK.get()), settings);
     }
 
     @Redirect(
@@ -537,7 +536,7 @@ public abstract class BlocksMixin {
             )
     )
     private static SlabBlock stoneBrickSlab(BlockBehaviour.Properties settings) {
-        return new CrackableMossableSlabBlock(Mossable.MossLevel.UNAFFECTED, Crackable.CrackLevel.UNCRACKED, () -> ModItems.STONE_BRICK.get(), settings);
+        return new WeatheringStoneSlabBlock(Stone.mossAndCracks(() -> ModItems.STONE_BRICK.get()), settings);
     }
 
     @Redirect(
@@ -555,7 +554,7 @@ public abstract class BlocksMixin {
             )
     )
     private static StairBlock stoneBricksStairs(BlockState baseBlockState, BlockBehaviour.Properties settings) {
-        return new CrackableMossableStairsBlock(Mossable.MossLevel.UNAFFECTED, Crackable.CrackLevel.UNCRACKED, () -> ModItems.STONE_BRICK.get(), () -> Blocks.STONE_BRICKS, settings);
+        return new WeatheringStoneStairsBlock(Stone.mossAndCracks(() -> ModItems.STONE_BRICK.get()), () -> Blocks.STONE_BRICKS, settings);
     }
 
     @Redirect(
@@ -573,7 +572,7 @@ public abstract class BlocksMixin {
             )
     )
     private static WallBlock stoneBrickWall(BlockBehaviour.Properties settings) {
-        return new CrackableMossableWallBlock(Mossable.MossLevel.UNAFFECTED, Crackable.CrackLevel.UNCRACKED, () -> ModItems.STONE_BRICK.get(), settings);
+        return new WeatheringStoneWallBlock(Stone.mossAndCracks(() -> ModItems.STONE_BRICK.get()), settings);
     }
 
     @Redirect(
@@ -591,7 +590,7 @@ public abstract class BlocksMixin {
             )
     )
     private static Block cobblestone(BlockBehaviour.Properties settings) {
-        return new MossableBlock(Mossable.MossLevel.UNAFFECTED, settings);
+        return new WeatheringStoneBlock(Stone.GROWS_MOSS, settings);
     }
 
     @Redirect(
@@ -609,7 +608,7 @@ public abstract class BlocksMixin {
             )
     )
     private static Block chiseled_stone_bricks(BlockBehaviour.Properties settings) {
-        return new MossableBlock(Mossable.MossLevel.UNAFFECTED, settings);
+        return new WeatheringStoneBlock(Stone.GROWS_MOSS, settings);
     }
 
     @Redirect(
@@ -627,7 +626,7 @@ public abstract class BlocksMixin {
             )
     )
     private static SlabBlock cobblestoneSlab(BlockBehaviour.Properties settings) {
-        return new MossableSlabBlock(Mossable.MossLevel.UNAFFECTED, settings);
+        return new WeatheringStoneSlabBlock(Stone.GROWS_MOSS, settings);
     }
 
     @Redirect(
@@ -645,7 +644,7 @@ public abstract class BlocksMixin {
             )
     )
     private static StairBlock cobblestoneStairs(BlockState baseBlockState, BlockBehaviour.Properties settings) {
-        return new MossableStairsBlock(Mossable.MossLevel.UNAFFECTED, () -> Blocks.COBBLESTONE, settings);
+        return new WeatheringStoneStairsBlock(Stone.GROWS_MOSS, () -> Blocks.COBBLESTONE, settings);
     }
 
     @Redirect(
@@ -663,7 +662,7 @@ public abstract class BlocksMixin {
             )
     )
     private static WallBlock cobblestoneWall(BlockBehaviour.Properties settings) {
-        return new MossableWallBlock(Mossable.MossLevel.UNAFFECTED, settings);
+        return new WeatheringStoneWallBlock(Stone.GROWS_MOSS, settings);
     }
 
     @Redirect(
@@ -681,7 +680,7 @@ public abstract class BlocksMixin {
             )
     )
     private static Block mossyStoneBricks(BlockBehaviour.Properties settings) {
-        return new MossyBlock(Mossable.MossLevel.MOSSY, settings);
+        return new StoneBlock(Stone.MOSSY, settings);
     }
 
     @Redirect(
@@ -699,7 +698,7 @@ public abstract class BlocksMixin {
             )
     )
     private static SlabBlock mossyStoneBrickSlab(BlockBehaviour.Properties settings) {
-        return new MossySlabBlock(Mossable.MossLevel.MOSSY, settings);
+        return new StoneSlabBlock(Stone.MOSSY, settings);
     }
 
     @Redirect(
@@ -717,7 +716,7 @@ public abstract class BlocksMixin {
             )
     )
     private static StairBlock mossyStoneBrickStairs(BlockState baseBlockState, BlockBehaviour.Properties settings) {
-        return new MossyStairsBlock(Mossable.MossLevel.MOSSY, () -> Blocks.MOSSY_STONE_BRICKS, settings);
+        return new StoneStairsBlock(Stone.MOSSY, () -> Blocks.MOSSY_STONE_BRICKS, settings);
     }
 
     @Redirect(
@@ -735,7 +734,7 @@ public abstract class BlocksMixin {
             )
     )
     private static WallBlock mossyStoneBrickWall(BlockBehaviour.Properties settings) {
-        return new MossyWallBlock(Mossable.MossLevel.MOSSY, settings);
+        return new StoneWallBlock(Stone.MOSSY, settings);
     }
 
 
@@ -754,7 +753,7 @@ public abstract class BlocksMixin {
             )
     )
     private static Block mossyCobblestone(BlockBehaviour.Properties settings) {
-        return new MossyBlock(Mossable.MossLevel.MOSSY, settings);
+        return new StoneBlock(Stone.MOSSY, settings);
     }
 
     @Redirect(
@@ -772,7 +771,7 @@ public abstract class BlocksMixin {
             )
     )
     private static SlabBlock mossyCobblestoneSlab(BlockBehaviour.Properties settings) {
-        return new MossySlabBlock(Mossable.MossLevel.MOSSY, settings);
+        return new StoneSlabBlock(Stone.MOSSY, settings);
     }
 
     @Redirect(
@@ -790,7 +789,7 @@ public abstract class BlocksMixin {
             )
     )
     private static StairBlock mossyCobblestoneStairs(BlockState baseBlockState, BlockBehaviour.Properties settings) {
-        return new MossyStairsBlock(Mossable.MossLevel.MOSSY, () -> Blocks.MOSSY_COBBLESTONE, settings);
+        return new StoneStairsBlock(Stone.MOSSY, () -> Blocks.MOSSY_COBBLESTONE, settings);
     }
 
     @Redirect(
@@ -808,7 +807,7 @@ public abstract class BlocksMixin {
             )
     )
     private static WallBlock mossyCobblestoneWall(BlockBehaviour.Properties settings) {
-        return new MossyWallBlock(Mossable.MossLevel.MOSSY, settings);
+        return new StoneWallBlock(Stone.MOSSY, settings);
     }
 
 
@@ -883,7 +882,7 @@ public abstract class BlocksMixin {
             )
     )
     private static Block prismarineBricks(BlockBehaviour.Properties settings) {
-        return new CrackableBlock(Crackable.CrackLevel.UNCRACKED, () -> ModItems.PRISMARINE_BRICK.get(), settings);
+        return new WeatheringStoneBlock(Stone.cracks(() -> ModItems.PRISMARINE_BRICK.get()), settings);
     }
 
     @Redirect(
@@ -901,7 +900,7 @@ public abstract class BlocksMixin {
             )
     )
     private static SlabBlock prismarineBrickSlab(BlockBehaviour.Properties settings) {
-        return new CrackableSlabBlock(Crackable.CrackLevel.UNCRACKED, () -> ModItems.PRISMARINE_BRICK.get(), settings);
+        return new WeatheringStoneSlabBlock(Stone.cracks(() -> ModItems.PRISMARINE_BRICK.get()), settings);
     }
 
     @Shadow
@@ -923,7 +922,7 @@ public abstract class BlocksMixin {
             )
     )
     private static StairBlock prismarineBricksStairs(BlockState baseBlockState, BlockBehaviour.Properties settings) {
-        return new CrackableStairsBlock(Crackable.CrackLevel.UNCRACKED, () -> PRISMARINE_BRICKS, () -> ModItems.PRISMARINE_BRICK.get(), settings);
+        return new WeatheringStoneStairsBlock(Stone.cracks(() -> ModItems.PRISMARINE_BRICK.get()), () -> PRISMARINE_BRICKS, settings);
     }
 
 
@@ -942,7 +941,7 @@ public abstract class BlocksMixin {
             )
     )
     private static Block endStoneBricks(BlockBehaviour.Properties settings) {
-        return new CrackableBlock(Crackable.CrackLevel.UNCRACKED, () -> ModItems.END_STONE_BRICK.get(), settings);
+        return new WeatheringStoneBlock(Stone.cracks(() -> ModItems.END_STONE_BRICK.get()), settings);
     }
 
     @Redirect(
@@ -960,7 +959,7 @@ public abstract class BlocksMixin {
             )
     )
     private static SlabBlock endStoneBrickSlab(BlockBehaviour.Properties settings) {
-        return new CrackableSlabBlock(Crackable.CrackLevel.UNCRACKED, () -> ModItems.END_STONE_BRICK.get(), settings);
+        return new WeatheringStoneSlabBlock(Stone.cracks(() -> ModItems.END_STONE_BRICK.get()), settings);
     }
 
     @Shadow
@@ -982,7 +981,7 @@ public abstract class BlocksMixin {
             )
     )
     private static StairBlock endStoneBricksStairs(BlockState baseBlockState, BlockBehaviour.Properties settings) {
-        return new CrackableStairsBlock(Crackable.CrackLevel.UNCRACKED, () -> END_STONE_BRICKS, () -> ModItems.END_STONE_BRICK.get(), settings);
+        return new WeatheringStoneStairsBlock(Stone.cracks(() -> ModItems.END_STONE_BRICK.get()), () -> END_STONE_BRICKS, settings);
     }
 
     @Redirect(
@@ -1000,7 +999,7 @@ public abstract class BlocksMixin {
             )
     )
     private static WallBlock endStoneBrickWall(BlockBehaviour.Properties settings) {
-        return new CrackableWallBlock(Crackable.CrackLevel.UNCRACKED, () -> ModItems.END_STONE_BRICK.get(), settings);
+        return new WeatheringStoneWallBlock(Stone.cracks(() -> ModItems.END_STONE_BRICK.get()), settings);
     }
 
     @Redirect(
@@ -1018,7 +1017,7 @@ public abstract class BlocksMixin {
             )
     )
     private static Block stone(BlockBehaviour.Properties settings) {
-        return new MossableBlock(Mossable.MossLevel.UNAFFECTED, settings);
+        return new WeatheringStoneBlock(Stone.GROWS_MOSS, settings);
     }
 
     @Redirect(
@@ -1036,7 +1035,7 @@ public abstract class BlocksMixin {
             )
     )
     private static SlabBlock stoneSlab(BlockBehaviour.Properties settings) {
-        return new MossableSlabBlock(Mossable.MossLevel.UNAFFECTED, settings);
+        return new WeatheringStoneSlabBlock(Stone.GROWS_MOSS, settings);
     }
 
     @Redirect(
@@ -1054,7 +1053,7 @@ public abstract class BlocksMixin {
             )
     )
     private static StairBlock stoneStairs(BlockState baseBlockState, BlockBehaviour.Properties settings) {
-        return new MossableStairsBlock(Mossable.MossLevel.UNAFFECTED, () -> Blocks.STONE, settings);
+        return new WeatheringStoneStairsBlock(Stone.GROWS_MOSS, () -> Blocks.STONE, settings);
     }
 
 }

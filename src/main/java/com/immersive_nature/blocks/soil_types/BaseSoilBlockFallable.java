@@ -18,7 +18,7 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
 
 public class BaseSoilBlockFallable extends FallingBlock implements BonemealableBlock {
 
-    public static final BooleanProperty SNOWY;
+    public static final BooleanProperty SNOWY = BlockStateProperties.SNOWY;
 
     public BaseSoilBlockFallable(Properties properties) {
         super(properties);
@@ -66,9 +66,5 @@ public class BaseSoilBlockFallable extends FallingBlock implements BonemealableB
 
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(SNOWY);
-    }
-
-    static {
-        SNOWY = BlockStateProperties.SNOWY;
     }
 }

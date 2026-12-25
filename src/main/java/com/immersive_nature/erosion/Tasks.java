@@ -10,12 +10,12 @@ import java.util.Arrays;
 import java.util.List;
 
 
+import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
@@ -50,15 +50,10 @@ public class Tasks {
   private static final int SOURCE = 0;
   // 1-7: the distance from a water source or falling water block.
   private static final int FLOW7 = 7;
-  // 8-15: falling water. This level is equal to the falling water above, and if it's non-falling,
-  // equal to 8 plus the level of the non-falling water above it.
-  private static final int FALLING7 = 15;
 
   // Primary run function
   public static final Tasks INSTANCE = new Tasks();
 
-  // With Flowing Fluids water is finite: never delete it, move it instead.
-  private static final boolean FLOWING_FLUIDS = true; // the fluids part (Flowing Fluids) is built in
 
   public void run(Level world, BlockState state, BlockPos pos, RandomSource rand) {
     if (!com.immersive_nature.configs.CommonConfigs.WATER_EROSION.get()) {
@@ -84,11 +79,9 @@ public class Tasks {
     // Immersive Nature: the flow direction is worked out once and reused while nothing has changed
     // (it reads the neighbouring blocks, and used to be computed up to three times per tick)
     Vec3[] flow = new Vec3[1];
-    if (FLOWING_FLUIDS) {
-      flow[0] = getFlowVelocity(world, pos, state);
-      if (flow[0].lengthSqr() < 1.0E-4) {
-        return;
-      }
+    flow[0] = getFlowVelocity(world, pos, state);
+    if (flow[0].lengthSqr() < 1.0E-4) {
+      return;
     }
 
     if (maybeFlowingWall(world, state, pos, rand, level, flow)) {
@@ -150,59 +143,12 @@ public class Tasks {
 
     Block decayBlock = ErodableBlocks.maybeDecay(rand, underBlock);
     if (decayBlock == Blocks.AIR) {
-      // Removing the block under the water block.
-      Integer underBlocklevel = level < FALLING7 ? level + 1 : FALLING7;
-
-      if (FLOWING_FLUIDS) {
-        // Finite water: the water drops into the eroded hole, nothing is created or destroyed.
-        if (state.getValue(LiquidBlock.LEVEL) == SOURCE) {
-          return false;
-        }
-        world.setBlockAndUpdate(underPos, state);
-        world.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
-        return true;
-      }
-      BlockState water = Blocks.WATER.defaultBlockState().setValue(LiquidBlock.LEVEL, underBlocklevel);
-      world.setBlockAndUpdate(underPos, water);
+      // Finite water: the water drops into the eroded hole, nothing is created or destroyed.
+      world.setBlockAndUpdate(underPos, state);
+      world.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
     } else {
       // Decay the block and do nothing else.
-      BlockState newState = decayBlock.defaultBlockState();
-      Boolean propertiesCopied = false;
-      if (isCobbleStone(underBlock) || isStoneBrick(underBlock) || isMossyStoneBrick(underBlock)) {
-        // NOTE: Not MossyCobbleStone, because it decays to air throwing an exception.
-        newState = copyProperties(underState, newState);
-        propertiesCopied = true;
-      }
-      world.setBlockAndUpdate(underPos, newState);
-      return true;
-    }
-    // Don't delete source blocks
-    if (state.getValue(LiquidBlock.LEVEL) == SOURCE) {
-      // Technically this should never happen.
-      return false;
-    }
-
-    // Delete the water block
-    world.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
-
-    // Delete upwards until there's no water, a water source is found, or three
-    // water blocks have been removed. The goal is to lower the water level
-    // naturally without having to reflow the entire stream/creek/river. and
-    // delete enough to fix water rapids, but not disrupt the flow of
-    // waterfalls which results in incorrect
-    Integer upDeleteCount = 0;
-    BlockPos posUp = pos.above();
-
-    while (isFluidBlock(getBlock(world, posUp))) {
-      upDeleteCount++;
-      if (upDeleteCount > 3) {
-        break;
-      }
-      if (com.immersive_nature.util.TickingChunk.state(world, posUp).getValue(LiquidBlock.LEVEL) == SOURCE) {
-        break;
-      }
-      world.setBlockAndUpdate(posUp, Blocks.AIR.defaultBlockState());
-      posUp = posUp.above();
+      world.setBlockAndUpdate(underPos, washedOut(underState, decayBlock));
     }
     return true;
   }
@@ -375,37 +321,27 @@ public class Tasks {
     return shortestDir;
   }
 
-  public enum msb {
-    NOT_SOURCE,
-    BELOW_SEA_LEVEL,
-    NOT_SURFACE_WATER,
-    ALREADY_FLOWING,
-    MAYBE_NOT_ERODE,
-    SUCCESS,
-    NOT_FOUND,
-  }
-
-  protected msb maybeSourceBreak(Level world, BlockState state, BlockPos pos, RandomSource rand, Integer level) {
+  protected void maybeSourceBreak(Level world, BlockState state, BlockPos pos, RandomSource rand, Integer level) {
     // Source blocks only.
     if (level != SOURCE) {
-      return msb.NOT_SOURCE;
+      return;
     }
 
     // Skip blocks less than sea level+, because there are a lot of them.
     if (pos.getY() < world.getSeaLevel()) {
-      return msb.BELOW_SEA_LEVEL;
+      return;
     }
 
     // Skip blocks without air above.
     Block upBlock = com.immersive_nature.util.TickingChunk.state(world, pos.above()).getBlock();
     if (!isAir(upBlock)) {
-      return msb.NOT_SURFACE_WATER;
+      return;
     }
 
     // Skip blocks already flowing
     Vec3 velocity = getFlowVelocity(world, pos, state);
     if (velocity.length() > 0) {
-      return msb.ALREADY_FLOWING;
+      return;
     }
 
     // Blocks near an erodable surface only.
@@ -432,7 +368,7 @@ public class Tasks {
       // Found a breakable block in the direction.
 
       if (!ErodableBlocks.maybeErode(rand, sideBlock)) {
-        return msb.MAYBE_NOT_ERODE;
+        return;
       }
 
       Integer dist = distanceToAirWaterInFlowPath(world, pos, dir, level);
@@ -461,9 +397,8 @@ public class Tasks {
 
       world.setBlockAndUpdate(sidePos, Blocks.AIR.defaultBlockState());
       // Only process the first erodable side found.
-      return msb.SUCCESS;
+      return;
     }
-    return msb.NOT_FOUND;
   }
 
   private boolean isAir(Block block) {
@@ -576,95 +511,38 @@ public class Tasks {
       return false;
     }
 
-    BlockState newState = decayBlock.defaultBlockState();
-    Boolean propertiesCopied = false;
-    if (isCobbleStone(underBlock) || isStoneBrick(underBlock) || isMossyStoneBrick(underBlock)) {
-      // NOTE: Not MossyCobbleStone, because it decays to air throwing an exception.
-      newState = copyProperties(underState, newState);
-      propertiesCopied = true;
-    }
-    world.setBlockAndUpdate(underPos, newState);
+    world.setBlockAndUpdate(underPos, washedOut(underState, decayBlock));
     return true;
   }
 
+  /** What a block becomes when it is washed out: it keeps its properties, a slab becomes a bottom one. */
+  private static BlockState washedOut(BlockState before, Block decayed) {
+    return before.getBlock() instanceof SlabBlock ? decayed.defaultBlockState() : decayed.withPropertiesOf(before);
+  }
+
   protected boolean isCobbleStone(Block block) {
-    return block == Blocks.COBBLESTONE || block == Blocks.COBBLESTONE_WALL || block == Blocks.COBBLESTONE_STAIRS
-        || block == Blocks.COBBLESTONE_WALL;
+    return block == Blocks.COBBLESTONE || block == Blocks.COBBLESTONE_WALL || block == Blocks.COBBLESTONE_STAIRS;
   }
 
   protected boolean isStoneBrick(Block block) {
-    return block == Blocks.STONE_BRICKS || block == Blocks.STONE_BRICK_WALL || block == Blocks.STONE_BRICK_STAIRS
-        || block == Blocks.STONE_BRICK_WALL;
-  }
-
-  protected boolean isMossyStoneBrick(Block block) {
-    return block == Blocks.MOSSY_STONE_BRICKS || block == Blocks.MOSSY_STONE_BRICK_WALL
-        || block == Blocks.MOSSY_STONE_BRICK_STAIRS
-        || block == Blocks.MOSSY_STONE_BRICK_WALL;
+    return block == Blocks.STONE_BRICKS || block == Blocks.STONE_BRICK_WALL || block == Blocks.STONE_BRICK_STAIRS;
   }
 
   // Cobblestone and Stone Bricks grow moss near water, check every block around.
   // Returns true when a change is made.
   protected boolean maybeAddMoss(Level world, BlockPos pos, RandomSource rand) {
-    List<Vec3i> listDirection = posEightAround;
-
-    // Randomize the list each run.
-    // Immersive Nature: the loop always stops on its first direction, so pick one at random
-    // (same odds as shuffling, without reordering the shared static list every tick)
-    Vec3i randomDir = listDirection.get(rand.nextInt(listDirection.size()));
-
-    {
-      Vec3i dir = randomDir;
-      BlockPos sidePos = pos.offset(dir);
-      BlockState sideState = com.immersive_nature.util.TickingChunk.state(world, sidePos);
-      Block sideBlock = sideState.getBlock();
-
-      if (!isCobbleStone(sideBlock) && !isStoneBrick(sideBlock)) {
-        // Stop the loop. Randomized, means 1:16 odds.
-        return false;
-      }
-
-      // Change to mossy, always happens with current config.
-      Block mossBlock = ErodableBlocks.maybeDecay(rand, sideBlock);
-
-      if (mossBlock == Blocks.AIR) {
-        return false; // Stop the loop
-      }
-
-      BlockState mossState = mossBlock.defaultBlockState();
-      mossState = copyProperties(sideState, mossState);
-      if (mossState == null) {
-        throw new NullPointerException("mossState cannot be null");
-      }
-
-      world.setBlockAndUpdate(sidePos, mossState);
-      return true; // Stop the loop
+    // one of the eight blocks around, at random
+    BlockPos sidePos = pos.offset(posEightAround.get(rand.nextInt(posEightAround.size())));
+    BlockState sideState = com.immersive_nature.util.TickingChunk.state(world, sidePos);
+    Block sideBlock = sideState.getBlock();
+    if (!isCobbleStone(sideBlock) && !isStoneBrick(sideBlock)) {
+      return false;
     }
-  }
-
-  @SuppressWarnings({ "unchecked", "rawtypes" })
-  public BlockState copyProperties(BlockState source, BlockState target) {
-    // Warning: This drops some type safety to copy all properties
-    for (Property<?> rawProperty : source.getProperties()) {
-      Property property = rawProperty; // Use raw type
-      if (property == null) {
-        throw new NullPointerException("property cannot be null");
-      }
-      if (target.hasProperty(property)) {
-        Comparable value = source.getValue(property);
-        if (value == null) {
-          throw new NullPointerException("value cannot be null");
-        }
-        target = target.setValue(property, value);
-      } else {
-        // Skip missing properties
-
-        // Immersive Weathering creates a new property named "weathering" on
-        // Cobblestone, but doesn't apply it to Mossy Cobblestone. Is this an oversight?
-        // See: https://github.com/13rac1/Minecraft-Water-Erosion/issues/32
-      }
+    Block mossBlock = ErodableBlocks.maybeDecay(rand, sideBlock);
+    if (mossBlock == Blocks.AIR) {
+      return false;
     }
-    return target;
+    world.setBlockAndUpdate(sidePos, mossBlock.withPropertiesOf(sideState));
+    return true;
   }
-
 }
