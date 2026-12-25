@@ -2,7 +2,9 @@
   "type": "minecraft:crafting_shapeless",
   "ingredients": [
     {
-      "item": "minecraft:water_bucket"
+      "type": "forge:partial_nbt",
+      "item": "minecraft:water_bucket",
+      "nbt": "{Damage:0}"
     },
     {
       "item": "minecraft:clay_ball"

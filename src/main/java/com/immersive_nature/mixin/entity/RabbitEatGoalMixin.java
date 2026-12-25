@@ -1,5 +1,9 @@
 package com.immersive_nature.mixin.entity;
 
+import net.minecraft.world.level.block.Block;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.immersive_nature.reg.ModTags;
 import com.immersive_nature.blocks.WeedsBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.PathfinderMob;
@@ -20,6 +24,13 @@ public abstract class RabbitEatGoalMixin extends MoveToBlockGoal {
 
     protected RabbitEatGoalMixin(PathfinderMob pathfinderMob, double v, int i) {
         super(pathfinderMob, v, i);
+    }
+
+    /** Rabbits also raid gardens on the farmlands of the mod. */
+    @WrapOperation(method = "isValidTarget", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/world/level/block/state/BlockState;is(Lnet/minecraft/world/level/block/Block;)Z"))
+    private boolean immersiveNature$allFarmland(BlockState state, Block farmland, Operation<Boolean> original) {
+        return original.call(state, farmland) || state.is(ModTags.FERTILE_BLOCKS);
     }
 
     @Inject(method = "isValidTarget", at = @At(

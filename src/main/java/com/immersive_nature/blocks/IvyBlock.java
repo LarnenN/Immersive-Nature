@@ -74,7 +74,7 @@ public class IvyBlock extends MultifaceBlock implements BonemealableBlock {
 
 	@Override
 	public boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state, boolean isClient) {
-		return state.getValue(AGE) < 0 || Stream.of(DIRECTIONS).anyMatch(direction -> this.isValidStateForPlacement(level, state, pos, direction.getOpposite()));
+		return Stream.of(DIRECTIONS).anyMatch(direction -> this.isValidStateForPlacement(level, state, pos, direction.getOpposite()));
 	}
 
 	@Override
@@ -84,54 +84,23 @@ public class IvyBlock extends MultifaceBlock implements BonemealableBlock {
 
 	@Override
 	public void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource r) {
-		int method = r.nextInt(3);
-		Random random = new Random(r.nextLong());
+		grow(state, level, pos, new Random(r.nextLong()));
+	}
 
-		if (method == 0) {
-			if (growPseudoAdjacent(level, random, pos, state)) {
-				return;
-			}
-		} else if (method == 1) {
-			if (growAdjacent(level, random, pos, state)) {
-				return;
-			}
-		} else {
-			if (growExternal(level, random, pos, state)) {
-				return;
-			}
-		}
-
-		int methodTwo = random.nextInt(3);
-
-		if (methodTwo == method) {
-			boolean side = random.nextBoolean();
-			methodTwo = method == 0 ? side ? 1 : 2 : method == 1 ? side ? 0 : 2 : side ? 0 : 1;
-		}
-
-		if (methodTwo == 0) {
-			if (growPseudoAdjacent(level, random, pos, state)) {
-				return;
-			}
-		} else if (methodTwo == 1) {
-			if (growAdjacent(level, random, pos, state)) {
-				return;
-			}
-		} else {
-			if (growExternal(level, random, pos, state)) {
+	/** The three ways to grow, in a random order, until one works. */
+	private void grow(BlockState state, ServerLevel level, BlockPos pos, Random random) {
+		List<Integer> ways = Lists.newArrayList(0, 1, 2);
+		Collections.shuffle(ways, random);
+		for (int way : ways) {
+			boolean grown = switch (way) {
+				case 0 -> growPseudoAdjacent(level, random, pos, state);
+				case 1 -> growAdjacent(level, random, pos, state);
+				default -> growExternal(level, random, pos, state);
+			};
+			if (grown) {
 				return;
 			}
 		}
-
-		int methodThree = method == 0 ? methodTwo == 1 ? 2 : 1 : method == 1 ? methodTwo == 0 ? 2 : 0 : methodTwo == 2 ? 0 : 2;
-
-		if (methodThree == 0) {
-			growPseudoAdjacent(level, random, pos, state);
-		} else if (methodThree == 1) {
-			growAdjacent(level, random, pos, state);
-		} else {
-			growExternal(level, random, pos, state);
-		}
-
 	}
 
 	public static boolean isIvyPos(BlockPos pos) {
@@ -142,54 +111,7 @@ public class IvyBlock extends MultifaceBlock implements BonemealableBlock {
 	@Override
 	public void performBonemeal(ServerLevel level, RandomSource r, BlockPos pos, BlockState state) {
 		level.setBlockAndUpdate(pos, state.getBlock().withPropertiesOf(state).setValue(AGE, 0));
-		Random random = new Random(r.nextLong());
-		int method = r.nextInt(3);
-
-			if (method == 0) {
-				if (growPseudoAdjacent(level, random, pos, state)) {
-					return;
-				}
-			} else if (method == 1) {
-				if (growAdjacent(level, random, pos, state)) {
-					return;
-				}
-			} else {
-				if (growExternal(level, random, pos, state)) {
-					return;
-				}
-			}
-
-			int methodTwo = random.nextInt(3);
-
-			if (methodTwo == method) {
-				boolean side = random.nextBoolean();
-				methodTwo = method == 0 ? side ? 1 : 2 : method == 1 ? side ? 0 : 2 : side ? 0 : 1;
-			}
-
-			if (methodTwo == 0) {
-				if (growPseudoAdjacent(level, random, pos, state)) {
-					return;
-				}
-			} else if (methodTwo == 1) {
-				if (growAdjacent(level, random, pos, state)) {
-					return;
-				}
-			} else {
-				if (growExternal(level, random, pos, state)) {
-					return;
-				}
-			}
-
-			int methodThree = method == 0 ? methodTwo == 1 ? 2 : 1 : method == 1 ? methodTwo == 0 ? 2 : 0 : methodTwo == 2 ? 0 : 2;
-
-			if (methodThree == 0) {
-				growPseudoAdjacent(level, random, pos, state);
-			} else if (methodThree == 1) {
-				growAdjacent(level, random, pos, state);
-			} else {
-				growExternal(level, random, pos, state);
-			}
-
+		grow(state, level, pos, new Random(r.nextLong()));
 	}
 
 	public List<Direction> getFacingDirections(BlockState state) {

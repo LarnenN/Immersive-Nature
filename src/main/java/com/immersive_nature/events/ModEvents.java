@@ -245,9 +245,9 @@ public class ModEvents {
             BlockState newBlock = Mossable.getUnaffectedMossBlock(state);
             if (newBlock != state) {
                 newBlock = Weatherable.setStable(newBlock);
+                level.playSound(player, pos, SoundEvents.FLINTANDSTEEL_USE, SoundSource.BLOCKS, 1.0f, 1.0f);
                 if (level.isClientSide) {
                     ParticleUtil.drift(level, pos, ParticleTypes.FLAME);
-                    level.playSound(player, pos, SoundEvents.FLINTANDSTEEL_USE, SoundSource.BLOCKS, 1.0f, 1.0f);
                 } else {
                     CriteriaTriggers.ITEM_USED_ON_BLOCK.trigger((ServerPlayer) player, pos, stack);
                     stack.hurtAndBreak(1, player, (l) -> l.broadcastBreakEvent(hand));
@@ -269,9 +269,9 @@ public class ModEvents {
 
             BlockState newBlock = Crackable.getCrackedBlock(state);
             if (newBlock != state) {
+                level.playSound(player, pos, newBlock.getSoundType().getHitSound(), SoundSource.BLOCKS, 1.0f, 1.0f);
                 if (level.isClientSide) {
                     ParticleUtils.spawnParticlesOnBlockFaces(level, pos, new BlockParticleOption(ParticleTypes.BLOCK, state), UniformInt.of(3, 5));
-                    level.playSound(player, pos, newBlock.getSoundType().getHitSound(), SoundSource.BLOCKS, 1.0f, 1.0f);
                 } else {
                     CriteriaTriggers.ITEM_USED_ON_BLOCK.trigger((ServerPlayer) player, pos, stack);
                     if (state.getBlock() instanceof Crackable crackable) {
@@ -296,9 +296,8 @@ public class ModEvents {
             BlockState newBlock = Crackable.getUncrackedCrackBlock(state);
             if (newBlock != null) {
                 newBlock = Weatherable.setStable(newBlock);
-                if (level.isClientSide) {
-                    level.playSound(player, pos, newBlock.getSoundType().getPlaceSound(), SoundSource.BLOCKS, 1.0f, 1.0f);
-                } else {
+                level.playSound(player, pos, newBlock.getSoundType().getPlaceSound(), SoundSource.BLOCKS, 1.0f, 1.0f);
+                if (!level.isClientSide) {
                     CriteriaTriggers.ITEM_USED_ON_BLOCK.trigger((ServerPlayer) player, pos, stack);
                     player.awardStat(Stats.ITEM_USED.get(item));
                     level.setBlockAndUpdate(pos, newBlock);
@@ -342,9 +341,8 @@ public class ModEvents {
 
             if (fixedLog != null && stack.getItem() == fixedLog.getFirst()) {
                 BlockState newBlock = fixedLog.getSecond().withPropertiesOf(state);
-                if (level.isClientSide) {
-                    level.playSound(player, pos, newBlock.getSoundType().getPlaceSound(), SoundSource.BLOCKS, 1.0f, 1.0f);
-                } else {
+                level.playSound(player, pos, newBlock.getSoundType().getPlaceSound(), SoundSource.BLOCKS, 1.0f, 1.0f);
+                if (!level.isClientSide) {
                     if (!player.getAbilities().instabuild) stack.shrink(1);
                     CriteriaTriggers.ITEM_USED_ON_BLOCK.trigger((ServerPlayer) player, pos, stack);
                     player.awardStat(Stats.ITEM_USED.get(item));
@@ -355,9 +353,8 @@ public class ModEvents {
             else if (woodFromLog != null && stack.getItem() == woodFromLog.getFirst()) {
                 if (state.hasProperty(BlockStateProperties.AXIS) && hitResult.getDirection().getAxis() == state.getValue(BlockStateProperties.AXIS)) {
                     BlockState newBlock = woodFromLog.getSecond().withPropertiesOf(state);
-                    if (level.isClientSide) {
-                        level.playSound(player, pos, newBlock.getSoundType().getPlaceSound(), SoundSource.BLOCKS, 1.0f, 1.0f);
-                    } else {
+                    level.playSound(player, pos, newBlock.getSoundType().getPlaceSound(), SoundSource.BLOCKS, 1.0f, 1.0f);
+                    if (!level.isClientSide) {
                         if (!player.getAbilities().instabuild) stack.shrink(1);
                         CriteriaTriggers.ITEM_USED_ON_BLOCK.trigger((ServerPlayer) player, pos, stack);
                         player.awardStat(Stats.ITEM_USED.get(item));
