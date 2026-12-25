@@ -32,6 +32,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FlowingFluid;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.level.material.Fluids;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -360,7 +361,7 @@ public abstract class MixinFlowingFluid extends Fluid {
       FluidState downFState = stateDown.getFluidState();
       if (this.flowing_fluids$canSpreadTo(
          fluidState.getType(), fluidState.getAmount(), level, blockPos, thisState, Direction.DOWN, posDown, stateDown, downFState
-      )) {
+      ) && !(amount == 1 && this.isSame(Fluids.WATER) && FFFluidUtils.withstandsOneLevel(stateDown))) {
          if (!downFState.isEmpty() && !downFState.getType().isSame(fluidState.getType())) {
             this.flowing_fluids$setOrRemoveWaterAmountAt(level, blockPos, amount - 1, thisState, Direction.DOWN);
             this.flowing_fluids$spreadTo2(level, posDown, stateDown, Direction.DOWN, 1);
@@ -435,6 +436,8 @@ public abstract class MixinFlowingFluid extends Fluid {
    private Direction ff$lowestSpreadable(Level level, BlockPos blockPos, FluidState fluidState, int amount, boolean requiresSlope, List<Direction> shuffled) {
       com.immersive_nature.fluids.FFSearch search = com.immersive_nature.fluids.FFSearch.get();
       search.begin();
+      // (of two levels one flows on)
+      search.oneLevel = amount <= 2 && this.isSame(Fluids.WATER);
       // the four blocks around, each read once; sorted by their fluid amount, lowest first (equal ones keep the shuffled order)
       Direction[] sorted = search.sorted;
       int[] sortedAmount = search.sortedAmount;
@@ -467,6 +470,11 @@ public abstract class MixinFlowingFluid extends Fluid {
          if (this.flowing_fluids$canSpreadToOptionallySameOrEmpty(
             type, amount, level, blockPos, blockState, direction, posDir, stateDir, fluidStateDir, requiresSlope
          )) {
+            // (nor over the edge above such a block: it would stay in the air there)
+            if (search.oneLevel && (FFFluidUtils.withstandsOneLevel(stateDir)
+               || !requiresSlope && stateDir.isAir() && FFFluidUtils.withstandsOneLevel(level.getBlockState(posDir.below())))) {
+               continue;
+            }
             if (!anyFlowableNeighbours2LevelsLowerOrMore) {
                anyFlowableNeighbours2LevelsLowerOrMore = fluidStateDir.getAmount() < amountMinusOne;
             }
@@ -550,7 +558,7 @@ public abstract class MixinFlowingFluid extends Fluid {
                FluidState searchFluid = searchState.getFluidState();
                if (!this.flowing_fluids$canSpreadToOptionallySameOrEmpty(
                   fluid, sourceAmount, level, nodePos, state, searchDir, searchPos, searchState, searchFluid, requiresSlope
-               )) {
+               ) || search.oneLevel && FFFluidUtils.withstandsOneLevel(searchState)) {
                   continue;
                }
                if (searchFluid.getAmount() < sourceAmount - 2 || this.ff$canFlowDown(search, level, searchCell, searchPos, fluid, requiresSlope)) {
@@ -581,7 +589,7 @@ public abstract class MixinFlowingFluid extends Fluid {
       BlockState stateDown = level.getBlockState(posDown);
       boolean result = this.flowing_fluids$canSpreadToOptionallySameOrEmpty(
          fluid, 8, level, pos, state, Direction.DOWN, posDown, stateDown, stateDown.getFluidState(), force
-      );
+      ) && !(search.oneLevel && FFFluidUtils.withstandsOneLevel(stateDown));
       search.setDown(cell, result);
       return result;
    }

@@ -18,6 +18,8 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -27,6 +29,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
+import net.minecraftforge.common.util.BlockSnapshot;
+import net.minecraftforge.event.ForgeEventFactory;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
@@ -241,4 +245,13 @@ public class WeatheringHelper {
         }
     }
 
+    /**
+     * May what was thrown or shot change this block? Not where its player may not build (spawn protection, claims of other
+     * mods), and that of a mob only where mobs may change blocks (mobGriefing).
+     */
+    public static boolean mayChange(Projectile projectile, ServerLevel level, BlockPos pos, Direction side) {
+        Entity owner = projectile.getOwner();
+        return projectile.mayInteract(level, pos)
+                && (owner == null || !ForgeEventFactory.onBlockPlace(owner, BlockSnapshot.create(level.dimension(), level, pos), side));
+    }
 }

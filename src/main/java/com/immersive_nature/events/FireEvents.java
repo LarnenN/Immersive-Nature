@@ -3,6 +3,7 @@ package com.immersive_nature.events;
 import com.immersive_nature.blocks.campfire.CampfireFuel;
 import com.immersive_nature.configs.CommonConfigs;
 import com.immersive_nature.reg.ModTags;
+import com.immersive_nature.util.WeatheringHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -98,11 +99,9 @@ public final class FireEvents {
 
         BlockPos firePos = hit.getBlockPos().relative(hit.getDirection());
         BlockState there = level.getBlockState(firePos);
-        if (there.is(ModTags.BURNED_BY_FIRE_ARROWS)) {
-            level.destroyBlock(firePos, false);
-        } else if (!isFreeForFire(there)) {
-            return;
-        }
+        boolean burnsAway = there.is(ModTags.BURNED_BY_FIRE_ARROWS);
+        if (!burnsAway && !isFreeForFire(there) || !WeatheringHelper.mayChange(arrow, level, firePos, hit.getDirection())) return;
+        if (burnsAway) level.destroyBlock(firePos, false);
         BlockState fire = BaseFireBlock.getState(level, firePos);
         if (fire.canSurvive(level, firePos)) level.setBlock(firePos, fire, Block.UPDATE_ALL_IMMEDIATE);
     }

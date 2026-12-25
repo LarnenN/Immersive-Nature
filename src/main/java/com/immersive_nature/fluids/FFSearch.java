@@ -39,6 +39,9 @@ public final class FFSearch {
     public final int[] sortedAmount = new int[4];
     public final net.minecraft.core.Direction[] canSpread = new net.minecraft.core.Direction[4];
 
+    /** So little water flows here that only one level of it arrives: it washes nothing away (FFFluidUtils.withstandsOneLevel). */
+    public boolean oneLevel;
+
     private FFSearch() {
         grow(DEFAULT_RADIUS);
     }
