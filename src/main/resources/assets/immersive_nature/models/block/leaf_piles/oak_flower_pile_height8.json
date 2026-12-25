@@ -1,7 +1,7 @@
 {
     "textures": {
-        "particle": "immersive_nature:block/medium_oak_flowers",
-        "texture": "immersive_nature:block/medium_oak_flowers"
+        "particle": "immersive_nature:block/light_oak_flowers",
+        "texture": "immersive_nature:block/light_oak_flowers"
     },
     "elements": [
         {   "from": [ 0, 0, 0 ],
