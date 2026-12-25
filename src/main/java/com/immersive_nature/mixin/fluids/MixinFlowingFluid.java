@@ -1,7 +1,7 @@
 // Flowing Fluids by Traben (https://github.com/Traben-0/flowing_fluids), LGPL-3.0. Built into Immersive Nature.
 package com.immersive_nature.mixin.fluids;
 
-import com.immersive_nature.blocks.ThinIceBlock;
+import com.immersive_nature.blocks.KeepsFluid;
 import com.immersive_nature.configs.CommonConfigs.FiniteFluids;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
@@ -226,7 +226,7 @@ public abstract class MixinFlowingFluid extends Fluid {
    private void ff$flowTick(Level level, BlockPos blockPos, FluidState fluidState) {
       {
          BlockState thisState = level.getBlockState(blockPos);
-         if (thisState.getBlock() instanceof ThinIceBlock) return; // its water can't be taken away from it (see there)
+         if (thisState.getBlock() instanceof KeepsFluid) return;
          FlowingFluids.isManeuveringFluids = true;
          int seaLevel = FFFluidUtils.seaLevel(level);
          boolean withinInfBiomeHeights = seaLevel == blockPos.getY() && blockPos.getY() > 0;

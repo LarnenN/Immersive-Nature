@@ -1,5 +1,6 @@
 package com.immersive_nature.blocks.soil_types;
 
+import net.minecraft.world.level.block.PitcherCropBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.FluidTags;
@@ -31,7 +32,7 @@ import java.util.function.Supplier;
 /**
  * The farmland of one of our soils (loamy, silty, sandy):
  * <ul>
- *     <li>its own crops (block tag) grow ten times as fast on it when it is wet and lit;</li>
+ *     <li>its own crops (block tag) grow almost three times as fast on it when it is wet and lit;</li>
  *     <li>water this many blocks away keeps it wet (loam 6, silt 8, sand 2; vanilla farmland 4);</li>
  *     <li>dry and empty, trampled or covered, it turns back into its own soil, not into dirt;</li>
  *     <li>in summer it dries out faster, as vanilla farmland does (config seasons.summer_farmland_drying);</li>
@@ -56,10 +57,16 @@ public class SoilFarmlandBlock extends FarmBlock {
         return true;
     }
 
+    /** Wet, it lets crops grow as fast as wet vanilla farmland does (it was as slow as a dry one). */
+    @Override
+    public boolean isFertile(BlockState state, BlockGetter level, BlockPos pos) {
+        return state.getValue(MOISTURE) > 0;
+    }
+
     /** Something on the farmland keeps it farmland when it dries out: crops, stems, berry bushes, bamboo. */
     public static boolean isUnderCrops(BlockGetter level, BlockPos pos) {
         Block block = level.getBlockState(pos.above()).getBlock();
-        return block instanceof CropBlock || block instanceof StemBlock || block instanceof AttachedStemBlock || block instanceof SweetBerryBushBlock || block instanceof BambooStalkBlock || block instanceof BambooSaplingBlock;
+        return block instanceof CropBlock || block instanceof PitcherCropBlock || block instanceof StemBlock || block instanceof AttachedStemBlock || block instanceof SweetBerryBushBlock || block instanceof BambooStalkBlock || block instanceof BambooSaplingBlock;
     }
 
     @Override
@@ -79,7 +86,7 @@ public class SoilFarmlandBlock extends FarmBlock {
         if (serverLevel.getRawBrightness(blockPos.above(), 0) >= 9 && blockState.getValue(BlockStateProperties.MOISTURE) == 7) {
             BlockState cropState = serverLevel.getBlockState(blockPos.above());
             if (cropState.is(this.crops)) {
-                for (int j = 0; j < 10; j++) {
+                for (int j = 0; j < 2; j++) {
                     cropState.randomTick(serverLevel, blockPos.above(), randomSource);
                 }
             }
@@ -130,12 +137,15 @@ public class SoilFarmlandBlock extends FarmBlock {
         int r = this.waterRange;
         if (!maybeWaterAround(level, pos, r)) return false;
         for (BlockPos p : BlockPos.betweenClosed(pos.offset(-r, 0, -r), pos.offset(r, 1, r))) {
-            if (level.getFluidState(p).is(FluidTags.WATER)) {
-                com.immersive_nature.fluids.FFFluidUtils.farmlandDrinks(level, p);
-                return true;
-            }
+            if (level.getFluidState(p).is(FluidTags.WATER) && drinks(level, pos, p)) return true;
         }
         return false;
+    }
+
+    /** The farmland found water and takes some of it; false if it is too little. */
+    protected boolean drinks(LevelReader level, BlockPos farmland, BlockPos water) {
+        com.immersive_nature.fluids.FFFluidUtils.farmlandDrinks(level, water);
+        return true;
     }
 
     @Override

@@ -18,6 +18,9 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.item.ItemStack;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.furnace.FurnaceFuelBurnTimeEvent;
 import net.minecraftforge.fml.ModList;
 import net.minecraftforge.fml.loading.LoadingModList;
 import org.jetbrains.annotations.Nullable;
@@ -67,6 +70,13 @@ public class FlowingFluids {
       nonDisplacers.put(Fluids.LAVA, lavaBlockList);
       nonDisplacerIds.put(Fluids.WATER, waterBlockListIds);
       TWILIGHT_FOREST = isThisModLoaded("twilightforest");
+      // Immersive Nature: a bucket of lava that is not full burns in a furnace as long as there is lava in it
+      MinecraftForge.EVENT_BUS.addListener((FurnaceFuelBurnTimeEvent event) -> {
+         ItemStack fuel = event.getItemStack();
+         if (fuel.getItem() instanceof FFBucketItem && fuel.getDamageValue() > 0) {
+            event.setBurnTime(event.getBurnTime() * (8 - fuel.getDamageValue()) / 8);
+         }
+      });
    }
 
    public static boolean isThisModLoaded(String modId) {

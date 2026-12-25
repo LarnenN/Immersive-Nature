@@ -1,5 +1,6 @@
 package com.immersive_nature.blocks.soil_types;
 
+import com.immersive_nature.blocks.KeepsFluid;
 import com.immersive_nature.blocks.ModBlockProperties;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -38,7 +39,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.Objects;
 
-public class NulchBlock extends Block {
+public class NulchBlock extends Block implements KeepsFluid {
     public static final BooleanProperty MOLTEN = ModBlockProperties.MOLTEN;
 
     public NulchBlock(Properties settings) {
@@ -117,7 +118,7 @@ public class NulchBlock extends Block {
             // empty bucket into mulch
             ItemStack stack = player.getItemInHand(hand);
             net.minecraft.world.item.Item usedItem = stack.getItem(); // the stack may be used up below
-            if (stack.is(Items.LAVA_BUCKET) && !state.getValue(MOLTEN)) {
+            if (stack.is(Items.LAVA_BUCKET) && stack.getDamageValue() == 0 && !state.getValue(MOLTEN)) { // a full one, like the one it gives back
                 level.playSound(player, pos, SoundEvents.BUCKET_EMPTY_LAVA, SoundSource.BLOCKS, 1.0f, 1.0f);
                 ParticleUtils.spawnParticlesOnBlockFaces(level, pos, ParticleTypes.LAVA, UniformInt.of(3, 5));
                 if (player instanceof ServerPlayer) {

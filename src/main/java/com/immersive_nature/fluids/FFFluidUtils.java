@@ -1,7 +1,7 @@
 // Flowing Fluids by Traben (https://github.com/Traben-0/flowing_fluids), LGPL-3.0. Built into Immersive Nature.
 package com.immersive_nature.fluids;
 
-import com.immersive_nature.blocks.ThinIceBlock;
+import com.immersive_nature.blocks.KeepsFluid;
 import com.immersive_nature.configs.CommonConfigs.FiniteFluids;
 import com.google.common.collect.Collections2;
 import it.unimi.dsi.fastutil.Pair;
@@ -12,6 +12,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Predicate;
+import net.minecraft.world.level.block.state.properties.SlabType;
+import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
@@ -187,7 +189,9 @@ public class FFFluidUtils {
 
    public static boolean removeAllFluidAtPos(LevelAccessor levelAccessor, BlockPos pos, Fluid fluid) {
       BlockState blockState = levelAccessor.getBlockState(pos);
-      if (blockState.getBlock() instanceof LiquidBlockContainer && blockState.getBlock() instanceof BucketPickup bucketPickup) {
+      if (blockState.getBlock() instanceof KeepsFluid) {
+         return false;
+      } else if (blockState.getBlock() instanceof LiquidBlockContainer && blockState.getBlock() instanceof BucketPickup bucketPickup) {
          bucketPickup.pickupBlock(levelAccessor, pos, blockState);
          return true;
       } else {
@@ -217,13 +221,25 @@ public class FFFluidUtils {
       }
    }
 
+   /** A block with water inside (a slab, a fence, stairs...): it holds all 8 levels or none. */
+   private static boolean isFullOrEmpty(BlockState state) {
+      return state.getBlock() instanceof LiquidBlockContainer && state.getBlock() instanceof BucketPickup;
+   }
+
    public static int removeAmountFromFluidAtPosWithRemainder(LevelAccessor levelAccessor, BlockPos pos, Fluid fluid, int removeAmount) {
       FluidState state = levelAccessor.getFluidState(pos);
-      if (state.getType().isSame(fluid)) {
+      if (state.getType().isSame(fluid) && !(levelAccessor.getBlockState(pos).getBlock() instanceof KeepsFluid)) {
          int currentAmount = state.getAmount();
          if (currentAmount <= removeAmount) {
             removeAllFluidAtPos(levelAccessor, pos, fluid);
             return removeAmount - currentAmount;
+         } else if (isFullOrEmpty(levelAccessor.getBlockState(pos))) {
+            // Immersive Nature: such a block can't give away one level of its 8: it gives all of them, but that much more
+            // seldom (one drink of farmland emptied the slab with water in the middle of a field)
+            if (levelAccessor.getRandom().nextInt(currentAmount) < removeAmount) {
+               removeAllFluidAtPos(levelAccessor, pos, fluid);
+            }
+            return 0;
          } else {
             setFluidStateAtPosToNewAmount(levelAccessor, pos, fluid, currentAmount - removeAmount);
             return 0;
@@ -369,7 +385,7 @@ public class FFFluidUtils {
       if (!originalState.getType().isSame(fluid) || originalAmount <= 0) {
          return Pair.of(0, null);
       } else if (originalAmount >= maxAmountToFind) {
-         return Pair.of(maxAmountToFind, (Runnable)() -> setFluidStateAtPosToNewAmount(levelAccessor, blockPos, fluid, originalAmount - maxAmountToFind));
+         return Pair.of(maxAmountToFind, (Runnable)() -> removeAmountFromFluidAtPosWithRemainder(levelAccessor, blockPos, fluid, maxAmountToFind));
       } else {
          List<BlockPos> toCheck = new ArrayList<>();
          toCheck.add(blockPos);
@@ -389,13 +405,13 @@ public class FFFluidUtils {
             }
 
             FluidState state = levelAccessor.getFluidState(pos);
-            if (fluid.isSame(state.getType()) && !(levelAccessor.getBlockState(pos).getBlock() instanceof ThinIceBlock)) {
+            if (fluid.isSame(state.getType()) && !(levelAccessor.getBlockState(pos).getBlock() instanceof KeepsFluid)) {
                int amount = state.getAmount();
                if (amount > 0) {
                   foundAmount += amount;
                   if (foundAmount > maxAmountToFind) {
-                     int finalLevel = foundAmount - maxAmountToFind;
-                     onSuccessAirSetters.add(() -> setFluidStateAtPosToNewAmount(levelAccessor, pos, fluid, finalLevel));
+                     int taken = amount - (foundAmount - maxAmountToFind);
+                     onSuccessAirSetters.add(() -> removeAmountFromFluidAtPosWithRemainder(levelAccessor, pos, fluid, taken));
                      foundAmount = maxAmountToFind;
                      break;
                   }
@@ -463,7 +479,7 @@ public class FFFluidUtils {
             && (isPistonMove || !state.isAir())
             && state.getFluidState().isEmpty()
             && (flags & 64) != 64
-            && (!(state.getBlock() instanceof LiquidBlockContainer) || !(originalState.getBlock() instanceof BucketPickup))
+            && !takesItsWaterAlong(state, originalState)
             && !checkBlockIsNonDisplacer(flowSource, state)) {
             FlowingFluids.isManeuveringFluids = true;
 
@@ -473,7 +489,7 @@ public class FFFluidUtils {
                boolean piston = isPistonMove && FlowingFluids.lastPistonMoveDirection != null;
                if (piston) {
                   if (FlowingFluids.lastPistonMoveDirection == Direction.UP) {
-                     amountRemaining = displaceUpFar(level, pos, levelChunk, originalState, flowSource, amountRemaining);
+                     amountRemaining = displaceUpFar(level, pos, levelChunk, flowSource, amountRemaining);
                      didUp = true;
                   }
 
@@ -484,7 +500,7 @@ public class FFFluidUtils {
 
                if (FiniteFluids.enableDisplacement) {
                   if (!didUp && amountRemaining > 0) {
-                     amountRemaining = displaceUpFar(level, pos, levelChunk, originalState, flowSource, amountRemaining);
+                     amountRemaining = displaceUpFar(level, pos, levelChunk, flowSource, amountRemaining);
                   }
 
                   if (amountRemaining > 0) {
@@ -508,6 +524,16 @@ public class FFFluidUtils {
             }
          }
       }
+   }
+
+   /** The water that a bucket takes out of a block, or that goes with it into another one, is pushed nowhere. */
+   private static boolean takesItsWaterAlong(BlockState state, BlockState before) {
+      // Immersive Nature: but a fence, stairs, a chest... put into water that is not full pushes it aside like a stone,
+      // and so does the other half of a slab with water in it: that water was gone
+      return state.getBlock() instanceof LiquidBlockContainer
+         && before.getBlock() instanceof BucketPickup
+         && !(before.getBlock() instanceof LiquidBlock)
+         && !(before.is(state.getBlock()) && state.hasProperty(SlabBlock.TYPE) && state.getValue(SlabBlock.TYPE) == SlabType.DOUBLE);
    }
 
    private static int displaceDeepSearch(
@@ -538,22 +564,22 @@ public class FFFluidUtils {
       return amountRemaining;
    }
 
-   private static int displaceUpFar(Level level, BlockPos pos, LevelChunk levelChunk, BlockState originalState, FlowingFluid flowSource, int amountRemaining) {
+   private static int displaceUpFar(Level level, BlockPos pos, LevelChunk levelChunk, FlowingFluid flowSource, int amountRemaining) {
       MutableBlockPos posTraversing = new MutableBlockPos(pos.getX(), pos.getY(), pos.getZ());
       int height = Math.min(levelChunk.getMaxBuildHeight(), pos.getY() + (int)(48.0F * FiniteFluids.displacementDepthMultiplier));
 
       while (amountRemaining > 0 && posTraversing.getY() < height) {
          posTraversing.move(Direction.UP);
          BlockState offsetState = level.getBlockState(posTraversing);
-         if (offsetState.getFluidState().getType() instanceof FlowingFluid) {
+         if (flowSource.isSame(offsetState.getFluidState().getType())) {
             amountRemaining = addAmountToFluidAtPosWithRemainder(level, posTraversing, flowSource, amountRemaining);
          } else {
-            if (!offsetState.isAir()) {
-               break;
+            // Immersive Nature: only what is left goes into the air: all of it was put there, also what the water
+            // below had taken already (a stone put into a lake made water out of nothing)
+            if (offsetState.isAir() && level.setBlock(posTraversing, getBlockForFluidByAmount(flowSource, amountRemaining), 3)) {
+               amountRemaining = 0;
             }
-
-            level.setBlock(posTraversing, originalState.getFluidState().createLegacyBlock(), 3);
-            amountRemaining = 0;
+            break;
          }
       }
 

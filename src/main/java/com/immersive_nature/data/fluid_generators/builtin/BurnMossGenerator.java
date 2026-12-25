@@ -33,7 +33,8 @@ public class BurnMossGenerator implements IFluidGenerator {
             var s = Mossable.getUnaffectedMossBlock(state);
             if (s != state) {
                 BlockPos p = pos.relative(d);
-                level.setBlockAndUpdate(p, s.setValue(Mossable.WEATHERABLE, Weatherable.WeatheringState.STABLE));
+                // (the vertical slabs of Quark have no such property: the game stopped here)
+                level.setBlockAndUpdate(p, s.hasProperty(Mossable.WEATHERABLE) ? s.setValue(Mossable.WEATHERABLE, Weatherable.WeatheringState.STABLE) : s);
                 return Optional.of(p);
             }
         }

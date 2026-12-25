@@ -1,5 +1,7 @@
 package com.immersive_nature.blocks.soil_types;
 
+import net.minecraft.world.level.LevelReader;
+import com.immersive_nature.fluids.FFBucketItem;
 import com.immersive_nature.reg.ModBlocks;
 import com.immersive_nature.reg.ModTags;
 import net.minecraft.core.BlockPos;
@@ -54,11 +56,20 @@ public class EarthenClayFarmlandBlock extends SoilFarmlandBlock {
             }
         }
         int i = blockState.getValue(MOISTURE);
-        if (isNearWater(serverLevel, blockPos) || serverLevel.isRainingAt(blockPos.above())) { // water first, as vanilla (it drinks some)
+        boolean rain = serverLevel.isRainingAt(blockPos.above());
+        // dry farmland is glad of the rain, wet one drinks from the water near it even then, as vanilla
+        if (i == 0 ? rain || isNearWater(serverLevel, blockPos) : isNearWater(serverLevel, blockPos) || rain) {
             serverLevel.setBlock(blockPos, blockState.setValue(MOISTURE, MAX_MOISTURE), 2);
         } else if (serverLevel.isDay() && !serverLevel.isRaining() && serverLevel.canSeeSky(blockPos.above())) {
             if (!isUnderCrops(serverLevel, blockPos)) turnToSoil(blockState, serverLevel, blockPos);
         }
+    }
+
+    /** Dry clay farmland takes as much water as wet clay holds, wet one a level now and then like the others. */
+    @Override
+    protected boolean drinks(LevelReader level, BlockPos farmland, BlockPos water) {
+        return level instanceof ServerLevel server && level.getBlockState(farmland).getValue(MOISTURE) == 0
+                ? EarthenClayBlock.drinks(server, water) : super.drinks(level, farmland, water);
     }
 
     /** Back to earthen clay: wet clay (waterlogged) if the farmland was wet. */
@@ -73,20 +84,21 @@ public class EarthenClayFarmlandBlock extends SoilFarmlandBlock {
         if (!player.isSecondaryUseActive()) {
             ItemStack stack = player.getItemInHand(hand);
             net.minecraft.world.item.Item usedItem = stack.getItem(); // the stack may be used up below
-            if (stack.is(Items.WATER_BUCKET) && state.getValue(MOISTURE) == 0) {
+            int levels = EarthenClayBlock.waterLevels(), left = 8 - stack.getDamageValue() - levels;
+            if (stack.is(Items.WATER_BUCKET) && state.getValue(MOISTURE) == 0 && left >= 0) {
                 level.playSound(player, pos, SoundEvents.BUCKET_EMPTY, SoundSource.BLOCKS, 1.0f, 1.0f);
                 if (player instanceof ServerPlayer) {
-                    ItemStack itemStack2 = ItemUtils.createFilledResult(stack, player, Items.BUCKET.getDefaultInstance());
+                    ItemStack itemStack2 = ItemUtils.createFilledResult(stack, player, ((FFBucketItem) usedItem).ff$bucketOfAmount(stack, left));
                     player.setItemInHand(hand, itemStack2);
                     level.setBlockAndUpdate(pos, state.setValue(MOISTURE, 7));
                     player.awardStat(Stats.ITEM_USED.get(usedItem));
                 }
                 return InteractionResult.sidedSuccess(level.isClientSide);
             }
-            else if (stack.is(Items.BUCKET) && state.getValue(MOISTURE) > 0) {
+            else if (stack.is(Items.BUCKET) && state.getValue(MOISTURE) > 0 && levels > 0) {
                 level.playSound(player, pos, SoundEvents.BUCKET_FILL, SoundSource.BLOCKS, 1.0f, 1.0f);
                 if (player instanceof ServerPlayer) {
-                    ItemStack itemStack2 = ItemUtils.createFilledResult(stack, player, Items.WATER_BUCKET.getDefaultInstance());
+                    ItemStack itemStack2 = ItemUtils.createFilledResult(stack, player, EarthenClayBlock.bucketOfWater());
                     player.setItemInHand(hand, itemStack2);
                     level.setBlockAndUpdate(pos, state.setValue(MOISTURE, 0));
                     player.awardStat(Stats.ITEM_USED.get(usedItem));
