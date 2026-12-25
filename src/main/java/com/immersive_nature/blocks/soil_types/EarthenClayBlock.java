@@ -1,5 +1,11 @@
 package com.immersive_nature.blocks.soil_types;
 
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.ItemStack;
+import com.immersive_nature.fluids.FFFluidUtils;
+import com.immersive_nature.configs.CommonConfigs.FiniteFluids;
+import com.immersive_nature.configs.CommonConfigs;
+import com.immersive_nature.blocks.KeepsFluid;
 import com.immersive_nature.reg.ModBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -12,7 +18,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
-import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SimpleWaterloggedBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -26,7 +31,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.Objects;
 
-public class EarthenClayBlock extends Block implements SimpleWaterloggedBlock {
+public class EarthenClayBlock extends Block implements SimpleWaterloggedBlock, KeepsFluid {
     public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
 
     public EarthenClayBlock(Properties properties) {
@@ -66,15 +71,44 @@ public class EarthenClayBlock extends Block implements SimpleWaterloggedBlock {
         }
     }
 
-    public static boolean isNearWater(LevelReader level, BlockPos pos) {
-        boolean isNear = false;
-        for (Direction dir : Direction.values()) {
-            var relativeBlock = level.getBlockState(pos.relative(dir));
-            if (level.getFluidState(pos.relative(dir)).is(FluidTags.WATER) && (!relativeBlock.is(ModBlocks.EARTHEN_CLAY.get()) && !relativeBlock.is(ModBlocks.GRASSY_EARTHEN_CLAY.get()))) isNear = true;
-        }
-        return isNear;
+    /** The water in wet clay and in wet clay farmland: they take as much when they get wet, give it to a bucket, and clay leaves it when it breaks. */
+    public static int waterLevels() {
+        return FiniteFluids.enableMod && FiniteFluids.isWaterAllowed() ? CommonConfigs.WET_CLAY_WATER_LEVELS.get() : 8;
     }
 
+    @Override
+    public int levelsInside() {
+        return waterLevels();
+    }
+
+    /** The water of wet clay in an empty bucket. */
+    public static ItemStack bucketOfWater() {
+        ItemStack bucket = new ItemStack(Items.WATER_BUCKET);
+        if (waterLevels() < 8) bucket.setDamageValue(8 - waterLevels());
+        return bucket;
+    }
+
+    @Override
+    public ItemStack pickupBlock(LevelAccessor level, BlockPos pos, BlockState state) {
+        return waterLevels() == 0 || SimpleWaterloggedBlock.super.pickupBlock(level, pos, state).isEmpty() ? ItemStack.EMPTY : bucketOfWater();
+    }
+
+    /** Dry clay gets wet in the rain and from water next to it. */
+    public static boolean getsWet(ServerLevel level, BlockPos pos) {
+        if (level.isRainingAt(pos.above())) return true;
+        for (Direction side : Direction.values()) {
+            if (drinks(level, pos.relative(side))) return true;
+        }
+        return false;
+    }
+
+    /** Clay takes its water out of the water at this place (never out of other clay); false if there is not enough of it. */
+    public static boolean drinks(ServerLevel level, BlockPos pos) {
+        if (!level.getFluidState(pos).is(FluidTags.WATER) || level.getBlockState(pos).getBlock() instanceof KeepsFluid) return false;
+        int levels = waterLevels();
+        return !FiniteFluids.enableMod || !FiniteFluids.isWaterAllowed() || levels == 0
+                || FFFluidUtils.collectConnectedFluidAmountAndRemove(level, pos.immutable(), levels, levels, Fluids.WATER) > 0;
+    }
 
     @Override
     public boolean isRandomlyTicking(BlockState state) {
@@ -83,11 +117,12 @@ public class EarthenClayBlock extends Block implements SimpleWaterloggedBlock {
 
     @Override
     public void randomTick(BlockState blockState, ServerLevel serverLevel, BlockPos pos, RandomSource randomSource) {
-        if (!blockState.getValue(WATERLOGGED) && serverLevel.isRainingAt(pos.above()) || isNearWater(serverLevel, pos)) {
-            serverLevel.setBlock(pos, blockState.setValue(WATERLOGGED, true), 2);
-        } else if (blockState.getValue(WATERLOGGED) && serverLevel.dimensionType().ultraWarm()) {
-            serverLevel.setBlock(pos, blockState.setValue(WATERLOGGED, false), 2);
-        }
+        wetOrDry(blockState, serverLevel, pos);
+    }
+
+    static void wetOrDry(BlockState state, ServerLevel level, BlockPos pos) {
+        boolean wet = state.getValue(WATERLOGGED);
+        if (wet ? level.dimensionType().ultraWarm() : getsWet(level, pos)) level.setBlock(pos, state.setValue(WATERLOGGED, !wet), 2);
     }
 
     public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
@@ -102,7 +137,7 @@ public class EarthenClayBlock extends Block implements SimpleWaterloggedBlock {
     public static void leaveWaterLevels(BlockState state, Level level, BlockPos pos, BlockState newState) {
         if (level.isClientSide || !state.getValue(WATERLOGGED)) return;
         if (!newState.is(net.minecraft.world.level.block.Blocks.WATER) || !newState.getFluidState().isSource()) return;
-        int levels = com.immersive_nature.configs.CommonConfigs.WET_CLAY_WATER_LEVELS.get();
+        int levels = CommonConfigs.WET_CLAY_WATER_LEVELS.get();
         if (levels >= 8) return;
         BlockState water = levels <= 0 ? net.minecraft.world.level.block.Blocks.AIR.defaultBlockState()
                 : Fluids.WATER.getFlowing(levels, false).createLegacyBlock();

@@ -1,6 +1,7 @@
 // Flowing Fluids by Traben (https://github.com/Traben-0/flowing_fluids), LGPL-3.0. Built into Immersive Nature.
 package com.immersive_nature.mixin.fluids;
 
+import com.immersive_nature.blocks.KeepsFluid;
 import com.immersive_nature.configs.CommonConfigs.FiniteFluids;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
@@ -18,6 +19,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemUtils;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.MobBucketItem;
 import net.minecraft.world.item.Item.Properties;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
@@ -30,7 +32,6 @@ import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult.Type;
 import org.jetbrains.annotations.Nullable;
-import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
@@ -43,10 +44,6 @@ import com.immersive_nature.fluids.FFFluidUtils;
 
 @Mixin({BucketItem.class})
 public abstract class MixinBucketItem extends Item implements FFBucketItem {
-   @Shadow
-   @Final
-   private Fluid content;
-
    public MixinBucketItem(Properties properties) {
       super(properties);
    }
@@ -55,6 +52,10 @@ public abstract class MixinBucketItem extends Item implements FFBucketItem {
    public static ItemStack getEmptySuccessItem(ItemStack itemStack, Player player) {
       return null;
    }
+
+   /** What is in it: the field "content" is not set in the buckets of fish and in some of other mods. */
+   @Shadow(remap = false)
+   public abstract Fluid getFluid();
 
    @Shadow
    public abstract void checkExtraContent(@Nullable Player var1, Level var2, ItemStack var3, BlockPos var4);
@@ -84,7 +85,7 @@ public abstract class MixinBucketItem extends Item implements FFBucketItem {
    private void flowing_fluids$alterBehaviourIfPartial(
       Level level, Player player, InteractionHand interactionHand, CallbackInfoReturnable<InteractionResultHolder<ItemStack>> cir
    ) {
-      if (FiniteFluids.enableMod && this.content instanceof FlowingFluid && FiniteFluids.isFluidAllowed(this.content)) {
+      if (FiniteFluids.enableMod && this.getFluid() instanceof FlowingFluid && FiniteFluids.isFluidAllowed(this.getFluid())) {
          ItemStack heldBucket = player.getItemInHand(interactionHand);
          BlockHitResult blockHitResult = getPlayerPOVHitResult(level, player, net.minecraft.world.level.ClipContext.Fluid.ANY);
          if (blockHitResult.getType() != Type.MISS && blockHitResult.getType() == Type.BLOCK) {
@@ -94,8 +95,8 @@ public abstract class MixinBucketItem extends Item implements FFBucketItem {
             if (level.mayInteract(player, blockPos) && player.mayUseItemAt(blockPos2, direction, heldBucket)) {
                BlockState blockState = level.getBlockState(blockPos);
                FluidState fluidState = level.getFluidState(blockPos);
-               BlockPos blockPos3 = (!(blockState.getBlock() instanceof LiquidBlockContainer) || this.content != Fluids.WATER)
-                     && (!this.content.isSame(fluidState.getType()) || fluidState.getAmount() >= 8)
+               BlockPos blockPos3 = (!(blockState.getBlock() instanceof LiquidBlockContainer) || this.getFluid() != Fluids.WATER)
+                     && (!this.getFluid().isSame(fluidState.getType()) || fluidState.getAmount() >= 8)
                   ? blockPos2
                   : blockPos;
                int amount = 8 - heldBucket.getDamageValue();
@@ -132,18 +133,19 @@ public abstract class MixinBucketItem extends Item implements FFBucketItem {
    public int ff$emptyContents_AndGetRemainder(
       @Nullable Player player, Level level, BlockPos blockPos, @Nullable BlockHitResult blockHitResult, int amount, boolean onlyModifyThatBlock
    ) {
-      if (this.content instanceof FlowingFluid flowingFluid && FiniteFluids.isFluidAllowed(this.content)) {
+      if (this.getFluid() instanceof FlowingFluid flowingFluid && FiniteFluids.isFluidAllowed(this.getFluid())) {
          BlockState state = level.getBlockState(blockPos);
          FluidState fluidState = level.getFluidState(blockPos);
-         boolean fluidIsSameAsContent = this.content.isSame(fluidState.getType());
-         boolean canPlaceLiquidInPos = state.canBeReplaced(this.content) || state.isAir() || fluidIsSameAsContent;
+         boolean fluidIsSameAsContent = this.getFluid().isSame(fluidState.getType());
+         boolean canPlaceLiquidInPos = state.canBeReplaced(this.getFluid()) || state.isAir() || fluidIsSameAsContent;
          // A block that can hold liquid (a Dynamic Trees branch, a slab, a fence...) is never replaced by the water:
          // a full bucket waterlogs it if it can, otherwise the water goes in front of it, as in vanilla
          if (!state.isAir() && state.getBlock() instanceof LiquidBlockContainer container) {
-            if (amount == 8 && !fluidIsSameAsContent && container.canPlaceLiquid(level, blockPos, state, this.content)) {
+            int holds = container instanceof KeepsFluid clay ? Math.max(1, clay.levelsInside()) : 8;
+            if (amount >= holds && !fluidIsSameAsContent && container.canPlaceLiquid(level, blockPos, state, this.getFluid())) {
                container.placeLiquid(level, blockPos, state, flowingFluid.getSource(false));
                this.playEmptySound(player, level, blockPos);
-               return 0;
+               return amount - holds;
             }
             canPlaceLiquidInPos = false;
          }
@@ -158,7 +160,7 @@ public abstract class MixinBucketItem extends Item implements FFBucketItem {
             );
          }
 
-         if (FFFluidUtils.dimensionEvaporatesWaterVanilla(level) && this.content.isSame(Fluids.WATER)) {
+         if (FFFluidUtils.dimensionEvaporatesWaterVanilla(level) && this.getFluid().isSame(Fluids.WATER)) {
             int i = blockPos.getX();
             int j = blockPos.getY();
             int k = blockPos.getZ();
@@ -173,7 +175,7 @@ public abstract class MixinBucketItem extends Item implements FFBucketItem {
             return 0;
          }
 
-         if (!level.isClientSide() && level.getBlockState(blockPos).canBeReplaced(this.content) && !level.getBlockState(blockPos).liquid()) {
+         if (!level.isClientSide() && level.getBlockState(blockPos).canBeReplaced(this.getFluid()) && !level.getBlockState(blockPos).liquid()) {
             level.destroyBlock(blockPos, true);
          }
 
@@ -184,18 +186,18 @@ public abstract class MixinBucketItem extends Item implements FFBucketItem {
             int total = levelAtBlock + amount;
             if (total > 8) {
                if (onlyModifyThatBlock) {
-                  success = level.setBlock(blockPos, FFFluidUtils.getBlockForFluidByAmount(this.content, 8), 11);
+                  success = level.setBlock(blockPos, FFFluidUtils.getBlockForFluidByAmount(this.getFluid(), 8), 11);
                   remainder = total - 8;
                } else {
                   remainder = FFFluidUtils.addAmountToFluidAtPosWithRemainderAndTrySpreadIfFull(level, blockPos, flowingFluid, amount);
                   success = remainder != amount;
                }
             } else {
-               success = level.setBlock(blockPos, FFFluidUtils.getBlockForFluidByAmount(this.content, total), 11);
+               success = level.setBlock(blockPos, FFFluidUtils.getBlockForFluidByAmount(this.getFluid(), total), 11);
                remainder = 0;
             }
          } else {
-            success = level.setBlock(blockPos, FFFluidUtils.getBlockForFluidByAmount(this.content, amount), 11);
+            success = level.setBlock(blockPos, FFFluidUtils.getBlockForFluidByAmount(this.getFluid(), amount), 11);
             remainder = 0;
          }
 
@@ -213,31 +215,47 @@ public abstract class MixinBucketItem extends Item implements FFBucketItem {
    public ItemStack ff$bucketOfAmount(ItemStack originalItemData, int amount) {
       if (amount == 0) {
          return Items.BUCKET.getDefaultInstance();
-      } else if (!FiniteFluids.isFluidAllowed(this.content)) {
+      } else if (!FiniteFluids.isFluidAllowed(this.getFluid())) {
          return originalItemData;
       } else {
-         ItemStack resultBucket = originalItemData.copy();
+         // Immersive Nature: a fish is out of its bucket with the first of the water, only water is left (it was still in it: two fish)
+         ItemStack resultBucket = (Object)this instanceof MobBucketItem ? new ItemStack(this.getFluid().getBucket()) : originalItemData.copy();
          resultBucket.setDamageValue(8 - amount);
          return resultBucket;
       }
    }
 
    @Inject(
-      method = {"<init>(Lnet/minecraft/world/level/material/Fluid;Lnet/minecraft/world/item/Item$Properties;)V"},
+      method = {"<init>*"},
       at = {@At("TAIL")}
    )
    public void getMaxDamage(CallbackInfo ci) {
       this.maxDamage = 8;
    }
 
+   /**
+    * Immersive Nature: the damage of a bucket only says how full it is. The game took it for a worn out tool: two buckets
+    * in the crafting grid were repaired into one, and both came back empty as well (iron out of nothing).
+    */
+   @Override
+   public boolean isRepairable(ItemStack stack) {
+      return false;
+   }
+
+   /** ...and no books on it: mending filled a bucket of lava with experience. */
+   @Override
+   public boolean isBookEnchantable(ItemStack stack, ItemStack book) {
+      return false;
+   }
+
    public int getBarColor(ItemStack itemStack) {
-      return FiniteFluids.enableMod && FiniteFluids.isFluidAllowed(this.content)
-         ? this.content.defaultFluidState().createLegacyBlock().getMapColor(null, null).col
+      return FiniteFluids.enableMod && FiniteFluids.isFluidAllowed(this.getFluid())
+         ? this.getFluid().defaultFluidState().createLegacyBlock().getMapColor(null, null).col
          : super.getBarColor(itemStack);
    }
 
    @Override
    public Fluid ff$getFluid() {
-      return this.content;
+      return this.getFluid();
    }
 }

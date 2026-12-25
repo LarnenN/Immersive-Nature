@@ -31,7 +31,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
-public class ThinIceBlock extends IceBlock implements LiquidBlockContainer {
+public class ThinIceBlock extends IceBlock implements LiquidBlockContainer, KeepsFluid {
 
     protected static final VoxelShape SHAPE = Block.box(0.0, 12.0, 0.0, 16.0, 16.0, 16.0);
 

@@ -190,6 +190,12 @@ public class WeatheringHelper {
         return getGrassySoil(state.getBlock()).map(block -> block.withPropertiesOf(state));
     }
 
+    /** The bare soil that is left when the grass of a grassy soil is gone. */
+    public static Optional<BlockState> getBareSoil(BlockState grassy) {
+        return SOIL_TO_GRASSY.get().entrySet().stream().filter(soil -> soil.getValue() == grassy.getBlock()).findFirst()
+                .map(soil -> soil.getKey().withPropertiesOf(grassy));
+    }
+
     public static final Supplier<BiMap<Block, Block>> RAW_TO_STRIPPED = Suppliers.memoize(() -> {
         var builder = ImmutableBiMap.<Block, Block>builder()
             .put(Blocks.OAK_LOG, Blocks.STRIPPED_OAK_LOG)

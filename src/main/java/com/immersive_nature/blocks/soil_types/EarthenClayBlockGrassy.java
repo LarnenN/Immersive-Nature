@@ -1,5 +1,7 @@
 package com.immersive_nature.blocks.soil_types;
 
+import net.minecraft.world.item.ItemStack;
+import com.immersive_nature.blocks.KeepsFluid;
 import com.immersive_nature.reg.ModBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -22,7 +24,7 @@ import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.BlockHitResult;
 import org.jetbrains.annotations.Nullable;
 
-public class EarthenClayBlockGrassy extends BaseSoilBlock implements SimpleWaterloggedBlock {
+public class EarthenClayBlockGrassy extends BaseSoilBlock implements SimpleWaterloggedBlock, KeepsFluid {
     public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
 
     public EarthenClayBlockGrassy(Properties properties) {
@@ -65,14 +67,22 @@ public class EarthenClayBlockGrassy extends BaseSoilBlock implements SimpleWater
     @Override
     public void randomTick(BlockState blockState, ServerLevel serverLevel, BlockPos pos, RandomSource random) {
         if (!canBeGrass(blockState, serverLevel, pos)) {
-            serverLevel.setBlockAndUpdate(pos, ModBlocks.EARTHEN_CLAY.get().defaultBlockState());
+            // the grass dies, the clay keeps its water
+            serverLevel.setBlockAndUpdate(pos, ModBlocks.EARTHEN_CLAY.get().withPropertiesOf(blockState));
+            return;
         }
-        if (!blockState.getValue(WATERLOGGED) && serverLevel.isRainingAt(pos.above()) || EarthenClayBlock.isNearWater(serverLevel, pos)) {
-            serverLevel.setBlock(pos, blockState.setValue(WATERLOGGED, true), 2);
-        } else if (blockState.getValue(WATERLOGGED) && serverLevel.dimensionType().ultraWarm()) {
-            serverLevel.setBlock(pos, blockState.setValue(WATERLOGGED, false), 2);
-        }
+        EarthenClayBlock.wetOrDry(blockState, serverLevel, pos);
         super.randomTick(blockState, serverLevel, pos, random);
+    }
+
+    @Override
+    public int levelsInside() {
+        return EarthenClayBlock.waterLevels();
+    }
+
+    @Override
+    public ItemStack pickupBlock(LevelAccessor level, BlockPos pos, BlockState state) {
+        return levelsInside() == 0 || SimpleWaterloggedBlock.super.pickupBlock(level, pos, state).isEmpty() ? ItemStack.EMPTY : EarthenClayBlock.bucketOfWater();
     }
 
     public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {

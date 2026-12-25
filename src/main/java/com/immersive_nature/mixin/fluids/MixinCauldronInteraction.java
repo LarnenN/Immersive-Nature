@@ -14,6 +14,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemUtils;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
@@ -47,9 +48,9 @@ public abstract class MixinCauldronInteraction {
                return prev.interact(blockState, level, blockPos, player, interactionHand, itemStack);
             } else if (!level.isClientSide()) {
                if (!isUnderWater(level, blockPos) && itemStack.getDamageValue() == 0) {
-                  player.setItemInHand(interactionHand, Items.BUCKET.getDefaultInstance());
                   player.awardStat(Stats.FILL_CAULDRON);
                   player.awardStat(Stats.ITEM_USED.get(itemStack.getItem()));
+                  player.setItemInHand(interactionHand, ItemUtils.createFilledResult(itemStack, player, Items.BUCKET.getDefaultInstance()));
                   level.setBlockAndUpdate(blockPos, Blocks.LAVA_CAULDRON.defaultBlockState());
                   level.playSound(null, blockPos, SoundEvents.BUCKET_EMPTY_LAVA, SoundSource.BLOCKS, 1.0F, 1.0F);
                   level.gameEvent(null, GameEvent.FLUID_PLACE, blockPos);
@@ -209,9 +210,11 @@ public abstract class MixinCauldronInteraction {
       }
 
       if (bucketAmount != ogAmount) {
-         player.setItemInHand(interactionHand, ((FFBucketItem)bucket.getItem()).ff$bucketOfAmount(bucket, bucketAmount));
          player.awardStat(Stats.FILL_CAULDRON);
          player.awardStat(Stats.ITEM_USED.get(bucket.getItem()));
+         player.setItemInHand(interactionHand, ItemUtils.createFilledResult(
+            bucket, player, ((FFBucketItem)bucket.getItem()).ff$bucketOfAmount(bucket, bucketAmount)
+         ));
          level.playSound(null, blockPos, SoundEvents.BUCKET_EMPTY, SoundSource.BLOCKS, 1.0F, 1.0F);
          level.gameEvent(null, GameEvent.FLUID_PLACE, blockPos);
          return result(true);
@@ -264,9 +267,12 @@ public abstract class MixinCauldronInteraction {
       }
 
       if (bucketAmount != ogAmount) {
-         player.setItemInHand(interactionHand, ((FFBucketItem)defaultFilledBucket.getItem()).ff$bucketOfAmount(defaultFilledBucket, bucketAmount));
          player.awardStat(Stats.USE_CAULDRON);
          player.awardStat(Stats.ITEM_USED.get(bucket.getItem()));
+         // Immersive Nature: one bucket of the stack is filled (the others were gone)
+         player.setItemInHand(interactionHand, ItemUtils.createFilledResult(
+            bucket, player, ((FFBucketItem)defaultFilledBucket.getItem()).ff$bucketOfAmount(defaultFilledBucket, bucketAmount)
+         ));
          level.playSound(null, blockPos, soundEvent, SoundSource.BLOCKS, 1.0F, 1.0F);
          level.gameEvent(null, GameEvent.FLUID_PICKUP, blockPos);
          return result(true);

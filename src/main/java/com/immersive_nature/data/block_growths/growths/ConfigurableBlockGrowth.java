@@ -1,5 +1,6 @@
 package com.immersive_nature.data.block_growths.growths;
 
+import com.immersive_nature.data.rule_tests.FluidMatchTest;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableSet;
 import com.mojang.serialization.Codec;
@@ -9,10 +10,10 @@ import com.immersive_nature.data.block_growths.TickSource;
 import com.immersive_nature.data.block_growths.area_condition.AreaCondition;
 import com.immersive_nature.data.position_tests.IPositionRuleTest;
 import com.immersive_nature.util.StrOpt;
+import net.minecraft.world.level.material.Fluids;
 import net.minecraft.core.*;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.random.SimpleWeightedRandomList;
@@ -303,7 +304,7 @@ public class ConfigurableBlockGrowth implements IBlockGrowth {
             BlockPos targetPos = targetSelf ? pos : pos.relative(dir);
             BlockState target = com.immersive_nature.util.TickingChunk.state(level, targetPos);
 
-            if (targetSelf || targetPredicate.test(target, seed)) {
+            if (targetSelf || targetPredicate.test(target, seed) && isOpen(target)) {
                 if (targetSelf && targetPredicate instanceof net.minecraft.world.level.levelgen.structure.templatesystem.RandomBlockMatchTest rbm) {
                     //hack to get a probability here for self target
                     if ((seed.nextFloat() >= rbm.probability)) return;
@@ -319,7 +320,7 @@ public class ConfigurableBlockGrowth implements IBlockGrowth {
                             targetPos2 = targetPos.relative(dir);
                             target2 = com.immersive_nature.util.TickingChunk.state(level, targetPos2);
                             seed = com.immersive_nature.util.AreaTemplates.randomSource(Mth.getSeed(pos));
-                            if (!targetPredicate.test(target2, seed)) {
+                            if (!targetPredicate.test(target2, seed) || !isOpen(target2)) {
                                 return;
                             }
                         }
@@ -343,9 +344,15 @@ public class ConfigurableBlockGrowth implements IBlockGrowth {
         }
     }
 
+    /** What grows over a fluid (thin ice) takes open water only, not the fences, slabs, chests... that stand in it. */
+    private boolean isOpen(BlockState target) {
+        return !(targetPredicate instanceof FluidMatchTest) || target.getBlock() instanceof net.minecraft.world.level.block.LiquidBlock;
+    }
+
     //builtin waterlogged support
     private BlockState getStateToPlace(BlockState toPlace, BlockState target, Level level, BlockPos pos) {
-        if (toPlace.hasProperty(BlockStateProperties.WATERLOGGED) && target.getFluidState().is(FluidTags.WATER)) {
+        // (only a full block of water: less of it is pushed aside)
+        if (toPlace.hasProperty(BlockStateProperties.WATERLOGGED) && target.getFluidState().isSourceOfType(Fluids.WATER)) {
             return toPlace.setValue(BlockStateProperties.WATERLOGGED, true);
         }
         BlockState shaped = Block.updateFromNeighbourShapes(toPlace, level, pos);
