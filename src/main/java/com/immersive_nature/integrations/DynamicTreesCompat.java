@@ -40,7 +40,8 @@ public class DynamicTreesCompat {
    private static Method getFamily;
    private static Method primitiveLog;
    private static Class<?> leavesClass;
-   private static final Map<String, String> TREE_ALIASES = Map.of("magic", "magic_poplar", "origin", "oak", "cypress", "cypress_willow");
+   private static final Map<String, String> TREE_ALIASES = Map.of("magic", "magic_poplar", "origin", "oak", "cypress", "cypress_willow",
+      "flowering_azalea", "azalea");
    private static Method findSpeciesSloppy;
    private static final Map<String, Object> SPECIES_BY_NAME = new ConcurrentHashMap<>();
 

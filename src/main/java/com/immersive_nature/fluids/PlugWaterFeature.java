@@ -11,6 +11,7 @@ import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
+import net.minecraft.core.QuartPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.core.BlockPos.MutableBlockPos;
 import net.minecraft.tags.BiomeTags;
@@ -139,7 +140,7 @@ public class PlugWaterFeature {
    }
 
    private static void fillBlock(ChunkAccess chunk, BlockPos pos, int seaLevel) {
-      Holder<Biome> biome = chunk.getNoiseBiome(pos.getX(), pos.getY(), pos.getZ());
+      Holder<Biome> biome = chunk.getNoiseBiome(QuartPos.fromBlock(pos.getX()), QuartPos.fromBlock(pos.getY()), QuartPos.fromBlock(pos.getZ()));
       BlockState blockState;
       if (biome.is(BiomeTags.IS_NETHER)) {
          blockState = Blocks.NETHERRACK.defaultBlockState();

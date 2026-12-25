@@ -1,6 +1,6 @@
 package com.immersive_nature.integrations;
 
-import com.google.common.collect.BiMap;
+import com.immersive_nature.ImmersiveNature;
 import com.immersive_nature.blocks.cracked.Crackable;
 import com.immersive_nature.blocks.frosted.Frosty;
 import com.immersive_nature.blocks.mossy.Mossable;
@@ -10,6 +10,7 @@ import com.immersive_nature.blocks.snowy.Snowy;
 import com.immersive_nature.reg.ModBlocks;
 import com.immersive_nature.reg.ModItems;
 import com.immersive_nature.reg.ModTags;
+import com.immersive_nature.util.Flowering;
 import com.immersive_nature.util.WeatheringHelper;
 import dev.emi.emi.api.EmiEntrypoint;
 import dev.emi.emi.api.EmiPlugin;
@@ -20,454 +21,134 @@ import dev.emi.emi.api.stack.EmiStack;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.Style;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.ItemTags;
-import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.material.Fluids;
 
-import java.util.Map;
+import java.util.Locale;
 
+import static dev.emi.emi.api.stack.EmiStack.of;
+
+/** Shows in EMI what blocks become when something is used on them, and what lava makes of itself and of blocks next to it. */
 @EmiEntrypoint
 public class EmiIntegration implements EmiPlugin {
 
+    private EmiRegistry registry;
+
     @Override
     public void register(EmiRegistry registry) {
+        this.registry = registry;
+        EmiIngredient pickaxes = EmiIngredient.of(ItemTags.PICKAXES), axes = EmiIngredient.of(ItemTags.AXES);
+        EmiIngredient shovels = EmiIngredient.of(ItemTags.SHOVELS), hoes = EmiIngredient.of(ItemTags.HOES);
+        EmiIngredient shears = of(Items.SHEARS), flintAndSteel = of(Items.FLINT_AND_STEEL), mossClump = of(ModItems.MOSS_CLUMP.get());
 
-        registry.removeRecipes(new ResourceLocation("emi", "/world/stripping/minecraft/oak_log"));
-        registry.removeRecipes(new ResourceLocation("emi", "/world/stripping/minecraft/birch_log"));
-        registry.removeRecipes(new ResourceLocation("emi", "/world/stripping/minecraft/spruce_log"));
-        registry.removeRecipes(new ResourceLocation("emi", "/world/stripping/minecraft/jungle_log"));
-        registry.removeRecipes(new ResourceLocation("emi", "/world/stripping/minecraft/dark_oak_log"));
-        registry.removeRecipes(new ResourceLocation("emi", "/world/stripping/minecraft/acacia_log"));
-        registry.removeRecipes(new ResourceLocation("emi", "/world/stripping/minecraft/mangrove_log"));
-        registry.removeRecipes(new ResourceLocation("emi", "/world/stripping/minecraft/cherry_log"));
-        registry.removeRecipes(new ResourceLocation("emi", "/world/stripping/minecraft/bamboo_block"));
-        registry.removeRecipes(new ResourceLocation("emi", "/world/stripping/minecraft/warped_stem"));
-        registry.removeRecipes(new ResourceLocation("emi", "/world/stripping/minecraft/crimson_stem"));
-        registry.removeRecipes(new ResourceLocation("emi", "/world/stripping/minecraft/oak_wood"));
-        registry.removeRecipes(new ResourceLocation("emi", "/world/stripping/minecraft/birch_wood"));
-        registry.removeRecipes(new ResourceLocation("emi", "/world/stripping/minecraft/spruce_wood"));
-        registry.removeRecipes(new ResourceLocation("emi", "/world/stripping/minecraft/jungle_wood"));
-        registry.removeRecipes(new ResourceLocation("emi", "/world/stripping/minecraft/dark_oak_wood"));
-        registry.removeRecipes(new ResourceLocation("emi", "/world/stripping/minecraft/acacia_wood"));
-        registry.removeRecipes(new ResourceLocation("emi", "/world/stripping/minecraft/mangrove_wood"));
-        registry.removeRecipes(new ResourceLocation("emi", "/world/stripping/minecraft/cherry_wood"));
-        registry.removeRecipes(new ResourceLocation("emi", "/world/stripping/minecraft/warped_hyphae"));
-        registry.removeRecipes(new ResourceLocation("emi", "/world/stripping/minecraft/crimson_hyphae"));
+        use("/rooted_grass_uprooting", of(ModBlocks.ROOTED_GRASS_BLOCK.get()), hoes, true, Items.HANGING_ROOTS, Items.GRASS_BLOCK);
+        use("/clay_tilling", either(ModBlocks.EARTHEN_CLAY.get(), ModBlocks.GRASSY_EARTHEN_CLAY.get()), hoes, true, ModBlocks.EARTHEN_CLAY_FARMLAND.get());
+        use("/sandy_tilling", either(ModBlocks.SANDY_DIRT.get(), ModBlocks.GRASSY_SANDY_DIRT.get()), hoes, true, ModBlocks.SANDY_FARMLAND.get());
+        use("/silt_tilling", either(ModBlocks.SILT.get(), ModBlocks.GRASSY_SILT.get()), hoes, true, ModBlocks.SILTY_FARMLAND.get());
+        use("/loam_tilling", of(ModBlocks.LOAM.get()), hoes, true, ModBlocks.LOAMY_FARMLAND.get());
 
-        EmiIngredient pickaxes = EmiIngredient.of(ItemTags.PICKAXES);
-        EmiIngredient axes = EmiIngredient.of(ItemTags.AXES);
-        EmiIngredient shovels = EmiIngredient.of(ItemTags.SHOVELS);
-        EmiIngredient hoes = EmiIngredient.of(ItemTags.HOES);
-        EmiIngredient shears = EmiStack.of(Items.SHEARS);
-        EmiIngredient flint_n_steel = EmiStack.of(Items.FLINT_AND_STEEL);
-
-        EmiStack water = EmiStack.of(Fluids.WATER);
-        EmiStack lava = EmiStack.of(Fluids.LAVA);
-
-        var style = Style.EMPTY.applyFormats(ChatFormatting.GREEN);
-        EmiStack waterCatalyst = water.copy().setRemainder(water);
-        EmiStack lavaCatalyst = lava.copy().setRemainder(lava);
-
-
-
-        //OTHER
-        registry.addRecipe(EmiWorldInteractionRecipe.builder()
-            .id(new ResourceLocation(com.immersive_nature.ImmersiveNature.MOD_ID, "/rooted_grass_uprooting"))
-            .leftInput(EmiStack.of(ModBlocks.ROOTED_GRASS_BLOCK.get()))
-            .rightInput(hoes, true)
-            .output(EmiStack.of(Items.HANGING_ROOTS))
-            .output(EmiStack.of(Items.GRASS_BLOCK))
-            .build());
-
-        registry.addRecipe(EmiWorldInteractionRecipe.builder()
-            .id(new ResourceLocation(com.immersive_nature.ImmersiveNature.MOD_ID, "/campfire_extinguishing"))
-            .leftInput(EmiStack.of(Blocks.CAMPFIRE))
-            .rightInput(shovels, true)
-            .output(EmiStack.of(ModBlocks.SOOT.get()))
-            .build());
-
-        //TILLING
-        registry.addRecipe(EmiWorldInteractionRecipe.builder()
-            .id(new ResourceLocation(com.immersive_nature.ImmersiveNature.MOD_ID, "/clay_tilling"))
-            .leftInput(EmiIngredient.of(Ingredient.of(ModBlocks.EARTHEN_CLAY.get(), ModBlocks.GRASSY_EARTHEN_CLAY.get())))
-            .rightInput(hoes, true)
-            .output(EmiStack.of(ModBlocks.EARTHEN_CLAY_FARMLAND.get()))
-            .build());
-
-        registry.addRecipe(EmiWorldInteractionRecipe.builder()
-            .id(new ResourceLocation(com.immersive_nature.ImmersiveNature.MOD_ID, "/sandy_tilling"))
-            .leftInput(EmiIngredient.of(Ingredient.of(ModBlocks.SANDY_DIRT.get(), ModBlocks.GRASSY_SANDY_DIRT.get())))
-            .rightInput(hoes, true)
-            .output(EmiStack.of(ModBlocks.SANDY_FARMLAND.get()))
-            .build());
-
-        registry.addRecipe(EmiWorldInteractionRecipe.builder()
-            .id(new ResourceLocation(com.immersive_nature.ImmersiveNature.MOD_ID, "/silt_tilling"))
-            .leftInput(EmiIngredient.of(Ingredient.of(ModBlocks.SILT.get(), ModBlocks.GRASSY_SILT.get())))
-            .rightInput(hoes, true)
-            .output(EmiStack.of(ModBlocks.SILTY_FARMLAND.get()))
-            .build());
-
-        registry.addRecipe(EmiWorldInteractionRecipe.builder()
-            .id(new ResourceLocation(com.immersive_nature.ImmersiveNature.MOD_ID, "/loam_tilling"))
-            .leftInput(EmiStack.of(ModBlocks.LOAM.get()))
-            .rightInput(hoes, true)
-            .output(EmiStack.of(ModBlocks.LOAMY_FARMLAND.get()))
-            .build());
-
-        //FLOWERING (azalea flowers, oak flowers)
-        for (com.immersive_nature.util.Flowering kind : com.immersive_nature.util.Flowering.values()) {
-            EmiStack flowers = EmiStack.of(kind.flowers());
-            String prefix = kind == com.immersive_nature.util.Flowering.AZALEA ? "" : kind.name().toLowerCase(java.util.Locale.ROOT) + "_flowers/";
-            BiMap<Block, Block> flowering = kind.blocks();
-            for (Block key : flowering.keySet()) {
-                registry.addRecipe(EmiWorldInteractionRecipe.builder()
-                    .id(new ResourceLocation(com.immersive_nature.ImmersiveNature.MOD_ID, prefix + key.getDescriptionId()))
-                    .leftInput(EmiStack.of(flowering.get(key)))
-                    .rightInput(flowers, false)
-                    .output(EmiStack.of(key))
-                    .build());
-            }
-            BiMap<Block, Block> unflowering = flowering.inverse();
-            for (Block key : unflowering.keySet()) {
-                registry.addRecipe(EmiWorldInteractionRecipe.builder()
-                    .id(new ResourceLocation(com.immersive_nature.ImmersiveNature.MOD_ID, prefix + key.getDescriptionId()))
-                    .leftInput(EmiStack.of(unflowering.get(key)))
-                    .rightInput(shears, true)
-                    .output(flowers)
-                    .output(EmiStack.of(key))
-                    .build());
-            }
+        for (Flowering kind : Flowering.values()) {
+            String prefix = kind == Flowering.AZALEA ? "" : kind.name().toLowerCase(Locale.ROOT) + "_flowers/";
+            kind.blocks().forEach((flowering, plain) -> {
+                use(prefix + flowering.getDescriptionId(), of(plain), of(kind.flowers()), false, flowering);
+                use(prefix + plain.getDescriptionId(), of(flowering), shears, true, kind.flowers(), plain);
+            });
         }
-
-        //FROSTING
-        BiMap<Block, Block> frost = Frosty.UNFROSTY_TO_FROSTY.get();
-        for (Block key : frost.keySet()) {
-            ResourceLocation blockId = BuiltInRegistries.ITEM.getKey(key.asItem());
-            EmiStack input = EmiStack.of(frost.get(key));
-            EmiStack output = EmiStack.of(key);
-            if (!key.defaultBlockState().is(Blocks.AIR)) registry.addRecipe(EmiWorldInteractionRecipe.builder()
-                .id(new ResourceLocation(com.immersive_nature.ImmersiveNature.MOD_ID, "/block_frosting/" + blockId.getNamespace() + "/" + blockId.getPath()))
-                .leftInput(input)
-                .rightInput(flint_n_steel, true)
-                .output(output)
-                .build());
-        }
-        BiMap<Block, Block> unfrost = Frosty.FROSTY_TO_UNFROSTY.get();
-        for (Block key : unfrost.keySet()) {
-            ResourceLocation blockId = BuiltInRegistries.ITEM.getKey(key.asItem());
-            EmiStack input = EmiStack.of(unfrost.get(key));
-            EmiStack output = EmiStack.of(key);
-            if (!key.defaultBlockState().is(ModBlocks.FROST.get())) registry.addRecipe(EmiWorldInteractionRecipe.builder()
-                .id(new ResourceLocation(com.immersive_nature.ImmersiveNature.MOD_ID, "/block_frosting/" + blockId.getNamespace() + "/" + blockId.getPath()))
-                .leftInput(input)
-                .rightInput(EmiStack.of(ModItems.FROST_ITEM.get()), false)
-                .output(output)
-                .build());
-        }
-
-        //CHARRING
-        Map<TagKey<Block>, Block> charred = WeatheringHelper.WOOD_TO_CHARRED.get();
-        for (TagKey<Block> key : charred.keySet()) {
-            EmiIngredient unburnt_block = EmiIngredient.of(key);
-            EmiStack charred_block = EmiStack.of(charred.get(key));
-            registry.addRecipe(EmiWorldInteractionRecipe.builder()
-                .id(new ResourceLocation(com.immersive_nature.ImmersiveNature.MOD_ID, "/block_charring/" + key.location().getNamespace() + "/" + key.location().getPath()))
-                .leftInput(unburnt_block)
-                .rightInput(EmiStack.of(ModItems.FIRE.get()), true)
-                .output(charred_block)
-                .build());
-        }
-
-        //BRICKING
-        BiMap<Block, Block> cracks = Crackable.CRACK_LEVEL_INCREASES.get();
-        for (Block key : cracks.keySet()) {
-            ResourceLocation blockId = BuiltInRegistries.ITEM.getKey(key.asItem());
-            EmiStack input = EmiStack.of(key);
-            EmiStack output = EmiStack.of(cracks.get(key));
-            if (cracks.get(key) instanceof Crackable cracked) {
-                EmiStack brick = EmiStack.of(cracked.getRepairItem(cracks.get(key).defaultBlockState()));
-                registry.addRecipe(EmiWorldInteractionRecipe.builder()
-                    .id(new ResourceLocation(com.immersive_nature.ImmersiveNature.MOD_ID, "/brick_cracking/" + blockId.getNamespace() + "/" + blockId.getPath()))
-                    .leftInput(input)
-                    .rightInput(pickaxes, true)
-                    .output(output)
-                    .output(brick)
-                    .build());
-            }
-        }
-        for (Block key : cracks.keySet()) {
-            ResourceLocation blockId = BuiltInRegistries.ITEM.getKey(key.asItem());
-            EmiStack input = EmiStack.of(key);
-            EmiStack output = EmiStack.of(cracks.get(key));
-            if (key instanceof Crackable cracked) {
-                var brick = cracked.getRepairItem(key.defaultBlockState());
-                registry.addRecipe(EmiWorldInteractionRecipe.builder()
-                    .id(new ResourceLocation(com.immersive_nature.ImmersiveNature.MOD_ID, "/brick_repair/" + blockId.getNamespace() + "/" + blockId.getPath()))
-                    .leftInput(output)
-                    .rightInput(EmiIngredient.of(Ingredient.of(brick, ModItems.MORTAR.get())), false)
-                    .output(input)
-                    .build());
-            }
-        }
-
-        //MOSSING
-        BiMap<Block, Block> moss = Mossable.MOSS_LEVEL_INCREASES.get();
-        for (Block key : moss.keySet()) {
-            ResourceLocation blockId = BuiltInRegistries.ITEM.getKey(key.asItem());
-            EmiStack input = EmiStack.of(key);
-            EmiStack output = EmiStack.of(moss.get(key));
-            registry.addRecipe(EmiWorldInteractionRecipe.builder()
-                .id(new ResourceLocation(com.immersive_nature.ImmersiveNature.MOD_ID, "/moss_shear/" + blockId.getNamespace() + "/" + blockId.getPath()))
-                .leftInput(output)
-                .rightInput(shears, true)
-                .output(input)
-                .output(EmiStack.of(ModItems.MOSS_CLUMP.get()))
-                .build());
-        }
-        for (Block key : moss.keySet()) {
-            ResourceLocation blockId = BuiltInRegistries.ITEM.getKey(key.asItem());
-            EmiStack input = EmiStack.of(key);
-            EmiStack output = EmiStack.of(moss.get(key));
-            registry.addRecipe(EmiWorldInteractionRecipe.builder()
-                .id(new ResourceLocation(com.immersive_nature.ImmersiveNature.MOD_ID, "/moss_burn/" + blockId.getNamespace() + "/" + blockId.getPath()))
-                .leftInput(output)
-                .rightInput(flint_n_steel, true)
-                .output(input)
-                .build());
-        }
+        Frosty.UNFROSTY_TO_FROSTY.get().forEach((plain, frosty) -> {
+            if (plain == Blocks.AIR) return; // frost itself
+            use("/block_frosting/" + name(plain), of(frosty), flintAndSteel, true, plain);
+            use("/block_frosting/" + name(frosty), of(plain), of(ModItems.FROST_ITEM.get()), false, frosty);
+        });
+        WeatheringHelper.WOOD_TO_CHARRED.get().forEach((wood, charred) ->
+            use("/block_charring/" + wood.location().toString().replace(':', '/'), EmiIngredient.of(wood), of(ModItems.FIRE.get()), true, charred));
+        Crackable.CRACK_LEVEL_INCREASES.get().forEach((whole, cracked) -> {
+            if (cracked instanceof Crackable c)
+                use("/brick_cracking/" + name(whole), of(whole), pickaxes, true, cracked, c.getRepairItem(cracked.defaultBlockState()));
+            if (whole instanceof Crackable c)
+                use("/brick_repair/" + name(whole), of(cracked), either(c.getRepairItem(whole.defaultBlockState()), ModItems.MORTAR.get()), false, whole);
+        });
         // an item of the addon Immersive Nature: Ethereal (deco), empty without it
-        EmiStack goldenMoss = EmiStack.of(BuiltInRegistries.ITEM.get(new ResourceLocation("immersive_nature_ethereal", "enchanted_golden_moss_clump")));
-        for (Block key : moss.keySet()) {
-            ResourceLocation blockId = BuiltInRegistries.ITEM.getKey(key.asItem());
-            EmiStack input = EmiStack.of(key);
-            EmiStack output = EmiStack.of(moss.get(key));
-            registry.addRecipe(EmiWorldInteractionRecipe.builder()
-                .id(new ResourceLocation(com.immersive_nature.ImmersiveNature.MOD_ID, "/mossing/" + blockId.getNamespace() + "/" + blockId.getPath()))
-                .leftInput(input)
-                .rightInput(EmiStack.of(ModItems.MOSS_CLUMP.get()), false)
-                .output(output)
-                .build());
-            if (goldenMoss.isEmpty()) continue;
-            registry.addRecipe(EmiWorldInteractionRecipe.builder()
-                .id(new ResourceLocation(com.immersive_nature.ImmersiveNature.MOD_ID, "/gold_mossing/" + blockId.getNamespace() + "/" + blockId.getPath()))
-                .leftInput(input)
-                .rightInput(goldenMoss, true)
-                .output(output)
-                .build());
-        }
+        EmiStack goldenMoss = of(BuiltInRegistries.ITEM.get(new ResourceLocation("immersive_nature_ethereal", "enchanted_golden_moss_clump")));
+        Mossable.MOSS_LEVEL_INCREASES.get().forEach((clean, mossy) -> {
+            use("/moss_shear/" + name(clean), of(mossy), shears, true, clean, ModItems.MOSS_CLUMP.get());
+            use("/moss_burn/" + name(clean), of(mossy), flintAndSteel, true, clean);
+            use("/mossing/" + name(clean), of(clean), mossClump, false, mossy);
+            if (!goldenMoss.isEmpty()) use("/gold_mossing/" + name(clean), of(clean), goldenMoss, true, mossy);
+        });
+        Sandy.NORMAL_TO_SANDY.get().forEach((clean, sandy) -> {
+            use("/unsanding/" + name(clean), of(sandy), shovels, true, clean, ModBlocks.SAND_LAYER_BLOCK.get());
+            use("/block_sanding/" + name(clean), of(clean), of(ModBlocks.SAND_LAYER_BLOCK.get()), false, sandy);
+        });
+        Snowy.NORMAL_TO_SNOWY.get().forEach((clean, snowy) -> {
+            use("/unsnowing/" + name(clean), of(snowy), shovels, true, clean, Items.SNOWBALL);
+            use("/block_snowing/" + name(clean), of(clean), of(Items.SNOWBALL), false, snowy);
+        });
+        Rustable.RUST_LEVEL_INCREASES.get().forEach((iron, rustier) ->
+            use("/sponge_rusting/" + name(iron), of(iron), of(Items.WET_SPONGE), true, rustier));
+        ModItems.BARK.forEach((wood, bark) -> {
+            stripping(wood.log(), wood.strippedLog(), bark, axes);
+            stripping(wood.wood(), wood.strippedWood(), bark, axes);
+        });
 
-        //SANDING
-        BiMap<Block, Block> sandy = Sandy.NORMAL_TO_SANDY.get();
-        for (Block key : sandy.keySet()) {
-            EmiStack input = EmiStack.of(key);
-            EmiStack output = EmiStack.of(sandy.get(key));
-            ResourceLocation blockId = BuiltInRegistries.ITEM.getKey(key.asItem());
-            registry.addRecipe(EmiWorldInteractionRecipe.builder()
-                .id(new ResourceLocation(com.immersive_nature.ImmersiveNature.MOD_ID, "/unsanding/" + blockId.getNamespace() + "/" + blockId.getPath()))
-                .leftInput(output)
-                .rightInput(shovels, true)
-                .output(input)
-                .output(EmiStack.of(ModBlocks.SAND_LAYER_BLOCK.get()))
-                .build());
-        }
-        for (Block key : sandy.keySet()) {
-            EmiStack input = EmiStack.of(key);
-            EmiStack output = EmiStack.of(sandy.get(key));
-            ResourceLocation blockId = BuiltInRegistries.ITEM.getKey(key.asItem());
-            registry.addRecipe(EmiWorldInteractionRecipe.builder()
-                .id(new ResourceLocation(com.immersive_nature.ImmersiveNature.MOD_ID, "/block_sanding/" + blockId.getNamespace() + "/" + blockId.getPath()))
-                .leftInput(input)
-                .rightInput(EmiStack.of(ModBlocks.SAND_LAYER_BLOCK.get()), false)
-                .output(output)
-                .build());
-        }
+        EmiStack water = of(Fluids.WATER), lava = of(Fluids.LAVA);
+        water.setRemainder(of(Fluids.WATER));
+        lava.setRemainder(of(Fluids.LAVA));
+        use("/terracotta", of(Blocks.CLAY), lava, true, Blocks.TERRACOTTA);
+        use("/vitrified_sand", EmiIngredient.of(ItemTags.SAND), lava, true, ModBlocks.VITRIFIED_SAND.get());
+        Near quartz = new Near(EmiIngredient.of(ModTags.QUARTZ_BLOCKS), "adjacent"), diorite = new Near(of(Blocks.DIORITE), "adjacent");
+        Near magma = new Near(of(Blocks.MAGMA_BLOCK), "adjacent"), blueIce = new Near(of(Blocks.BLUE_ICE), "adjacent"), wet = new Near(water, "adjacent");
+        stone(lava, Blocks.ANDESITE, wet, diorite);
+        stone(lava, Blocks.DIORITE, wet, quartz);
+        stone(lava, Blocks.GRANITE, wet, diorite, quartz);
+        stone(lava, Blocks.BASALT, new Near(of(Blocks.BASALT), "below"));
+        stone(lava, Blocks.BLACKSTONE, magma, blueIce);
+        stone(lava, Blocks.CALCITE, magma, blueIce, new Near(of(Blocks.BONE_BLOCK), "below"));
+        stone(lava, Blocks.CRYING_OBSIDIAN, wet, new Near(of(Blocks.SOUL_FIRE), "adjacent"));
+        stone(lava, Blocks.MAGMA_BLOCK, new Near(water, "below", "rising"));
+        stone(lava, Blocks.TUFF, new Near(water, "below", "sinking"));
+        stone(lava, Blocks.SMOOTH_BASALT, wet, blueIce, new Near(of(Blocks.SOUL_SOIL), "below"));
+    }
 
-        //SNOWING
-        BiMap<Block, Block> snowy = Snowy.NORMAL_TO_SNOWY.get();
-        for (Block key : snowy.keySet()) {
-            EmiStack input = EmiStack.of(key);
-            EmiStack output = EmiStack.of(snowy.get(key));
-            ResourceLocation blockId = BuiltInRegistries.ITEM.getKey(key.asItem());
-            registry.addRecipe(EmiWorldInteractionRecipe.builder()
-                .id(new ResourceLocation(com.immersive_nature.ImmersiveNature.MOD_ID, "/unsnowing/" + blockId.getNamespace() + "/" + blockId.getPath()))
-                .leftInput(output)
-                .rightInput(shovels, true)
-                .output(input)
-                .output(EmiStack.of(Items.SNOWBALL))
-                .build());
-        }
-        for (Block key : snowy.keySet()) {
-            EmiStack input = EmiStack.of(key);
-            EmiStack output = EmiStack.of(snowy.get(key));
-            ResourceLocation blockId = BuiltInRegistries.ITEM.getKey(key.asItem());
-            registry.addRecipe(EmiWorldInteractionRecipe.builder()
-                .id(new ResourceLocation(com.immersive_nature.ImmersiveNature.MOD_ID, "/block_snowing/" + blockId.getNamespace() + "/" + blockId.getPath()))
-                .leftInput(input)
-                .rightInput(EmiStack.of(Items.SNOWBALL), false)
-                .output(output)
-                .build());
-        }
+    /** What comes of a block when an item is used on it: a tool is kept, anything else is used up. */
+    private void use(String id, EmiIngredient block, EmiIngredient item, boolean tool, ItemLike... results) {
+        var recipe = EmiWorldInteractionRecipe.builder().id(ImmersiveNature.res(id)).leftInput(block).rightInput(item, tool);
+        for (ItemLike result : results) recipe.output(of(result));
+        registry.addRecipe(recipe.build());
+    }
 
-        //RUSTING
-        BiMap<Block, Block> rust = Rustable.RUST_LEVEL_INCREASES.get();
-        for (Block key : rust.keySet()) {
-            ResourceLocation blockId = BuiltInRegistries.ITEM.getKey(key.asItem());
-            EmiStack input = EmiStack.of(key);
-            EmiStack output = EmiStack.of(rust.get(key));
-            registry.addRecipe(EmiWorldInteractionRecipe.builder()
-                .id(new ResourceLocation(com.immersive_nature.ImmersiveNature.MOD_ID, "/sponge_rusting/" + blockId.getNamespace() + "/" + blockId.getPath()))
-                .leftInput(input)
-                .rightInput(EmiStack.of(Items.WET_SPONGE), true)
-                .output(output)
-                .build());
-        }
+    /** An axe takes the bark off a log, the bark goes back on (instead of EMI's own recipe, which knows no bark). */
+    private void stripping(Block log, Block stripped, Item bark, EmiIngredient axes) {
+        if (log == null || stripped == null) return;
+        registry.removeRecipes(new ResourceLocation("emi", "/world/stripping/" + name(log)));
+        use("/block_stripping/" + name(log), of(log), axes, true, bark, stripped);
+        use("/block_unstripping/" + name(log), of(stripped), of(bark), false, log);
+    }
 
-        //WOODING
-        BiMap<Block, Block> log = WeatheringHelper.RAW_TO_STRIPPED.get();
-        for (Block key : log.keySet()) {
-            ResourceLocation blockId = BuiltInRegistries.ITEM.getKey(key.asItem());
-            EmiStack raw_log = EmiStack.of(key);
-            EmiStack stripped_log = EmiStack.of(log.get(key));
-            Item barkToStrip = WeatheringHelper.getBarkToStrip(key.defaultBlockState());
-            if(barkToStrip == null){
-                int aa = 1;
-            }
-            EmiStack bark = EmiStack.of(barkToStrip);
-            if (bark == null) bark = EmiStack.of(WeatheringHelper.getBarkForStrippedLog(log.get(key).defaultBlockState()).get().getFirst());
+    private record Near(EmiIngredient what, String... where) {
+    }
 
-            registry.addRecipe(EmiWorldInteractionRecipe.builder()
-                .id(new ResourceLocation(com.immersive_nature.ImmersiveNature.MOD_ID, "/block_stripping/" + blockId.getNamespace() + "/" + blockId.getPath()))
-                .leftInput(raw_log)
-                .rightInput(axes, true)
-                .output(bark)
-                .output(stripped_log)
-                .build());
-        }
-        for (Block key : log.keySet()) {
-            ResourceLocation blockId = BuiltInRegistries.ITEM.getKey(key.asItem());
-            EmiStack raw_log = EmiStack.of(key);
-            EmiStack stripped_log = EmiStack.of(log.get(key));
-            Item barkToStrip = WeatheringHelper.getBarkToStrip(key.defaultBlockState());
-            if(barkToStrip == null){
-                int aa = 1;
-            }
-            EmiStack bark = EmiStack.of(barkToStrip);
-            if (bark == null) bark = EmiStack.of(WeatheringHelper.getBarkForStrippedLog(log.get(key).defaultBlockState()).get().getFirst());
+    /** What lava becomes when all of this is near it (the tooltips say where). */
+    private void stone(EmiStack lava, Block stone, Near... around) {
+        var recipe = EmiWorldInteractionRecipe.builder().id(ImmersiveNature.res("/" + name(stone).replace("minecraft/", ""))).leftInput(lava);
+        for (Near near : around) recipe.rightInput(near.what, true, slot -> {
+            for (String where : near.where) slot.appendTooltip(Component.translatable("tooltip.immersive_nature." + where).withStyle(ChatFormatting.GREEN));
+            return slot;
+        });
+        registry.addRecipe(recipe.output(of(stone)).build());
+    }
 
-            registry.addRecipe(EmiWorldInteractionRecipe.builder()
-                .id(new ResourceLocation(com.immersive_nature.ImmersiveNature.MOD_ID, "/block_unstripping/" + blockId.getNamespace() + "/" + blockId.getPath()))
-                .leftInput(stripped_log)
-                .rightInput(bark, false)
-                .output(raw_log)
-                .build());
-        }
+    private static EmiIngredient either(ItemLike... items) {
+        return EmiIngredient.of(Ingredient.of(items));
+    }
 
-
-
-        //FLUID GENERATORS
-        registry.addRecipe(EmiWorldInteractionRecipe.builder()
-            .id(new ResourceLocation(com.immersive_nature.ImmersiveNature.MOD_ID, "/andesite"))
-            .leftInput(waterCatalyst)
-            .rightInput(lavaCatalyst, true)
-            .rightInput(EmiStack.of(Blocks.DIORITE), true, s -> s.appendTooltip(
-                Component.translatable("tooltip.immersive_nature.adjacent").setStyle(style)))
-            .output(EmiStack.of(Blocks.ANDESITE))
-            .build());
-
-        registry.addRecipe(EmiWorldInteractionRecipe.builder()
-            .id(new ResourceLocation(com.immersive_nature.ImmersiveNature.MOD_ID, "/diorite"))
-            .leftInput(waterCatalyst)
-            .rightInput(lavaCatalyst, true)
-            .rightInput(EmiIngredient.of(ModTags.QUARTZ_BLOCKS), true, s -> s.appendTooltip(
-                Component.translatable("tooltip.immersive_nature.adjacent").setStyle(style)))
-            .output(EmiStack.of(Blocks.DIORITE))
-            .build());
-
-        registry.addRecipe(EmiWorldInteractionRecipe.builder()
-            .id(new ResourceLocation(com.immersive_nature.ImmersiveNature.MOD_ID, "/granite"))
-            .leftInput(waterCatalyst)
-            .rightInput(lavaCatalyst, true)
-            .rightInput(EmiStack.of(Blocks.DIORITE), true, s -> s.appendTooltip(
-                Component.translatable("tooltip.immersive_nature.adjacent").setStyle(style)))
-            .rightInput(EmiIngredient.of(ModTags.QUARTZ_BLOCKS), true, s -> s.appendTooltip(
-                Component.translatable("tooltip.immersive_nature.adjacent").setStyle(style)))
-            .output(EmiStack.of(Blocks.GRANITE))
-            .build());
-
-        registry.addRecipe(EmiWorldInteractionRecipe.builder()
-            .id(new ResourceLocation(com.immersive_nature.ImmersiveNature.MOD_ID, "/basalt_below"))
-            .leftInput(lavaCatalyst)
-            .rightInput(EmiStack.of(Blocks.BASALT), true, s -> s.appendTooltip(
-                Component.translatable("tooltip.immersive_nature.below").setStyle(style)))
-            .output(EmiStack.of(Blocks.BASALT))
-            .build());
-
-        registry.addRecipe(EmiWorldInteractionRecipe.builder()
-            .id(new ResourceLocation(com.immersive_nature.ImmersiveNature.MOD_ID, "/blackstone"))
-            .leftInput(lavaCatalyst)
-            .rightInput(EmiStack.of(Blocks.MAGMA_BLOCK), true, s -> s.appendTooltip(
-                Component.translatable("tooltip.immersive_nature.adjacent").setStyle(style)))
-            .rightInput(EmiStack.of(Blocks.BLUE_ICE), true, s -> s.appendTooltip(
-                Component.translatable("tooltip.immersive_nature.adjacent").setStyle(style)))
-            .output(EmiStack.of(Blocks.BLACKSTONE))
-            .build());
-
-        registry.addRecipe(EmiWorldInteractionRecipe.builder()
-            .id(new ResourceLocation(com.immersive_nature.ImmersiveNature.MOD_ID, "/calcite"))
-            .leftInput(lavaCatalyst)
-            .rightInput(EmiStack.of(Blocks.MAGMA_BLOCK), true, s -> s.appendTooltip(
-                Component.translatable("tooltip.immersive_nature.adjacent").setStyle(style)))
-            .rightInput(EmiStack.of(Blocks.BLUE_ICE), true, s -> s.appendTooltip(
-                Component.translatable("tooltip.immersive_nature.adjacent").setStyle(style)))
-            .rightInput(EmiStack.of(Blocks.BONE_BLOCK), true, s -> s.appendTooltip(
-                Component.translatable("tooltip.immersive_nature.below").setStyle(style)))
-            .output(EmiStack.of(Blocks.CALCITE))
-            .build());
-
-        registry.addRecipe(EmiWorldInteractionRecipe.builder()
-            .id(new ResourceLocation(com.immersive_nature.ImmersiveNature.MOD_ID, "/crying_obsidian"))
-            .leftInput(lavaCatalyst)
-            .rightInput(waterCatalyst, true)
-            .rightInput(EmiStack.of(Blocks.SOUL_FIRE), true, s -> s.appendTooltip(
-                Component.translatable("tooltip.immersive_nature.adjacent").setStyle(style)))
-            .output(EmiStack.of(Blocks.CRYING_OBSIDIAN))
-            .build());
-
-        registry.addRecipe(EmiWorldInteractionRecipe.builder()
-            .id(new ResourceLocation(com.immersive_nature.ImmersiveNature.MOD_ID, "/magma_block"))
-            .leftInput(lavaCatalyst)
-            .rightInput(waterCatalyst, true, s -> s.appendTooltip(
-                Component.translatable("tooltip.immersive_nature.below").setStyle(style)).appendTooltip(
-                Component.translatable("tooltip.immersive_nature.rising").setStyle(style)))
-            .output(EmiStack.of(Blocks.MAGMA_BLOCK))
-            .build());
-
-        registry.addRecipe(EmiWorldInteractionRecipe.builder()
-            .id(new ResourceLocation(com.immersive_nature.ImmersiveNature.MOD_ID, "/tuff"))
-            .leftInput(lavaCatalyst)
-            .rightInput(waterCatalyst, true, s -> s.appendTooltip(
-                Component.translatable("tooltip.immersive_nature.below").setStyle(style)).appendTooltip(
-                Component.translatable("tooltip.immersive_nature.sinking").setStyle(style)))
-            .output(EmiStack.of(Blocks.TUFF))
-            .build());
-
-        registry.addRecipe(EmiWorldInteractionRecipe.builder()
-            .id(new ResourceLocation(com.immersive_nature.ImmersiveNature.MOD_ID, "/smooth_basalt"))
-            .leftInput(lavaCatalyst)
-            .rightInput(EmiStack.of(Blocks.BLUE_ICE), true, s -> s.appendTooltip(
-                Component.translatable("tooltip.immersive_nature.adjacent").setStyle(style)))
-            .rightInput(EmiStack.of(Blocks.SOUL_SOIL), true, s -> s.appendTooltip(
-                Component.translatable("tooltip.immersive_nature.below").setStyle(style)))
-            .output(EmiStack.of(Blocks.SMOOTH_BASALT))
-            .build());
-
+    private static String name(Block block) {
+        return BuiltInRegistries.BLOCK.getKey(block).toString().replace(':', '/');
     }
 }
