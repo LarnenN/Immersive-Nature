@@ -24,6 +24,8 @@ import com.immersive_nature.snow.memory.SnowMemory;
 import com.immersive_nature.trees.Trees;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.FireBlock;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.TagsUpdatedEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
@@ -165,5 +167,10 @@ public class ImmersiveNature {
         ModCompostable.register();
         ModWaxables.register();
         ModSnow.setup();
+        // they burn like the vines, roots and grass of the game
+        FireBlock fire = (FireBlock) Blocks.FIRE;
+        fire.setFlammable(ModBlocks.IVY.get(), 15, 100);
+        fire.setFlammable(ModBlocks.HANGING_ROOTS_WALL.get(), 30, 60);
+        fire.setFlammable(ModBlocks.DUNE_GRASS.get(), 60, 100);
     }
 }

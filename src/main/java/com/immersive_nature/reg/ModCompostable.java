@@ -1,5 +1,6 @@
 package com.immersive_nature.reg;
 
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.ComposterBlock;
 
@@ -16,6 +17,7 @@ public class ModCompostable {
         registerCompostable(ModBlocks.WEEDS.get().asItem(), 0.3f);
         registerCompostable(ModBlocks.IVY.get().asItem(), 0.3f);
         registerCompostable(ModBlocks.DUNE_GRASS.get().asItem(), 0.3f);
+        registerCompostable(Items.HANGING_ROOTS, 0.3f); // our item stands in for the one of the game
     }
 
     private static void registerCompostable(ItemLike itemLike, float chance) {

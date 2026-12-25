@@ -13,7 +13,7 @@ import java.util.Random;
  * decided by its place (the same place always listens in the same way):
  * <ul>
  *     <li>every side: strong reasons (water, lava, a moss source...);</li>
- *     <li>some sides (sidesThatListen): also to a neighbour that is mossy or cracked already;</li>
+ *     <li>some sides (sidesThatListen): also to a neighbour that has it already (moss goes on from stone to stone, cracks don't);</li>
  *     <li>some of those (looseness): also to one that only has a reason to weather itself, so patches appear that don't touch.</li>
  * </ul>
  */
@@ -41,7 +41,7 @@ abstract class Spreading {
 
     protected abstract boolean canHappenTo(Stone.Kind kind);
 
-    /** A block that is mossy or cracked. */
+    /** A block that has it and passes it on. */
     protected abstract boolean hasIt(BlockState state);
 
     /** What water, lava, fire and the like do to a stone next to them. */
@@ -86,7 +86,7 @@ abstract class Spreading {
         return comes && !(now && random.nextFloat() < NEVER);
     }
 
-    /** By Direction.ordinal(): 1 = only to strong effects, 2 = also to mossy or cracked neighbours, 3 = also to weathering ones. */
+    /** By Direction.ordinal(): 1 = only to strong effects, 2 = also to neighbours that pass it on, 3 = also to weathering ones. */
     private int[] howSidesListen(Random random) {
         int many = howMany(random.nextFloat(), (float) sidesThatListen);
         Direction[] sides = Direction.values();

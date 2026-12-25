@@ -3,5 +3,6 @@
   "tick_sources": [
     "block_tick"
   ],
-  "owners": "#minecraft:candles"
+  "owners": "#minecraft:candles",
+  "growth_chance": 0.05
 }

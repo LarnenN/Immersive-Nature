@@ -219,9 +219,9 @@ public class CommonConfigs {
 
         builder.push("cracked_blocks");
         CRACK_SPREADING_ENABLED = builder.comment("Bricks crack by themselves").define("enabled", true);
-        CRACK_SPREAD_SPEED = builder.comment("How fast cracks spread from lava, fire and other cracked blocks: 1 = normal, 2 = twice as fast, 0.5 = half as fast, 0 = they don't spread")
+        CRACK_SPREAD_SPEED = builder.comment("How fast cracks spread from lava and fire: 1 = normal, 2 = twice as fast, 0.5 = half as fast, 0 = they don't spread")
                 .define("spread_speed", 1.0, 0, 10);
-        CRACK_NEXT_TO_AIR_MINUTES = builder.comment("Bricks, stone bricks, tiles and their stairs, slabs and walls that touch air crack on their own, on average once in this many minutes of game time (1440 = 72 in-game days; 4 times longer where lit_buildings applies). 0 = only near lava, fire and other cracks")
+        CRACK_NEXT_TO_AIR_MINUTES = builder.comment("Bricks, stone bricks, tiles and their stairs, slabs and walls that touch air crack on their own, on average once in this many minutes of game time (1440 = 72 in-game days; 4 times longer where lit_buildings applies). 0 = only near lava and fire")
                 .define("crack_next_to_air_minutes", 1440, 0, 100000);
         PICKAXE_CRACKING = builder.comment("A right click with a pickaxe cracks bricks").define("pickaxe_cracking", true);
         PICKAXE_CRACKING_SHIFT = builder.comment("Cracking bricks with a pickaxe needs sneaking").define("pickaxe_cracking_shift", false);
@@ -287,7 +287,7 @@ public class CommonConfigs {
                     .define("leaf_pile_fires", 2, 0, 26);
             IGNITE_NEARBY = builder.comment("Lit campfires set flammable blocks up to 2 blocks away on fire, torches too but rarely, lit furnaces, smokers and blast furnaces only the blocks they touch (on random ticks, only with doFireTick; how often is in the block growths ignite_nearby, ignite_torches and ignite_furnaces)")
                     .define("torches_campfires_furnaces", true);
-            IGNITE_CANDLES = builder.comment("Lit candles set the 6 blocks they touch on fire, if those can burn")
+            IGNITE_CANDLES = builder.comment("Lit candles now and then set one of the 6 blocks they touch on fire, if it can burn (how often is in the block growth ignite_touching)")
                     .define("candles", true);
             FIRE_ARROWS = builder.comment("A burning arrow lights fire where it hits, burning away grass and ferns there (block tag immersive_nature:burned_by_fire_arrows)")
                     .define("fire_arrows", true);

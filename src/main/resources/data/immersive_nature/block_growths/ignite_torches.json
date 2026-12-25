@@ -9,5 +9,5 @@
     "minecraft:soul_torch",
     "minecraft:soul_wall_torch"
   ],
-  "growth_chance": 0.05
+  "growth_chance": 0.0025
 }
