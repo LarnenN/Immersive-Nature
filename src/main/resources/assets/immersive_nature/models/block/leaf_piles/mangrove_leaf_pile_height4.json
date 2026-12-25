@@ -1,7 +1,7 @@
 {
     "textures": {
-        "particle": "immersive_nature:block/medium_mangrove_leaves",
-        "texture": "immersive_nature:block/medium_mangrove_leaves"
+        "particle": "minecraft:block/mangrove_leaves",
+        "texture": "minecraft:block/mangrove_leaves"
     },
     "elements": [
         {   "from": [ 0, 0, 0 ],

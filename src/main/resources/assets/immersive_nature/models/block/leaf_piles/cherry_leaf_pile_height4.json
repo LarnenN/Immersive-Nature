@@ -1,7 +1,7 @@
 {
     "textures": {
-        "particle": "immersive_nature:block/medium_cherry_leaves",
-        "texture": "immersive_nature:block/medium_cherry_leaves"
+        "particle": "minecraft:block/cherry_leaves",
+        "texture": "minecraft:block/cherry_leaves"
     },
     "elements": [
         {   "from": [ 0, 0, 0 ],

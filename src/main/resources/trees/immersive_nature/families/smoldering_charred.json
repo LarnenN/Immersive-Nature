@@ -1,5 +1,5 @@
 {
     "primitive_log": "immersive_nature:charred_log",
-    "primitive_stripped_log": "immersive_nature:charred_log",
+    "generate_stripped_branch": false,
     "max_branch_radius": 24
 }

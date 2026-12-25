@@ -4,13 +4,13 @@
       "model": "immersive_nature:block/weeds_0"
     },
     "age=1": {
-      "model": "immersive_nature:block/weeds_1"
+      "model": "immersive_nature:block/weeds_0"
     },
     "age=2": {
       "model": "immersive_nature:block/weeds_2"
     },
     "age=3": {
-      "model": "immersive_nature:block/weeds_3"
+      "model": "immersive_nature:block/weeds_2"
     },
     "age=4": {
       "model": "immersive_nature:block/weeds_4"
