@@ -312,7 +312,7 @@ public class CommonConfigs {
         builder.pop();
 
         builder.comment("Seasons (Serene Seasons)").push("seasons");
-        SEASONS_FOLLOW_WORLD_TIME = builder.comment("The season follows the time of the world: sleeping or /time set moves the season too. Commands: /immersive_nature season info | sync | set <time> | start <time>")
+        SEASONS_FOLLOW_WORLD_TIME = builder.comment("The season follows the time of the world: sleeping or /time set moves the season too. Commands: /immersive season info | sync | set <time> | start <time>")
                 .define("follow_world_time", true);
         TROPICAL_BIOMES = builder.comment("More tropical biomes: a wet and a dry season instead of the four seasons. Biome ids or #biome_tags, e.g. \"minecraft:plains\" or \"#minecraft:is_savanna\". "
                         + "Added to Serene Seasons' tag sereneseasons:tropical_biomes, so Serene Seasons and other mods see it too. Takes effect after /reload or a restart")

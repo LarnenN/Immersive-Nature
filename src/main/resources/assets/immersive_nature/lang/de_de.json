@@ -207,7 +207,7 @@
   "entity.immersive_nature.falling_icicle": "Fallender Eiszapfen",
   "entity.immersive_nature.falling_layer": "Fallender Haufen",
   "entity.immersive_nature.falling_propagule": "Fallender Mangroven-Keimling",
-  "immersive_nature.command.config.sections": "Konfigurationsabschnitte: %s. Gib /immersive_nature config <Abschnitt> ein, um seine Optionen zu sehen",
+  "immersive_nature.command.config.sections": "Konfigurationsabschnitte: %s. Gib /immersive config <Abschnitt> ein, um seine Optionen zu sehen",
   "immersive_nature.command.config.section": "Optionen in %s:",
   "immersive_nature.command.config.unknown": "Unbekannte Option oder unbekannter Abschnitt: %s",
   "immersive_nature.command.config.only_in_file": "%s lässt sich nur in der Datei config/%s ändern",

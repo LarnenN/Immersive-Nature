@@ -13,12 +13,12 @@ import net.minecraftforge.event.TickEvent;
 /**
  * Everything Immersive Nature does in each tick of the server and of each world, in one place and in this order:
  * <ul>
- *     <li>server tick, start and end: the clock of /immersive_nature stats;</li>
+ *     <li>server tick, start and end: the clock of /immersive stats;</li>
  *     <li>world tick, start: the snow memory of unloaded chunks;</li>
  *     <li>world tick, end: rain water, then the season clock (the season follows the time of the world).</li>
  * </ul>
  * The chunk ticks (random ticks, snow weather, growths) are in ServerLevelChunkTickMixin. Each part is measured by
- * /immersive_nature stats.
+ * /immersive stats.
  */
 public final class NatureTick {
     private NatureTick() {

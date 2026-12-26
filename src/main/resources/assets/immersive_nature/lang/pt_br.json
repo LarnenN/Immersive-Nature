@@ -207,7 +207,7 @@
   "entity.immersive_nature.falling_icicle": "Estalactite de gelo caindo",
   "entity.immersive_nature.falling_layer": "Monte caindo",
   "entity.immersive_nature.falling_propagule": "Propágulo caindo",
-  "immersive_nature.command.config.sections": "Seções de configuração: %s. Digite /immersive_nature config <seção> para ver suas opções",
+  "immersive_nature.command.config.sections": "Seções de configuração: %s. Digite /immersive config <seção> para ver suas opções",
   "immersive_nature.command.config.section": "Opções em %s:",
   "immersive_nature.command.config.unknown": "Opção ou seção desconhecida: %s",
   "immersive_nature.command.config.only_in_file": "%s só pode ser alterado no arquivo config/%s",

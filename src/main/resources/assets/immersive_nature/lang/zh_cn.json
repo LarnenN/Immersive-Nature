@@ -207,7 +207,7 @@
   "entity.immersive_nature.falling_icicle": "下落的冰凌",
   "entity.immersive_nature.falling_layer": "下落的堆",
   "entity.immersive_nature.falling_propagule": "下落的红树胎生苗",
-  "immersive_nature.command.config.sections": "配置分区：%s。输入 /immersive_nature config <分区> 查看其选项",
+  "immersive_nature.command.config.sections": "配置分区：%s。输入 /immersive config <分区> 查看其选项",
   "immersive_nature.command.config.section": "%s 中的选项：",
   "immersive_nature.command.config.unknown": "未知的配置选项或分区：%s",
   "immersive_nature.command.config.only_in_file": "%s 只能在文件 config/%s 中修改",

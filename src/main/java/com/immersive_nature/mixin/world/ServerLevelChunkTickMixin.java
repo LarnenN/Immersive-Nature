@@ -83,13 +83,13 @@ public abstract class ServerLevelChunkTickMixin implements TickingChunk.Holder {
         this.immersiveNature$tickThread = Thread.currentThread();
     }
 
-    /** When this chunk tick started, for /immersive_nature stats (0 when not measuring). */
+    /** When this chunk tick started, for /immersive stats (0 when not measuring). */
     @Unique
     private long immersiveNature$chunkTickStart;
     @Unique
     private long immersiveNature$randomTickStart;
 
-    // /immersive_nature stats: the time of each block's and each fluid's own random tick (vanilla's included)
+    // /immersive stats: the time of each block's and each fluid's own random tick (vanilla's included)
     @Inject(method = "tickChunk", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/state/BlockState;randomTick(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/core/BlockPos;Lnet/minecraft/util/RandomSource;)V"))
     private void immersiveNature$blockRandomTickStart(LevelChunk chunk, int randomTickSpeed, CallbackInfo ci) {
         this.immersiveNature$randomTickStart = Stats.start();

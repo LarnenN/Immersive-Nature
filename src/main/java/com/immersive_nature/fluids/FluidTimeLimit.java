@@ -22,7 +22,7 @@ public final class FluidTimeLimit {
     private static long used;
     private static int steps;
     private static boolean stopped;
-    /** Ticks in which some steps had to wait, for /immersive_nature stats. */
+    /** Ticks in which some steps had to wait, for /immersive stats. */
     public static int fullTicks;
 
     private FluidTimeLimit() {

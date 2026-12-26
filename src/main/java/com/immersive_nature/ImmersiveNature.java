@@ -126,10 +126,10 @@ public class ImmersiveNature {
         });
         // water bottles put fire out, punching fire hurts, burning arrows light fires
         FireEvents.init();
-        // /immersive_nature config: every option of the config file, changed in game
+        // /immersive config: every option of the config file, changed in game
         ConfigCommand.init();
         // what the mod does in every tick of the server and of each world: snow memory, rain water, the season
-        // clock (the season follows the time of the world), the /immersive_nature stats clock
+        // clock (the season follows the time of the world), the /immersive stats clock
         com.immersive_nature.events.NatureTick.init();
         // chunks in which only nature changed something are written to the disk less often
         com.immersive_nature.util.NatureSaves.init();

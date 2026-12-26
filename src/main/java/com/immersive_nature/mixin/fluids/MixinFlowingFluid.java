@@ -227,7 +227,7 @@ public abstract class MixinFlowingFluid extends Fluid {
       }
    }
 
-   /** The Flowing Fluids flow step (was the body of ff$tickMixin; split out so /immersive_nature stats can time it). */
+   /** The Flowing Fluids flow step (was the body of ff$tickMixin; split out so /immersive stats can time it). */
    @Unique
    private void ff$flowTick(Level level, BlockPos blockPos, FluidState fluidState) {
       {

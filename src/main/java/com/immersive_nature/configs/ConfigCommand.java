@@ -30,15 +30,15 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * /immersive_nature config: reads and changes the main options of the Immersive Nature config in game.
+ * /immersive config: reads and changes the main options of the Immersive Nature config in game.
  * The config file is the one place where the settings live: the command works on the same options the file has
  * (with their comments, defaults and allowed values), writes the change into the file and applies it at once, so
  * the file, the game and what clients are told always agree.
  * <ul>
- *     <li>{@code /immersive_nature config} lists the sections</li>
- *     <li>{@code /immersive_nature config <section>} lists the options of a section with their values</li>
- *     <li>{@code /immersive_nature config <option>} shows the value, the default, what is allowed and the description</li>
- *     <li>{@code /immersive_nature config <option> <value>} changes it; {@code default} puts the default back.
+ *     <li>{@code /immersive config} lists the sections</li>
+ *     <li>{@code /immersive config <section>} lists the options of a section with their values</li>
+ *     <li>{@code /immersive config <option>} shows the value, the default, what is allowed and the description</li>
+ *     <li>{@code /immersive config <option> <value>} changes it; {@code default} puts the default back.
  *     Lists are written as {@code a,b,c}, an empty list as {@code []}</li>
  * </ul>
  */
@@ -90,7 +90,7 @@ public final class ConfigCommand {
         MinecraftForge.EVENT_BUS.addListener((RegisterCommandsEvent e) -> register(e.getDispatcher()));
     }
 
-    // ---------------------------------------------------------------- /immersive_nature stats
+    // ---------------------------------------------------------------- /immersive stats
 
     private static CommandSourceStack statsSource;
     private static int statsTicksLeft;
@@ -122,7 +122,7 @@ public final class ConfigCommand {
         return String.format("%.0f", perSecond);
     }
 
-    /** At the start and the end of each server tick (NatureTick): /immersive_nature stats measures the whole tick. */
+    /** At the start and the end of each server tick (NatureTick): /immersive stats measures the whole tick. */
     public static void serverTick(boolean start) {
         if (!Stats.running()) return;
         if (start) {
@@ -157,7 +157,7 @@ public final class ConfigCommand {
     }
 
     private static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
-        dispatcher.register(Commands.literal("immersive_nature")
+        dispatcher.register(Commands.literal("immersive")
                 .requires(ConfigCommand::allowed)
                 .then(com.immersive_nature.seasons.SeasonCommands.build())
                 .then(com.immersive_nature.snow.memory.SnowCommands.build())

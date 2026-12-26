@@ -207,7 +207,7 @@
   "entity.immersive_nature.falling_icicle": "Падающая сосулька",
   "entity.immersive_nature.falling_layer": "Падающая кучка",
   "entity.immersive_nature.falling_propagule": "Падающий росток мангра",
-  "immersive_nature.command.config.sections": "Разделы настроек: %s. Введите /immersive_nature config <раздел>, чтобы увидеть его параметры",
+  "immersive_nature.command.config.sections": "Разделы настроек: %s. Введите /immersive config <раздел>, чтобы увидеть его параметры",
   "immersive_nature.command.config.section": "Параметры в %s:",
   "immersive_nature.command.config.unknown": "Нет такого параметра или раздела: %s",
   "immersive_nature.command.config.only_in_file": "%s меняется только в файле config/%s",

@@ -207,7 +207,7 @@
   "entity.immersive_nature.falling_icicle": "Falling Icicle",
   "entity.immersive_nature.falling_layer": "Falling Pile",
   "entity.immersive_nature.falling_propagule": "Falling Propagule",
-  "immersive_nature.command.config.sections": "Config sections: %s. Type /immersive_nature config <section> to see its options",
+  "immersive_nature.command.config.sections": "Config sections: %s. Type /immersive config <section> to see its options",
   "immersive_nature.command.config.section": "Options in %s:",
   "immersive_nature.command.config.unknown": "Unknown config option or section: %s",
   "immersive_nature.command.config.only_in_file": "%s can only be changed in the file config/%s",

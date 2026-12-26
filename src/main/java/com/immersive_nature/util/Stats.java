@@ -1,7 +1,7 @@
 package com.immersive_nature.util;
 
 /**
- * Immersive Nature: how much server time each mechanic takes (/immersive_nature stats).
+ * Immersive Nature: how much server time each mechanic takes (/immersive stats).
  * Measuring is off unless the command runs, and then only the server thread is counted; off, a measured spot costs
  * one boolean read. Some parts contain others (fluid interactions run inside fluid flow, erosion inside block random
  * ticks, everything in random ticks inside the chunk random ticks), so the lines are not meant to be added up.
@@ -22,7 +22,7 @@ public final class Stats {
         SEASON_CLOCK("season clock"),
         DESIRE_PATHS("desire paths");
 
-        /** the name in /immersive_nature stats */
+        /** the name in /immersive stats */
         public final String title;
 
         Part(String title) {

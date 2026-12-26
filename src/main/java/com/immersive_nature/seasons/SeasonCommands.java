@@ -10,7 +10,7 @@ import sereneseasons.season.SeasonHandler;
 import sereneseasons.season.SeasonTime;
 
 /**
- * /immersive_nature season info | sync | set <time> | start <time> (in the dimension the command runs in).
+ * /immersive season info | sync | set <time> | start <time> (in the dimension the command runs in).
  * Times take the /time units: 1d = one day, 20s = 20 seconds, 100 or 100t = ticks.
  */
 public final class SeasonCommands {

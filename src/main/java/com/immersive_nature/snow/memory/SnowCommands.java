@@ -9,7 +9,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 
-/** /immersive_nature snow info | depth <layers> (in the dimension the command runs in). */
+/** /immersive snow info | depth <layers> (in the dimension the command runs in). */
 public final class SnowCommands {
 
     private SnowCommands() {
