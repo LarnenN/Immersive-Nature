@@ -2,6 +2,9 @@
 
 Forge 1.20.1 mod that makes the world feel alive: weathering, falling leaves, ash, water erosion and nature slowly reclaiming the land.
 
+## Authors
+- [LarnenN](https://github.com/LarnenN) (Immersive Studio Team), main author
+
 ## Built from
 | Mod | Author | License | What was taken |
 |---|---|---|---|
