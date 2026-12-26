@@ -4,6 +4,7 @@ import com.immersive_nature.ImmersiveNature;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.level.material.FlowingFluid;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
@@ -643,7 +644,7 @@ public class CommonConfigs {
         integer(b, "time_limit_ms", "At most this many milliseconds of every server tick (a tick has 50) go to flowing water and lava. The rest of the flow waits for the next ticks: a big flood flows slower instead of making the server lag. 0 = no limit", FiniteFluids.timeLimitMs, 0, 50, v -> FiniteFluids.timeLimitMs = v);
         integer(b, "random_tick_leveling_distance", "How far random ticks look to level out uneven water surfaces", FiniteFluids.randomTickLevelingDistance, 0, 64, v -> FiniteFluids.randomTickLevelingDistance = v);
         choice(b, "water_log_flow_mode", "How water flows in and out of waterlogged blocks", FiniteFluids.waterLogFlowMode, v -> FiniteFluids.waterLogFlowMode = v);
-        list(b, "fluid_blacklist", "Fluids that keep their normal behaviour, e.g. [\"minecraft:lava\"]", v -> FiniteFluids.fluidBlacklist = new ObjectOpenHashSet<>(v));
+        list(b, "fluid_blacklist", "Fluids that keep their normal behaviour, e.g. [\"minecraft:lava\"]: one name is for both the still and the flowing fluid", v -> FiniteFluids.fluidBlacklist = new ObjectOpenHashSet<>(v));
         b.pop();
         b.push("refill_and_evaporation");
         decimal(b, "ocean_river_swamp_refill_chance", "Extra water above sea level in oceans, rivers and swamps goes away: chance per random tick that it loses two levels. The sea doesn't refill by itself, only rain, melting snow and water that flows into it fill it", FiniteFluids.oceanRiverSwampRefillChance, v -> FiniteFluids.oceanRiverSwampRefillChance = v);
@@ -855,10 +856,14 @@ public class CommonConfigs {
            if (fluid == null) {
               return false;
            } else {
-              return !fluidBlacklist.isEmpty() && fluid != Fluids.EMPTY
-                 ? !fluidBlacklist.contains(BuiltInRegistries.FLUID.getKey(fluid).toString())
-                 : true;
+              return fluidBlacklist.isEmpty() || fluid == Fluids.EMPTY || !isBlacklisted(fluid)
+                 // still and flowing lava are two fluids for the game: one name in the list is for both
+                 && !(fluid instanceof FlowingFluid flowing && (isBlacklisted(flowing.getSource()) || isBlacklisted(flowing.getFlowing())));
            }
+        }
+
+        private static boolean isBlacklisted(Fluid fluid) {
+           return fluidBlacklist.contains(BuiltInRegistries.FLUID.getKey(fluid).toString());
         }
 
         public static boolean isFluidAllowed(FluidState fluid) {
