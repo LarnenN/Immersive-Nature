@@ -8,7 +8,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.BiomeTags;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
@@ -40,7 +39,6 @@ public class FlowingFluids {
    public static Map<Fluid, List<String>> nonDisplacerTagIds = new Object2ObjectOpenHashMap();
    public static Map<Fluid, List<String>> nonDisplacerIds = new Object2ObjectOpenHashMap();
    public static Set<TagKey<Biome>> infiniteBiomeTags = new HashSet<>();
-   public static Set<ResourceKey<Biome>> infiniteBiomes = new HashSet<>();
 
    public static void info(String str) {
       LOG.info("[Flowing Fluids] {}", str);
@@ -55,8 +53,7 @@ public class FlowingFluids {
       infiniteBiomeTags.add(BiomeTags.IS_OCEAN);
       infiniteBiomeTags.add(BiomeTags.IS_RIVER);
       infiniteBiomeTags.add(BiomeTags.IS_BEACH);
-      infiniteBiomes.add(Biomes.SWAMP);
-      infiniteBiomes.add(Biomes.MANGROVE_SWAMP);
+      infiniteBiomeTags.add(net.minecraftforge.common.Tags.Biomes.IS_SWAMP); // also the swamps of other mods
       ArrayList<Block> waterBlockList = new ArrayList<>();
       ArrayList<Block> lavaBlockList = new ArrayList<>();
       ArrayList<TagKey<Block>> waterBlockTagList = new ArrayList<>();

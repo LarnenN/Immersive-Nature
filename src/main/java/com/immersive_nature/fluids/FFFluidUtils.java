@@ -599,7 +599,7 @@ public class FFFluidUtils {
    }
 
    public static boolean matchInfiniteBiomes(Holder<Biome> biome) {
-      return FlowingFluids.infiniteBiomeTags.stream().anyMatch(biome::is) || FlowingFluids.infiniteBiomes.stream().anyMatch(biome::is);
+      return FlowingFluids.infiniteBiomeTags.stream().anyMatch(biome::is);
    }
 
    public static void playFlowSound(Level level, BlockPos blockPos, Fluid fluid) {
