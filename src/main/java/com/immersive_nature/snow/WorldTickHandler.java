@@ -1,5 +1,6 @@
 package com.immersive_nature.snow;
 
+import com.immersive_nature.blocks.frosted.Frosty;
 import com.immersive_nature.reg.ModTags;
 import net.minecraft.world.level.block.IceBlock;
 import com.immersive_nature.configs.CommonConfigs.Snow;
@@ -242,7 +243,8 @@ public class WorldTickHandler {
 			return;
 		}
 		if (!Hooks.canContainState(state)) {
-			state = level.getBlockState(pos.move(Direction.UP));
+			// (snow falls on frost and on frosted plants too: they left holes in it)
+			state = Frosty.withoutFrost(level.getBlockState(pos.move(Direction.UP)));
 			if (!state.isAir() && !Hooks.canContainState(state)) {
 				return;
 			}

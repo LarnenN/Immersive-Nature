@@ -31,6 +31,7 @@ import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult.Type;
+import net.minecraftforge.event.ForgeEventFactory;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -88,6 +89,12 @@ public abstract class MixinBucketItem extends Item implements FFBucketItem {
       if (FiniteFluids.enableMod && this.getFluid() instanceof FlowingFluid && FiniteFluids.isFluidAllowed(this.getFluid())) {
          ItemStack heldBucket = player.getItemInHand(interactionHand);
          BlockHitResult blockHitResult = getPlayerPOVHitResult(level, player, net.minecraft.world.level.ClipContext.Fluid.ANY);
+         // mods that protect land may forbid it, as with any bucket
+         InteractionResultHolder<ItemStack> decided = ForgeEventFactory.onBucketUse(player, level, heldBucket, blockHitResult);
+         if (decided != null) {
+            cir.setReturnValue(decided);
+            return;
+         }
          if (blockHitResult.getType() != Type.MISS && blockHitResult.getType() == Type.BLOCK) {
             BlockPos blockPos = blockHitResult.getBlockPos();
             Direction direction = blockHitResult.getDirection();

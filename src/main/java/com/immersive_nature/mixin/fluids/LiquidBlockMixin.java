@@ -6,6 +6,7 @@ import com.immersive_nature.erosion.WaterErosion;
 import com.immersive_nature.erosion.WaterSoaking;
 import com.immersive_nature.fluids.FFFluidUtils;
 import com.immersive_nature.fluids.FluidTriggers;
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
@@ -55,6 +56,13 @@ public abstract class LiquidBlockMixin extends Block implements BucketPickup {
             if (now.getBlock() == Blocks.WATER) WaterSoaking.tick(now, level, pos, random);
             com.immersive_nature.util.Stats.end(com.immersive_nature.util.Stats.Part.EROSION, t);
         }
+    }
+
+    // striders walk on lava that is at least half full too
+    @ModifyExpressionValue(method = "getCollisionShape", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/world/level/block/state/BlockState;getValue(Lnet/minecraft/world/level/block/state/properties/Property;)Ljava/lang/Comparable;"))
+    private Comparable<?> immersiveNature$anyLevel(Comparable<?> level, @Local(argsOnly = true) BlockState state) {
+        return FiniteFluids.enableMod && FiniteFluids.isFluidAllowed(this.fluid) && state.getFluidState().getAmount() >= 4 ? (Comparable<?>) 0 : level;
     }
 
     // fluid interactions only for the block that changed

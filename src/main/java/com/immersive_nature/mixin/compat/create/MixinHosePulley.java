@@ -2,6 +2,7 @@
 package com.immersive_nature.mixin.compat.create;
 
 import com.immersive_nature.configs.CommonConfigs.FiniteFluids;
+import com.immersive_nature.fluids.ConnectedFluid;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
@@ -15,6 +16,7 @@ import com.simibubi.create.foundation.fluid.FluidHelper;
 import it.unimi.dsi.fastutil.Pair;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FlowingFluid;
 import net.minecraft.world.level.material.Fluid;
@@ -159,15 +161,19 @@ public abstract class MixinHosePulley {
       FluidFillingBehaviour instance, Fluid fluid, BlockPos blockPos, boolean b, Operation<Boolean> original, @Share("placedLevels") LocalIntRef placedLevels
    ) {
       placedLevels.set(8);
-      if (FiniteFluids.enableMod && !FiniteFluids.create_infinitePipes && FiniteFluids.isFluidAllowed(fluid)) {
+      if (FiniteFluids.enableMod && !FiniteFluids.create_infinitePipes && FiniteFluids.isFluidAllowed(fluid) && fluid instanceof FlowingFluid) {
          Level world = this.filler.getWorld();
-         int remainder = FFFluidUtils.addAmountToFluidAtPosWithRemainder(world, blockPos.below(), fluid, 8);
-         if (remainder == 8) {
-            return false;
-         } else {
-            placedLevels.set(8 - remainder);
+         // the end of the hose, or the block under it: only air or the same fluid, no other block makes way for it
+         for (BlockPos pos : new BlockPos[]{blockPos, blockPos.below()}) {
+            BlockState state = world.getBlockState(pos);
+            if (!state.isAir() && !(state.getBlock() instanceof LiquidBlock && state.getFluidState().getType().isSame(fluid))) continue;
+            Pair<Integer, Runnable> room = ConnectedFluid.findRoom(world, pos, 8, (FlowingFluid) fluid, 80, true, true, null, false);
+            if (room.first() == 8) continue;
+            if (!b) room.second().run(); // (b: Create only asks)
+            placedLevels.set(8 - room.first());
             return true;
          }
+         return false;
       } else {
          return (Boolean)original.call(new Object[]{instance, fluid, blockPos, b});
       }

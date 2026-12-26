@@ -128,10 +128,9 @@ public class ThinIceBlock extends IceBlock implements LiquidBlockContainer, Keep
     @Override
     public void fallOn(Level level, BlockState state, BlockPos pos, Entity entity, float fallDistance) {
         int i = state.getValue(CRACKED);
-        if (!(entity instanceof LivingEntity) || EnchantmentHelper.getEnchantmentLevel(Enchantments.FALL_PROTECTION, (LivingEntity) entity) > 0) {
-            return;
-        }
-        if (!level.isClientSide && level.random.nextFloat() < fallDistance - 0.5f && (entity instanceof Player || level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)) && entity.getBbWidth() * entity.getBbWidth() * entity.getBbHeight() > 0.512f) {
+        // Feather Falling lands softly: the ice holds (the fall itself hurts as on any block)
+        boolean soft = !(entity instanceof LivingEntity living) || EnchantmentHelper.getEnchantmentLevel(Enchantments.FALL_PROTECTION, living) > 0;
+        if (!soft && !level.isClientSide && level.random.nextFloat() < fallDistance - 0.5f && (entity instanceof Player || level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)) && entity.getBbWidth() * entity.getBbWidth() * entity.getBbHeight() > 0.512f) {
             if (level.random.nextBoolean()) {
                 level.setBlockAndUpdate(pos, ThinIceBlock.pushEntitiesUp(state, under(level), level, pos));
                 level.playSound(null, pos, SoundEvents.GLASS_BREAK, SoundSource.BLOCKS, 1.0f, 1.0f);

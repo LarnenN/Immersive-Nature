@@ -6,6 +6,10 @@
 			"required":false
 		},
 		{
+			"id":"biomesoplenty:clover",
+			"required":false
+		},
+		{
 			"id":"biomesoplenty:wildflower",
 			"required":false
 		},

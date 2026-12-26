@@ -28,6 +28,7 @@ public class MixinTallSeaGrassBlock {
          && (Boolean)cir.getReturnValue()
          && FiniteFluids.isWaterAllowed()
          && state.getValue(TallSeagrassBlock.HALF) == DoubleBlockHalf.UPPER
+         && !FFFluidUtils.waterBeside(level, pos)
          && FFFluidUtils.canFluidFlowToNeighbourFromPos(accessor, pos, Fluids.WATER, 8)) {
          cir.setReturnValue(false);
       }

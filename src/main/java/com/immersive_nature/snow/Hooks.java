@@ -75,6 +75,8 @@ public final class Hooks {
 				return Snow.sustainGrassIfLayerMoreThanOne || snowVariant.layers(blockState2, level, blockPos2) <= 1;
 			}
 			return true;
+		} else if (blockState2.getFluidState().getAmount() == 8) {
+			return false; // (as in the game: grass drowns under a full block of water)
 		} else {
 			int i = LightEngine.getLightBlockInto(
 					level,

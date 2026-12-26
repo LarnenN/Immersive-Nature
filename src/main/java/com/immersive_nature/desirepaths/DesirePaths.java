@@ -15,6 +15,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -74,6 +75,7 @@ public final class DesirePaths {
         if (entity instanceof Player || entity.level().isClientSide || !entity.onGround()) return;
         // runs for every mob every tick: leave standing mobs and a switched off feature before the tag lookups
         if (entity.walkDist <= entity.walkDistO || !CommonConfigs.Hot.desirePaths) return;
+        if (!entity.level().getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)) return;
         if (CommonConfigs.Hot.desirePathsMobs) {
             if (entity.getType().is(NO_PATH_MOBS)) return;
         } else if (!entity.getType().is(PATH_MOBS)) return;

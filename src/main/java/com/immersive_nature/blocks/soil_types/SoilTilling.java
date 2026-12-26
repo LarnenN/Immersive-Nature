@@ -1,41 +1,47 @@
 package com.immersive_nature.blocks.soil_types;
 
-import net.minecraft.core.BlockPos;
-import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
-import net.minecraft.stats.Stats;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.HoeItem;
-import net.minecraft.world.item.Item;
+import com.immersive_nature.reg.ModBlocks;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.Level;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraftforge.event.level.BlockEvent;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.function.Supplier;
-
-/** The hoe on one of our soils: the same sound, tool wear and statistic as a vanilla hoe on dirt. */
+/**
+ * The hoe on our soils, as on dirt: it needs air above. The hoe itself asks what the soil becomes, plays the sound and
+ * wears down, so the plough of Create and the tools of other mods till our soils too.
+ */
 public final class SoilTilling {
     private SoilTilling() {
     }
 
-    /** With a hoe in hand the soil becomes the farmland given (worked out only on the server); null without a hoe. */
+    public static void till(BlockEvent.BlockToolModificationEvent event) {
+        BlockState soil = event.getState();
+        if (event.getFinalState() != soil) return; // another mod has its own answer
+        if (soil.is(ModBlocks.ROOTED_GRASS_BLOCK.get())) {
+            // as rooted dirt: only the roots come off
+            if (!event.isSimulated() && event.getLevel() instanceof ServerLevel level) {
+                Block.popResourceFromFace(level, event.getPos(), event.getContext().getClickedFace(), new ItemStack(Items.HANGING_ROOTS));
+            }
+            event.setFinalState(Blocks.GRASS_BLOCK.withPropertiesOf(soil));
+            return;
+        }
+        Block farmland = farmland(soil.getBlock());
+        if (farmland == null || !event.getLevel().getBlockState(event.getPos().above()).isAir()) return;
+        boolean wet = soil.hasProperty(BlockStateProperties.WATERLOGGED) && soil.getValue(BlockStateProperties.WATERLOGGED);
+        event.setFinalState(farmland.defaultBlockState().setValue(BlockStateProperties.MOISTURE, wet ? 7 : 0));
+    }
+
     @Nullable
-    public static InteractionResult till(Level level, BlockPos pos, Player player, InteractionHand hand, Supplier<BlockState> farmland) {
-        ItemStack stack = player.getItemInHand(hand);
-        Item item = stack.getItem();
-        if (!(item instanceof HoeItem)) {
-            return null;
-        }
-        level.playSound(player, pos, SoundEvents.HOE_TILL, SoundSource.BLOCKS, 1.0f, 1.0f);
-        stack.hurtAndBreak(1, player, (l) -> l.broadcastBreakEvent(hand));
-        if (player instanceof ServerPlayer) {
-            level.setBlockAndUpdate(pos, farmland.get());
-            player.awardStat(Stats.ITEM_USED.get(item));
-        }
-        return InteractionResult.sidedSuccess(level.isClientSide);
+    private static Block farmland(Block soil) {
+        if (soil == ModBlocks.LOAM.get()) return ModBlocks.LOAMY_FARMLAND.get();
+        if (soil == ModBlocks.SILT.get() || soil == ModBlocks.GRASSY_SILT.get()) return ModBlocks.SILTY_FARMLAND.get();
+        if (soil == ModBlocks.SANDY_DIRT.get() || soil == ModBlocks.GRASSY_SANDY_DIRT.get()) return ModBlocks.SANDY_FARMLAND.get();
+        if (soil == ModBlocks.EARTHEN_CLAY.get() || soil == ModBlocks.GRASSY_EARTHEN_CLAY.get()) return ModBlocks.EARTHEN_CLAY_FARMLAND.get();
+        return null;
     }
 }

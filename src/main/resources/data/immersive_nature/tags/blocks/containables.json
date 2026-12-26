@@ -56,6 +56,14 @@
       "required": false
     },
     {
+      "id": "biomesoplenty:huge_clover_petal",
+      "required": false
+    },
+    {
+      "id": "biomesoplenty:tundra_shrub",
+      "required": false
+    },
+    {
       "id": "byg:winter_grass",
       "required": false
     },

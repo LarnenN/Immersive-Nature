@@ -54,6 +54,8 @@ public final class ModTags {
     public static final TagKey<Biome> WET = registerBiomeTag("wet");
 
     public static final TagKey<Biome> HAS_SANDSTORM = registerBiomeTag("has_sandstorm");
+    /** Swamps, and caves with a floor of mud: the mud there does not dry. */
+    public static final TagKey<Biome> MUD_STAYS_WET = registerBiomeTag("mud_stays_wet");
 
     //entity type
 

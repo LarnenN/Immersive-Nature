@@ -134,7 +134,8 @@ public abstract class MixinWaterFluid extends FlowingFluid {
    }
 
    private boolean ff$tryEvaporateNether(Level level, BlockPos blockPos, int amount, float chance) {
-      if (chance < FiniteFluids.evaporationNetherChance && com.immersive_nature.util.TickingChunk.biome(level, blockPos).is(BiomeTags.IS_NETHER)) {
+      if (chance < FiniteFluids.evaporationNetherChance && com.immersive_nature.util.TickingChunk.biome(level, blockPos).is(BiomeTags.IS_NETHER)
+         && level.getBlockState(blockPos).getBlock() instanceof net.minecraft.world.level.block.LiquidBlock) { // (not the slab or chest the water is in)
          if (amount == 1) {
             level.setBlockAndUpdate(blockPos, Blocks.AIR.defaultBlockState());
          } else {

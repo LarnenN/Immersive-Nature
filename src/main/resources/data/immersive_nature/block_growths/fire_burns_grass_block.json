@@ -1,10 +1,5 @@
 {
-  "tick_sources": [
-    "rain",
-    "snow",
-    "clear_sky"
-  ],
-  "growth_chance": 0.05,
+  "growth_chance": 1.0,
   "growth_for_face": [
     {
       "direction": "down",

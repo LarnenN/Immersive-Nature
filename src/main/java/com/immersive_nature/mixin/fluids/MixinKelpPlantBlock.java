@@ -27,6 +27,7 @@ public abstract class MixinKelpPlantBlock extends GrowingPlantBodyBlock {
          && FiniteFluids.enableMod
          && FiniteFluids.isWaterAllowed()
          && level instanceof LevelAccessor accessor
+         && !FFFluidUtils.waterBeside(level, pos)
          && FFFluidUtils.canFluidFlowToNeighbourFromPos(accessor, pos, Fluids.WATER, 8)) {
          return false;
       }

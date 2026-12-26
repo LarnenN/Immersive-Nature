@@ -12,6 +12,7 @@ import net.minecraft.tags.FluidTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -21,6 +22,8 @@ import net.minecraft.world.level.block.state.BlockBehaviour.Properties;
 import net.minecraft.world.level.block.state.StateDefinition.Builder;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.Property;
+import net.minecraft.world.level.pathfinder.BlockPathTypes;
+import org.jetbrains.annotations.Nullable;
 
 public class AshLayerBlock extends SandLayerBlock {
    public static final BooleanProperty SMOLDERING = ModBlockProperties.SMOLDERING;
@@ -109,6 +112,12 @@ public class AshLayerBlock extends SandLayerBlock {
             );
          }
       }
+   }
+
+   @Override
+   @Nullable
+   public BlockPathTypes getBlockPathType(BlockState state, BlockGetter level, BlockPos pos, @Nullable Mob mob) {
+       return state.getValue(SMOLDERING) ? BlockPathTypes.DAMAGE_FIRE : null; // mobs go around it
    }
 
    @Override

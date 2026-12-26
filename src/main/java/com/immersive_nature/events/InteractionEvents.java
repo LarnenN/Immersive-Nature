@@ -1,10 +1,14 @@
 package com.immersive_nature.events;
 
+import com.immersive_nature.ImmersiveNature;
 import com.immersive_nature.blocks.stone.Moss;
 import com.immersive_nature.blocks.charred.Charred;
 import com.immersive_nature.configs.CommonConfigs;
 import com.immersive_nature.items.CeilingAndWallBlockItem;
 import com.immersive_nature.reg.ModBlocks;
+import com.immersive_nature.snow.block.SnowFenceGateBlock;
+import com.immersive_nature.snow.block.SnowVariant;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.Item;
@@ -49,7 +53,14 @@ public final class InteractionEvents {
     private static void onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
         // like vanilla tools (axe stripping, hoe tilling...), these block changes need a player who may build:
         // not in adventure mode
-        if (!event.getEntity().getAbilities().mayBuild) return;
+        if (!event.getEntity().getAbilities().mayBuild) {
+            // nor do tools change our own blocks then (sand and snow brushed off, ivy cut, fences set into snow...)
+            var block = event.getLevel().getBlockState(event.getPos()).getBlock();
+            if ((block instanceof SnowVariant || BuiltInRegistries.BLOCK.getKey(block).getNamespace().equals(ImmersiveNature.MOD_ID)) && !(block instanceof SnowFenceGateBlock)) {
+                event.setUseBlock(net.minecraftforge.eventbus.api.Event.Result.DENY);
+            }
+            return;
+        }
         // flint and steel or a fire charge lights a charred Dynamic Trees branch
         var clicked = event.getLevel().getBlockState(event.getPos());
         if (com.immersive_nature.integrations.DynamicTreesCompat.isCharredBranch(clicked.getBlock())) {
@@ -89,6 +100,10 @@ public final class InteractionEvents {
     }
 
     private static void onToolModification(net.minecraftforge.event.level.BlockEvent.BlockToolModificationEvent event) {
+        if (event.getToolAction() == net.minecraftforge.common.ToolActions.HOE_TILL) {
+            com.immersive_nature.blocks.soil_types.SoilTilling.till(event);
+            return;
+        }
         if (event.getToolAction() == net.minecraftforge.common.ToolActions.SHOVEL_FLATTEN) {
             flattenSoil(event);
             return;

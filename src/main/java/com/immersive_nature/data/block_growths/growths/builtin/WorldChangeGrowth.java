@@ -10,6 +10,10 @@ import net.minecraft.core.SectionPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.SpawnGroupData;
+import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -18,6 +22,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.entity.EntitySection;
 import net.minecraft.world.level.entity.EntitySectionStorage;
 import net.minecraft.world.level.entity.LevelEntityGetterAdapter;
+import net.minecraftforge.event.ForgeEventFactory;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
@@ -115,8 +120,7 @@ public class WorldChangeGrowth extends BuiltinBlockGrowth {
 
     private static void mudDrying(ServerLevel level, BlockPos pos) {
         if (level.isRainingAt(pos.above())) return;
-        // the mud of swamps and mangrove swamps stays wet
-        if (com.immersive_nature.util.TickingChunk.biome(level, pos).is(net.minecraftforge.common.Tags.Biomes.IS_SWAMP)) return;
+        if (com.immersive_nature.util.TickingChunk.biome(level, pos).is(com.immersive_nature.reg.ModTags.MUD_STAYS_WET)) return;
         if (countAround(level, pos, Blocks.WATER, Blocks.MUD) < 5) {
             level.setBlock(pos, Blocks.DIRT.defaultBlockState(), Block.UPDATE_ALL_IMMEDIATE);
         }
@@ -152,6 +156,7 @@ public class WorldChangeGrowth extends BuiltinBlockGrowth {
     /** Two farm animals of one kind, only where no entity at all is within 3 chunks around and 4 sections up or down. */
     private static void farmAnimals(ServerLevel level, BlockPos pos) {
         SectionPos center = SectionPos.of(pos);
+        if (!level.getGameRules().getBoolean(GameRules.RULE_DOMOBSPAWNING) || !level.getServer().isSpawningAnimals()) return;
         if (!level.isNaturalSpawningAllowed(center.chunk())) return;
         if (!level.getBlockState(pos.above()).isAir() || !level.getBlockState(pos.above(2)).isAir()) return;
         EntitySectionStorage<Entity> storage = ((LevelEntityGetterAdapter<Entity>) level.entityManager.getEntityGetter()).sectionStorage;
@@ -170,11 +175,12 @@ public class WorldChangeGrowth extends BuiltinBlockGrowth {
         if (data == null) return;
         EntityType<?> type = data.type;
         BlockPos at = pos.above();
+        SpawnGroupData group = null; // (what makes sheep black or brown, horses all different...)
         for (int i = 0; i < 2; i++) {
-            Entity entity = type.create(level);
-            if (entity == null) return;
-            entity.setPos(at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
-            level.addFreshEntity(entity);
+            if (!(type.create(level) instanceof Mob animal)) return;
+            animal.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, level.random.nextFloat() * 360, 0);
+            group = ForgeEventFactory.onFinalizeSpawn(animal, level, level.getCurrentDifficultyAt(at), MobSpawnType.NATURAL, group, null);
+            level.addFreshEntity(animal);
         }
     }
 }

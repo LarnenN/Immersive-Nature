@@ -34,7 +34,7 @@ public interface Frosty {
             .put(Blocks.GRASS, ModBlocks.FROSTY_GRASS.get())
             .put(Blocks.GLASS_PANE, ModBlocks.FROSTY_GLASS_PANE.get()));
 
-    private static BlockState withoutFrost(BlockState state) {
+    static BlockState withoutFrost(BlockState state) {
         return CLEAN_AND_FROSTY.previous(state).orElse(state);
     }
 

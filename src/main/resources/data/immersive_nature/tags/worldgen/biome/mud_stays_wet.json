@@ -1,0 +1,9 @@
+{
+  "values": [
+    "#forge:is_swamp",
+    {
+      "id": "biomesoplenty:glowing_grotto",
+      "required": false
+    }
+  ]
+}

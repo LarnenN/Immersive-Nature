@@ -113,6 +113,11 @@ public abstract class MixinFlowingFluid extends Fluid {
             return;
          }
 
+         // water in slabs, stairs, chests, plants... is all 8 levels or none: taking one level emptied the whole block
+         if (!(com.immersive_nature.util.TickingChunk.state(level, pos).getBlock() instanceof LiquidBlock)) {
+            return;
+         }
+
          int amountLess = amount - 1;
          Direction randomDirection = Plane.HORIZONTAL.getRandomDirection(level.getRandom());
          BiConsumer<MutableBlockPos, MutableBlockPos> move;
@@ -227,7 +232,7 @@ public abstract class MixinFlowingFluid extends Fluid {
    private void ff$flowTick(Level level, BlockPos blockPos, FluidState fluidState) {
       {
          BlockState thisState = level.getBlockState(blockPos);
-         if (thisState.getBlock() instanceof KeepsFluid) return;
+         if (thisState.getBlock() instanceof KeepsFluid || ff$isWaterPlant(thisState.getBlock()) && FFFluidUtils.waterBeside(level, blockPos)) return;
          FlowingFluids.isManeuveringFluids = true;
          int seaLevel = FFFluidUtils.seaLevel(level);
          boolean withinInfBiomeHeights = seaLevel == blockPos.getY() && blockPos.getY() > 0;
@@ -295,7 +300,9 @@ public abstract class MixinFlowingFluid extends Fluid {
             }
          } finally {
             if (isWaterAndInfiniteBiome && seaLevel == blockPos.getY()) {
-               int amount = level.getFluidState(blockPos).getAmount();
+               BlockState now = level.getBlockState(blockPos);
+               // (the water in slabs, stairs, chests... stays: the block itself would go)
+               int amount = now.getBlock() instanceof LiquidBlock ? now.getFluidState().getAmount() : 0;
                if (amount > 0
                   && (amount <= this.getDropOff(level) || level.getRandom().nextFloat() < FiniteFluids.infiniteWaterBiomeDrainSurfaceChance)) {
                   FluidState below = level.getFluidState(blockPos.below());
@@ -321,6 +328,12 @@ public abstract class MixinFlowingFluid extends Fluid {
             }
          }
       }
+   }
+
+   /** Seagrass, kelp, reeds...: they hold water, but nothing takes it out of them. */
+   @Unique
+   private static boolean ff$isWaterPlant(Block block) {
+      return block instanceof LiquidBlockContainer && !(block instanceof BucketPickup);
    }
 
    @Unique

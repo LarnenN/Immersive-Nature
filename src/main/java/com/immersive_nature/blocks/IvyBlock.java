@@ -16,6 +16,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ShearsItem;
@@ -62,6 +63,12 @@ public class IvyBlock extends MultifaceBlock implements BonemealableBlock {
 		return Arrays.stream(ctx.getNearestLookingDirections()).map(direction -> this.getStateForPlacement(blockState, level, blockPos, direction)).filter(Objects::nonNull).findFirst().orElse(null);
 	}
 
+	/** Ivy that only lies on the ground is no ladder: nobody walking over it is slowed down. */
+	@Override
+	public boolean isLadder(BlockState state, LevelReader level, BlockPos pos, LivingEntity entity) {
+		return super.isLadder(state, level, pos, entity) && getFacingDirections(state).stream().anyMatch(face -> face != Direction.DOWN);
+	}
+
 	@Override
 	public MultifaceSpreader getSpreader() {
 		return this.spreader;
@@ -74,7 +81,7 @@ public class IvyBlock extends MultifaceBlock implements BonemealableBlock {
 
 	@Override
 	public boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state, boolean isClient) {
-		return Stream.of(DIRECTIONS).anyMatch(direction -> this.isValidStateForPlacement(level, state, pos, direction.getOpposite()));
+		return Stream.of(DIRECTIONS).anyMatch(direction -> this.spreader.canSpreadInAnyDirection(state, level, pos, direction.getOpposite()));
 	}
 
 	@Override
@@ -110,8 +117,9 @@ public class IvyBlock extends MultifaceBlock implements BonemealableBlock {
 
 	@Override
 	public void performBonemeal(ServerLevel level, RandomSource r, BlockPos pos, BlockState state) {
-		level.setBlockAndUpdate(pos, state.getBlock().withPropertiesOf(state).setValue(AGE, 0));
-		grow(state, level, pos, new Random(r.nextLong()));
+		BlockState young = state.setValue(AGE, 0);
+		level.setBlockAndUpdate(pos, young);
+		grow(young, level, pos, new Random(r.nextLong()));
 	}
 
 	public List<Direction> getFacingDirections(BlockState state) {

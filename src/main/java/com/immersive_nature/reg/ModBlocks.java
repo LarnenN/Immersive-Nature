@@ -330,9 +330,9 @@ public class ModBlocks {
             .sound(SoundType.NETHER_WART).lightLevel(moltenLightLevel(10)).randomTicks()));
 
     public static final Supplier<Block> SILT = regWithItem("silt", () ->
-        new TillableSoilBlock(Properties.copy(Blocks.DIRT).strength(0.5f).sound(SoundType.MUD), () -> ModBlocks.SILTY_FARMLAND.get()));
+        new Block(Properties.copy(Blocks.DIRT).strength(0.5f).sound(SoundType.MUD)));
     public static final Supplier<Block> GRASSY_SILT = regWithItem("grassy_silt", () ->
-        new GrassySoilBlock(Properties.copy(Blocks.DIRT).strength(0.5f).sound(SoundType.MUD), () -> ModBlocks.SILT.get(), () -> ModBlocks.SILTY_FARMLAND.get()));
+        new GrassySoilBlock(Properties.copy(Blocks.DIRT).strength(0.5f).sound(SoundType.MUD), () -> ModBlocks.SILT.get()));
     public static final Supplier<Block> SILTY_FARMLAND = regWithItem("silty_farmland", () ->
         new SoilFarmlandBlock(Properties.copy(Blocks.DIRT).strength(0.5f).sound(SoundType.MUD), () -> ModBlocks.SILT.get(), ModTags.SILT_SOIL_CROP, 8));
 
@@ -351,7 +351,7 @@ public class ModBlocks {
         new EarthenClayFarmlandBlock(Properties.copy(Blocks.DIRT).strength(0.5f).sound(SoundType.BASALT)));
 
     public static final Supplier<Block> LOAM = regWithItem("loam", () ->
-        new TillableSoilBlock(Properties.copy(Blocks.DIRT).strength(0.5f).sound(SoundType.GRAVEL), () -> ModBlocks.LOAMY_FARMLAND.get()));
+        new Block(Properties.copy(Blocks.DIRT).strength(0.5f).sound(SoundType.GRAVEL)));
     public static final Supplier<Block> LOAMY_FARMLAND = regWithItem("loamy_farmland", () ->
         new SoilFarmlandBlock(Properties.copy(Blocks.DIRT).strength(0.5f).sound(SoundType.GRAVEL), () -> ModBlocks.LOAM.get(), ModTags.LOAM_SOIL_CROP, 6));
 

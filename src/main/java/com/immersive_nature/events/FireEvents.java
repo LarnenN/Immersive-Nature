@@ -109,7 +109,7 @@ public final class FireEvents {
     /** A burnable item used on a campfire (lit or not) goes in as fuel, one at a time. */
     private static void onCampfireFuel(PlayerInteractEvent.RightClickBlock event) {
         ItemStack stack = event.getItemStack();
-        if (!CampfireFuel.isFuel(stack)) return;
+        if (!CampfireFuel.isFuel(stack) || event.getEntity().isSpectator()) return;
         Level level = event.getLevel();
         BlockPos pos = event.getPos();
         BlockState state = level.getBlockState(pos);

@@ -7,9 +7,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
@@ -21,7 +18,6 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
-import net.minecraft.world.phys.BlockHitResult;
 import org.jetbrains.annotations.Nullable;
 
 public class EarthenClayBlockGrassy extends BaseSoilBlock implements SimpleWaterloggedBlock, KeepsFluid {
@@ -83,12 +79,6 @@ public class EarthenClayBlockGrassy extends BaseSoilBlock implements SimpleWater
     @Override
     public ItemStack pickupBlock(LevelAccessor level, BlockPos pos, BlockState state) {
         return levelsInside() == 0 || SimpleWaterloggedBlock.super.pickupBlock(level, pos, state).isEmpty() ? ItemStack.EMPTY : EarthenClayBlock.bucketOfWater();
-    }
-
-    public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
-        InteractionResult tilled = SoilTilling.till(level, pos, player, hand, () -> state.getValue(WATERLOGGED) ? ModBlocks.EARTHEN_CLAY_FARMLAND.get().defaultBlockState().setValue(BlockStateProperties.MOISTURE, 7) : ModBlocks.EARTHEN_CLAY_FARMLAND.get().defaultBlockState());
-        if (tilled != null) return tilled;
-        return super.use(state, level, pos, player, hand, hitResult);
     }
 
     @Override

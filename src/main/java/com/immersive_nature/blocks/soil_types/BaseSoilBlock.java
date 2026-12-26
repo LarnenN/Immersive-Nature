@@ -1,6 +1,7 @@
 package com.immersive_nature.blocks.soil_types;
 
 import com.immersive_nature.configs.CommonConfigs;
+import com.immersive_nature.snow.Hooks;
 import com.immersive_nature.util.WeatheringHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -15,14 +16,12 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.BonemealableBlock;
-import net.minecraft.world.level.block.SnowLayerBlock;
 import net.minecraft.world.level.block.SnowyDirtBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 import net.minecraft.world.level.levelgen.feature.configurations.RandomPatchConfiguration;
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
-import net.minecraft.world.level.lighting.LightEngine;
 
 import java.util.List;
 import java.util.Optional;
@@ -38,17 +37,9 @@ public class BaseSoilBlock extends SnowyDirtBlock implements BonemealableBlock {
         return true;
     }
 
-    public static boolean canBeGrass(BlockState state, LevelReader levelReader, BlockPos pos) {
-        BlockPos blockpos = pos.above();
-        BlockState blockstate = levelReader.getBlockState(blockpos);
-        if (blockstate.is(Blocks.SNOW) && blockstate.getValue(SnowLayerBlock.LAYERS) == 1) {
-            return true;
-        } else if (blockstate.getFluidState().getAmount() == 8) {
-            return false;
-        } else {
-            int i = LightEngine.getLightBlockInto(levelReader, state, pos, blockstate, blockpos, Direction.UP, blockstate.getLightBlock(levelReader, blockpos));
-            return i < levelReader.getMaxLightLevel();
-        }
+    /** As on a grass block: grass stays under snow of any depth (config snow), not under a full block of water. */
+    public static boolean canBeGrass(BlockState state, LevelReader level, BlockPos pos) {
+        return Hooks.canGrassSurvive(state, level, pos);
     }
 
     public static boolean canPropagate(BlockState state, LevelReader level, BlockPos pos) {

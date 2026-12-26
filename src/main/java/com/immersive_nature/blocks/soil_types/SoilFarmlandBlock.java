@@ -7,10 +7,7 @@ import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.context.BlockPlaceContext;
-import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.BlockGetter;
@@ -26,6 +23,7 @@ import net.minecraft.world.level.block.SweetBerryBushBlock;
 import net.minecraft.world.level.block.piston.MovingPistonBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraftforge.common.ForgeHooks;
 
 import java.util.function.Supplier;
 
@@ -84,11 +82,10 @@ public class SoilFarmlandBlock extends FarmBlock {
     @Override
     public void randomTick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, RandomSource randomSource) {
         if (serverLevel.getRawBrightness(blockPos.above(), 0) >= 9 && blockState.getValue(BlockStateProperties.MOISTURE) == 7) {
-            BlockState cropState = serverLevel.getBlockState(blockPos.above());
-            if (cropState.is(this.crops)) {
-                for (int j = 0; j < 2; j++) {
-                    cropState.randomTick(serverLevel, blockPos.above(), randomSource);
-                }
+            for (int j = 0; j < 2; j++) {
+                // (read anew: a stem that has just made its pumpkin must not make a second one)
+                BlockState cropState = serverLevel.getBlockState(blockPos.above());
+                if (cropState.is(this.crops)) cropState.randomTick(serverLevel, blockPos.above(), randomSource);
             }
         }
         int i = blockState.getValue(MOISTURE);
@@ -150,7 +147,7 @@ public class SoilFarmlandBlock extends FarmBlock {
 
     @Override
     public void fallOn(Level level, BlockState state, BlockPos pos, Entity entity, float f) {
-        if (!level.isClientSide && level.random.nextFloat() < f - 0.5F && entity instanceof LivingEntity && (entity instanceof Player || level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)) && entity.getBbWidth() * entity.getBbWidth() * entity.getBbHeight() > 0.512F) {
+        if (!level.isClientSide && ForgeHooks.onFarmlandTrample(level, pos, state, f, entity)) {
             this.turnToSoil(state, level, pos);
         }
         // (not vanilla's fallOn: that would trample it into dirt)

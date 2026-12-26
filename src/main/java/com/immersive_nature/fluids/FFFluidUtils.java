@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Predicate;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.core.BlockPos;
@@ -67,6 +68,20 @@ public class FFFluidUtils {
 
    public static boolean dimensionEvaporatesWaterVanilla(LevelReader level) {
       return level.dimensionType().ultraWarm();
+   }
+
+   /**
+    * Immersive Nature: plants that grow in water (seagrass, kelp, reeds...) hold all 8 levels of it, and die when it runs off.
+    * In a pond that only gets lower they keep it as long as there is still water beside them, and die when it has dried up.
+    */
+   public static boolean waterBeside(LevelReader level, BlockPos pos) {
+      for (Direction side : Plane.HORIZONTAL) {
+         BlockState beside = level.getBlockState(pos.relative(side));
+         if (beside.getBlock() instanceof LiquidBlock && beside.getFluidState().is(FluidTags.WATER)) {
+            return true;
+         }
+      }
+      return false;
    }
 
    public static boolean canFluidFlowToNeighbourFromPos(LevelAccessor accessor, BlockPos pos, FlowingFluid fluid, int amount) {
@@ -596,6 +611,14 @@ public class FFFluidUtils {
       }
 
       return amountRemaining;
+   }
+
+   /**
+    * Where the game asks for a full block of water or lava ("source"), a surface of fewer levels will do as well: lakes
+    * and ponds seldom have all 8. This gives the full block's fluid for any amount.
+    */
+   public static Fluid still(Fluid fluid) {
+      return fluid instanceof FlowingFluid flowing && FiniteFluids.enableMod && FiniteFluids.isFluidAllowed(fluid) ? flowing.getSource() : fluid;
    }
 
    public static boolean matchInfiniteBiomes(Holder<Biome> biome) {

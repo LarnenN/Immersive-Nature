@@ -44,9 +44,10 @@ public final class WaterErosion {
         if (CommonConfigs.WATER_EROSION_MOSS.get() && growMoss(level, pos, random)) return;
         if (height == 0) return;
 
+        boolean falls = height > LOWEST;
+        if (!falls && !runs(level, water, pos)) return;
         Vec3 flow = flow(level, water, pos);
         if (flow.lengthSqr() < 1.0E-4) return; // a puddle: lower than a full block, but it stands still
-        boolean falls = height > LOWEST;
         Vec3i way = falls ? null : way(flow);
         if (way != null && cutThrough(level, pos, way, height, random)) return;
         if (washBedOut(level, water, pos, height, random) && !falls) way = way(flow(level, water, pos));
@@ -55,6 +56,18 @@ public final class WaterErosion {
 
     private static BlockState state(Level level, BlockPos pos) {
         return TickingChunk.state(level, pos);
+    }
+
+    /** Two levels or more higher or lower beside it, or the way down: single levels always differ on a pond, and it stands still. */
+    private static boolean runs(Level level, BlockState water, BlockPos pos) {
+        int amount = water.getFluidState().getAmount();
+        for (Direction side : Direction.Plane.HORIZONTAL) {
+            BlockPos beside = pos.relative(side);
+            BlockState state = state(level, beside);
+            if (state.getBlock() instanceof LiquidBlock ? Math.abs(state.getFluidState().getAmount() - amount) > 1
+                    : !state.blocksMotion() && state(level, beside.below()).getBlock() instanceof LiquidBlock) return true;
+        }
+        return false;
     }
 
     private static Vec3 flow(Level level, BlockState water, BlockPos pos) {

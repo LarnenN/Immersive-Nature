@@ -204,7 +204,8 @@ public class SnowLayerBlockMixin extends Block implements SnowVariant {
 			Block block = Block.byItem(context.getItemInHand().getItem());
 			if (block != null && block != Blocks.AIR && context.replacingClickedOnBlock()) {
 				BlockState state2 = block.getStateForPlacement(context);
-				if (state2 != null && Hooks.canContainState(state2) && state2.canSurvive(worldIn, pos)) {
+				if (state2 != null && Hooks.canContainState(state2) && state2.canSurvive(worldIn, pos)
+						&& worldIn.isUnobstructed(state2, pos, CollisionContext.of(player))) { // (not into a mob or the player)
 					if (!worldIn.isClientSide) {
 						worldIn.setBlock(pos, state2, 16 | 32);
 						block.setPlacedBy(worldIn, pos, state, player, context.getItemInHand());

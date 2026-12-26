@@ -19,7 +19,7 @@ import com.immersive_nature.snow.block.SnowVariant;
 public final class GameEvents {
 
 	public static InteractionResult onItemUse(Player player, Level level, InteractionHand hand, BlockHitResult hitResult) {
-		if (hand != InteractionHand.MAIN_HAND) {
+		if (hand != InteractionHand.MAIN_HAND || !player.getAbilities().mayBuild) {
 			return InteractionResult.PASS;
 		}
 		BlockPos pos = hitResult.getBlockPos();
