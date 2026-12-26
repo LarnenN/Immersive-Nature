@@ -20,6 +20,7 @@
     "block.WebMixin",
     "compat.biomesoplenty.BopLeafPileFeatureMixin",
     "compat.biomesoplenty.BopLilyMixin",
+    "compat.biomesoplenty.BopTallPlantMixin",
     "compat.create.FluidDrainingBehaviourAccessor",
     "compat.create.FluidManipulationBehaviourAccessor",
     "compat.create.MixinCauldronTarget",

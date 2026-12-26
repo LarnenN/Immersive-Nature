@@ -1,6 +1,8 @@
 package com.immersive_nature.snow;
 
 import com.immersive_nature.ImmersiveNature;
+import com.immersive_nature.blocks.SootBlock;
+import com.immersive_nature.blocks.frosted.FrostBlock;
 import com.immersive_nature.reg.ModTags;
 import com.immersive_nature.reg.ModSnow;
 import com.immersive_nature.configs.CommonConfigs.Snow;
@@ -31,11 +33,15 @@ import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.BushBlock;
 import net.minecraft.world.level.block.DoublePlantBlock;
 import net.minecraft.world.level.block.FallingBlock;
 import net.minecraft.world.level.block.FenceBlock;
 import net.minecraft.world.level.block.FenceGateBlock;
 import net.minecraft.world.level.block.FlowerBlock;
+import net.minecraft.world.level.block.GrowingPlantBlock;
+import net.minecraft.world.level.block.LightBlock;
+import net.minecraft.world.level.block.MultifaceBlock;
 import net.minecraft.world.level.block.MushroomBlock;
 import net.minecraft.world.level.block.SaplingBlock;
 import net.minecraft.world.level.block.SlabBlock;
@@ -45,6 +51,7 @@ import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.SweetBerryBushBlock;
 import net.minecraft.world.level.block.TallGrassBlock;
+import net.minecraft.world.level.block.VineBlock;
 import net.minecraft.world.level.block.WallBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -61,6 +68,7 @@ import com.immersive_nature.snow.block.SnowVariant;
 import com.immersive_nature.snow.block.entity.SnowBlockEntity;
 import com.immersive_nature.network.EffectPacket;
 import com.immersive_nature.snow.SnowRules;
+import net.minecraftforge.common.IPlantable;
 
 public final class Hooks {
 	private Hooks() {
@@ -159,6 +167,20 @@ public final class Hooks {
 		}
 	}
 
+	/** Falling and spreading snow lies around these (a player can still put snow in their place). */
+	private static boolean snowGoesAround(Block block) {
+		return block instanceof IPlantable || block instanceof GrowingPlantBlock || block instanceof VineBlock || block instanceof LightBlock
+				|| block instanceof MultifaceBlock && !(block instanceof FrostBlock || block instanceof SootBlock);
+	}
+
+	/** Plants that stay inside the snow and come out again when it melts. */
+	public static boolean isPlantInSnow(BlockState state) {
+		Block block = state.getBlock();
+		return state.is(ModTags.CONTAINABLES) || block instanceof TallGrassBlock || block instanceof DoublePlantBlock ||
+				block instanceof FlowerBlock || block instanceof SaplingBlock || block instanceof MushroomBlock ||
+				block instanceof SweetBerryBushBlock || block instanceof BushBlock && state.canBeReplaced();
+	}
+
 	public static boolean canContainState(BlockState state) {
 		if (!Snow.canPlaceSnowInBlock() || state.hasBlockEntity() || !state.getFluidState().isEmpty()) {
 			return false;
@@ -167,9 +189,7 @@ public final class Hooks {
 		if (state.is(ModTags.NOT_CONTAINABLES)) {
 			return false;
 		}
-		if (state.is(ModTags.CONTAINABLES) || block instanceof TallGrassBlock || block instanceof DoublePlantBlock ||
-				block instanceof FlowerBlock || block instanceof SaplingBlock || block instanceof MushroomBlock ||
-				block instanceof SweetBerryBushBlock) {
+		if (isPlantInSnow(state)) {
 			return true;
 		}
 		if (block instanceof FenceBlock) {
@@ -202,9 +222,7 @@ public final class Hooks {
 			return false;
 		}
 		Block block = state.getBlock();
-		if (state.is(ModTags.CONTAINABLES) || block instanceof TallGrassBlock || block instanceof DoublePlantBlock ||
-				block instanceof FlowerBlock || block instanceof SaplingBlock || block instanceof MushroomBlock ||
-				block instanceof SweetBerryBushBlock) {
+		if (isPlantInSnow(state)) {
 			level.setBlock(pos, ModSnow.TILE_BLOCK.defaultBlockState().setValue(SnowLayerBlock.LAYERS, layers), flags);
 			if (level.getBlockEntity(pos) instanceof SnowBlockEntity snowBlockEntity) {
 				snowBlockEntity.setContainedState(state);
@@ -300,9 +318,12 @@ public final class Hooks {
 				return false;
 			}
 			level.setBlockAndUpdate(pos, state.setValue(SnowVariant.OPTIONAL_LAYERS, Mth.clamp(originLayers + layers, 1, 8)));
-		} else if (canConvert && canContainState(state) && state.canSurvive(level, pos)) {
+		} else if (canConvert && canContainState(state) && state.canSurvive(level, pos)
+				// (the top half of a plant that stands in water has no ground under it: in the snow it was gone, and the plant died)
+				&& (!isPlantInSnow(state) || canSnowSurvive(state, level, pos))) {
 			convert(level, pos, state, Mth.clamp(layers, 1, 8), 3, canConvert);
-		} else if (canSnowSurvive(state, level, pos) && state.canBeReplaced(useContext)) {
+		} else if (canSnowSurvive(state, level, pos) && state.canBeReplaced(useContext)
+				&& (useContext.getPlayer() != null || !snowGoesAround(state.getBlock()))) {
 			placeNormalSnow(level, pos, layers, 3);
 		} else {
 			return false;

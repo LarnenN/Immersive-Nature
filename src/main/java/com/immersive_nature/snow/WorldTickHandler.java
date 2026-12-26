@@ -250,7 +250,8 @@ public class WorldTickHandler {
 			}
 		}
 
-		if (state.isAir() && !Hooks.canSnowSurvive(Blocks.SNOW.defaultBlockState(), level, pos)) {
+		// (also a plant needs ground for the snow: the top of one that stands in water has none, and the plant died)
+		if ((state.isAir() || Hooks.isPlantInSnow(state)) && !Hooks.canSnowSurvive(Blocks.SNOW.defaultBlockState(), level, pos)) {
 			return;
 		}
 		// Immersive Nature: snow also falls next to heat (torches, campfires, lava...), but melts again (SnowMemory.checkHeat)

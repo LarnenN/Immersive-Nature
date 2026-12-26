@@ -64,6 +64,14 @@
       "required": false
     },
     {
+      "id": "biomesoplenty:high_grass",
+      "required": false
+    },
+    {
+      "id": "biomesoplenty:high_grass_plant",
+      "required": false
+    },
+    {
       "id": "byg:winter_grass",
       "required": false
     },
