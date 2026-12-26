@@ -84,6 +84,11 @@ public class FFFluidUtils {
       return false;
    }
 
+   /** What grows with water inside it (seagrass, sea pickles, mangrove roots) holds all 8 levels: in less water it would make the rest out of nothing. */
+   public static boolean holdsPlant(FluidState water) {
+      return water.getAmount() == 8 || !FiniteFluids.enableMod || !FiniteFluids.isWaterAllowed();
+   }
+
    public static boolean canFluidFlowToNeighbourFromPos(LevelAccessor accessor, BlockPos pos, FlowingFluid fluid, int amount) {
       for (Direction direction : Plane.HORIZONTAL) {
          if (canFluidFlowFromPosToDirection(fluid, amount, accessor, pos, direction)) {
