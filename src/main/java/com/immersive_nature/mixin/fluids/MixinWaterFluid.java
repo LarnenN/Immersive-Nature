@@ -109,12 +109,14 @@ public abstract class MixinWaterFluid extends FlowingFluid {
       if (!level.getBlockState(above).isAir()
          || level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, above.getX(), above.getZ()) > above.getY()
          || level.isRainingAt(above)) return false;
-      // ponds and lakes (a full block, or water with water below it) evaporate slower than puddles (config lake_evaporation)
-      float lake = amount >= 8 || level.getFluidState(blockPos.below()).is(FluidTags.WATER) ? FiniteFluids.lakeEvaporation : 1;
+      // ponds and lakes (half a block of water or more, or water with water below it) evaporate slower than puddles
+      // (config lake_evaporation): shallow places of a lake that dried like puddles drank the whole lake
+      float lake = amount >= 4 || level.getFluidState(blockPos.below()).is(FluidTags.WATER) ? FiniteFluids.lakeEvaporation : 1;
       if (chance >= FiniteFluids.evaporationChanceV2 * lake * com.immersive_nature.seasons.Climate.evaporation(level, blockPos)) return false;
       level.setBlockAndUpdate(blockPos, amount <= 1 ? Blocks.AIR.defaultBlockState() : FFFluidUtils.getBlockForFluidByAmount(this, amount - 1));
       return true;
    }
+
    private boolean ff$tryFreeze(Level level, BlockPos blockPos, int amount) {
       if (amount < FiniteFluids.minWaterLevelForIce || level.random.nextInt(4) != 0) return false;
       if (!(level.getBlockState(blockPos).getBlock() instanceof net.minecraft.world.level.block.LiquidBlock)) return false;
