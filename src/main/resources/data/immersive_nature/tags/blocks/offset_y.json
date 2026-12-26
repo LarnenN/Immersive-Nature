@@ -2,6 +2,14 @@
 	"values": [
 		"pink_petals",
 		{
+			"id":"biomesoplenty:white_petals",
+			"required":false
+		},
+		{
+			"id":"biomesoplenty:wildflower",
+			"required":false
+		},
+		{
 			"id": "projectvibrantjourneys:twigs",
 			"required": false
 		},

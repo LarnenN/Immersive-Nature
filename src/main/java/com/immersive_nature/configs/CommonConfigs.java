@@ -187,9 +187,9 @@ public class CommonConfigs {
         builder.push("plants");
         DISABLED_GROWTHS = builder.comment("Block growths that are turned off, by the name of their json file (data/immersive_nature/block_growths). Empty = all of them work. "
                         + "Needs /reload or a restart. To turn all of them off, copy this whole list in: "
-                        + "[\"coral_brain_growth\", \"coral_bubble_growth\", \"coral_fire_growth\", \"coral_horn_growth\", \"coral_tube_growth\", \"crimson_nylium_vegetation\", \"earthen_clay_sugarcane\", \"fire_burns_grass_block\", \"frost_fern\", \"frost_fern_snow\", \"frost_glass\", \"frost_glass_pane\", \"frost_glass_pane_snow\", \"frost_glass_snow\", \"frost_grass\", \"frost_grass_snow\", \"frost_growth\", \"frost_spreading\", \"grass_block_badlands\", \"grass_block_bamboo_jungle\", \"grass_block_base\", \"grass_block_birch_forest\", \"grass_block_cherry_grove\", \"grass_block_dark_forest\", \"grass_block_flower_forest\", \"grass_block_forest\", \"grass_block_jungle\", \"grass_block_lush_caves\", \"grass_block_old_growth_spruce\", \"grass_block_plains\", \"grass_block_seeding\", \"grass_block_sparse_jungle\", \"grass_block_sunflower_plains\", \"grass_block_swamp\", \"grass_block_taiga\", \"grass_block_wooded_badlands\", \"ice_icicle_and_melt\", \"icicle_from_snow\", \"leaf_piles_from_leaves\", \"lightning_crying_obsidian\", \"lightning_lava\", \"lightning_magma_block\", \"lightning_vitrified_sand\", \"magma_block_from_lava\", \"mycelium\", \"podzol\", \"rooted_dirt\", \"rooted_grass\", \"rooted_grass_block_birch_forest\", \"rooted_grass_block_cherry_grove\", \"rooted_grass_block_forest\", \"rooted_grass_block_jungle\", \"rooted_grass_block_mangrove_swamp\", \"rooted_grass_block_taiga\", \"rooted_grass_block_wooded_badlands\", \"roots\", \"sand_layer_seeping\", \"sandstone_erosion\", \"sandstone_erosion_red\", \"sapling\", \"sapling_nether\", \"soot_campfire\", \"soot_fire\", \"soot_fire_above\", \"soot_furnace\", \"tall_fern\", \"tall_grass\", \"tall_seagrass\", \"thin_ice_from_ice\", \"thin_ice_from_ice_snow\", \"thin_ice_from_thin_ice\", \"thin_ice_from_thin_ice_snow\", \"thin_ice_to_ice\", \"warped_nylium\", \"wart_vines_twisting\", \"wart_vines_weeping\", \"weather_sandstorm\", \"weather_snowstorm\", \"weeds\", \"weeds_spread\"]")
+                        + "[\"coral_brain_growth\", \"coral_bubble_growth\", \"coral_fire_growth\", \"coral_horn_growth\", \"coral_tube_growth\", \"crimson_nylium_vegetation\", \"earthen_clay_sugarcane\", \"fire_burns_grass_block\", \"frost_fern\", \"frost_glass\", \"frost_glass_pane\", \"frost_glass_pane_snow\", \"frost_glass_snow\", \"frost_grass\", \"frost_growth\", \"frost_spreading\", \"grass_block_badlands\", \"grass_block_bamboo_jungle\", \"grass_block_base\", \"grass_block_birch_forest\", \"grass_block_cherry_grove\", \"grass_block_dark_forest\", \"grass_block_flower_forest\", \"grass_block_forest\", \"grass_block_jungle\", \"grass_block_lush_caves\", \"grass_block_old_growth_spruce\", \"grass_block_plains\", \"grass_block_seeding\", \"grass_block_sparse_jungle\", \"grass_block_sunflower_plains\", \"grass_block_swamp\", \"grass_block_taiga\", \"grass_block_wooded_badlands\", \"ice_icicle_and_melt\", \"icicle_from_snow\", \"leaf_piles_from_leaves\", \"lightning_crying_obsidian\", \"lightning_lava\", \"lightning_magma_block\", \"lightning_vitrified_sand\", \"magma_block_from_lava\", \"mycelium\", \"podzol\", \"rooted_dirt\", \"rooted_grass\", \"rooted_grass_block_birch_forest\", \"rooted_grass_block_cherry_grove\", \"rooted_grass_block_forest\", \"rooted_grass_block_jungle\", \"rooted_grass_block_mangrove_swamp\", \"rooted_grass_block_taiga\", \"rooted_grass_block_wooded_badlands\", \"roots\", \"sand_layer_seeping\", \"sandstone_erosion\", \"sandstone_erosion_red\", \"sapling\", \"sapling_nether\", \"soot_campfire\", \"soot_fire\", \"soot_fire_above\", \"soot_furnace\", \"tall_fern\", \"tall_grass\", \"tall_seagrass\", \"thin_ice_from_ice\", \"thin_ice_from_ice_snow\", \"thin_ice_from_thin_ice\", \"thin_ice_from_thin_ice_snow\", \"thin_ice_to_ice\", \"warped_nylium\", \"wart_vines_twisting\", \"wart_vines_weeping\", \"weather_sandstorm\", \"weather_snowstorm\", \"weeds\", \"weeds_spread\"]")
                 .define("block_growth_blacklist", new ArrayList<>());
-        PLANT_GROWTH_MULTIPLIER = builder.comment("Speeds up grass, ferns, flowers and other plants growing on grass blocks (1 = original Immersive Weathering speed). Plants grow next to other grass plants")
+        PLANT_GROWTH_MULTIPLIER = builder.comment("Speeds up grass, ferns, flowers and other plants growing on grass blocks (1 = as fast as normal). Plants grow next to other grass plants")
                 .define("plant_growth_multiplier", 1.0, 0, 100);
         GRASS_SEEDING_CHANCE = builder.comment("Chance per random tick that a grass plant sprouts on a grass block with no plants within 2 blocks (the grass_block_seeding growth). 0 = off. Needs /reload or a restart to apply")
                 .define("grass_seeding_chance", 0.00022, 0, 1);
@@ -211,7 +211,7 @@ public class CommonConfigs {
         MOSS_SPREADING_ENABLED = builder.comment("Moss grows on stones by itself").define("enabled", true);
         MOSS_RAIN_MULTIPLIER = builder.comment("Moss spreads this many times faster while it rains on the block or right next to it (1 = no change)")
                 .define("rain_multiplier", 3.0, 1, 100);
-        MOSS_SPREAD_SPEED = builder.comment("How fast moss spreads onto the next block: 1 = the old Immersive Weathering speed (about half an in-game day per block), 0.2 = five times slower (about 3 days, 1 in the rain), 0 = it doesn't spread")
+        MOSS_SPREAD_SPEED = builder.comment("How fast moss spreads onto the next block: 1 = about half an in-game day per block, 0.2 = five times slower (about 3 days, 1 in the rain), 0 = it doesn't spread")
                 .define("spread_speed", 0.2, 0, 10);
         WATER_EROSION_MOSS = builder.comment("Cobblestone and stone bricks next to flowing water slowly turn mossy")
                 .define("moss_near_water", true);
@@ -232,7 +232,7 @@ public class CommonConfigs {
         builder.push("rusting");
         RUSTING = builder.comment("Iron doors, trapdoors and bars rust in water and rain").define("rusting", true);
         RUSTING_INFLUENCE_RADIUS = builder.comment("Iron rusts slower while cleaner iron is within this many blocks around it, faster next to rustier iron (as with copper)").define("rusting_influence_radius", 4, 1, 8);
-        RUSTING_RATE = builder.comment("How fast iron rusts: the chance per random tick when water, rain or (clean iron only) air touches it. 0.06 = the old speed, 0.015 = four times slower")
+        RUSTING_RATE = builder.comment("How fast iron rusts: the chance per random tick when water, rain or (clean iron only) air touches it. 0.06 = fast, 0.015 = four times slower")
                 .define("rusting_rate", 0.015, 0, 1);
         RUST_STREAKING = builder.comment("Rain running down from rusty iron makes the iron below it rust").define("rust_streaking", true);
         SPONGE_RUSTING = builder.comment("A wet sponge makes iron rust a step further").define("sponge_rusting", true);
@@ -372,7 +372,7 @@ public class CommonConfigs {
                 .define("biome_rain", List.<String>of());
         BIOME_SNOWFALL = builder.comment("How much snow falls in these biomes (instead of the one from wetness), e.g. \"minecraft:grove=2.0\"")
                 .define("biome_snowfall", List.<String>of());
-        SNOW_MELT_SPEED = builder.comment("How fast snow melts where it is warm enough, compared with the old speed. 1 = old (a block of snow is gone within hours in early spring), 0.07 = a block of snow melts in about 5 in-game days in early spring, 2 in late spring, about a day in summer. Heat from torches, lava and fire melts snow as fast as before")
+        SNOW_MELT_SPEED = builder.comment("How fast snow melts where it is warm enough: 1 = a block of snow is gone within hours in early spring, 0.07 = a block of snow melts in about 5 in-game days in early spring, 2 in late spring, about a day in summer. Heat from torches, lava and fire melts snow at its own speed")
                 .define("snow_melt_speed", 0.07, 0, 100);
         SNOW_MELT_TEMPERATURE_EFFECT = builder.comment("How much the temperature changes snow melting: x (1 + (temperature - 0.15) x this), from x0.25 to x6. "
                         + "Just above freezing (0.2) = x1.1, plains in spring (0.5) = x1.7, desert = x4.7. 0 = the same everywhere")
@@ -381,7 +381,7 @@ public class CommonConfigs {
                 .define("spring_snow_melt", 1.5, 0, 100);
         SUMMER_SNOW_MELT = builder.comment("In summer snow melts this many times faster (on top of the above)")
                 .define("summer_snow_melt", 2.0, 0, 100);
-        SNOW_MELTWATER = builder.comment("When a layer of snow melts, the chance that it leaves 1/8 block of water (Flowing Fluids) where the snow was or next to the pile, so melting snow makes puddles and streams. 0 = no meltwater")
+        SNOW_MELTWATER = builder.comment("When a layer of snow melts, the chance that it leaves 1/8 block of water where the snow was or next to the pile, so melting snow makes puddles and streams. 0 = no meltwater")
                 .define("snow_meltwater", 0.2, 0, 1);
         FIRE_TEMPERATURE_EFFECT = builder.comment("How much the temperature changes how fast fire burns and spreads: x (1 + (temperature - 0.8) x this), from x0.5 to x2. Plains = x1, desert = x1.6, snowy biomes = x0.6. 0 = the same everywhere")
                 .define("fire_temperature_effect", 0.5, 0, 10);
@@ -422,7 +422,7 @@ public class CommonConfigs {
                 .define("enabled", true);
         WATER_SOAKING_MAX_LEVELS = builder.comment("Only water this shallow soaks into the ground: at most this many water levels of 8 (8 = any water, also full blocks)")
                 .define("max_water_levels", 5, 1, 8);
-        WATER_SOAKING_CONSUME = builder.comment("Soaking uses up one water level (only with Flowing Fluids, so puddles slowly dry into the ground)")
+        WATER_SOAKING_CONSUME = builder.comment("Soaking uses up one water level, so puddles slowly dry into the ground")
                 .define("consume_water", true);
         WATER_SOAKING_TRANSFORMATIONS = builder.comment("What soaks into what, as \"from,to,chance\". Chance is per random tick of the water above (0.05 = 5%). One block can have several results, e.g. grass -> dirt, coarse dirt or mud, each with its own chance. From can be a block id or a #block_tag")
                 .define("rules", List.of(
@@ -431,14 +431,14 @@ public class CommonConfigs {
                         "minecraft:grass_block,minecraft:mud,0.002",
                         "minecraft:dirt,minecraft:mud,0.05",
                         "minecraft:coarse_dirt,minecraft:mud,0.02"));
-        WET_CLAY_WATER_LEVELS = builder.comment("How many water levels wet earthen clay leaves behind when broken (0 = none, 8 = a full water block). Uses Flowing Fluids levels")
+        WET_CLAY_WATER_LEVELS = builder.comment("How many water levels wet earthen clay leaves behind when broken (0 = none, 8 = a full water block)")
                 .define("wet_earthen_clay_water_levels", 4, 0, 8);
         builder.pop();
 
         builder.push("rain_water");
         RAIN_WATER_CHANCE = builder.comment("Every tick, each loaded chunk where it rains has a 1 in this number chance to make a spot of rain water in it. 7350 = about once every 6 minutes per chunk")
                 .define("chance_per_chunk", 7350, 1, 10000000);
-        RAIN_WATER_AMOUNT = builder.comment("How many water levels each spot of rain water adds (1-8, Flowing Fluids levels): 1 = one level, the thinnest puddle, 8 = a full water block. The water then flows by Flowing Fluids physics")
+        RAIN_WATER_AMOUNT = builder.comment("How many water levels each spot of rain water adds (1-8): 1 = one level, the thinnest puddle, 8 = a full water block. The water then flows like all water")
                 .define("amount", 1, 1, 8);
         RAIN_WATER_FLOODS = builder.comment("Rain also adds water to full water blocks (lakes, rivers, oceans), so long rain makes them rise and flood their shores. If false, rain only fills puddles up to a full block")
                 .define("floods", true);
@@ -614,7 +614,7 @@ public class CommonConfigs {
         b.push("accumulation");
         bool(b, "during_snowfall", "Snow piles up while it snows", Snow.snowAccumulationDuringSnowfall, v -> Snow.snowAccumulationDuringSnowfall = v);
         bool(b, "drift", "Wind blows falling snow up to 3 blocks sideways, also under roofs and overhangs (50% straight down, 25% 1 block, 15% 2 blocks, 10% 3 blocks)", Snow.drift, v -> Snow.drift = v);
-        Supplier<Double> snowfall = b.comment("How much snow falls: 1 = the old amount (a block of snow in one in-game day of snowfall on plains), 0.25 = a quarter (about two layers a day, a metre or so on plains by the end of winter). Blizzards, Weather2 snowstorms and the biome (climate) multiply this")
+        Supplier<Double> snowfall = b.comment("How much snow falls: 1 = a block of snow in one in-game day of snowfall on plains, 0.25 = a quarter (about two layers a day, a metre or so on plains by the end of winter). Blizzards, Weather2 snowstorms and the biome (climate) multiply this")
                 .define("snowfall_amount", (double) Snow.snowfallAmount, 0, 16);
         BAKE.add(() -> Snow.snowfallAmount = snowfall.get().floatValue());
         integer(b, "blizzard_multiplier", "In a thunderstorm while it snows, snow falls this many times faster", Snow.blizzardMultiplier, 1, 16, v -> Snow.blizzardMultiplier = v);
@@ -654,7 +654,7 @@ public class CommonConfigs {
         decimal(b, "evaporation_nether_chance", "Chance for water to evaporate in the Nether", FiniteFluids.evaporationNetherChance, v -> FiniteFluids.evaporationNetherChance = v);
         decimal(b, "farmland_drain_water_chance", "Chance for farmland to drink a nearby water level", FiniteFluids.farmlandDrainWaterChance, v -> FiniteFluids.farmlandDrainWaterChance = v);
         decimal(b, "concrete_drains_water_chance", "Chance that concrete powder uses up the water that hardens it", FiniteFluids.concreteDrainsWaterChance, v -> FiniteFluids.concreteDrainsWaterChance = v);
-        decimal(b, "animal_breeding_drinks_water_chance", "Chance that breeding animals drink a nearby water level", FiniteFluids.drinkWaterToBreedAnimalChance, v -> FiniteFluids.drinkWaterToBreedAnimalChance = v);
+        decimal(b, "animal_breeding_drinks_water_chance", "Chance that breeding animals need a drink: they take one level of water (or of a cauldron) within 8 blocks; if there is none, there is no young this time", FiniteFluids.drinkWaterToBreedAnimalChance, v -> FiniteFluids.drinkWaterToBreedAnimalChance = v);
         integer(b, "min_water_level_for_ice", "Water needs at least this many levels to freeze", FiniteFluids.minWaterLevelForIce, 1, 8, v -> FiniteFluids.minWaterLevelForIce = v);
         list(b, "dimension_sea_level_overrides", "Sea level per dimension, as \"dimension_id=level\", e.g. [\"minecraft:the_nether=31\"]",
                 v -> FiniteFluids.dimensionSeaLevelOverrides = seaLevels(v));
