@@ -7,8 +7,10 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.server.level.ChunkHolder;
-import java.util.ArrayList;
-import java.util.List;
+import it.unimi.dsi.fastutil.longs.LongArrayList;
+import net.minecraft.world.level.ChunkPos;
+import java.util.Map;
+import java.util.WeakHashMap;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.level.material.Fluids;
 import com.immersive_nature.fluids.FFFluidUtils;
@@ -30,20 +32,33 @@ public final class RainWater {
     public static void levelTick(ServerLevel level) {
         if (!com.immersive_nature.util.NatureWeather.isRaining(level)) return;
         if (level.dimension() != Level.OVERWORLD && !CommonConfigs.RAIN_WATER_OTHER_DIMENSIONS.get()) return;
-        // the active (block ticking) chunks; listed first, as vanilla does, so placing water cannot change the map
-        List<LevelChunk> chunks = new ArrayList<>();
-        for (ChunkHolder holder : level.getChunkSource().chunkMap.getChunks()) {
-            LevelChunk chunk = holder.getTickingChunk();
-            if (chunk != null && level.shouldTickBlocksAt(chunk.getPos().toLong())) chunks.add(chunk);
-        }
         long t = com.immersive_nature.util.Stats.start();
-        for (LevelChunk chunk : chunks) {
-            tickChunk(level, chunk);
-        }
+        rain(level);
         com.immersive_nature.util.Stats.end(com.immersive_nature.util.Stats.Part.RAIN_WATER, t);
     }
 
-    private static void tickChunk(ServerLevel level, LevelChunk chunk) {
+    /** The active (block ticking) chunks of a world, listed anew once a second. */
+    private static final class Active {
+        final LongArrayList chunks = new LongArrayList();
+        long until;
+    }
+
+    private static final Map<ServerLevel, Active> ACTIVE = new WeakHashMap<>();
+
+    private static LongArrayList activeChunks(ServerLevel level) {
+        Active active = ACTIVE.computeIfAbsent(level, l -> new Active());
+        long time = level.getGameTime();
+        if (time >= active.until || active.until - time > 20) {
+            active.until = time + 20;
+            active.chunks.clear();
+            for (ChunkHolder holder : level.getChunkSource().chunkMap.getChunks()) {
+                if (holder.getTickingChunk() != null && level.shouldTickBlocksAt(holder.getPos().toLong())) active.chunks.add(holder.getPos().toLong());
+            }
+        }
+        return active.chunks;
+    }
+
+    private static void rain(ServerLevel level) {
         RandomSource random = level.random;
         // Each try makes water with the base chance (1 in rain_water.chance_per_chunk) times the local amount:
         // 1 under normal rain, the storm's weather2.rain_water value under a Weather2 storm.
@@ -52,10 +67,15 @@ public final class RainWater {
         double max = Math.max(level.isRaining() ? 1 : 0, com.immersive_nature.util.NatureWeather.maxExtraRainWater.getAsDouble())
                 * com.immersive_nature.seasons.Climate.maxRainfall();
         int tries = (int) Math.ceil(max);
-        int chance = CommonConfigs.RAIN_WATER_CHANCE.get();
-        for (int i = 0; i < tries; i++) {
-            if (random.nextInt(chance) != 0) continue;
-            tryRainWater(level, chunk, random, i);
+        LongArrayList chunks = activeChunks(level);
+        // Water comes to very few chunks in a tick. Instead of a roll for every chunk one roll tells how many of them get
+        // nothing until the next one that gets some; the chance of each chunk is the same.
+        double nothing = Math.log1p(-1.0 / CommonConfigs.RAIN_WATER_CHANCE.get());
+        double next = -1, end = (double) chunks.size() * tries;
+        while ((next += 1 + Math.floor(Math.log(1 - random.nextDouble()) / nothing)) < end) {
+            long at = chunks.getLong((int) next / tries);
+            LevelChunk chunk = level.getChunkSource().getChunkNow(ChunkPos.getX(at), ChunkPos.getZ(at));
+            if (chunk != null && level.shouldTickBlocksAt(at)) tryRainWater(level, chunk, random, (int) next % tries);
         }
     }
 
