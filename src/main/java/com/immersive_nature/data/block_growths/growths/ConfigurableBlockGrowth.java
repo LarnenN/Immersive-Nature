@@ -61,6 +61,9 @@ public class ConfigurableBlockGrowth implements IBlockGrowth {
     private final Set<Block> possibleBlocks;
     private final List<IPositionRuleTest> positionTests;
     private final boolean targetSelf;
+    /** The side it grows to, if there is only one (frost and plants: up). */
+    @Nullable
+    private final Direction onlySide;
     private final boolean destroyTarget;
 
     private final int maxRange;
@@ -106,6 +109,7 @@ public class ConfigurableBlockGrowth implements IBlockGrowth {
         this.maxRange = areaCondition.getMaxRange();
         this.targetSelf = targetSelf;
         this.destroyTarget = destroyTarget;
+        this.onlySide = !targetSelf && this.blockGrowths.size() == 1 ? this.blockGrowths.keySet().iterator().next() : null;
     }
 
     private void decodeRandomList(Direction direction, SimpleWeightedRandomList.Builder<Direction> dirBuilder, ImmutableMap.Builder<Direction,
@@ -295,6 +299,11 @@ public class ConfigurableBlockGrowth implements IBlockGrowth {
 
     /** Immersive Nature: tryGrowing with the chance roll already made (see rollBound), NaN to roll here. */
     public void tryGrowingRolled(BlockPos pos, BlockState self, ServerLevel level, Supplier<Holder<Biome>> biome, float preRolled) {
+
+        // is there room? One look at the block above tells, and for all the stone deep in the ground there is none: the
+        // light and the climate were worked out for it all the same (the roll of the room is the same as below)
+        if (this.onlySide != null && !Float.isNaN(preRolled) && !targetPredicate.test(com.immersive_nature.util.TickingChunk.state(level, pos.relative(this.onlySide)),
+                com.immersive_nature.util.AreaTemplates.randomSource(Mth.getSeed(pos)))) return;
 
         if (this.canGrow(pos, level, biome, preRolled)) {
             Direction dir = this.growthForDirection.getRandomValue(level.random).orElse(Direction.UP);
