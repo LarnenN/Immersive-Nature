@@ -9,10 +9,8 @@ import com.llamalad7.mixinextras.sugar.Local;
 import it.unimi.dsi.fastutil.Pair;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.function.BiConsumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.BlockPos.MutableBlockPos;
 import net.minecraft.core.Direction.Plane;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.FluidTags;
@@ -42,6 +40,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import com.immersive_nature.fluids.FFFlowListenerLevel;
+import com.immersive_nature.fluids.Levelling;
 import com.immersive_nature.fluids.FFFluidUtils;
 import com.immersive_nature.fluids.FlowingFluids;
 
@@ -118,60 +117,10 @@ public abstract class MixinFlowingFluid extends Fluid {
             return;
          }
 
-         int amountLess = amount - 1;
-         Direction randomDirection = Plane.HORIZONTAL.getRandomDirection(level.getRandom());
-         BiConsumer<MutableBlockPos, MutableBlockPos> move;
-         if (level.getRandom().nextBoolean()) {
-            move = (mbp, up) -> {
-               mbp.move(randomDirection);
-               up.move(randomDirection);
-            };
-         } else {
-            Direction offStep = level.getRandom().nextBoolean() ? randomDirection.getClockWise() : randomDirection.getCounterClockWise();
-            RandomSource rand = level.getRandom();
-            move = (mbp, up) -> {
-               Direction dir = rand.nextBoolean() ? randomDirection : offStep;
-               mbp.move(dir);
-               up.move(dir);
-            };
-         }
-
-         MutableBlockPos movingDir = pos.mutable();
-         MutableBlockPos movingDirAbove = pos.above().mutable();
-
-         for (int i = 0; i < FiniteFluids.randomTickLevelingDistance; i++) {
-            move.accept(movingDir, movingDirAbove);
-            // Immersive Nature: up to 32 blocks is further than the next chunk: stop where the loaded chunks end instead
-            // of waiting for the next one to be loaded or made
-            if (!com.immersive_nature.util.TickingChunk.loadedAround(level, movingDir)) {
-               return;
-            }
-
-            BlockState stateDir = com.immersive_nature.util.TickingChunk.state(level, movingDir);
-            if (!(stateDir.getBlock() instanceof LiquidBlock)) {
-               return;
-            }
-
-            FluidState fluidStateDir = stateDir.getFluidState();
-            if (!fluidStateDir.getType().isSame(this)) {
-               return;
-            }
-
-            if (com.immersive_nature.util.TickingChunk.fluid(level, movingDirAbove).getType().isSame(this)) {
-               return;
-            }
-
-            int amountDir = fluidStateDir.getAmount();
-            if (amountDir > amount) {
-               return;
-            }
-
-            if (amountDir < amountLess) {
-               FFFluidUtils.setFluidStateAtPosToNewAmount(level, movingDir, this, amountDir + 1);
-               FFFluidUtils.setFluidStateAtPosToNewAmount(level, pos, this, amountLess);
-               return;
-            }
-         }
+         // straight on, or now and then a step to one side
+         Direction ahead = Plane.HORIZONTAL.getRandomDirection(level.getRandom());
+         Direction aside = level.getRandom().nextBoolean() ? null : level.getRandom().nextBoolean() ? ahead.getClockWise() : ahead.getCounterClockWise();
+         Levelling.walk((ServerLevel) level, pos, this, amount, ahead, aside);
       }
    }
 
