@@ -1,5 +1,95 @@
 # Immersive Nature changelog
 
+## 2.5.0
+### Moved to an addon
+- The flower crown, the ice sickle and both golden moss clumps are now in the decorative addon Immersive Nature: Ethereal. Without the addon these items disappear from old worlds.
+
+### Added
+- Leaf piles lie turned four ways by chance, so big leaves like those of palms no longer all point the same way.
+- The first layer of hellbark leaves (Biomes O' Plenty) has its own picture.
+- A recipe for tinted glass panes.
+- Fallen leaves of the flowering azalea can drop the azalea seed of Dynamic Trees.
+- Rabbits eat the carrots on our farmlands too.
+- 22 more settings in the config file have a description.
+
+### Changed
+- All commands begin with `/immersive` now: `/immersive config`, `/immersive stats`, `/immersive snow` and `/immersive season`. `/immersive_nature` is gone.
+- One level of water washes nothing away: rails, redstone, torches, carpets and plants stay, and the water goes another way. From two levels on it washes them away as before.
+- Only running water washes the ground away. Ponds, swamps and banks keep their bed.
+- Water that fills half a block or more dries slowly like a lake, not fast like a puddle.
+- Torches set fires 20 times less often, and candles less often too.
+- Cracks no longer pass from brick to brick, only from lava and fire. Bricks in the open still crack slowly by themselves.
+- Fire spreads over soot and burns it away. Ivy, hanging roots on walls and dune grass can burn.
+- Rusty iron can be mined with any pickaxe.
+- A cauldron holds 3 levels of water, one for each mark.
+- Earthen clay takes 4 levels of water when it gets wet and gives them back.
+- The recipe of mortar needs a full bucket of water.
+- Snow, ice and moss farther than 24 blocks away appear in groups every 5 seconds, farther than 64 blocks every 30 seconds. Near you they come one by one as before.
+- Sandy blocks still drop 2 layers of sand on average, but now and then more than 4.
+
+### Performance
+- In our tests a server with 8 players needs 22% less time per tick than with 2.4.0, and with one player 8-19% less.
+- With one player a tick takes 1.7 times less time than with 2.0.0 and 2.6 times less than with 1.8.0. When a dam with 18,000 blocks of water breaks, it takes 2.9 and 4.3 times less.
+- In winter a player's game redraws 2.4 to 3.4 times fewer pieces of the world.
+- Water that nobody can see is sent to the players in bundles: half the traffic where a river runs into a cave.
+- Random ticks only go to blocks that do something with them. Each block still gets them as often as before.
+- A flow step of water costs about 18% less. Rain, snow, frost and the levelling of lakes cost less too.
+- When the rest of the server needs nearly the whole tick, flowing water takes only what is left of it (`fluids.general.time_limit_ms`).
+- The game needs 39 MB less memory: sandy blocks have 7,400 block states fewer.
+
+### Fixed
+- Water out of nothing and lost water:
+  - Two water buckets in the crafting grid gave three.
+  - Furnaces and tanks of other mods took a bucket with one level for a full one.
+  - Dispensers filled bottles without taking water, and a fish caught in 3 levels of water came out in 8.
+  - One level of lava melted nulch and gave a full bucket back.
+  - Bone meal on seagrass and sea pickles and growing mangroves made water.
+  - Stairs, fences, chests and second slab halves made water disappear when they were put into water that was not full.
+  - One drink emptied a slab with water in it, and stacks of empty buckets were gone at a cauldron or in a dispenser.
+  - Blocks and plants with water in them ran dry beside ponds and just above the sea.
+- Water in the world:
+  - Dripstone, lily pads, frogspawn, fishing, Frost Walker and striders work with fewer than 8 levels of water or lava.
+  - The swamps of Biomes O' Plenty and other mods no longer dry up in summer.
+  - Grass and mycelium drown under a full block of water, as without the mod.
+  - One name in `fluid_blacklist` is enough for the still and the flowing fluid.
+- Plants and animals:
+  - High grass and sea oats of Biomes O' Plenty, weeds, dune grass, ivy and plants in the water live through the winter. Grass on our soils stays under deep snow.
+  - Pumpkins and melons give fruit on our farmlands, pitcher pods can be planted there, farmers work on them, and wet farmland is faster than dry.
+  - Sheep eat the grass of our soils, sniffers dig there, and frogs and parrots appear there.
+  - Mangrove propagules drop as an item when the ground under them goes.
+  - Cobwebs come to attics made only of planks, and leaves fall from every treetop.
+  - Bone meal works on ivy, and on a moss block it no longer turns bricks and cobblestone into moss.
+  - Animals that the mod brings differ in colour and follow the game rule `doMobSpawning`. Paths worn by animals follow `mobGriefing`.
+  - Mobs walk around hot blocks, and animals get through high leaf piles.
+- Fire, ice and snow:
+  - Flint and steel, fire charges, dispensers, burning arrows and Nether portals work where soot lies.
+  - Fortune gives more charcoal from charred wood.
+  - Ice no longer eats slabs, fences, signs and chests that stand in the water.
+  - With Feather Falling a fall on thin ice did no damage from any height, and the ice never broke.
+  - Snow lies on frost and clover too, and nobody can build into a mob that stands in the snow.
+- Redstone and blocks:
+  - Rusty and waxed iron doors and trapdoors end as the signal says, and water runs out of open trapdoors.
+  - Pistons move stairs, slabs, fences, walls and gates under snow and shake the snow off. Explosions treat them like bare ones.
+  - Frosty glass conducts no redstone. Mobs no longer spawn on it, on thin ice and on rusty trapdoors.
+  - Sand is not worn down under rails, redstone and doors.
+  - Walls of prismarine bricks crack like other bricks, and conduits work with the cracked ones.
+  - Pickaxes dig thin ice and axes dig ivy faster.
+- Buckets, trampling on farmland, burning arrows and snowballs respect spawn protection and the claims of other mods. In adventure and spectator mode our blocks can't be changed.
+- Other mods:
+  - Create: the hose pulley no longer replaces solid blocks and really empties its tank. Pumps get 125 mB for each level of water.
+  - Hoes and ploughs of other mods till our soils, and the crops of Farmer's Delight get the bonus of our farmlands.
+  - Crashes with lava next to a mossy vertical slab of Quark and with machines that use a moss clump.
+  - EMI shows the right recipes.
+
+### Removed
+- The stripped charred branches of Dynamic Trees, which looked like the others. Old ones turn into plain ones.
+- Dynamic Trees soils for blocks of other mods that this mod does not need.
+
+### Code and licences
+- The erosion is our own code now, no code of Water Erosion is left.
+- About 1,000 lines of code and 250 files less. The jar shrinks from 1345 to 1304 KB.
+- `LICENSE` has the official text of the GPL.
+
 ## 2.4.0
 ### Added
 - Icicles grow in winter. On clear cold days hanging icicles get longer, each to its own length (1 to 3 blocks), and leave 2 blocks of air below them. With water above the block they hang from they grow 4 times as fast, up to 8 blocks long and down to the ground (`ice.icicle_growth_speed`, `ice.icicle_max_length`).
