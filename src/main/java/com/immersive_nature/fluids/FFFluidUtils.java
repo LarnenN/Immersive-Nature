@@ -150,12 +150,14 @@ public class FFFluidUtils {
          // these flags are what a piston uses too: without the mark the fluid taken away here would be pushed aside
          boolean maneuvering = FlowingFluids.isManeuveringFluids;
          FlowingFluids.isManeuveringFluids = true;
+         UnseenWater.flows = true;
          try {
             if (!level.setBlock(pos, now, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE)) {
                return false;
             }
          } finally {
             FlowingFluids.isManeuveringFluids = maneuvering;
+            UnseenWater.flows = false;
          }
          if (level.getBlockState(pos) != now) {
             return true; // it turned into something else at once (lava into stone...), which told the blocks around itself
@@ -211,7 +213,9 @@ public class FFFluidUtils {
       LevelChunkSection section = chunk.getSection(chunk.getSectionIndex(pos.getY()));
       section.setBlockState(pos.getX() & 15, pos.getY() & 15, pos.getZ() & 15, now);
       chunk.setUnsaved(true);
+      UnseenWater.flows = true;
       level.getChunkSource().blockChanged(pos);
+      UnseenWater.flows = false;
       FlowSteps.wake(level, section, pos, now.getFluidState().getType());
       return true;
    }
