@@ -32,6 +32,18 @@ public final class ChunkSnow {
     /** Not saved: all remembered ice is where it is still cold, so meltTopIce looks again only after this game time. */
     public long noThawBefore;
 
+    // not saved, see BareChunks (game times):
+    /** Until then there is no snow and no ice in the chunk. */
+    public long bareUntil;
+    /** Until then a chunk with snow is not looked through again. */
+    public long lookAgain;
+    /** Until then "warm" holds, in the sub-season climateSeason. */
+    public long climateUntil;
+    @Nullable
+    public Object climateSeason;
+    /** No column of the chunk is cold enough for snow. */
+    public boolean warm;
+
     /** Implemented by LevelChunk (snow.LevelChunkMixin): the chunk's snow data once it was looked up. */
     public interface Holder {
         ChunkSnow immersiveNature$snow();

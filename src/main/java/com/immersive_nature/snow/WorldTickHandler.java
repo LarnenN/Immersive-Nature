@@ -106,6 +106,10 @@ public class WorldTickHandler {
 		boolean coldEnoughToSnow = SnowRules.coldEnoughToSnow(level, pos, biomeHolder)
 				|| (weather2Snowstorm && NatureWeather.extraSnowstormAt.test(level, pos));
 		if (coldEnoughToSnow) {
+			// (no snow falls and none is blown about)
+			if (!NatureWeather.weatherMod && !level.isRaining()) {
+				return true;
+			}
 			// (melting stays inside the column: only snowfall needs the neighbours)
 			if (!neighboursLoaded(level, chunk.getPos())) {
 				return false;

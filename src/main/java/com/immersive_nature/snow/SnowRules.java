@@ -62,6 +62,9 @@ public final class SnowRules {
 			return;
 		}
 		Season.SubSeason subSeason = com.immersive_nature.seasons.SeasonNow.subSeason(level);
+		if (BareChunks.nothingToDo(level, chunk, subSeason)) {
+			return;
+		}
 		// we assume that winter is always snowy, so it ticks as often as it can
 		if (subSeason.getSeason() == Season.WINTER) {
 			if (level.random.nextInt(WEATHER_TICKS) == 0) {
