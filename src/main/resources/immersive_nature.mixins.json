@@ -110,6 +110,7 @@
     "snow.SnowLayerBlockMixin",
     "snow.SnowyDirtBlockMixin",
     "snow.SpreadableSnowyDirtBlockMixin",
+    "world.LevelChunkSectionMixin",
     "world.LevelMixin",
     "world.LightningBoltMixin",
     "world.LootTableFilesMixin",

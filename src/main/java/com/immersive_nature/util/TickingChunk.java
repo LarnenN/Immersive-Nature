@@ -30,6 +30,9 @@ public final class TickingChunk {
         /** The level's biome lookup, but reading the biomes of the ticked chunk straight from that chunk. */
         net.minecraft.world.level.biome.BiomeManager immersiveNature$tickBiomes();
 
+        /** The roll for the growths of the block that ticks now if it was made with the pick (RandomPicks), else NaN. */
+        float immersiveNature$growthRoll();
+
         /** Whether it is this thread that ticks the chunk. */
         boolean immersiveNature$onTickThread();
     }

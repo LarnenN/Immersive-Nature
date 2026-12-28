@@ -54,6 +54,14 @@ public final class WaterErosion {
         if (way != null) evenBedOut(level, pos, way);
     }
 
+    /** The same for all eight blocks around (a full block of water with water above it, RandomPicks). */
+    public static void mossAround(Level level, BlockPos pos) {
+        if (!CommonConfigs.WATER_EROSION.get() || !CommonConfigs.WATER_EROSION_MOSS.get()) return;
+        for (int i = 0; i < 9; i++) {
+            if (i != 4) growMoss(level, pos.offset(i % 3 - 1, 0, i / 3 - 1));
+        }
+    }
+
     private static BlockState state(Level level, BlockPos pos) {
         return TickingChunk.state(level, pos);
     }
@@ -100,7 +108,10 @@ public final class WaterErosion {
         // one of the eight blocks around, counted row by row without the middle one
         int i = random.nextInt(8);
         if (i > 3) i++;
-        BlockPos side = pos.offset(i % 3 - 1, 0, i / 3 - 1);
+        return growMoss(level, pos.offset(i % 3 - 1, 0, i / 3 - 1));
+    }
+
+    private static boolean growMoss(Level level, BlockPos side) {
         BlockState stone = state(level, side);
         if (!Washable.getsMossy(stone)) return false;
         level.setBlockAndUpdate(side, Washable.of(stone).rest().withPropertiesOf(stone));

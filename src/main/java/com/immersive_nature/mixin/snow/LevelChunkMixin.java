@@ -14,11 +14,19 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 
 @Mixin(LevelChunk.class)
-public class LevelChunkMixin implements com.immersive_nature.snow.memory.ChunkSnow.Holder, com.immersive_nature.util.TickingChunk.BiomeSections {
+public class LevelChunkMixin implements com.immersive_nature.snow.memory.ChunkSnow.Holder, com.immersive_nature.util.TickingChunk.BiomeSections, com.immersive_nature.util.RandomTicks.Chunk {
 	@org.spongepowered.asm.mixin.Unique
 	private com.immersive_nature.snow.memory.ChunkSnow immersiveNature$snow;
 	@org.spongepowered.asm.mixin.Unique
 	private Object[] immersiveNature$uniformBiomes;
+	@org.spongepowered.asm.mixin.Unique
+	private com.immersive_nature.util.RandomTicks immersiveNature$randomTicks;
+
+	@Override
+	public com.immersive_nature.util.RandomTicks immersiveNature$randomTicks() {
+		if (immersiveNature$randomTicks == null) immersiveNature$randomTicks = new com.immersive_nature.util.RandomTicks((LevelChunk) (Object) this);
+		return immersiveNature$randomTicks;
+	}
 
 	@Override
 	public Object[] immersiveNature$uniformBiomes() {

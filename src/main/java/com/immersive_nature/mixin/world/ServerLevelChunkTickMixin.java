@@ -3,8 +3,12 @@ package com.immersive_nature.mixin.world;
 
 import com.immersive_nature.data.block_growths.BlockGrowthHandler;
 import com.immersive_nature.snow.SnowRules;
+import com.immersive_nature.util.RandomPicks;
 import com.immersive_nature.util.Stats;
 import com.immersive_nature.util.TickingChunk;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.QuartPos;
 import net.minecraft.server.level.ServerLevel;
@@ -12,6 +16,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.biome.BiomeManager;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.LevelChunkSection;
@@ -28,6 +33,7 @@ import org.spongepowered.asm.mixin.injection.callback.LocalCapture;
  * <ol>
  *     <li>start: remember the chunk (TickingChunk);</li>
  *     <li>where vanilla picks a column for snow and ice: the snow weather (Snow! Real Magic);</li>
+ *     <li>where it goes through the sections: the picks of blocks for random ticks (RandomPicks);</li>
  *     <li>after each block's own random tick: block growths (moss, cracks, rust...);</li>
  *     <li>end: the growths of the topmost blocks under the sky, then forget the chunk.</li>
  * </ol>
@@ -125,10 +131,10 @@ public abstract class ServerLevelChunkTickMixin implements TickingChunk.Holder {
     }
 
     /** Snow memory: ice made by vanilla freezing is remembered, so the warm season can melt it again. */
-    @com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation(method = "tickChunk",
+    @WrapOperation(method = "tickChunk",
             at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/biome/Biome;shouldFreeze(Lnet/minecraft/world/level/LevelReader;Lnet/minecraft/core/BlockPos;)Z"))
     private boolean immersiveNature$trackIce(net.minecraft.world.level.biome.Biome biome, net.minecraft.world.level.LevelReader level, BlockPos pos,
-                                             com.llamalad7.mixinextras.injector.wrapoperation.Operation<Boolean> original) {
+                                             Operation<Boolean> original) {
         boolean freeze = original.call(biome, level, pos);
         // oceans and rivers keep only a rim of ice along their shores, instead of the ice creeping over them
         if (freeze && !com.immersive_nature.seasons.Climate.mayFreezeHere(level, pos, TickingChunk.biome(level, pos))) {
@@ -138,6 +144,43 @@ public abstract class ServerLevelChunkTickMixin implements TickingChunk.Holder {
             com.immersive_nature.snow.memory.SnowMemory.trackIce((ServerLevel) (Object) this, pos);
         }
         return freeze;
+    }
+
+    /** Random ticks go only to blocks that do something with them (see RandomTicks). */
+    @Unique
+    private final RandomPicks immersiveNature$picks = new RandomPicks();
+    /** The block of the section that is picked now, -1 = none. */
+    @Unique
+    private int immersiveNature$picked;
+    @Unique
+    private static final LevelChunkSection[] immersiveNature$NOTHING_PICKED = {};
+
+    @Override
+    public float immersiveNature$growthRoll() {
+        return this.immersiveNature$picks.growthRoll();
+    }
+
+    @WrapOperation(method = "tickChunk", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/chunk/LevelChunk;getSections()[Lnet/minecraft/world/level/chunk/LevelChunkSection;"))
+    private LevelChunkSection[] immersiveNature$pick(LevelChunk chunk, Operation<LevelChunkSection[]> original, @Local(argsOnly = true) int randomTickSpeed) {
+        return this.immersiveNature$picks.pick((ServerLevel) (Object) this, chunk, randomTickSpeed) ? original.call(chunk) : immersiveNature$NOTHING_PICKED;
+    }
+
+    @WrapOperation(method = "tickChunk", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/chunk/LevelChunkSection;isRandomlyTicking()Z"))
+    private boolean immersiveNature$pickedInSection(LevelChunkSection section, Operation<Boolean> original) {
+        return this.immersiveNature$picks.nextSection();
+    }
+
+    @WrapOperation(method = "tickChunk",
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerLevel;getBlockRandomPos(IIII)Lnet/minecraft/core/BlockPos;"),
+            slice = @Slice(from = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/chunk/LevelChunkSection;isRandomlyTicking()Z")))
+    private BlockPos immersiveNature$pickedPos(ServerLevel level, int x, int y, int z, int mask, Operation<BlockPos> original) {
+        int picked = this.immersiveNature$picked = this.immersiveNature$picks.next();
+        return picked < 0 ? original.call(level, x, y, z, mask) : new BlockPos(x + (picked & 15), y + (picked >> 8), z + (picked >> 4 & 15));
+    }
+
+    @WrapOperation(method = "tickChunk", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/chunk/LevelChunkSection;getBlockState(III)Lnet/minecraft/world/level/block/state/BlockState;"))
+    private BlockState immersiveNature$pickedState(LevelChunkSection section, int x, int y, int z, Operation<BlockState> original) {
+        return this.immersiveNature$picked < 0 ? Blocks.AIR.defaultBlockState() : original.call(section, x, y, z);
     }
 
     @Inject(method = "tickChunk",

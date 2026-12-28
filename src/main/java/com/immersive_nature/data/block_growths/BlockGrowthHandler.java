@@ -19,6 +19,8 @@ import com.immersive_nature.data.block_growths.growths.builtin.LeavesGrowth;
 import com.immersive_nature.data.block_growths.growths.builtin.NoOpBlockGrowth;
 import net.minecraft.world.level.block.LeavesBlock;
 import com.immersive_nature.data.WorldFiles;
+import com.immersive_nature.util.RandomTicks;
+import com.immersive_nature.util.TickingChunk;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.RegistryAccess;
@@ -129,18 +131,27 @@ public class BlockGrowthHandler extends WorldFiles {
         return c;
     }
 
+    /** How often a random tick of this block gets as far as a growth: 0 never, 1 always, else the chance of the one roll (see grow). */
+    public static float randomTickChance(BlockState state) {
+        BlockCache cache = cacheFor(state.getBlock());
+        int source = TickSource.BLOCK_TICK.ordinal();
+        if (cache.aerialRoot || cache.ownRoll[source].length != 0) return 1;
+        float[] upTo = cache.rolledUpTo[source];
+        return upTo.length == 0 || cache.conditional && !((IConditionalGrowingBlock) state.getBlock()).canGrow(state) ? 0 : upTo[upTo.length - 1];
+    }
+
     /** Called by ServerLevelChunkTickMixin for every position a chunk random tick picks (after the block's own random tick). */
     public static void onRandomTick(ServerLevel level, BlockPos pos, BlockState state) {
         BlockCache cache = cacheFor(state.getBlock());
         int source = TickSource.BLOCK_TICK.ordinal();
-        if (cache.bySource[source].length != 0) grow(cache, source, state, level, pos);
+        if (cache.bySource[source].length != 0) grow(cache, source, state, level, pos, ((TickingChunk.Holder) level).immersiveNature$growthRoll());
         if (cache.aerialRoot) com.immersive_nature.integrations.DynamicTreesCompat.onRandomTick(level, pos, state);
     }
 
     public static void tickBlock(TickSource source, BlockState state, ServerLevel level, BlockPos pos) {
         // most blocks (stone, logs, sand...) have no growths at all: one field read and they are done
         BlockCache cache = cacheFor(state.getBlock());
-        if (cache.bySource[source.ordinal()].length != 0) grow(cache, source.ordinal(), state, level, pos);
+        if (cache.bySource[source.ordinal()].length != 0) grow(cache, source.ordinal(), state, level, pos, Float.NaN);
     }
 
     /**
@@ -149,8 +160,10 @@ public class BlockGrowthHandler extends WorldFiles {
      * their highest chances it picks the growth whose share it fell into, and that growth goes on with the rest of
      * the roll, which is spread just like its own roll would be when it can succeed. So each growth happens exactly
      * as often as before; only two of them at the same tick on the same block can't (about 1 in 10000 of the times).
+     *
+     * @param made the roll if RandomPicks made it already, else NaN
      */
-    private static void grow(BlockCache cache, int source, BlockState state, ServerLevel level, BlockPos pos) {
+    private static void grow(BlockCache cache, int source, BlockState state, ServerLevel level, BlockPos pos, float made) {
         if (cache.conditional && !((IConditionalGrowingBlock) state.getBlock()).canGrow(state)) return;
 
         IBlockGrowth[] own = cache.ownRoll[source];
@@ -158,7 +171,7 @@ public class BlockGrowthHandler extends WorldFiles {
         int picked = -1;
         float roll = 0;
         if (upTo.length != 0) {
-            roll = level.random.nextFloat();
+            roll = Float.isNaN(made) ? level.random.nextFloat() : made;
             if (roll < upTo[upTo.length - 1]) {
                 picked = 0;
                 while (roll >= upTo[picked]) picked++;
@@ -268,6 +281,7 @@ public class BlockGrowthHandler extends WorldFiles {
             }
         }
         cacheVersion++;
+        RandomTicks.forget();
     }
 
 }

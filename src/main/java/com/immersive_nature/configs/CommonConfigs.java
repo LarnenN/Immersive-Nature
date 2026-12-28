@@ -591,6 +591,7 @@ public class CommonConfigs {
     public static void bake() {
         BAKE.forEach(Runnable::run);
         bakes++;
+        com.immersive_nature.util.RandomTicks.forget();
     }
 
 

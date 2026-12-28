@@ -4,6 +4,7 @@ import com.immersive_nature.blocks.stone.Cracks;
 import com.immersive_nature.blocks.stone.Stone;
 import com.immersive_nature.reg.ModTags;
 import com.immersive_nature.snow.block.WaterLoggableSnowVariant;
+import com.immersive_nature.util.RandomTicks;
 import com.immersive_nature.util.WeatherAgents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -30,7 +31,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(BlockBehaviour.BlockStateBase.class)
-public abstract class BlockStateBaseMixin implements WeatherAgents.Known {
+public abstract class BlockStateBaseMixin implements WeatherAgents.Known, RandomTicks.Weighed {
 
     // cracking next to air
     @Shadow
@@ -77,6 +78,20 @@ public abstract class BlockStateBaseMixin implements WeatherAgents.Known {
     @Override
     public void immersiveNature$weatherAgent(byte answer) {
         immersiveNature$weatherAgent = answer;
+    }
+
+    /** What a random tick does to this block (RandomTicks). */
+    @Unique
+    private long immersiveNature$weight;
+
+    @Override
+    public long immersiveNature$weight() {
+        return immersiveNature$weight;
+    }
+
+    @Override
+    public void immersiveNature$weight(long weight) {
+        immersiveNature$weight = weight;
     }
 
     @Inject(method = "initCache", at = @At("TAIL"))

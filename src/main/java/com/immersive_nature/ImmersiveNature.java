@@ -123,6 +123,7 @@ public class ImmersiveNature {
         MinecraftForge.EVENT_BUS.addListener((TagsUpdatedEvent e) -> {
             Climate.clearBiomeCaches();
             com.immersive_nature.util.WeatherAgents.forget();
+            com.immersive_nature.util.RandomTicks.forget();
         });
         // water bottles put fire out, punching fire hurts, burning arrows light fires
         FireEvents.init();
