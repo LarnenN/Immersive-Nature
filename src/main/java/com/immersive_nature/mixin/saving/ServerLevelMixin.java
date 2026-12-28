@@ -1,7 +1,7 @@
 package com.immersive_nature.mixin.saving;
 
 import com.immersive_nature.fluids.FluidTimeLimit;
-import com.immersive_nature.fluids.UnseenWater;
+import com.immersive_nature.util.Bundles;
 import com.immersive_nature.util.NatureSaves;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
@@ -15,21 +15,19 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.function.BiConsumer;
 
 /** Nature at work (see NatureSaves): the random ticks and the weather of chunks, and flowing water and lava. */
 @Mixin(ServerLevel.class)
-public abstract class ServerLevelMixin implements NatureSaves.World, UnseenWater.World {
+public abstract class ServerLevelMixin implements NatureSaves.World, Bundles.World {
     @Unique
     private int immersiveNature$nature;
     @Unique
-    private final List<UnseenWater> immersiveNature$unseen = new ArrayList<>();
+    private final Bundles.Queue immersiveNature$bundles = new Bundles.Queue();
 
     @Override
-    public List<UnseenWater> immersiveNature$unseen() {
-        return this.immersiveNature$unseen;
+    public Bundles.Queue immersiveNature$bundles() {
+        return this.immersiveNature$bundles;
     }
 
     @Override
@@ -53,7 +51,7 @@ public abstract class ServerLevelMixin implements NatureSaves.World, UnseenWater
         ServerLevel level = (ServerLevel) (Object) this;
         if (ticks == level.getFluidTicks()) {
             NatureSaves.nature(level, () -> FluidTimeLimit.run(level, max, (BiConsumer<BlockPos, Fluid>) ticker, (most, step) -> original.call(ticks, time, most, step)));
-            UnseenWater.levelTick(level); // (the chunks are sent later in this tick)
+            this.immersiveNature$bundles.tick(level.getGameTime()); // (the chunks are sent later in this tick)
         } else {
             original.call(ticks, time, max, ticker);
         }
