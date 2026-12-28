@@ -262,7 +262,7 @@ public final class SnowMemory extends SavedData {
         }
     }
 
-    /** Called for each chunk ticked near a player (ServerLevel.tickChunk). */
+    /** Called for each chunk ticked near a player when it has its turn (SnowRules.hasTurn, from ServerLevel.tickChunk). */
     public static void onLiveChunk(ServerLevel level, LevelChunk chunk) {
         if (!Snow.memoryEnabled || !hasWeather(level)) {
             return;
@@ -293,10 +293,9 @@ public final class SnowMemory extends SavedData {
             }
         }
         data.lastLive = time;
-        // 1 in 8 chunks, but no more than SAMPLES_PER_TICK columns per tick: with many chunks near players the cost
-        // stays the same. Chunks tick in a new random order every tick, so the samples are still spread over all of
-        // them and the average depth is the same (up to 32 chunks nothing changes at all)
-        if (m.samplesThisTick < SAMPLES_PER_TICK && level.random.nextInt(8) == 0) {
+        // no more than SAMPLES_PER_TICK columns per tick: with many chunks near players the cost stays the same. Chunks
+        // tick in a new random order every tick, so the samples are still spread over all of them
+        if (m.samplesThisTick < SAMPLES_PER_TICK) {
             m.samplesThisTick++;
             m.sample(level, chunk);
         }

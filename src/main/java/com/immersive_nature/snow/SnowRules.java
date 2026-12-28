@@ -30,6 +30,8 @@ import sereneseasons.init.ModConfig;
 public final class SnowRules {
 	/** Snow falls on (or melts in) one column of a chunk once in this many ticks; how much falls is snowfall_amount. */
 	public static final int WEATHER_TICKS = 16;
+	/** The chunks near players have their turns: each once in this many ticks, for all the ticks since the last time. */
+	private static final int TURN = 8;
 
 	private SnowRules() {
 	}
@@ -53,9 +55,15 @@ public final class SnowRules {
 		return NetworkHooks.getEntitySpawningPacket(entity);
 	}
 
+	/** Whether a chunk has its turn in this tick. In the other ticks snow and ice do nothing in it. */
+	public static boolean hasTurn(ServerLevel level, net.minecraft.world.level.ChunkPos chunk) {
+		return (level.getGameTime() + chunk.x + chunk.z * 3L) % TURN == 0;
+	}
+
 	/**
 	 * Runs the snowfall/melting action of a chunk as often as the season says: in winter once in WEATHER_TICKS
 	 * ticks, in the other seasons by the melt settings of Serene Seasons; never in dimensions without seasons.
+	 * Called when the chunk has its turn.
 	 */
 	public static void weatherTick(ServerLevel level, net.minecraft.world.level.chunk.LevelChunk chunk) {
 		if (!com.immersive_nature.seasons.SeasonNow.hasSeasons(level)) {
@@ -66,25 +74,16 @@ public final class SnowRules {
 			return;
 		}
 		// we assume that winter is always snowy, so it ticks as often as it can
-		if (subSeason.getSeason() == Season.WINTER) {
-			if (level.random.nextInt(WEATHER_TICKS) == 0) {
-				WorldTickHandler.tick(level, chunk); // (called directly: no new object for every chunk every tick)
-			}
-			return;
+		int rolls = TURN;
+		float chance = 1f / WEATHER_TICKS;
+		if (subSeason.getSeason() != Season.WINTER) {
+			SeasonsConfig.SeasonProperties meltInfo = ModConfig.seasons.getSeasonProperties(subSeason);
+			rolls *= meltInfo == null ? 1 : meltInfo.meltRolls();
+			chance = meltInfo == null ? 1 : meltInfo.meltChance() * 0.01f;
 		}
-		SeasonsConfig.SeasonProperties meltInfo = ModConfig.seasons.getSeasonProperties(subSeason);
-		if (meltInfo == null) {
-			WorldTickHandler.tick(level, chunk);
-			return;
-		}
-		int meltRolls = meltInfo.meltRolls();
-		float meltChance = meltInfo.meltChance() * 0.01f;
-		if (meltRolls == 0 || meltChance == 0) {
-			return;
-		}
-		for (int i = 0; i < meltRolls; i++) {
-			if (level.random.nextFloat() < meltChance) {
-				WorldTickHandler.tick(level, chunk);
+		for (int i = 0; i < rolls; i++) {
+			if (level.random.nextFloat() < chance) {
+				WorldTickHandler.tick(level, chunk); // (called directly: no new object for every chunk)
 			}
 		}
 	}

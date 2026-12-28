@@ -124,6 +124,7 @@ public abstract class ServerLevelChunkTickMixin implements TickingChunk.Holder {
                     to = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/biome/Biome;shouldFreeze(Lnet/minecraft/world/level/LevelReader;Lnet/minecraft/core/BlockPos;)Z")))
     private void immersiveNature$snowWeather(LevelChunk chunk, int randomTickSpeed, CallbackInfo ci) {
         ServerLevel level = (ServerLevel) (Object) this;
+        if (!SnowRules.hasTurn(level, chunk.getPos())) return;
         long t = Stats.start();
         com.immersive_nature.snow.memory.SnowMemory.onLiveChunk(level, chunk);
         SnowRules.weatherTick(level, chunk);
