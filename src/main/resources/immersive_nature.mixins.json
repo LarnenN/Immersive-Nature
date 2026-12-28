@@ -58,6 +58,7 @@
     "fluids.FluidInteractionInfoMixin",
     "fluids.FluidInteractionRegistryMixin",
     "fluids.FrostWalkerEnchantmentMixin",
+    "fluids.LevelChunkSectionMixin",
     "fluids.LiquidBlockMixin",
     "fluids.MixinAfterChunkGen",
     "fluids.MixinBoatFloating",

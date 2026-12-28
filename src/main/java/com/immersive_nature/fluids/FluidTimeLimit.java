@@ -41,6 +41,7 @@ public final class FluidTimeLimit {
         stopped = false;
         long start = System.nanoTime();
         run.steps(most, (pos, fluid) -> {
+            FlowSteps.isDue(level, pos);
             // steps that suddenly cost much more than those before (a dam breaks, an option was changed): the rest waits
             if (!stopped && limit != 0 && steps >= MIN_STEPS && (steps & 7) == 0 && used + System.nanoTime() - start > limit) stopped = true;
             if (stopped) {

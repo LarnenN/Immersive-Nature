@@ -101,13 +101,19 @@ public interface Stone extends BonemealableBlock {
         return state == null ? null : state.setValue(WEATHERING, wanted(context.getLevel(), context.getClickedPos()));
     }
 
-    /** Something next to it changed: is there still, or now, a reason to weather? */
+    /**
+     * Something next to it changed: is there a reason to weather now? A stone that weathers already is not asked: when the
+     * reason is gone it finds that out by itself at a random tick (weather). Beside a stream, which comes and goes with
+     * every drop, the stones changed hundreds of times a second.
+     */
     default void lookAround(BlockState state, Level level, BlockPos pos) {
-        if (!(level instanceof ServerLevel serverLevel) || state.getValue(WEATHERING) == Weathering.STABLE) return;
-        Weathering wanted = WeatherAgents.around(serverLevel, pos) ? wanted(serverLevel, pos) : Weathering.FALSE;
-        if (state.getValue(WEATHERING) == wanted) return;
-        NatureSaves.nature(serverLevel, () -> serverLevel.setBlock(pos, state.setValue(WEATHERING, wanted), UNSEEN));
-        if (wanted == Weathering.TRUE) level.scheduleTick(pos, state.getBlock(), 1);
+        if (!(level instanceof ServerLevel serverLevel) || state.getValue(WEATHERING) != Weathering.FALSE || !hasReason(serverLevel, pos)) return;
+        NatureSaves.nature(serverLevel, () -> serverLevel.setBlock(pos, state.setValue(WEATHERING, Weathering.TRUE), UNSEEN));
+        level.scheduleTick(pos, state.getBlock(), 1);
+    }
+
+    private boolean hasReason(ServerLevel level, BlockPos pos) {
+        return WeatherAgents.around(level, pos) && wanted(level, pos) == Weathering.TRUE;
     }
 
     /**
@@ -126,7 +132,12 @@ public interface Stone extends BonemealableBlock {
         Kind kind = kind();
         float roll = random.nextFloat();
         boolean moss = kind.moss() && roll < Moss.chance(level, pos), cracks = kind.cracks() && roll < Cracks.chance();
-        if (!moss && !cracks || BuildingWeathering.slowed(level, pos, random)) return;
+        if (!moss && !cracks) {
+            // every fourth time it looks whether there is still a reason
+            if (roll >= 0.75f && !hasReason(level, pos)) level.setBlock(pos, state.setValue(WEATHERING, Weathering.FALSE), UNSEEN);
+            return;
+        }
+        if (BuildingWeathering.slowed(level, pos, random)) return;
         // in the frost moss waits (the stone does not calm down: the moss comes in spring)
         if (moss && Moss.stopsInCold(level, pos, random)) moss = false;
         BlockState now = moss && Moss.INSTANCE.comesNow(level, pos) ? Moss.mossy(state)

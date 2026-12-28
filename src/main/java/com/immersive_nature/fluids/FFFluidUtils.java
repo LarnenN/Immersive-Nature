@@ -38,6 +38,7 @@ import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.LiquidBlockContainer;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.level.material.FlowingFluid;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
@@ -145,18 +146,20 @@ public class FFFluidUtils {
     */
    public static boolean changeLevel(ServerLevel level, BlockPos changed, BlockState was, BlockState now) {
       BlockPos pos = changed.immutable();
-      // these flags are what a piston uses too: without the mark the fluid taken away here would be pushed aside
-      boolean maneuvering = FlowingFluids.isManeuveringFluids;
-      FlowingFluids.isManeuveringFluids = true;
-      try {
-         if (!level.setBlock(pos, now, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE)) {
-            return false;
+      if (!higherOrLower(level, pos, was, now)) {
+         // these flags are what a piston uses too: without the mark the fluid taken away here would be pushed aside
+         boolean maneuvering = FlowingFluids.isManeuveringFluids;
+         FlowingFluids.isManeuveringFluids = true;
+         try {
+            if (!level.setBlock(pos, now, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE)) {
+               return false;
+            }
+         } finally {
+            FlowingFluids.isManeuveringFluids = maneuvering;
          }
-      } finally {
-         FlowingFluids.isManeuveringFluids = maneuvering;
-      }
-      if (level.getBlockState(pos) != now) {
-         return true; // it turned into something else at once (lava into stone...), which told the blocks around itself
+         if (level.getBlockState(pos) != now) {
+            return true; // it turned into something else at once (lava into stone...), which told the blocks around itself
+         }
       }
 
       BlockState wet = now.isAir() ? was : now;
@@ -164,13 +167,17 @@ public class FFFluidUtils {
       // (a rule of a mod or data pack could let the fluid react to itself or to air: then it is told as always, too)
       boolean onlyFlows = !FluidTriggers.mayInteract(wet.getFluidState(), now);
       ForgeEventFactory.onNeighborNotify(level, pos, now, EnumSet.allOf(Direction.class), false);
+      // most of the blocks around are in the same section of the same chunk: they are read there
+      LevelChunk chunk = level.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4);
+      LevelChunkSection section = chunk == null ? null : chunk.getSection(chunk.getSectionIndex(pos.getY()));
       MutableBlockPos side = new MutableBlockPos();
       int others = 0;
       for (Direction direction : NeighborUpdater.UPDATE_ORDER) {
-         BlockState state = level.getBlockState(side.setWithOffset(pos, direction));
+         side.setWithOffset(pos, direction);
+         boolean here = section != null && side.getX() >> 4 == pos.getX() >> 4 && side.getY() >> 4 == pos.getY() >> 4 && side.getZ() >> 4 == pos.getZ() >> 4;
+         BlockState state = here ? section.getBlockState(side.getX() & 15, side.getY() & 15, side.getZ() & 15) : level.getBlockState(side);
          if (onlyFlows && state.getBlock() == liquid) {
-            Fluid around = state.getFluidState().getType();
-            level.scheduleTick(side.immutable(), around, around.getTickDelay(level));
+            FlowSteps.wake(level, here ? section : null, side, state.getFluidState().getType());
          } else if (!state.isAir()) {
             others |= 1 << direction.ordinal();
             level.neighborChanged(side.immutable(), was.getBlock(), pos);
@@ -184,6 +191,48 @@ public class FFFluidUtils {
          }
       }
       return true;
+   }
+
+   /**
+    * Immersive Nature: the same water (or lava) gets higher or lower. For Minecraft that is a new block, and it works out
+    * its light, the height of the ground, places for villagers, ways of the mobs and what the fluid reacts with, though
+    * none of it can be different. Here the new level goes straight into the chunk and to the players, and the fluid flows
+    * on from it. False (nothing done) for any other change; to and from a full block lava and water can react anew.
+    */
+   private static boolean higherOrLower(ServerLevel level, BlockPos pos, BlockState was, BlockState now) {
+      Block block = now.getBlock();
+      if (was.getBlock() != block || block != Blocks.WATER && block != Blocks.LAVA || was.getFluidState().isSource() != now.getFluidState().isSource()) {
+         return false;
+      }
+      LevelChunk chunk = level.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4);
+      if (chunk == null) {
+         return false;
+      }
+      LevelChunkSection section = chunk.getSection(chunk.getSectionIndex(pos.getY()));
+      section.setBlockState(pos.getX() & 15, pos.getY() & 15, pos.getZ() & 15, now);
+      chunk.setUnsaved(true);
+      level.getChunkSource().blockChanged(pos);
+      FlowSteps.wake(level, section, pos, now.getFluidState().getType());
+      return true;
+   }
+
+   /** Immersive Nature: the blocks of 1 to 8 levels of water and lava, ready-made: every step asks for two of them. */
+   private static final class Levels {
+      static final BlockState[] WATER = of(Fluids.WATER), LAVA = of(Fluids.LAVA);
+
+      private static BlockState[] of(Fluid fluid) {
+         BlockState[] levels = new BlockState[9];
+         for (int i = 1; i <= 8; i++) {
+            levels[i] = getBlockForFluidByAmount(fluid, i);
+         }
+         return levels;
+      }
+   }
+
+   private static BlockState blockOf(Fluid fluid, int amount) {
+      if (amount <= 8 && Fluids.WATER.isSame(fluid)) return Levels.WATER[amount];
+      if (amount <= 8 && Fluids.LAVA.isSame(fluid)) return Levels.LAVA[amount];
+      return getBlockForFluidByAmount(fluid, amount);
    }
 
    public static boolean setFluidStateAtPosToNewAmount(LevelAccessor levelAccessor, BlockPos pos, Fluid fluid, int newAmount) {
@@ -206,7 +255,7 @@ public class FFFluidUtils {
             }
          }
 
-         BlockState now = getStateForFluidByAmount(fluid, newAmount).createLegacyBlock();
+         BlockState now = blockOf(fluid, newAmount);
          if (isLevelChange(levelAccessor, blockState, fluid)) {
             return changeLevel((ServerLevel)levelAccessor, pos, blockState, now);
          }
@@ -331,6 +380,10 @@ public class FFFluidUtils {
       BlockState blockState2,
       FluidState fluidState2
    ) {
+      // Immersive Nature: from water to water or air (nearly every time) there is no wall and nothing that holds it back
+      if (isOpen(blockState) && isOpen(blockState2) && (fluidState2.isEmpty() || fluidState2.getType().isSame(sourceFluid))) {
+         return canFitIntoFluid(sourceFluid, fluidState2, direction, sourceAmount, blockState2);
+      }
       return (
             fluidState2.canBeReplacedWith(blockGetter, blockPos2, sourceFluid, direction)
                || canFitIntoFluid(sourceFluid, fluidState2, direction, sourceAmount, blockState2)
@@ -350,6 +403,12 @@ public class FFFluidUtils {
    ) {
       return sourceFluid.canPassThroughWall(direction, blockGetter, blockPos, blockState, blockPos2, blockState2)
          && sourceFluid.canHoldFluid(blockGetter, blockPos2, blockState2, sourceFluid);
+   }
+
+   /** Immersive Nature: air, or nothing but water or lava: it has no shape, whole or half, that could stop a fluid. */
+   private static boolean isOpen(BlockState state) {
+      Block block = state.getBlock();
+      return block == Blocks.WATER || block == Blocks.AIR || block == Blocks.CAVE_AIR || block == Blocks.LAVA;
    }
 
    private static boolean canFitIntoFluid(Fluid thisFluid, FluidState fluidStateTo, Direction direction, int amount, BlockState blockStateTo) {
