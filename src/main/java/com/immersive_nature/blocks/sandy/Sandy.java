@@ -28,6 +28,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.BlockHitResult;
@@ -38,7 +39,7 @@ import java.util.Random;
 public interface Sandy {
 
     IntegerProperty SANDINESS = ModBlockProperties.SANDINESS;
-    IntegerProperty SAND_AGE = ModBlockProperties.SAND_AGE;
+    BooleanProperty TRICKLES = ModBlockProperties.TRICKLES;
 
     /** Clean stone and what it is with sand on it. */
     BlockPairs CLEAN_AND_SANDY = new BlockPairs(pairs -> pairs
@@ -104,14 +105,19 @@ public interface Sandy {
         return posRandom.nextInt(5) > 2;
     }
 
+    /** Whether sand trickles from a block that has just become sandy: from four of five, two layers of it on average. */
+    static boolean trickles(RandomSource random) {
+        return random.nextInt(5) != 0;
+    }
+
     default void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         BlockPos belowPos = pos.below();
         BlockState belowState = level.getBlockState(belowPos);
         Optional<BlockState> unSandy = getUnSandy(state);
         Optional<BlockState> sandy = getSandy(belowState);
-        if (belowState.isAir() && state.getValue(SAND_AGE) > 0) {
-            // the sand age shows nowhere: change it on the server only (players get it with the next visible change)
-            level.setBlock(pos, state.setValue(SAND_AGE, state.getValue(SAND_AGE) - 1), Block.UPDATE_KNOWN_SHAPE);
+        if (belowState.isAir() && state.getValue(TRICKLES)) {
+            // was that the last layer? (It shows nowhere: only the server knows, the players get it with the next visible change)
+            if (random.nextInt(5) < 2) level.setBlock(pos, state.setValue(TRICKLES, false), Block.UPDATE_KNOWN_SHAPE);
             level.setBlockAndUpdate(belowPos, ModBlocks.SAND_LAYER_BLOCK.get().defaultBlockState());
         }
         else if (belowState.is(ModTags.DOUBLE_SANDABLE) && isRandomSandyPos(pos) && sandy.isPresent()) {

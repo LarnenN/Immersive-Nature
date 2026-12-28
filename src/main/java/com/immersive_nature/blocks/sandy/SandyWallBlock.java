@@ -22,23 +22,28 @@ public class SandyWallBlock extends WallBlock implements Sandy {
     public SandyWallBlock(Properties properties) {
         super(properties);
         // on top of the default of the stairs, slab or wall (not any state: that one is upside down and waterlogged)
-        this.registerDefaultState(this.defaultBlockState().setValue(ModBlockProperties.SANDINESS, 0).setValue(ModBlockProperties.SAND_AGE, 0));
+        this.registerDefaultState(this.defaultBlockState().setValue(ModBlockProperties.SANDINESS, 0).setValue(ModBlockProperties.TRICKLES, false));
+    }
+
+    /** The game's table of wall shapes knows only the first value of each property that is not its own: 0 and true. */
+    private static BlockState inTheTable(BlockState state) {
+        return state.setValue(ModBlockProperties.SANDINESS, 0).setValue(ModBlockProperties.TRICKLES, true);
     }
 
     @Override
     public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return super.getShape(state.setValue(ModBlockProperties.SANDINESS, 0).setValue(ModBlockProperties.SAND_AGE, 0), level, pos, context);
+        return super.getShape(inTheTable(state), level, pos, context);
     }
 
     @Override
     public VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return super.getCollisionShape(state.setValue(ModBlockProperties.SANDINESS, 0).setValue(ModBlockProperties.SAND_AGE, 0), level, pos, context);
+        return super.getCollisionShape(inTheTable(state), level, pos, context);
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> stateManager) {
         super.createBlockStateDefinition(stateManager);
-        stateManager.add(ModBlockProperties.SANDINESS, SAND_AGE);
+        stateManager.add(ModBlockProperties.SANDINESS, TRICKLES);
     }
 
     @Override

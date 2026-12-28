@@ -47,9 +47,7 @@ public class SandGrowth extends BuiltinBlockGrowth {
             var sandyBlock = Sandy.getSandy(state);
 
             RandomSource random = level.random;
-            // the sand age ends at 4 (ModBlockProperties.SAND_AGE): a higher one would throw and stop the server
-            int rand = random.nextInt(5);
-            if (state.is(ModTags.SANDY) && state.getValue(ModBlockProperties.SANDINESS) == 0 && Sandy.isRandomSandyPos(pos)) level.setBlockAndUpdate(pos, state.setValue(ModBlockProperties.SANDINESS, 1).setValue(ModBlockProperties.SAND_AGE, rand));
+            if (state.is(ModTags.SANDY) && state.getValue(ModBlockProperties.SANDINESS) == 0 && Sandy.isRandomSandyPos(pos)) level.setBlockAndUpdate(pos, state.setValue(ModBlockProperties.SANDINESS, 1).setValue(ModBlockProperties.TRICKLES, Sandy.trickles(random)));
 
             else if (sandyBlock.isPresent()) {
                 BlockPos downPos = pos.below();

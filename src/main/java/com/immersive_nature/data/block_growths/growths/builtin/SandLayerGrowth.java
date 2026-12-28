@@ -40,8 +40,7 @@ public class SandLayerGrowth extends BuiltinBlockGrowth {
         if (state.getValue(LayerBlock.LAYERS_8) > 1 && sandyBlock.isPresent()) {
             RandomSource random = level.random;
             int rand = random.nextInt(2);
-            int rand2 = random.nextInt(5);
-            level.setBlockAndUpdate(belowPos, sandyBlock.get().setValue(Sandy.SANDINESS, rand).setValue(Sandy.SAND_AGE, rand2));
+            level.setBlockAndUpdate(belowPos, sandyBlock.get().setValue(Sandy.SANDINESS, rand).setValue(Sandy.TRICKLES, Sandy.trickles(random)));
             level.setBlockAndUpdate(pos, state.setValue(LayerBlock.LAYERS_8, getAge(state) - 1));
         }
     }

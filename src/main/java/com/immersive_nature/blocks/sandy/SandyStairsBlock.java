@@ -21,13 +21,13 @@ public class SandyStairsBlock extends ModStairBlock implements Sandy {
     public SandyStairsBlock(Supplier<Block> baseBlock, Properties settings) {
         super(baseBlock, settings);
         // on top of the default of the stairs, slab or wall (not any state: that one is upside down and waterlogged)
-        this.registerDefaultState(this.defaultBlockState().setValue(ModBlockProperties.SANDINESS, 0).setValue(ModBlockProperties.SAND_AGE, 0));
+        this.registerDefaultState(this.defaultBlockState().setValue(ModBlockProperties.SANDINESS, 0).setValue(ModBlockProperties.TRICKLES, false));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> stateManager) {
         super.createBlockStateDefinition(stateManager);
-        stateManager.add(ModBlockProperties.SANDINESS, SAND_AGE);
+        stateManager.add(ModBlockProperties.SANDINESS, TRICKLES);
     }
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
