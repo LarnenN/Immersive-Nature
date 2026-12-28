@@ -87,10 +87,11 @@ public interface Stone extends BonemealableBlock {
     }
 
     /**
-     * How to set a stone when only "weathering" changes: nobody can see that, so observers must not fire. They fire
-     * when the stone itself changes (it gets mossy, cracks): that is set with Block.UPDATE_CLIENTS.
+     * How to set a stone when only "weathering" changes. Nobody can see that: observers must not fire, and the players are
+     * not told (their games drew that piece of the world anew for nothing). They are when the stone itself changes (it gets
+     * mossy, cracks): that is set with Block.UPDATE_CLIENTS.
      */
-    int UNSEEN = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
+    int UNSEEN = Block.UPDATE_KNOWN_SHAPE;
 
     private Weathering wanted(Level level, BlockPos pos) {
         Kind kind = kind();
